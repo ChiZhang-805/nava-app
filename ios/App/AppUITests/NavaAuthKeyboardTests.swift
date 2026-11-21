@@ -194,14 +194,17 @@ final class NavaAuthKeyboardTests: XCTestCase {
         let code = web.buttons[english ? "Code sign-in" : "验证码登录"].firstMatch
         let register = web.buttons[english ? "Create account" : "创建账号"].firstMatch
         let shortcuts = [english ? "WeChat" : "微信", "Apple", "QQ"].map { web.buttons[$0].firstMatch }
-        let top = keyboardTop(in: app)
+        // AutoFill can move the accessory bar while the keyboard changes input type.
+        // Capture evidence before assertions and compare current geometry, not a
+        // toolbar position sampled before multiple accessibility queries.
+        capture(english ? "login-english-layout-check" : "login-chinese-layout-check")
         let language = web.buttons[english ? "Switch language" : "切换语言"].firstMatch
         XCTAssertLessThanOrEqual(language.frame.maxY, logo.frame.minY + 1, "Language and NAVA should be on separate rows")
 
         for element in [accountLabel, passwordLabel, submit] {
             XCTAssertTrue(element.waitForExistence(timeout: 10), "Missing login element: \(element)")
             XCTAssertTrue(element.isHittable, "Login field or submit hidden: \(element.label)")
-            XCTAssertLessThanOrEqual(element.frame.maxY, top + 1)
+            XCTAssertLessThanOrEqual(element.frame.maxY, keyboardTop(in: app) + 1)
         }
         // XCTest exposes the editable <input>, not its ContinuousField surface.
         // The surface has 14pt horizontal padding plus a 1pt border on each
@@ -237,7 +240,7 @@ final class NavaAuthKeyboardTests: XCTestCase {
             let frame = element.frame
             XCTAssertGreaterThan(frame.height, 0)
             XCTAssertGreaterThanOrEqual(frame.minY, expectedSafeTop)
-            XCTAssertLessThanOrEqual(frame.maxY, top + 1, "Login route extends behind keyboard: \(element.label)")
+            XCTAssertLessThanOrEqual(frame.maxY, keyboardTop(in: app) + 1, "Login route extends behind keyboard: \(element.label)")
             XCTAssertGreaterThanOrEqual(frame.minX, app.frame.minX)
             XCTAssertLessThanOrEqual(frame.maxX, app.frame.maxX + 1)
         }

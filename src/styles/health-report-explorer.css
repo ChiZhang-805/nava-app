@@ -103,13 +103,13 @@
   .health-explorer-card[data-side="front"] .health-explorer-front, .health-explorer-card[data-side="back"] .health-explorer-back { opacity: 1; }
 }
 @media (max-height: 640px) {
-  .phone-frame .record-hub.record-hub--explorer { overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain; padding: 0 20px; margin-inline: -20px; width: calc(100% + 40px); }
+  .phone-frame .record-hub.record-hub--explorer { overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain; padding: 0; margin-inline: 0; width: 100%; }
   .health-report-explorer { flex: none; }
   .health-report-explorer[data-category="all"] { flex: 1; }
   .health-explorer-track { flex: none; height: 322px; }
 }
 @media (max-height: 640px) and (max-width: 359px) {
-  .phone-frame .record-hub.record-hub--explorer { padding-inline: 12px; margin-inline: -12px; width: calc(100% + 24px); }
+  .phone-frame .record-hub.record-hub--explorer { padding-inline: 0; margin-inline: 0; width: 100%; }
 }
 @container (max-width: 335px) {
   .health-explorer-track { padding-inline: 30px; }

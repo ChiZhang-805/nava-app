@@ -123,7 +123,7 @@ try {
     await expect(page.locator(".option-two-menu-unread")).toHaveCount(1);
     await expect(page.locator(".option-two-menu-unread")).toBeHidden();
     const sideButtons = page.locator(".option-two-side-actions > button");
-    await expect(sideButtons).toHaveCount(6);
+    await expect(sideButtons).toHaveCount(8);
     await expect(sideButtons.nth(0)).toHaveClass(/option-two-menu-toggle/);
     await expect(sideButtons.nth(1)).toHaveClass(/option-two-side-shortcut/);
     await expect(menuToggle).toHaveAttribute("aria-expanded", "false");
@@ -131,7 +131,7 @@ try {
     await expect(menuToggle).toHaveAttribute("aria-expanded", "true");
     await expect(sideButtons.nth(1)).toBeVisible();
     await page.waitForTimeout(350);
-    const notificationShortcut = sideButtons.nth(5);
+    const notificationShortcut = page.getByRole("button", { name: "消息通知", exact: true });
     await expect(notificationShortcut).toHaveAttribute("aria-label", "消息通知");
     await expect(notificationShortcut.locator("svg")).toHaveClass(/lucide-bell/);
     await expect(notificationShortcut.locator(".option-two-menu-unread")).toBeVisible();
@@ -222,7 +222,8 @@ try {
     await expect(menuButton).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     await expect(menuButton).toHaveCSS("box-shadow", "none");
     await menuButton.click();
-    await expect(page.getByRole("menuitem", { name: "全部已读" }).locator("svg")).toHaveClass(/lucide-mail-open/);
+    await expect(page.getByRole("menuitem", { name: "全部已读" })).toHaveCount(0);
+    await expect(page.locator(".more-menu-skin")).toBeVisible();
     await expect(page.getByRole("menuitem", { name: "多选" }).locator("svg")).toHaveClass(/lucide-list-plus/);
     await page.screenshot({ path: path.join(outputDir, `${viewport.name}-menu.png`) });
     await page.getByRole("menuitem", { name: "多选" }).click();
@@ -251,7 +252,9 @@ try {
 
     page.once("dialog", (dialog) => dialog.accept());
     await menuButton.click();
-    await page.getByRole("menuitem", { name: "全部删除" }).click();
+    await page.getByRole("menuitem", { name: "多选" }).click();
+    await page.locator(".notification-selection-bar button").click();
+    await page.locator(".notification-selection-actions > button").first().click();
     await expect(page.locator(".notification-empty-state")).toBeVisible();
     await expect(page.locator(".notification-empty-state p")).toHaveCount(0);
     await expect(page.locator(".notification-empty-state > span")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");

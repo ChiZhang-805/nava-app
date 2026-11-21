@@ -16,6 +16,7 @@ const focusable = 'button:not(:disabled), a[href], input:not(:disabled), select:
 /** One presentation boundary for compact, non-dimming app sheets. Mount while open. */
 export default function BottomSheet({ children, label, closeLabel, onClose, busy = false, className = "" }: BottomSheetProps) {
   const anchorRef = useRef<HTMLSpanElement>(null);
+  const previousFocusRef = useRef(document.activeElement instanceof HTMLElement ? document.activeElement : null);
   const dialogRef = useRef<HTMLElement>(null);
   const grabberRef = useRef<HTMLButtonElement>(null);
   const callbacks = useRef({ onClose, busy });
@@ -47,7 +48,7 @@ export default function BottomSheet({ children, label, closeLabel, onClose, busy
 
   useEffect(() => {
     if (!host || !dialogRef.current) return;
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousFocus = previousFocusRef.current;
     const portal = dialogRef.current.parentElement;
     // Preserve both keyboard and VoiceOver modality while leaving the screen visually unchanged.
     const siblings = Array.from(host.children).filter((node): node is HTMLElement => node instanceof HTMLElement && node !== portal);

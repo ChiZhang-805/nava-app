@@ -201,10 +201,6 @@ function CalendarScreen({
         <button className="home-experience-back" type="button" onClick={onBack} aria-label={locale === "zh" ? "返回首页" : "Back home"}><Home size={22} /></button>
         <div><h1>{locale === "zh" ? "我的日历" : "My calendar"}</h1></div>
         <MoreMenu open={menuOpen} onOpenChange={setMenuOpen} label={locale === "zh" ? "更多月历操作" : "More calendar actions"} buttonClassName="home-calendar-more">
-            <button className="home-calendar-today" type="button" role="menuitem" onClick={() => {
-              setDisplayMonth(deviceDate.slice(0, 7));setSelectedDate(deviceDate);
-              setMenuOpen(false);
-            }}><CalendarDays size={18} aria-hidden="true" />{locale === "zh" ? "回到本月" : "Back to this month"}</button>
           <button type="button" role="menuitem" onClick={()=>{setShowStats(v=>!v);setMenuOpen(false);}}><CalendarCheck2 size={18}/>{locale==='zh'?'月度与季度统计':'Month & quarter stats'}</button>
           <button type="button" role="menuitem" onClick={()=>{setMenuOpen(false);onOpenDate(selectedDate);}}><Activity size={18}/>{locale==='zh'?'当日综合报告':'Daily health report'}</button>
         </MoreMenu>

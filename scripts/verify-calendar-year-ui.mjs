@@ -64,8 +64,7 @@ try {for(const [engine,type] of Object.entries({chromium,webkit})) {
   await page.getByRole('button',{name:'下个月',exact:true}).click();
   await page.getByRole('button',{name:'下个月',exact:true}).click();
   assert.equal((await geometry()).grid.height,324);
-  await page.getByRole('button',{name:'更多月历操作'}).click();
-  await page.getByRole('menuitem',{name:'回到本月'}).click();
+  await page.getByRole('button',{name:'今天',exact:true}).click();
   await page.getByRole('button',{name:'更多月历操作'}).click();
   await page.getByRole('menuitem',{name:'月度与季度统计'}).click();
   const quarter=page.locator('.home-year-card');await expect(quarter).toHaveAttribute('data-quarter','1');

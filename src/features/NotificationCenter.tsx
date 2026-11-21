@@ -25,7 +25,6 @@ import "../styles/detail-sheets.css";
 import {
   deleteNavaNotification,
   deleteNavaNotifications,
-  markAllNavaNotificationsRead,
   markNavaNotification,
   markNavaNotifications,
   restoreNavaNotification,
@@ -313,12 +312,6 @@ export default function NotificationCenter({
     leaveSelection();
   };
 
-  const deleteAll = () => {
-    setMenuOpen(false);
-    if (items.length === 0 || !window.confirm(locale === "zh" ? "删除全部通知？" : "Delete all notifications?")) return;
-    removeItems(items.map((item) => item.id));
-  };
-
   return (
     <section className="home-experience notification-center" data-notification-center>
       <header className={`home-experience-header notification-center-header${selectionMode ? " is-selecting" : ""}`}>
@@ -332,8 +325,6 @@ export default function NotificationCenter({
         ) : (
           <MoreMenu open={menuOpen} onOpenChange={setMenuOpen} label={locale === "zh" ? "通知操作" : "Notification actions"}>
               <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); onOpenSettings(); }}><BellRing size={17} />{locale === "zh" ? "提醒设置" : "Reminder settings"}</button>
-              <button type="button" role="menuitem" disabled={unreadCount === 0} onClick={() => { markAllNavaNotificationsRead(userId); setMenuOpen(false); }}><MailOpen size={17} />{locale === "zh" ? "全部已读" : "Mark all read"}</button>
-              <button type="button" role="menuitem" disabled={items.length === 0} onClick={deleteAll}><Trash2 size={17} />{locale === "zh" ? "全部删除" : "Delete all"}</button>
               <button type="button" role="menuitem" disabled={items.length === 0} onClick={() => enterSelection()}><ListPlus size={17} />{locale === "zh" ? "多选" : "Select"}</button>
           </MoreMenu>
         )}

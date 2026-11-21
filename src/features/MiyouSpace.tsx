@@ -1,5 +1,6 @@
-import { ArrowLeft, Home, BookUser, Copy, Share2, RefreshCw, Smartphone, Cat, ChevronRight, Ellipsis, Keyboard, Mic, Pencil, Plus, Search, SendHorizontal, Smile, X } from 'lucide-react';
+import { ArrowLeft, Home, BookUser, Copy, Share2, RefreshCw, Smartphone, Cat, ChevronRight, Settings, Keyboard, Mic, Pencil, Plus, Search, SendHorizontal, Smile, X } from 'lucide-react';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import MoreMenu from '../components/MoreMenu';
 import BottomSheet from '../components/BottomSheet';
 import MascotImage from '../components/MascotImage';
 import catStill from '../assets/figma/home-option2/home-mascot-v5.png';
@@ -34,6 +35,7 @@ function Avatar({ name, userId, source }: { name: string; userId: string; source
 
 export default function MiyouSpace({ userId, locale, onBack }: { userId: string; locale: 'zh' | 'en'; onBack: () => void }) {
   const zh = locale === 'zh';
+  const [menuOpen,setMenuOpen]=useState(false);
   const [state, setState] = useState<MiyouState | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [petOpen, setPetOpen] = useState(false);
@@ -86,7 +88,7 @@ export default function MiyouSpace({ userId, locale, onBack }: { userId: string;
     <header className="miyou-header">
       <button className="miyou-icon" aria-label={!sheet&&!selected ? (zh?'返回首页':'Back home') : (zh?'返回':'Back')} onClick={back}>{!sheet&&!selected ? <Home size={24}/> : <ArrowLeft size={24}/>}</button>
       {friend && !petOpen ? <div className="miyou-chat-title"><Avatar name={friend.name} userId={friend.peerId} source={friend.avatar}/><h1>{friend.name}</h1></div> : <h1>{petOpen ? (friend?.pet?.name || (zh?'纳瓦咪':'Nava Mi')) : (sheet==='nearby' ? (zh?'面对面':'Face to face') : sheet==='invite' ? (zh?'添加好友':'Add friends') : (zh?'咪友空间':'Miyou Space'))}</h1>}
-      {sheet==='invite'||sheet==='nearby' ? <span className="miyou-icon"/> : <button className="miyou-icon" aria-label={selected ? (zh?'更多':'More') : (zh?'添加好友':'Add friend')} onClick={()=>setSheet(selected?'menu':'invite')} disabled={!state?.registered}>{selected?<Ellipsis size={24}/>:<Plus size={24}/>}</button>}
+      {sheet==='invite'||sheet==='nearby' ? <span className="miyou-icon"/> : selected ? <MoreMenu open={menuOpen} onOpenChange={setMenuOpen} label={zh?'更多':'More'} buttonClassName="miyou-icon"><button type="button" onClick={()=>setSheet('menu')}><Settings size={20}/>{zh?'会话设置':'Conversation settings'}</button></MoreMenu> : <button className="miyou-icon" aria-label={zh?'添加好友':'Add friend'} onClick={()=>setSheet('invite')} disabled={!state?.registered}><Plus size={24}/></button>}
     </header>
     {error && <div className="miyou-error" role="alert"><span>{error}</span><button onClick={()=>{setError('');void refresh().catch(e=>setError(miyouError(e,zh)));}}>{zh?'重试':'Retry'}</button></div>}
     {notice && <p className="miyou-notice" role="status">{notice}</p>}

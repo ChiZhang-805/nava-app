@@ -49,6 +49,8 @@ async function menuCheck(page, name) {
   const menu = page.locator(".app-utility-popover");
   await expect(menu).toBeVisible();
   await expect(menu.locator(".more-menu-language")).toBeVisible();
+  await expect(menu.locator(".more-menu-skin")).toBeVisible();
+  assert.ok(await menu.getByRole("menuitem").count() <= 5, `${name} menu must stay concise`);
   await expect(menu.getByRole("button", { name: /功能导航|Utilities/ })).toHaveCount(0);
   const geometry = await menu.evaluate((element) => {
     const frame = document.querySelector(".phone-frame").getBoundingClientRect();
@@ -71,7 +73,7 @@ async function menuCheck(page, name) {
   assert.ok(geometry.width >= 144 && geometry.width <= 320, `${name} compact width ${geometry.width}`);
   assert.ok(geometry.rows.every((row) => row.height >= 43.9 && row.height <= 64 && row.font === "16px" && row.textFont === "16px" && !row.clipped && row.inside), `${name} rows ${JSON.stringify(geometry.rows)}`);
   if (name.endsWith('-profile')) {
-    const [min, max] = name.startsWith('zh') ? [144, 170] : [180, 235];
+    const [min, max] = name.startsWith('zh') ? [144, 240] : [180, 260];
     assert.ok(geometry.width >= min && geometry.width <= max && geometry.rows.every((row) => row.oneLine), `${name} must size to the translated rows ${JSON.stringify(geometry)}`);
   }
   await page.screenshot({ path: `${output}/${name}-menu.png` });
@@ -98,7 +100,7 @@ async function avatarCheck(page, name, details = true) {
   await picker.locator(".avatar-sheet-actions button").last().click();
   const fileChooser = await chooser; await fileChooser.setFiles([]);
   await expect(picker).toHaveCount(0);
-  await avatar.click(); await page.keyboard.press("Escape");
+  await avatar.click(); await expect(picker).toBeVisible(); await expect(picker.locator(".nava-bottom-sheet-grabber")).toBeFocused(); await page.keyboard.press("Escape");
   await expect(avatar).toBeFocused();
   report.results.push({ name: `${name}-avatar`, ...geometry });
 }
@@ -130,7 +132,7 @@ try {
       await expect(page.locator("html")).toHaveAttribute("lang", locale === "zh-CN" ? "zh-CN" : "en");
       await page.evaluate(() => { location.hash = "tab=today&view=reminder-settings"; });
       const settings = page.locator('[data-reminder-settings="all"]'); await expect(settings).toBeVisible();
-      await expect(settings.getByRole("switch")).toHaveCount(8);
+      await expect(settings.getByRole("switch")).toHaveCount(14);
       await expect(page.locator(".reminder-system-permission")).toHaveCount(0);
       assert.equal(await settings.locator('[role="switch"][aria-checked="true"]').count(), 0);
       const first = settings.getByRole("switch").first();
@@ -160,7 +162,7 @@ try {
     await page.goto(`${base}?demo=1#tab=today&view=reminder-settings`, { waitUntil: "networkidle" });
     if (await page.locator(".launch-sequence").isVisible()) await page.locator(".launch-sequence").click();
     const switches = page.locator('[data-reminder-settings="all"] [role="switch"]');
-    await expect(switches).toHaveCount(8);
+    await expect(switches).toHaveCount(14);
     await page.evaluate(() => { window.__nativeResult = "cancelled"; });
     await switches.first().click(); await expect(switches.first()).toBeEnabled();
     await expect(switches.first()).toHaveAttribute("aria-checked", "false");
@@ -177,7 +179,7 @@ try {
     await route(page, "tab=today&view=calendar");
     await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
     await page.evaluate(() => { location.hash = "tab=today&view=reminder-settings"; });
-    await expect(switches).toHaveCount(8);
+    await expect(switches).toHaveCount(14);
     assert.equal(await page.locator('[data-reminder-settings="all"] [aria-checked="true"]').count(), 0, "leaving settings cancels pending opt-in");
     report.permissionReturnFixture = "cancelled, denied, granted, one item only, unmounted cancellation passed";
   } finally { await permissionContext.close(); }

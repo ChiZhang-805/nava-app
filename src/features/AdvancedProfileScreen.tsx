@@ -5,7 +5,6 @@ import MoreMenu from "../components/MoreMenu";
 import {
   Brain,
   BriefcaseBusiness,
-  Camera,
   Check,
   ChevronDown,
   HeartPulse,
@@ -252,16 +251,14 @@ export default function AdvancedProfileScreen({ user, onBack, onChanged }: { use
         <button className="home-experience-back" type="button" onClick={onBack} aria-label={copy("返回首页", "Back home")}><Home size={22} /></button>
         <div><h1>{copy("详细资料设置", "Detailed profile")}</h1></div>
         <MoreMenu open={menuOpen} onOpenChange={setMenuOpen} label={copy("更多资料操作", "More profile actions")} buttonClassName="advanced-profile-header-icon">
-            <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setAvatarSheetOpen(true); }}><Camera size={17} />{copy("更换头像", "Change avatar")}</button>
             <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); preferencesRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }); }}><ShieldCheck size={17} />{copy("数据与 AI 偏好", "Data & AI preferences")}</button>
-            <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); formRef.current?.requestSubmit(); }}><Save size={17} />{copy("保存详细资料", "Save profile")}</button>
         </MoreMenu>
       </header>
 
       {loading ? <PageSkeleton variant="advanced-profile" /> : (
         <>
           <section className="advanced-profile-identity">
-            <button className="advanced-profile-avatar" data-profile-details-avatar type="button" aria-label={copy("更换头像", "Change avatar")} title={copy("更换头像", "Change avatar")} onClick={() => setAvatarSheetOpen(true)} disabled={avatarSaving}>
+            <button className="advanced-profile-avatar" data-profile-details-avatar type="button" aria-label={copy("更换头像", "Change avatar")} title={copy("更换头像", "Change avatar")} onClick={(event) => { event.currentTarget.focus(); setAvatarSheetOpen(true); }} disabled={avatarSaving}>
               {avatarSaving ? <Loader2 className="spin" size={21} /> : profile?.avatar_url && !avatarLoadFailed ? <img src={profile.avatar_url} alt="" onError={() => setAvatarLoadFailed(true)} /> : <span>{(profile?.username || user.email || "N").slice(0, 1).toUpperCase()}</span>}
             </button>
             <div><strong>{profile?.username || (user.email?.endsWith("@phone.nava.app") ? user.email.slice(0, -"@phone.nava.app".length) : user.email) || user.phone || copy("NAVA 用户", "NAVA user")}</strong><small>{user.email?.endsWith("@phone.nava.app") ? user.email.slice(0, -"@phone.nava.app".length) : user.email || user.phone || copy("已登录账号", "Signed-in account")}</small></div>

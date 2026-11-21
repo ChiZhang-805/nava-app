@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { App as NativeApp } from '@capacitor/app';
 import { loadJournal, saveJournal, deleteJournal, saveJournalSettings, journalAI, type JournalCategory, type JournalRecord } from '../services/journal';
@@ -9,6 +9,9 @@ import { startVoiceInput, type VoiceInputSession } from '../services/voice';
 import { requestScreenWakeLock, type ScreenWakeLockSentinel } from '../services/focusImmersion';
 import type { RecordModule } from './RecordsScreen';
 import './journal-experience.css';
+import { AppSkinContext } from '../services/appSkinContext';
+import AppSkinPicker from '../components/AppSkinPicker';
+import BottomSheet from '../components/BottomSheet';
 import type { AppSkin } from '../services/appSkin';
 import { claimJournalDailyCompletion } from '../services/journalDailyCompletion';
 import { uploadConfirmedFoodPhoto } from '../services/journalFoodPhoto';
@@ -20,6 +23,12 @@ type Props={user:User;module:RecordModule;locale:'zh'|'en';skin:AppSkin;forceGui
 
 /** Exactly one iframe, scoped to the authenticated parent. It never receives the JWT. */
 export default function JournalExperience({user,module,locale,skin,forceGuide=false,guidePreview=false,staged=false,onInitialLoad,onSaved,onExit}:Props){
+  const skinSettings=useContext(AppSkinContext);
+  const [appearanceOpen,setAppearanceOpen]=useState(false);
+  const skinRef=useRef(skin);skinRef.current=skin;
+  const initialSkin=useRef(skin);
+  const bridgePort=useRef<MessagePort|null>(null);
+  useEffect(()=>{bridgePort.current?.postMessage({type:'skin',skin});},[skin]);
   const frame=useRef<HTMLIFrameElement>(null), callbacks=useRef({onSaved,onExit});
   callbacks.current={onSaved,onExit};
   const [error,setError]=useState(''),[ready,setReady]=useState(false),[attempt,setAttempt]=useState(0);
@@ -137,12 +146,14 @@ export default function JournalExperience({user,module,locale,skin,forceGuide=fa
             else if(method==='ready'){if(!bootExpired){window.clearTimeout(bootTimer);setReady(true);}}
             else if(method==='boot-error')failBoot();
             else if(method==='exit')callbacks.current.onExit();
+            else if(method==='appearance')setAppearanceOpen(true);
             else if(method!=='locale')throw Error('Unknown journal action');
             if(alive&&!controller.signal.aborted)channel?.port1.postMessage({id,result});
           }catch(cause){if(alive)channel?.port1.postMessage({id,error:cause instanceof Error?cause.message:'操作失败，请重试。'});}
           finally{controllers.delete(id);}
         };
-        frame.current.contentWindow.postMessage({type:'nava-journal-connect',initial:{...initial,category:categoryMap[module],locale,skin,forceGuide,nativePhotos:usesNativePhotos(),viewport:viewport()}},location.origin,[channel.port2]);
+        bridgePort.current=channel.port1;
+        frame.current.contentWindow.postMessage({type:'nava-journal-connect',initial:{...initial,category:categoryMap[module],locale,skin:skinRef.current,forceGuide,nativePhotos:usesNativePhotos(),viewport:viewport()}},location.origin,[channel.port2]);
       }catch{failBoot();}
     };
     const element=frame.current; element?.addEventListener('load',start);
@@ -152,9 +163,10 @@ export default function JournalExperience({user,module,locale,skin,forceGuide=fa
     window.addEventListener('message',bridgeReady);
     const observer=new ResizeObserver(resize);if(element)observer.observe(element);
     return()=>{alive=false;window.clearTimeout(bootTimer);setGuideActive(false);if(activeRef.current)interrupt();observer.disconnect();void voice?.cancel();void wake?.release();void native?.then(handle=>handle.remove());document.removeEventListener('visibilitychange',visibility);window.removeEventListener('message',bridgeReady);window.removeEventListener('resize',resize);window.removeEventListener('nava:auth-viewport',resize);window.visualViewport?.removeEventListener('resize',resize);window.visualViewport?.removeEventListener('scroll',resize);element?.removeEventListener('load',start);for(const c of controllers.values())c.abort();channel?.port1.close();};
-  },[user.id,module,locale,skin,attempt,forceGuide,guidePreview]);
+  },[user.id,module,locale,attempt,forceGuide,guidePreview]);
   return <section className={`journal-experience${guideActive?' is-guiding':''}${staged?' is-staged':''}`} aria-hidden={staged||undefined} {...(staged?{inert:''}:{})} aria-label={locale==='zh'?'生活记录':'Journal'}>
-    <iframe key={`${module}-${locale}-${skin}-${attempt}-${forceGuide}`} ref={frame} style={{visibility:isActive?'visible':'hidden'}} aria-hidden={!isActive||Boolean(firstFeedback)} tabIndex={!isActive||firstFeedback?-1:undefined} src={`${import.meta.env.BASE_URL}journal/index.html?v=20261006-skins-a11y-v3&skin=${encodeURIComponent(skin)}&category=${encodeURIComponent(categoryMap[module])}`} title={locale==='zh'?'记录与回顾':'Journal and recap'} allow="camera; microphone"/>
+    <iframe key={`${module}-${locale}-${attempt}-${forceGuide}`} ref={frame} style={{visibility:isActive?'visible':'hidden'}} aria-hidden={!isActive||Boolean(firstFeedback)} tabIndex={!isActive||firstFeedback?-1:undefined} src={`${import.meta.env.BASE_URL}journal/index.html?v=20261006-skins-a11y-v3&skin=${encodeURIComponent(initialSkin.current)}&category=${encodeURIComponent(categoryMap[module])}`} title={locale==='zh'?'记录与回顾':'Journal and recap'} allow="camera; microphone"/>
+    {appearanceOpen&&skinSettings&&<BottomSheet label={locale==='zh'?'界面皮肤':'Appearance'} closeLabel={locale==='zh'?'关闭':'Close'} onClose={()=>setAppearanceOpen(false)}><AppSkinPicker value={skin} onChange={next=>{skinSettings.changeSkin(next);setAppearanceOpen(false);}}/></BottomSheet>}
     {firstFeedback&&<div className="cold-feedback-layer"><FirstRecordFeedback record={firstFeedback} onClose={()=>setFirstFeedback(null)}/></div>}
     {error&&<div className="journal-loading is-error" role="alert"><strong>{error}</strong><button onClick={()=>{setError('');setReady(false);setAttempt(x=>x+1);}}>{locale==='zh'?'重试':'Retry'}</button><button onClick={onExit}>{locale==='zh'?'返回首页':'Back home'}</button></div>}
   </section>;

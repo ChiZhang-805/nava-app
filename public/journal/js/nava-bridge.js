@@ -23,6 +23,7 @@ window.NavaJournal = (() => {
       document.documentElement.dataset.appSkin=api.initial.skin||'glacier-mist';
       document.documentElement.dataset.recordModule=api.initial.category||'sleep';
       port.onmessage=({data})=>{
+        if(data.type==='skin'){document.documentElement.dataset.appSkin=data.skin;api.initial.skin=data.skin;return;}
         if(data.type==='interrupt'){api.interrupt?.();return;}
         if(data.type==='viewport'){api.initial.viewport=data;api.viewport?.(data);return;}
         if(data.type?.startsWith('voice')){api.voiceEvent?.(data);return;}

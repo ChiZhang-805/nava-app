@@ -50,7 +50,7 @@ try {
           await expect(rail.locator("[data-preview-guide]")).toHaveCount(6);
           await expect(rail.locator('[data-preview-only="completion-shortcuts"]')).toHaveCount(1);
           await expect(rail.locator("[data-preview-completion]")).toHaveCount(9);
-          await expect(rail.locator("[data-reminder-preview] button")).toHaveCount(8);
+          await expect(rail.locator("[data-reminder-preview] button")).toHaveCount(14);
           await expect(rail.getByTestId("nava-preview-grid-toggle")).toHaveCount(0);
           await expect(page.locator(".nava-device-calibration-grid, [data-calibration-grid]")).toHaveCount(0);
           const geometry = await rail.evaluate((node) => {
@@ -106,7 +106,7 @@ try {
         await open("?demo=1#tab=today"); await expect(page.locator(".bottom-nav")).toBeVisible();
         await expect(rail.locator("[data-preview-event]:enabled")).toHaveCount(3);
         await expect(rail.locator("[data-preview-guide]:enabled")).toHaveCount(6);
-        await expect(rail.locator("[data-reminder-preview] button:enabled")).toHaveCount(8);
+        await expect(rail.locator("[data-reminder-preview] button:enabled")).toHaveCount(14);
         await inspect("signed-in-idle");
         for (const module of ["sleep", "mood", "diet", "exercise", "face", "focus"]) {
           const shortcut = rail.locator(`[data-preview-guide="${module}"]`);

@@ -1,4 +1,4 @@
-import { Activity, ArrowLeft, Download, History, Home, MessageSquarePlus, PhoneCall, ScanFace, Share2, Trash2, Volume2, VolumeX } from "lucide-react";
+import { Activity, ArrowLeft, Download, History, Home, MessageSquarePlus, PhoneCall, ScanFace } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import navChatIcon from "./assets/figma/option-two-icons/chat.svg";
 import navHomeIcon from "./assets/figma/option-two-icons/home-glyph.svg";
@@ -20,7 +20,7 @@ import MoreMenu from "./components/MoreMenu";
 import DevSeedPanel from "./components/DevSeedPanel";
 import RewardCelebration from "./components/RewardCelebration";
 import NotificationBanner from "./components/NotificationBanner";
-import LinkSharePreview from "./components/LinkSharePreview";
+import { AppSkinContext } from "./services/appSkinContext";
 import DesktopDevicePreviewChrome from "./components/DesktopDevicePreviewChrome";
 import { presentPhonePreviewNotification, phoneNotificationOpenEvent } from "./services/previewPhoneSystem";
 import PageSkeleton, { SkeletonBlock } from "./components/PageSkeleton";
@@ -163,7 +163,6 @@ function MobileShell({
   const [activeGuidePreviewId, setActiveGuidePreviewId] = useState<number | null>(null);
   const [utilityOpen, setUtilityOpen] = useState(false);
   const [appSkin, setAppSkin] = useState<AppSkin>(() => readAppSkin(user?.id));
-  const [linkShareOpen, setLinkShareOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [focusTodoPrefill, setFocusTodoPrefill] = useState<FocusTodoPrefill | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -553,11 +552,6 @@ function MobileShell({
     });
   };
 
-  const shareCurrentPage = async () => {
-    setUtilityOpen(false);
-    setLinkShareOpen(true);
-  };
-
   const clearAiLongPressTimer = () => {
     if (aiLongPressTimerRef.current !== null) {
       window.clearTimeout(aiLongPressTimerRef.current);
@@ -712,7 +706,7 @@ function MobileShell({
   const headerReturnsHome = !(activeTab === "profile" && recordView) && !(activeTab === "record" && recordModule && recordView);
 
   return (
-    <div
+    <AppSkinContext.Provider value={{ skin: appSkin, changeSkin: changeAppSkin }}><div
       data-app-skin={appSkin}
       data-app-tab={activeTab}
       data-app-view={recordView ?? "root"}
@@ -722,7 +716,6 @@ function MobileShell({
       className={["phone-frame", journalOpen ? "phone-frame--journal" : "", activeTab === "today" ? "phone-frame--option2" : "", focusImmersive ? "phone-frame--focus-immersive" : "", profileDetailsSubpage || profileSubpage ? "phone-frame--subpage-no-nav" : ""].filter(Boolean).join(" ")}
     >
       <div className="safe-top" />
-      {linkShareOpen && <LinkSharePreview locale={locale} onClose={() => setLinkShareOpen(false)} />}
       {notificationBanner && <NotificationBanner item={notificationBanner} locale={locale} onOpen={() => openNotificationItem(notificationBanner)} onDismiss={dismissNotificationBanner} />}
       {activeTab !== "today" && !focusImmersive && !journalOpen && (
         <header className="app-header figma-app-header">
@@ -741,26 +734,9 @@ function MobileShell({
                 <button type="button" onClick={() => runAiCommand("new")}><MessageSquarePlus size={17} />{locale === "zh" ? "新会话" : "New chat"}</button>
                 <button type="button" onClick={() => runAiCommand("history")}><History size={17} />{locale === "zh" ? "历史" : "History"}</button>
                 <button type="button" onClick={() => runAiCommand("voice-call")}><PhoneCall size={17} />{locale === "zh" ? "语音聊天" : "Voice chat"}</button>
-                <button type="button" onClick={() => runAiCommand("clear")}><Trash2 size={17} />{locale === "zh" ? "清空" : "Clear"}</button>
-                <button type="button" onClick={() => runAiCommand("export")}><Download size={17} />{locale === "zh" ? "导出" : "Export"}</button>
-                <button
-                  type="button"
-                  onClick={toggleAiSpeech}
-                  disabled={!aiSpeechSupported}
-                  aria-pressed={aiSpeechEnabled}
-                  title={!aiSpeechSupported ? (locale === "zh" ? "当前设备不支持系统朗读" : "System speech is unavailable") : undefined}
-                >
-                  {aiSpeechEnabled ? <Volume2 size={17} /> : <VolumeX size={17} />}
-                  {!aiSpeechSupported
-                    ? (locale === "zh" ? "此设备不支持朗读" : "Voice unavailable")
-                    : aiSpeechEnabled
-                      ? (locale === "zh" ? "关闭朗读" : "Turn off voice")
-                      : (locale === "zh" ? "开启朗读" : "Turn on voice")}
-                </button>
               </>}
               {activeTab === "record" && recordModule && <>
                 <button type="button" onClick={() => { navigate("record", recordModule, "history"); setUtilityOpen(false); }}><History size={17} />{locale === "zh" ? "历史记录" : "History"}</button>
-                <button type="button" onClick={() => void shareCurrentPage()}><Share2 size={17} />{locale === "zh" ? "分享页面" : "Share"}</button>
                 {recordModule === "face" && <button type="button" onClick={() => { navigate("record", "face", "conditions"); setUtilityOpen(false); }}><ScanFace size={17} />{locale === "zh" ? "条件检验" : "Condition check"}</button>}
               </>}
               {activeTab === "profile" && recordView === "privacy" && <button type="button" onClick={() => setProfileExportRequestId((current) => current + 1)}><Download size={17} />{locale === "zh" ? "导出我的数据" : "Export my data"}</button>}
@@ -846,6 +822,7 @@ function MobileShell({
                   command={aiCommand}
                   profileRefreshKey={refreshKey}
                   speechEnabled={aiSpeechEnabled}
+                  onToggleSpeech={aiSpeechSupported ? toggleAiSpeech : undefined}
                   active={activeTab === "ai"}
                   initialPromptRequest={aiPromptRequest}
                   onDataSaved={markChanged}
@@ -951,7 +928,7 @@ function MobileShell({
         })}
       </nav>}
       {completionPreviewScene && <RewardCelebration sceneOverride={completionPreviewScene} locale={locale} onDismiss={onCompletionPreviewDismiss} />}
-    </div>
+    </div></AppSkinContext.Provider>
   );
 }
 

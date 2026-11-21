@@ -147,6 +147,7 @@ export default function AIScreen({
   command = null,
   profileRefreshKey = 0,
   speechEnabled = true,
+  onToggleSpeech,
   active = true,
   initialPromptRequest = null,
   onDataSaved,
@@ -160,6 +161,7 @@ export default function AIScreen({
   command?: AiCommand | null;
   profileRefreshKey?: number;
   speechEnabled?: boolean;
+  onToggleSpeech?: () => void;
   active?: boolean;
   initialPromptRequest?: { id: number; text: string } | null;
   onDataSaved?: () => void;
@@ -1714,6 +1716,7 @@ export default function AIScreen({
             </div>
           </div>
           <div className="ai-voice-call-copy">
+            {onToggleSpeech && <button type="button" aria-pressed={speechEnabled} onClick={onToggleSpeech}>{locale === 'zh' ? (speechEnabled ? '关闭朗读' : '开启朗读') : (speechEnabled ? 'Turn off voice' : 'Turn on voice')}</button>}
             <strong>{voiceCallStatus}</strong>
             {voiceCallPhase === "listening" && voiceCallTranscript && (
               <span>{voiceCallTranscript.length > 42 ? `${voiceCallTranscript.slice(0, 42)}…` : voiceCallTranscript}</span>

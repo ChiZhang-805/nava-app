@@ -4,6 +4,7 @@
 window.FluffyIcons = (() => {
     "use strict";
     const paths = Object.freeze({
+        "skin": '<path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.73 1 1 0 0 1 .5-1.87H17a4 4 0 0 0 4-4C21 6.8 17 3 12 3Z"/><circle cx="7.5" cy="10" r=".7"/><circle cx="10" cy="6.8" r=".7"/><circle cx="14" cy="6.8" r=".7"/><circle cx="17" cy="10" r=".7"/>',
         "home": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>",
         "mood": "<path d=\"M15 10V9M16.472 15a6 6 0 0 1-8.943 0M9 10V9\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/>",
         "food": "<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\"/>",

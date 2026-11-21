@@ -739,10 +739,9 @@ __fluffyModules["review.js"] = (() => {
         buildMenu() {
             const menu = $("review-menu");
             menu.replaceChildren();
-            const entries = [["plus", "新增记录", "New entry", () => this.h.newEntry(this.view.id, this.view.date)], ["edit", "修改记录", "Edit entry", () => this.h.editEntries(this.view.id, this.view.date)], ["list", "当日记录", "Day entries", () => this.entriesSheet()], ["language", "语言切换", "Language", () => this.languageSheet()], ["export", "分享卡片", "Share card", () => this.shareSheet()], ["info", "数据说明", "About these data", () => this.basisSheet()]];
+            const entries = [["plus", "新增记录", "New entry", () => this.h.newEntry(this.view.id, this.view.date)], ["list", "当日记录", "Day entries", () => this.entriesSheet()], ["language", "语言切换", "Language", () => this.languageSheet()], ["skin", "界面皮肤", "Appearance", () => window.NavaJournal.call('appearance').catch(console.warn)]];
             if (["sport", "sleep"].includes(this.view.id))
                 entries.push(["ring", "调整目标", "Your goal", () => this.goalSheet()]);
-            entries.push(["chat", "对话记录", "Conversation", () => this.historySheet()], ["edit", "文字聊聊", "Text chat", () => this.textSheet()]);
             if (this.pendingIntent)
                 entries.unshift(["history", "记录想法", "Save this thought", () => { const p = this.pendingIntent; this.h.offerIntent(p.words, this.view.id, this.view.date, p.proposal); }]);
             for (const [name, zh, en, action] of entries) {
