@@ -4,6 +4,7 @@ import {
   Brain,
   CalendarCheck2,
   CalendarDays,
+  Home,
   ChevronLeft,
   ChevronDown,
   ChevronUp,
@@ -197,7 +198,7 @@ function CalendarScreen({
   return (
     <section className="home-experience home-calendar-screen" data-home-view="calendar" data-calendar-layout="week-agenda" data-expanded={expanded} data-month-week-count={monthWeekCount}>
       <header className="home-experience-header">
-        <button className="home-experience-back" type="button" onClick={onBack} aria-label={locale === "zh" ? "返回首页" : "Back home"}><ChevronLeft size={22} /></button>
+        <button className="home-experience-back" type="button" onClick={onBack} aria-label={locale === "zh" ? "返回首页" : "Back home"}><Home size={22} /></button>
         <div><h1>{locale === "zh" ? "我的日历" : "My calendar"}</h1></div>
         <MoreMenu open={menuOpen} onOpenChange={setMenuOpen} label={locale === "zh" ? "更多月历操作" : "More calendar actions"} buttonClassName="home-calendar-more">
             <button className="home-calendar-today" type="button" role="menuitem" onClick={() => {

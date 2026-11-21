@@ -2281,6 +2281,13 @@ __fluffyModules["app.js"] = (() => {
         $("hero-quote").hidden = !hero;
         $("hero-subtitle").hidden = !hero;
         $("back").hidden = home || inside || hero || scene === "review";
+        const backToStep = scene === "record" || (scene === "entry" && entryReturn);
+        const backIcon = backToStep ? "back" : "home";
+        if ($("back").dataset.navigationIcon !== backIcon) {
+            $("back").dataset.navigationIcon = backIcon;
+            setIcon($("back"), backIcon);
+        }
+        $("back").setAttribute("aria-label", backToStep ? Locale.t("返回", "Back") : Locale.t("返回首页", "Back home"));
         if (review)
             review.root.hidden = scene !== "review";
         $("primary").hidden = !(record || hero);

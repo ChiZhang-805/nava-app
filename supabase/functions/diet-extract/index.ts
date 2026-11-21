@@ -9,6 +9,7 @@ import {
 import { assertOwnedStoragePath } from "../_shared/storage-ownership.ts";
 import { dietRecognitionPrompt, dietRecognitionRequest } from "../_shared/diet-prompt.ts";
 import { loadFoodReferenceContext } from "../_shared/food-reference-context.ts";
+import { navaVisionKey } from '../_shared/nava-vision-key.ts';
 
 type FoodItem = {
   name: string;
@@ -82,7 +83,7 @@ async function callProvider(input: { imageUrl: string; imagePath?: string; lang:
     return normalized;
   }
 
-  const visionKey = Deno.env.get("NAVA_DIET_VISION_KEY") ?? Deno.env.get("DASHSCOPE_API_KEY_NAVA");
+  const visionKey = navaVisionKey(name => Deno.env.get(name), "NAVA_DIET_VISION_KEY");
   if (!visionKey) {
     throw new Error(input.lang === "en"
       ? "Food-photo recognition requires a NAVA-scoped vision AI key. Configure NAVA_DIET_VISION_KEY or DASHSCOPE_API_KEY_NAVA in Supabase Edge Function secrets."

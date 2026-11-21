@@ -73,7 +73,7 @@ html[data-keyboard-open="true"] .phone-frame[data-app-skin] :is(.advanced-profil
   background: transparent;
   overscroll-behavior-y: none;
 }
-html[data-keyboard-open="true"] .phone-frame--option2:not([data-shell-page="home"]) > .app-content--today {
+html[data-keyboard-open="true"] .phone-frame--option2:not([data-shell-page="home"]):not([data-app-view="friend-space"]) > .app-content--today {
   top: env(safe-area-inset-top, 0px);
 }
 html[data-keyboard-open="true"] .nava-app-stage > .phone-frame--journal {

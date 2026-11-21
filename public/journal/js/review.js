@@ -84,7 +84,7 @@ __fluffyModules["review.js"] = (() => {
                     if (["requesting", "listening"].includes(this.phase))
                         this.cancel(true);
                 } }, 420);
-            $("review-home").innerHTML = icon("back");
+            $("review-home").innerHTML = icon("home");
             $("review-home").onclick = () => this.h.navigate("home");
             this.addEntry = node("button", "review-add-entry");
             this.addEntry.type = "button";
@@ -639,7 +639,7 @@ __fluffyModules["review.js"] = (() => {
                 $(id)?.setAttribute("aria-label", this.t(...names));
             $("review-title").textContent = view.meta[this.lang];
             $("review-date").textContent = this.dateText(view.date) + (view.date === Store.dayKey() ? this.t(" · 今天", " · Today") : "");
-            $("review-home").setAttribute("aria-label", this.t("返回上一页", "Back"));
+            $("review-home").setAttribute("aria-label", this.t("返回首页", "Back home"));
             this.addEntry.textContent = this.t("新增记录", "New entry");
             $("review-more").setAttribute("aria-label", this.t("回顾菜单", "Review menu"));
             $("review-chat").setAttribute("aria-label", this.t("长按和小猫聊两句；空格键长按，Escape取消", "Hold to talk; hold Space to speak; Escape to cancel"));

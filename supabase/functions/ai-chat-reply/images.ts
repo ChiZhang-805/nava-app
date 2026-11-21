@@ -1,4 +1,5 @@
 import { CHAT_IMAGE_REQUEST_MAX_BYTES, validateChatImageAnalysis, type ChatImageInput } from "../_shared/chat-image-contract.ts";
+import { navaVisionKey } from '../_shared/nava-vision-key.ts';
 
 export async function readBoundedChatRequest(req: Request): Promise<Record<string, unknown>> {
   const reader = req.body?.getReader();
@@ -23,7 +24,7 @@ export async function readBoundedChatRequest(req: Request): Promise<Record<strin
 }
 
 export function chatVisionConfiguration(get: (name: string) => string | undefined) {
-  const key = get("NAVA_CHAT_VISION_KEY") ?? get("DASHSCOPE_API_KEY_NAVA");
+  const key = navaVisionKey(get, "NAVA_CHAT_VISION_KEY");
   if (!key) throw new Error("图片识别暂未开放，可以先发文字和瓦咪儿聊聊。");
   const endpoint = get("NAVA_CHAT_VISION_URL") ?? "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions";
   const url = new URL(endpoint);

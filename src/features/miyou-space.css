@@ -109,6 +109,11 @@ html[data-keyboard-open="true"] :is(.miyou-quick-replies,.miyou-pet-banner) { di
 @media(max-height:650px) { .miyou-pet-stage { min-height:200px; height:200px; } }
 
 /* The phone shell owns one full-height skin, including its status-bar area. */
+.phone-frame.phone-frame--option2[data-app-view="friend-space"] > .app-content--today {
+  /* This absolute Today surface bypasses the shell's normal safe-top spacer.
+     Reserve the same inset with the keyboard closed, open and dismissed. */
+  top:max(var(--nava-system-safe-top, 0px), env(safe-area-inset-top, 0px));
+}
 .phone-frame[data-app-skin]:has(.miyou-space) .safe-top { background:transparent; box-shadow:none; }
 .phone-frame[data-app-skin] .miyou-space .miyou-search input,
 .phone-frame .miyou-space .miyou-search input:focus,

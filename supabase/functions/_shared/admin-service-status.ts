@@ -1,4 +1,5 @@
 import type { AdminServiceSnapshot, ConfigState, CredentialMetadata, DeepSeekBalance, FunctionStatus, ServiceId } from './admin-service-contract.ts';
+import { navaVisionKeyName } from './nava-vision-key.ts';
 
 export type EnvironmentReader = (name: string) => string | undefined;
 export type FoodObservation = { state?: unknown; last_error_code?: unknown; updated_at?: unknown };
@@ -12,7 +13,6 @@ export type StatusDependencies = {
 const canonical = 'https://wxteapvwagvhhtrjrbim.supabase.co';
 const balanceEndpoint = 'https://api.deepseek.com/user/balance';
 const present = (get: EnvironmentReader, name: string) => Boolean(get(name)?.trim());
-const selected = (get: EnvironmentReader, names: string[]) => names.find(name => get(name) !== undefined) ?? names.at(-1)!;
 const credential = (get: EnvironmentReader, name: string, required = true): CredentialMetadata => ({ name, configured: present(get, name), required });
 function validHttps(value: string | undefined) {
   try { const url = new URL(value ?? ''); return url.protocol === 'https:' && !url.username && !url.password; } catch { return false; }
@@ -28,12 +28,13 @@ export function configuredServices(get: EnvironmentReader): FunctionStatus[] {
   const customOr = (id: ServiceId, prefix: string, fallback: () => FunctionStatus) => get(`${prefix}_URL`)
     ? row(id, [credential(get, `${prefix}_URL`), credential(get, `${prefix}_KEY`, false)], !validHttps(get(`${prefix}_URL`))) : fallback();
   const vision = (id: ServiceId, prefix: string, usesEndpoint = true) => {
-    const key = selected(get, [`${prefix}_KEY`, 'DASHSCOPE_API_KEY_NAVA']);
+    const key = navaVisionKeyName(get, `${prefix}_KEY`);
     const endpoint = `${prefix}_URL`;
     return direct(id, [key], usesEndpoint && get(endpoint) !== undefined && !validHttps(get(endpoint)));
   };
   const deepseek = (id: ServiceId) => direct(id, ['DEEPSEEK_API_KEY_NAVA']);
-  // Food generation alone has explicit legacy authorization for the canonical project.
+  // Food generation retains its earlier canonical-project authorization.
+  // Vision entry points above additionally require the explicit deployment mapping.
   const renderKey = get('DASHSCOPE_API_KEY_NAVA') ? 'DASHSCOPE_API_KEY_NAVA' : get('SUPABASE_URL') === canonical ? 'DASHSCOPE_API_KEY' : 'DASHSCOPE_API_KEY_NAVA';
   const renderDependencies = [credential(get, renderKey)]; // evidence planning and critic always use DashScope
   const customRender = get('NAVA_FOOD_RENDER_URL');

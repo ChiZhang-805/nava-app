@@ -1,4 +1,4 @@
-import { ArrowLeft, BookUser, Copy, Share2, RefreshCw, Smartphone, Cat, ChevronRight, Ellipsis, Keyboard, Mic, Pencil, Plus, Search, SendHorizontal, Smile, X } from 'lucide-react';
+import { ArrowLeft, Home, BookUser, Copy, Share2, RefreshCw, Smartphone, Cat, ChevronRight, Ellipsis, Keyboard, Mic, Pencil, Plus, Search, SendHorizontal, Smile, X } from 'lucide-react';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import BottomSheet from '../components/BottomSheet';
 import MascotImage from '../components/MascotImage';
@@ -84,7 +84,7 @@ export default function MiyouSpace({ userId, locale, onBack }: { userId: string;
   const openFriend = (id: string) => { setSelected(id); setPetOpen(false); setError(''); };
   return <section className="miyou-space" data-view={petOpen ? 'pet' : selected ? 'chat' : 'list'}>
     <header className="miyou-header">
-      <button className="miyou-icon" aria-label={zh?'返回':'Back'} onClick={back}><ArrowLeft size={24}/></button>
+      <button className="miyou-icon" aria-label={!sheet&&!selected ? (zh?'返回首页':'Back home') : (zh?'返回':'Back')} onClick={back}>{!sheet&&!selected ? <Home size={24}/> : <ArrowLeft size={24}/>}</button>
       {friend && !petOpen ? <div className="miyou-chat-title"><Avatar name={friend.name} userId={friend.peerId} source={friend.avatar}/><h1>{friend.name}</h1></div> : <h1>{petOpen ? (friend?.pet?.name || (zh?'纳瓦咪':'Nava Mi')) : (sheet==='nearby' ? (zh?'面对面':'Face to face') : sheet==='invite' ? (zh?'添加好友':'Add friends') : (zh?'咪友空间':'Miyou Space'))}</h1>}
       {sheet==='invite'||sheet==='nearby' ? <span className="miyou-icon"/> : <button className="miyou-icon" aria-label={selected ? (zh?'更多':'More') : (zh?'添加好友':'Add friend')} onClick={()=>setSheet(selected?'menu':'invite')} disabled={!state?.registered}>{selected?<Ellipsis size={24}/>:<Plus size={24}/>}</button>}
     </header>

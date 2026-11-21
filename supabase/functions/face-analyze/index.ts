@@ -14,6 +14,7 @@ import {
   type KnowledgeBundle,
 } from "../_shared/knowledge-tools.ts";
 import { assertOwnedStoragePath } from "../_shared/storage-ownership.ts";
+import { navaVisionKey } from '../_shared/nava-vision-key.ts';
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return optionsResponse();
@@ -66,7 +67,7 @@ async function callProvider(input: {
     return normalizeResult(data, "provider", knowledge);
   }
 
-  const visionKey = Deno.env.get("NAVA_FACE_VISION_KEY") ?? Deno.env.get("DASHSCOPE_API_KEY_NAVA");
+  const visionKey = navaVisionKey(name => Deno.env.get(name), "NAVA_FACE_VISION_KEY");
   if (!visionKey) throw new Error(input.lang === "en"
     ? "Face analysis requires a NAVA-scoped vision AI key. Configure NAVA_FACE_VISION_KEY or DASHSCOPE_API_KEY_NAVA in Supabase."
     : "面部分析必须使用 NAVA 专用视觉模型，请先在 Supabase 配置 NAVA_FACE_VISION_KEY 或 DASHSCOPE_API_KEY_NAVA。");

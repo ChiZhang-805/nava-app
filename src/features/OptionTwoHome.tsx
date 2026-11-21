@@ -5,6 +5,7 @@ import {
   CalendarDays,
   Check,
   ListTodo,
+  Languages,
   MessagesSquare,
   ScanFace,
   ShoppingCart,
@@ -163,7 +164,7 @@ export default function OptionTwoHome({
   onInitialGuidanceShown: () => void;
   isAdmin: boolean;
 }) {
-  const { locale, t } = useLocale();
+  const { locale, t, toggleLocale } = useLocale();
   const forceHomeWidgetSkeleton = import.meta.env.DEV && new URLSearchParams(window.location.search).get("qa") === "home-widgets-loading";
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [healthMenuOpen, setHealthMenuOpen] = useState(false);
@@ -584,6 +585,7 @@ export default function OptionTwoHome({
           <Bell size={22} />
           {notifications.some((item) => !item.readAt) && <span className="option-two-menu-unread" aria-hidden="true" />}
         </button>
+        <button className="option-two-side-shortcut" data-home-shortcut="language" type="button" onClick={() => { toggleLocale(); setShortcutsOpen(false); }} tabIndex={shortcutsOpen ? 0 : -1} aria-hidden={!shortcutsOpen} aria-label={locale === "zh" ? "Switch to English" : "切换到中文"} title={locale === "zh" ? "Switch to English" : "切换到中文"}><Languages size={23} /></button>
         {isAdmin && <button className="option-two-side-shortcut option-two-side-admin" data-home-shortcut="admin" type="button" onClick={() => { setShortcutsOpen(false); onViewChange("admin-console"); }} tabIndex={shortcutsOpen ? 0 : -1} aria-hidden={!shortcutsOpen} aria-label={locale === "zh" ? "管理员端" : "Admin console"} title={locale === "zh" ? "管理员端" : "Admin console"}><ShieldCheck size={22} /></button>}
       </div>
 

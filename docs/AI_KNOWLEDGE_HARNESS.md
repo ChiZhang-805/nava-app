@@ -815,3 +815,11 @@ No new backend deployment or statistical-algorithm change is included here.
 登录后，9/13饮食摘要的页面/HTTP响应/Supabase哈希一致，周报端点返回HTTP200和
 9/7–9/13四段结构。原始早餐、14天派生数据及受保护其它账户状态均通过检查，DPAPI
 恢复日志已标完成。没有手写AI文本，也没有用这次14天结果宣称56天研究入口已修好。
+
+## NAVA 专用百炼密钥映射
+
+用户已确认 canonical Supabase 现有 DASHSCOPE_API_KEY 专用于 NAVA。共享
+`nava-vision-key.ts` 优先采用入口专用变量，再采用 DASHSCOPE_API_KEY_NAVA；只有
+SUPABASE_URL 为 canonical 且 NAVA_VISION_KEY_SOURCE=DASHSCOPE_API_KEY 时才采用旧名称。
+专用变量显式为空时不回退。聊天照片、记录助手、饮食识别、面容识别与管理员状态采用
+同一逻辑，相关函数已部署；不能据此宣称余额充足或真实模型识别准确。

@@ -1,4 +1,4 @@
-import { Activity, ArrowLeft, Download, History, MessageSquarePlus, PhoneCall, ScanFace, Share2, Trash2, Volume2, VolumeX } from "lucide-react";
+import { Activity, ArrowLeft, Download, History, Home, MessageSquarePlus, PhoneCall, ScanFace, Share2, Trash2, Volume2, VolumeX } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import navChatIcon from "./assets/figma/option-two-icons/chat.svg";
 import navHomeIcon from "./assets/figma/option-two-icons/home-glyph.svg";
@@ -709,6 +709,7 @@ function MobileShell({
   if (stagedJournal) journalRoutes.push({ route: stagedJournal.route, guidePreviewId: stagedJournal.guidePreviewId, request: stagedJournal });
   const hideBottomNavigation = activeTab === "ai" || focusImmersive || todayFullSubpage || journalOpen || profileSubpage;
   const integratedPage = integratedShellPage(activeTab, recordModule, recordView);
+  const headerReturnsHome = !(activeTab === "profile" && recordView) && !(activeTab === "record" && recordModule && recordView);
 
   return (
     <div
@@ -728,11 +729,11 @@ function MobileShell({
           <button
             className="figma-header-action"
             type="button"
-            onClick={() => navigateBack(fallbackShellRoute(normalizeShellRoute(activeTab, recordModule, recordView)))}
-            aria-label={t("records.back")}
-            title={t("records.back")}
+            onClick={() => headerReturnsHome ? navigate("today", null, null, true) : navigateBack(fallbackShellRoute(normalizeShellRoute(activeTab, recordModule, recordView)))}
+            aria-label={headerReturnsHome ? (locale === "zh" ? "返回首页" : "Back home") : t("records.back")}
+            title={headerReturnsHome ? (locale === "zh" ? "返回首页" : "Back home") : t("records.back")}
           >
-            <ArrowLeft size={21} />
+            {headerReturnsHome ? <Home size={21} /> : <ArrowLeft size={21} />}
           </button>
           <h1>{currentTitle}</h1>
           <MoreMenu open={utilityOpen} onOpenChange={setUtilityOpen} label={locale === "zh" ? "更多操作" : "More"} buttonClassName="figma-header-action" skin={appSkin} onSkinChange={changeAppSkin}>
@@ -795,7 +796,7 @@ function MobileShell({
               }}
               onStartTodoFocus={openTodoFocus}
               onViewChange={(view, replace = false) => navigate("today", null, view, replace)}
-              onBack={(fallbackView) => navigateBack(normalizeShellRoute("today", null, fallbackView))}
+              onBack={(fallbackView) => fallbackView === null ? navigate("today", null, null, true) : navigateBack(normalizeShellRoute("today", null, fallbackView))}
               onChanged={markChanged}
               notifications={notificationItems}
               onOpenNotificationTarget={openNotificationTarget}
@@ -898,7 +899,7 @@ function MobileShell({
             staged={Boolean(request)}
             onInitialLoad={request ? () => finishRecordNavigation(request) : undefined}
             onSaved={markJournalChanged}
-            onExit={() => navigateBack(normalizeShellRoute("record", null, null))}
+            onExit={() => navigate("today", null, null, true)}
           />
         </Suspense>;
       })}

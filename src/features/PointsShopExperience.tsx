@@ -115,6 +115,7 @@ export default function PointsShopExperience({
   const [checkoutSession, setCheckoutSession] = useState<CheckoutSession | null>(null);
   const [slide, setSlide] = useState(0);
   const carouselRef = useRef<HTMLDivElement>(null);
+  const productParentRef = useRef("points-shop");
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -169,6 +170,9 @@ export default function PointsShopExperience({
   const quantityOf = (item: RewardProduct) => cart.find((line) => line.product.id === item.id)?.quantity ?? 0;
   const cannotAdd = (item: RewardProduct) => !!item.placeholder || item.listingStatus === "upcoming" || item.soldOut || item.pointPrice === null || busyId !== null || quantityOf(item) >= 5;
   function openItem(nextView: string) {
+    if (nextView.startsWith("points-shop-product-")) {
+      productParentRef.current = activeRoute === "category" ? view! : "points-shop";
+    }
     onViewChange(nextView, true);
   }
 
@@ -319,6 +323,7 @@ export default function PointsShopExperience({
     <section ref={screenRef} className="home-experience points-shop-screen" data-shop-route={activeRoute} lang={locale === "zh" ? "zh-CN" : "en"}>
       <header className="home-experience-header points-shop-header">
         {activeRoute === "add-card" ? <button className="home-experience-back" type="button" disabled={busyId !== null} onClick={() => openItem("points-shop-cards")} aria-label={locale === "zh" ? "返回我的积分卡" : "Back to my cards"}><ArrowLeft size={23} /></button>
+          : activeRoute === "product" || activeRoute === "category" ? <button className="home-experience-back" type="button" onClick={() => openItem(activeRoute === "product" ? productParentRef.current : "points-shop")} aria-label={locale === "zh" ? "返回商品列表" : "Back to products"}><ArrowLeft size={23} /></button>
           : <button className="home-experience-back" type="button" onClick={onHome} aria-label={locale === "zh" ? "返回首页" : "Back home"}><Home size={21} /></button>}
         <div><h1>{title}</h1></div>
         <div className="points-shop-header-actions">

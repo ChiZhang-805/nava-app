@@ -156,6 +156,6 @@ export default function JournalExperience({user,module,locale,skin,forceGuide=fa
   return <section className={`journal-experience${guideActive?' is-guiding':''}${staged?' is-staged':''}`} aria-hidden={staged||undefined} {...(staged?{inert:''}:{})} aria-label={locale==='zh'?'生活记录':'Journal'}>
     <iframe key={`${module}-${locale}-${skin}-${attempt}-${forceGuide}`} ref={frame} style={{visibility:isActive?'visible':'hidden'}} aria-hidden={!isActive||Boolean(firstFeedback)} tabIndex={!isActive||firstFeedback?-1:undefined} src={`${import.meta.env.BASE_URL}journal/index.html?v=20261006-skins-a11y-v3&skin=${encodeURIComponent(skin)}&category=${encodeURIComponent(categoryMap[module])}`} title={locale==='zh'?'记录与回顾':'Journal and recap'} allow="camera; microphone"/>
     {firstFeedback&&<div className="cold-feedback-layer"><FirstRecordFeedback record={firstFeedback} onClose={()=>setFirstFeedback(null)}/></div>}
-    {error&&<div className="journal-loading is-error" role="alert"><strong>{error}</strong><button onClick={()=>{setError('');setReady(false);setAttempt(x=>x+1);}}>{locale==='zh'?'重试':'Retry'}</button><button onClick={onExit}>{locale==='zh'?'返回上一页':'Back'}</button></div>}
+    {error&&<div className="journal-loading is-error" role="alert"><strong>{error}</strong><button onClick={()=>{setError('');setReady(false);setAttempt(x=>x+1);}}>{locale==='zh'?'重试':'Retry'}</button><button onClick={onExit}>{locale==='zh'?'返回首页':'Back home'}</button></div>}
   </section>;
 }
