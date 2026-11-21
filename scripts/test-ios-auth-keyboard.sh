@@ -29,6 +29,23 @@ import sys
 subprocess.run(["xcrun", "simctl", "io", sys.argv[1], "screenshot", sys.argv[2]],
                check=True, timeout=45)
 PY
+  # A brand-new iOS 26 simulator can finish bootstatus before SpringBoard and
+  # WebKit's first app launch settle. Prime that cold-start boundary outside
+  # XCTest, then terminate; XCTest still launches the shipped app normally.
+  python3 - "$ID" <<'PY'
+import subprocess
+import sys
+import time
+
+device = sys.argv[1]
+app = "artifacts/ios/DerivedData/Build/Products/Release-iphonesimulator/App.app"
+bundle = subprocess.check_output(["/usr/libexec/PlistBuddy", "-c", "Print :CFBundleIdentifier", app + "/Info.plist"], text=True).strip()
+subprocess.run(["xcrun", "simctl", "install", device, app], check=True, timeout=60)
+subprocess.run(["xcrun", "simctl", "launch", device, bundle], check=True, timeout=45)
+time.sleep(5)
+subprocess.run(["xcrun", "simctl", "io", device, "screenshot", f"artifacts/ios-auth-keyboard/preflight-app-{device}.png"], check=True, timeout=45)
+subprocess.run(["xcrun", "simctl", "terminate", device, bundle], check=True, timeout=30)
+PY
   RESULT="artifacts/ios-auth-keyboard/${ID}.xcresult"
   STATUS=0
   # Both devices use the same release test products, without recompiling the

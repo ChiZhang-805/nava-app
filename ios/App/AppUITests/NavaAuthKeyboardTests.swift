@@ -73,7 +73,11 @@ final class NavaAuthKeyboardTests: XCTestCase {
         let web = app.webViews.firstMatch
         XCTAssertTrue(web.waitForExistence(timeout: 30))
         let account = web.textFields.firstMatch
-        XCTAssertTrue(account.waitForExistence(timeout: 30))
+        guard account.waitForExistence(timeout: 30) else {
+            capture("login-not-loaded")
+            XCTFail(app.debugDescription)
+            return
+        }
         let logo = web.images["NAVA"].firstMatch
         if !logo.waitForExistence(timeout: 25) {
             capture("login-logo-not-present")
