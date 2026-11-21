@@ -19,6 +19,7 @@ for DEVICE in "${DEVICES[@]}"; do
   defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool NO
   xcrun simctl boot "$ID"
   xcrun simctl bootstatus "$ID" -b
+  open -a Simulator --args -CurrentDeviceUDID "$ID"
   xcrun simctl ui "$ID" appearance light
   # Check the simulator's capture service before starting XCTest. A hung
   # capture request otherwise holds the whole UI test for many minutes.
@@ -41,9 +42,13 @@ device = sys.argv[1]
 app = "artifacts/ios/DerivedData/Build/Products/Release-iphonesimulator/App.app"
 bundle = subprocess.check_output(["/usr/libexec/PlistBuddy", "-c", "Print :CFBundleIdentifier", app + "/Info.plist"], text=True).strip()
 subprocess.run(["xcrun", "simctl", "install", device, app], check=True, timeout=60)
-subprocess.run(["xcrun", "simctl", "launch", device, bundle], check=True, timeout=45)
-time.sleep(5)
-subprocess.run(["xcrun", "simctl", "io", device, "screenshot", f"artifacts/ios-auth-keyboard/preflight-app-{device}.png"], check=True, timeout=45)
+try:
+    # Hosted runners can spend several minutes migrating the new simulator.
+    # Bound its first launch separately from the unchanged XCTest UI waits.
+    subprocess.run(["xcrun", "simctl", "launch", device, bundle], check=True, timeout=180)
+    time.sleep(10)
+finally:
+    subprocess.run(["xcrun", "simctl", "io", device, "screenshot", f"artifacts/ios-auth-keyboard/preflight-app-{device}.png"], check=True, timeout=45)
 subprocess.run(["xcrun", "simctl", "terminate", device, bundle], check=True, timeout=30)
 PY
   RESULT="artifacts/ios-auth-keyboard/${ID}.xcresult"
