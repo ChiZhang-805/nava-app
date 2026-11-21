@@ -24,7 +24,8 @@ try {
     const field=frame.locator('#field-notes');await field.fill('保留这段未保存的草稿');
     const identity=await frame.locator('body').evaluate(()=>{window.__draftIdentity=crypto.randomUUID();return window.__draftIdentity;});
     await frame.locator('#entry-more').click();
-    await expect(frame.locator('#entry-menu [role=menuitem]')).toHaveCount(4);
+    await expect(frame.locator('#entry-menu [role=menuitem]')).toHaveCount(5);
+    for (const action of ['date','language','history','skin','guide']) await expect(frame.locator(`#entry-menu [data-action="${action}"]`)).toBeVisible();
     await page.screenshot({path:`${out}/${engine}-${width}-entry.png`});
     await frame.locator('[data-action=skin]').click();
     await expect(page.getByRole('dialog',{name:'界面皮肤'})).toBeVisible();

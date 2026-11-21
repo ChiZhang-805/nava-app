@@ -272,9 +272,17 @@ async function createBarePage(browser, consoleErrors) {
     isMobile: true,
     hasTouch: true,
   });
+  // These demo-account cases exercise local OTP UI, not the production SMS
+  // relay. Its credential-free warmup GET may return 403 by design; use a
+  // bounded response fixture instead of making live requests with demo flows.
+  await context.route('https://nava-sms-relay-yxmupnxmau.cn-hangzhou.fcapp.run/', route => route.fulfill({ status: 204 }));
   const page = await context.newPage();
   page.on("console", (message) => {
-    if (message.type() === "error") consoleErrors.push(`console: ${message.text()}`);
+    if (message.type() === "error") {
+      const location = message.location().url;
+      const resource = location ? new URL(location).origin + new URL(location).pathname : 'unknown';
+      consoleErrors.push(`console: ${message.text()} (${resource})`);
+    }
   });
   page.on("pageerror", (error) => consoleErrors.push(`page: ${error.message}`));
   return { context, page };

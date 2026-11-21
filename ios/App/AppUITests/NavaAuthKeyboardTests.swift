@@ -260,6 +260,7 @@ final class NavaAuthKeyboardTests: XCTestCase {
                                         "Shortcut must retain the full input control height")
         }
         let shortcutsBottom = shortcuts.map { $0.frame.maxY }.max()!
+        let top = keyboardTop(in: app)
         XCTAssertGreaterThanOrEqual(top - shortcutsBottom, -1)
         XCTAssertLessThanOrEqual(top - shortcutsBottom, 28, "Excessive space above keyboard")
         if didScroll {
