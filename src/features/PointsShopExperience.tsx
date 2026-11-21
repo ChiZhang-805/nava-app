@@ -1,10 +1,11 @@
 import type { User } from "@supabase/supabase-js";
-import { ArrowLeft, Cat, Check, ChevronRight, Coins, CreditCard, CupSoda, Gift, Home, Image, LoaderCircle, Minus, MoreHorizontal, NotebookPen, PackageOpen, Plus, Search, ShoppingCart, Trash2, X } from "lucide-react";
+import { ArrowLeft, Cat, Check, ChevronRight, Coins, CreditCard, CupSoda, Gift, Home, Image, LoaderCircle, Minus, NotebookPen, PackageOpen, Plus, Search, ShoppingCart, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale } from "../i18n";
 import MascotImage from "../components/MascotImage";
 import ShopCheckoutExperience from "../components/ShopCheckoutExperience";
 import PointsCardGallery from "../components/PointsCardGallery";
+import MoreMenu from "../components/MoreMenu";
 import shopCat from "../assets/mascot/animated/home-drowsy.webp";
 import shopCatStill from "../assets/figma/home-option2/home-mascot-v5.png";
 import { filterShopProducts, SHOP_CATEGORIES, shopCategory } from "../services/rewardShopCatalog";
@@ -100,6 +101,8 @@ export default function PointsShopExperience({
   const { route: activeRoute, productId: activeProductId } = parseShopRoute(view);
   const category = shopCategory(view?.replace("points-shop-category-", "") ?? "all");
   const [query, setQuery] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => setMenuOpen(false), [view]);
   const screenRef = useRef<HTMLElement>(null);
   const mutationRef = useRef(false);
   const checkoutRequestRef = useRef<string | null>(null);
@@ -328,7 +331,7 @@ export default function PointsShopExperience({
         <div><h1>{title}</h1></div>
         <div className="points-shop-header-actions">
           {activeRoute === "cards" || activeRoute === "add-card" ? (
-            <button className="points-shop-more-shortcut" type="button" aria-label={locale === "zh" ? "更多" : "More options"}><MoreHorizontal size={23} /></button>
+            <MoreMenu open={menuOpen} onOpenChange={setMenuOpen} label={locale === "zh" ? "积分卡菜单" : "Points card menu"} buttonClassName="points-shop-more-shortcut" />
           ) : <>
             <button className="points-shop-card-shortcut" type="button" onClick={() => openItem("points-shop-cards")} aria-label={locale === "zh" ? "管理我的积分卡" : "Manage my points cards"}><CreditCard size={21} /></button>
             <button className="points-shop-cart-shortcut" type="button" onClick={() => openItem("points-shop-cart")} aria-label={locale === "zh" ? `购物车，共 ${cartCount} 件` : `Cart, ${cartCount} items`}>

@@ -16,6 +16,7 @@ const routes = [
   ["calendar", "tab=today&view=calendar"], ["details", "tab=today&view=profile-details"], ["notifications", "tab=today&view=notifications"],
   ["todos", "tab=today&view=today-todos"], ["getting-started", "tab=today&view=getting-started"], ["admin", "tab=today&view=admin-console"],
   ["report", "tab=record"], ["ai", "tab=ai"], ["growth", "tab=trends"], ["profile", "tab=profile"],
+  ["points-cards", "tab=today&view=points-shop-cards"], ["points-add-card", "tab=today&view=points-shop-add-card"],
 ];
 async function init(context) {
   await context.addInitScript(() => {
