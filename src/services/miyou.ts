@@ -13,6 +13,7 @@ export async function miyouRpc<T>(action: string, payload: Record<string, unknow
   const { data, error } = await supabase.rpc('nava_miyou', { action, payload });
   if (error) throw error;
   if (data === null) throw new Error('miyou_empty_response');
+  if (['care','pet_name','accept','block'].includes(action)) window.dispatchEvent(new CustomEvent('nava:miyou-care-changed'));
   return data as T;
 }
 

@@ -640,7 +640,8 @@ export async function subscribeNativeNotificationActions(userId: string, onOpen:
   handles.push(await LocalNotifications.addListener("localNotificationReceived", (notification) => {
     if (notification.extra?.independentReminder && (notification.extra.userId !== userId || notification.extra.scheduledDate !== localReminderDate(new Date()))) return;
     const item = inboxItemFromNative(notification);
-    publishNavaNotification(userId, item, { present: true, replace: true });
+    // The iOS plugin already presents its system banner in the foreground.
+    publishNavaNotification(userId, item, { replace: true });
   }));
   handles.push(await LocalNotifications.addListener("localNotificationActionPerformed", (action) => {
     if (action.notification.extra?.independentReminder && (action.notification.extra.userId !== userId || action.notification.extra.scheduledDate !== localReminderDate(new Date()))) return;

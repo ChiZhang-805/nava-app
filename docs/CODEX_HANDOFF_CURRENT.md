@@ -1,5 +1,25 @@
 # NAVA 当前完整交接（新任务唯一入口）
 
+## 当前追加：个人提醒、APNs 与客户端修正（尚未打新包）
+
+- 用户纠正：按昨日及往期记录决定提醒内容/时间；不采用每天最多平移 15 分钟的限制。
+  该限制已移除，近期观测加权、工作日/周末、明确待办时间和个人照料习惯参与规划。
+- 14 项提醒、具体建议、共享照料检查及后端到点重读已完成源码；详见 `NOTIFICATIONS_DELIVERY.md`。
+  migration 202611220006 和 health-agent-notify/push-dispatch 已部署，cron 已启用。
+  APNs 和内部派发 secret 已配置；目前有效 iOS token 为零，不能宣称已送达真机。
+  用户提供的私钥已移出下载目录到项目 Documents/Private/AppleAPNs，验证指纹和受限 ACL；
+  该路径不在源码仓库，秘密及移动收据不得提交。
+- 首页快捷列新增中英切换；独立一级页左上角返回首页，详情/编辑仍返回上一层。
+  修复咪友无键盘时顶部安全区；关键词搜索和键盘状态使用同一顶部 inset。
+  专项导航/安全区 12 布局及导航视觉 224 检查通过；14 项提醒设置五窗口通过。
+- 已获用户确认原 DASHSCOPE_API_KEY 为 NAVA 专用。canonical 项目必须显式设置
+  NAVA_VISION_KEY_SOURCE 才可使用该既有密钥；其他项目和空的专用配置不会自动兜底。
+  ai-chat-reply/journal-assistant/diet-extract/face-analyze/admin-service-status 已部署该映射。
+  修复的是配置链路，不是已证明充值不足，也未宣称逐图真实识别准确率。
+- 本轮客户端修改尚未上传新的 TestFlight，53 是已安装旧包；两个网站继续暂停。
+  无新增生产账号、健康记录或互相测试消息。后台和检查回执在 Build/TestRuns/App-Checks/health-agent。
+
+
 ## 当前追加：饮食成菜识别与参考库（后端）
 
 用户最新食物例图要求已加入共享 `dish-identity.ts`，同时用于 `journal-assistant` 的 food 请求和 `diet-extract`。

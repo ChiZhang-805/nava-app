@@ -1,4 +1,4 @@
-import { Bell, ChevronDown, Loader2, Smile, Sunrise, Sun, Sunset, MoonStar, Footprints, Timer, ScanFace, Clock3, Sparkles, RotateCcw } from "lucide-react";
+import { Droplets, ClipboardList, ListTodo, Cat, Bell, ChevronDown, Loader2, Smile, Sunrise, Sun, Sunset, MoonStar, Footprints, Timer, ScanFace, Clock3, Sparkles, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { App as NativeApp } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
@@ -6,9 +6,10 @@ import { ensureReminderPermission, reminderPermissionGranted } from "../services
 import { loadEffectiveReminderPreferences, loadReminderPreferences, saveReminderPreference } from "../services/reminderDelivery";
 import { localReminderDate, reminderKinds, reminderLabels, type ReminderKind, type ReminderPreferences } from "../services/independentReminders";
 import "../styles/reminders.css";
+import { loadHealthAgentContext } from '../services/healthAgentContext';
 import useDeviceDate from "../hooks/useDeviceDate";
 
-const icons = { mood: Smile, breakfast: Sunrise, lunch: Sun, dinner: Sunset, sleep: MoonStar, exercise: Footprints, focus: Timer, face: ScanFace };
+const icons = { mood: Smile, breakfast: Sunrise, lunch: Sun, dinner: Sunset, sleep: MoonStar, exercise: Footprints, focus: Timer, face: ScanFace, intake: Droplets, record: ClipboardList, todo: ListTodo, pet_food: Cat, pet_exercise: Footprints, pet_rest: MoonStar };
 export default function ReminderSettings({ userId, locale, scope = "all", standalone = false }: { userId: string; locale: "zh" | "en"; scope?: "all" | "mood" | "diet" | "sleep"; standalone?: boolean }) {
   const [open, setOpen] = useState(standalone);
   const [preferences, setPreferences] = useState<ReminderPreferences | null>(null);
@@ -46,7 +47,7 @@ export default function ReminderSettings({ userId, locale, scope = "all", standa
     setBusy("loading"); setMessage(""); setFailed(false);
     void loadReminderPreferences(userId).then(async (values) => {
       if (alive) setPreferences(values);
-      const schedule = await loadEffectiveReminderPreferences(userId, values, localReminderDate(new Date()));
+      const schedule = await loadEffectiveReminderPreferences(userId, values, localReminderDate(new Date()), await loadHealthAgentContext(userId, localReminderDate(new Date())).catch(()=>null));
       if (alive) setEffective(schedule);
     }).catch(() => { if (alive) { setFailed(true); setMessage(zh ? "读取失败，请重试" : "Couldn't load settings. Retry."); } })
       .finally(() => { if (alive) setBusy(null); });
@@ -93,7 +94,7 @@ export default function ReminderSettings({ userId, locale, scope = "all", standa
       }
       const next = { ...preferences, [kind]: saved };
       setPreferences(next);
-      const schedule = await loadEffectiveReminderPreferences(userId, next, localReminderDate(new Date()));
+      const schedule = await loadEffectiveReminderPreferences(userId, next, localReminderDate(new Date()), await loadHealthAgentContext(userId, localReminderDate(new Date())).catch(()=>null));
       if (!current()) return;
       setEffective(schedule);
       setMessage(zh ? "已保存" : "Saved");

@@ -43,15 +43,16 @@ export async function loadJournal(userId: string) {
   if(error) throw error;
   return {records, settings:(data?.settings ?? {}) as Record<string,unknown>};
 }
-export async function getJournalRecords(userId:string,startDate?:string,endDate?:string){
+export async function getJournalRecords(userId:string,startDate?:string,endDate?:string,categories?:JournalCategory[]){
   if(isDemoMode())return readDemoRecords()
-    .filter(record=>(!startDate||record.recordDate>=startDate)&&(!endDate||record.recordDate<=endDate))
+    .filter(record=>(!startDate||record.recordDate>=startDate)&&(!endDate||record.recordDate<=endDate)&&(!categories||categories.includes(record.category)))
     .sort((a,b)=>b.recordDate.localeCompare(a.recordDate)||b.createdAt.localeCompare(a.createdAt)||a.id.localeCompare(b.id));
   const records: JournalRecord[] = [];
   for (let offset=0;;offset+=500) {
     let query=supabase.from('journal_entries').select('*').eq('user_id',userId);
     if(startDate)query=query.gte('record_date',startDate);
     if(endDate)query=query.lte('record_date',endDate);
+    if(categories)query=query.in('category',categories);
     const {data,error}=await query.order('record_date',{ascending:false}).order('created_at',{ascending:false}).order('id').range(offset,offset+499);
     if(error) throw error;
     records.push(...(data as Row[]).map(fromRow));

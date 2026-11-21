@@ -71,7 +71,7 @@
     "calendar:test": "node --experimental-strip-types --test tests/calendar-timeline.test.ts",
     "calendar:visual": "node scripts/verify-calendar-year-ui.mjs",
     "weekly-report:visual": "node scripts/verify-weekly-readability-ui.mjs",
-    "notification:test": "node --experimental-strip-types --test tests/notifications.test.ts tests/independent-reminders.test.ts tests/reminder-permission.test.ts",
+    "notification:test": "node --experimental-strip-types --test tests/notifications.test.ts tests/independent-reminders.test.ts tests/reminder-permission.test.ts tests/health-agent.test.ts",
     "locale:test": "node --experimental-strip-types --test tests/locale-preference.test.ts",
     "skins:test": "node --experimental-strip-types --test tests/app-skins.test.ts",
     "wardrobe:test": "node --experimental-strip-types --test tests/mascot-wardrobe.test.ts tests/wardrobe-mascot-motion.test.ts tests/wardrobe-turntable.test.ts",

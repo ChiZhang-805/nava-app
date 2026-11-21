@@ -10,18 +10,18 @@ test("smart schedule uses dated median, keeps fixed choices, requires three days
   const prefs = allOn(); prefs.breakfast.mode = "smart"; prefs.sleep.mode = "smart";
   const samples = ["08:00", "08:10", "11:00"].map((time, i) => ({ date: `2026-09-${12 + i}`, time }));
   const schedule = resolveReminderSchedule(prefs, { breakfast: samples, sleep: samples.map((row, i) => ({ ...row, time: ["23:50", "00:10", "00:20"][i] })) }, "2026-09-15");
-  assert.equal(schedule.breakfast.localTime, "08:25");
-  assert.equal(schedule.sleep.localTime, "23:40");
+  assert.equal(schedule.breakfast.localTime, "07:50");
+  assert.equal(schedule.sleep.localTime, "22:45");
   assert.equal(schedule.lunch.localTime, "12:30");
   assert.equal(prefs.breakfast.localTime, "12:30", "personal schedule cannot overwrite fixed-time setting");
   assert.equal(resolveReminderSchedule(prefs, { breakfast: samples.slice(0, 2) }, "2026-09-15").breakfast.localTime, "08:30");
   assert.equal(resolveReminderSchedule(prefs, { breakfast: samples }, "2026-10-15").breakfast.localTime, "08:30");
 });
-test("eight-kind schedule stays within iOS capacity and preserves bedtime after a sleep log", () => {
+test("fourteen-kind schedule stays within iOS capacity and preserves bedtime after a sleep log", () => {
   const prefs = allOn(); for (const kind of reminderKinds) prefs[kind].enabled = true;
   const plan = buildReminderOccurrences(prefs, empty(), new Date(2026, 8, 15, 0));
   assert.equal(plan.length, 56);
-  assert.equal(new Set(plan.map((item) => item.kind)).size, 8);
+  assert.equal(new Set(plan.map((item) => item.kind)).size, reminderKinds.length);
   assert.equal(new Set(plan.map((item) => item.id)).size, 56);
   assert.ok(plan.every((row, i) => i === 0 || row.at >= plan[i - 1].at));
   assert.equal(reminderTarget("sleep").module, "sleep");
@@ -98,4 +98,11 @@ test("opening and editing a different meal preserves the previous meal draft wit
   assert.equal(selectMealDraft(afterSave, "breakfast")?.name, "eggs");
   assert.equal(selectMealDraft(afterSave, "lunch"), null);
   assert.equal(removeMealDraft(afterSave, "breakfast"), null);
+});
+
+test('recent personal evidence can change timing by more than fifteen minutes; manual times win',()=>{
+ const prefs=allOn();prefs.lunch.mode='smart';
+ const history={lunch:[2,3,4,5,6,17,18,19].map(day=>({date:`2026-11-${String(day).padStart(2,'0')}`,time:day<10?'12:00':'13:00'}))};
+ assert.equal(resolveReminderSchedule(prefs,history,'2026-11-20').lunch.localTime,'12:40');
+ prefs.lunch.mode='fixed';prefs.lunch.localTime='11:45';assert.equal(resolveReminderSchedule(prefs,history,'2026-11-20').lunch.localTime,'11:45');
 });

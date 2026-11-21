@@ -12,7 +12,7 @@ const openEvent = "nava:remote-notification-opened";
 let activeUserId: string | null = null;
 let listeners: PluginListenerHandle[] = [];
 
-function installationId() {
+export function installationId() {
   const existing = window.localStorage.getItem(installationKey);
   if (existing) return existing;
   const created = crypto.randomUUID();
@@ -59,7 +59,7 @@ async function persistToken(userId: string, token: Token) {
     token: token.value,
     token_hash: await sha256(token.value),
     platform: Capacitor.getPlatform(),
-    locale: navigator.language || null,
+    locale: window.localStorage.getItem('nava.locale') || navigator.language || null,
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || null,
     enabled: true,
     last_seen_at: now,

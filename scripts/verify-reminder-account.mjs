@@ -99,7 +99,7 @@ try {
   await page.getByRole('button', { name: '通知操作' }).click();
   await page.getByRole('menuitem', { name: '提醒设置' }).click();
   const settings = page.locator('[data-reminder-settings="all"]');
-  await expect(settings.locator(".reminder-setting-row")).toHaveCount(8);
+  await expect(settings.locator(".reminder-setting-row")).toHaveCount(14);
   for (const [index, kind] of ["mood", "breakfast", "lunch", "dinner", "sleep", "exercise", "focus", "face"].entries()) {
     stage = `save-${kind}`;
     const row = settings.locator(`[data-reminder-kind="${kind}"]`);

@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Capacitor } from "@capacitor/core";
+import { loadHealthAgentContext } from '../services/healthAgentContext';
+import { healthAgentKinds, syncRemoteHealthAgent } from '../services/remoteHealthAgent';
 import { listNavaNotifications, notificationPermissionState, publishNavaNotification, type NavaNotificationItem } from "../services/notifications";
 import { localReminderDate, reminderAt, reminderChangeEvent, reminderEligibility, reminderKinds, reminderOccurrenceId, reminderPreviewEvent, reminderSavedEvent, type ReminderKind } from "../services/independentReminders";
 import { cancelSavedReminder, loadEffectiveReminderPreferences, loadReminderEvidence, loadReminderPreferences, reconcileNativeReminders, reminderMessage } from "../services/reminderDelivery";
@@ -21,22 +23,28 @@ export default function useIndependentReminders(userId: string | null, date: str
         const saved = await loadReminderPreferences(userId);
         const now = new Date();
         const day = localReminderDate(now);
-        const preferences = await loadEffectiveReminderPreferences(userId, saved, day);
         const evidence = await loadReminderEvidence(userId, day);
+        const context = reminderKinds.some(kind => saved[kind].enabled && saved[kind].mode === 'smart')
+          ? await loadHealthAgentContext(userId, day, reminderKinds.some(k=>k.startsWith('pet_')&&saved[k].enabled)).catch(() => null) : null;
+        const preferences = await loadEffectiveReminderPreferences(userId, saved, day, context);
+        const messageFor = (kind: ReminderKind) => reminderMessage(kind, day, locale, saved[kind].mode === 'smart' ? context : null);
         if (!current()) { preview?.resolve("设置或记录已变化，请重新模拟。"); return; }
         if (preview) {
           const state = reminderEligibility(preview.kind, preferences, evidence, reminderAt(now, preferences[preview.kind].localTime));
-          if (state === "due") presentRef.current({ ...reminderMessage(preview.kind, day, locale), id: `preview:${reminderOccurrenceId(preview.kind, day)}` });
+          if (state === "due") presentRef.current({ ...messageFor(preview.kind), id: `preview:${reminderOccurrenceId(preview.kind, day)}` });
           preview.resolve(state === "due" ? "模拟提醒已显示；点击可进入对应记录。" : state === "disabled" ? "该提醒已关闭，不会触发。" : state === "recorded" ? "今天这一项已有记录，不重复提醒。" : "暂时无法核对，请重试。");
           return;
         }
-        await reconcileNativeReminders(userId, preferences, evidence, locale, current);
+        const remoteAgent = await syncRemoteHealthAgent(userId, preferences, evidence, context);
+        if (!current()) return;
+        const localPreferences = Object.fromEntries(reminderKinds.map(kind => [kind, { ...preferences[kind], enabled: preferences[kind].enabled && !(remoteAgent && preferences[kind].mode === 'smart' && healthAgentKinds.includes(kind)) }])) as typeof preferences;
+        await reconcileNativeReminders(userId, localPreferences, evidence, locale, current, context);
         const nativeDelivery = Capacitor.isNativePlatform() && await notificationPermissionState() === "granted";
         if (!current() || nativeDelivery) return;
         for (const kind of reminderKinds) {
           if (reminderEligibility(kind, preferences, evidence, now) !== "due") continue;
           if (listNavaNotifications(userId, true).some((item) => item.id === reminderOccurrenceId(kind, day))) continue;
-          publishNavaNotification(userId, reminderMessage(kind, day, locale), { present: true });
+          publishNavaNotification(userId, messageFor(kind), { present: true });
         }
       }).catch((error: unknown) => {
         const message = error instanceof Error ? error.message : "提醒核对失败，请重试。";
@@ -68,6 +76,8 @@ export default function useIndependentReminders(userId: string | null, date: str
     const timer = window.setInterval(refresh, 60_000);
     window.addEventListener("focus", refresh);
     window.addEventListener("online", refresh);
+    window.addEventListener("nava-productivity-change", refresh);
+    window.addEventListener("nava:miyou-care-changed", refresh);
     document.addEventListener("visibilitychange", visibility);
     window.addEventListener(reminderChangeEvent, changed);
     window.addEventListener(reminderSavedEvent, changed);
@@ -77,6 +87,8 @@ export default function useIndependentReminders(userId: string | null, date: str
       window.clearInterval(timer);
       window.removeEventListener("focus", refresh);
       window.removeEventListener("online", refresh);
+      window.removeEventListener("nava-productivity-change", refresh);
+      window.removeEventListener("nava:miyou-care-changed", refresh);
       document.removeEventListener("visibilitychange", visibility);
       window.removeEventListener(reminderChangeEvent, changed);
       window.removeEventListener(reminderSavedEvent, changed);

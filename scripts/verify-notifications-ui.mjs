@@ -196,7 +196,7 @@ try {
     const grantedState = await page.evaluate(() => Notification.permission);
     if (grantedState !== "granted") throw new Error(`${viewport.name}: browser notification permission fixture is ${grantedState}`);
     await expect(page.locator('.reminder-system-permission')).toHaveCount(0);
-    await expect(page.locator('[data-reminder-settings="all"] [role="switch"]')).toHaveCount(8);
+    await expect(page.locator('[data-reminder-settings="all"] [role="switch"]')).toHaveCount(14);
     await page.getByRole('button', { name: '返回通知中心' }).click();
     await expect(page.locator(".notification-row-shell")).toHaveCount(5);
 

@@ -66,7 +66,7 @@ try {
     await page.getByRole('menuitem', { name: '提醒设置' }).click();
     await expect(page).toHaveURL(/view=reminder-settings/);
     const settings = page.locator('[data-reminder-settings="all"]');
-    await expect(settings.locator(".reminder-setting-row")).toHaveCount(8);
+    await expect(settings.locator(".reminder-setting-row")).toHaveCount(14);
     await expect(settings).not.toContainText(/每天独立|网页关闭后|设备所在地|锁屏提醒/);
     await page.screenshot({ path: `${output}/${width}-all-off.png` });
     const breakfast = settings.locator('[data-reminder-kind="breakfast"]');
@@ -87,7 +87,7 @@ try {
     await expect(breakfast.locator('time')).toHaveText('08:30');
     await breakfast.getByRole('button', { name: '固定时间', exact: true }).click();
     await expect(breakfast.locator('input')).toHaveValue('09:17');
-    for (const kind of ['mood','dinner','sleep','exercise','focus','face']) {
+    for (const kind of ['mood','dinner','sleep','exercise','focus','face','intake','record','todo','pet_food','pet_exercise','pet_rest']) {
       const row = settings.locator(`[data-reminder-kind="${kind}"]`);
       await row.getByRole('switch').click();
       await row.getByRole('button', { name: '智能', exact: true }).click();
@@ -107,8 +107,8 @@ try {
     await page.screenshot({ path: `${output}/${width}-settings-top.png` });
     await page.locator('[data-reminder-page]').evaluate((node) => { node.scrollTop = node.scrollHeight; });
     await expect(page.locator('.reminder-system-permission')).toHaveCount(0);
-    await expect(page.locator('[data-reminder-kind="face"]')).toBeInViewport();
-    const bottomFit = await page.locator('[data-reminder-kind="face"]').evaluate((node) => ({ bottom: node.getBoundingClientRect().bottom, navTop: document.querySelector('.bottom-nav').getBoundingClientRect().top }));
+    await expect(page.locator('[data-reminder-kind="pet_rest"]')).toBeInViewport();
+    const bottomFit = await page.locator('[data-reminder-kind="pet_rest"]').evaluate((node) => ({ bottom: node.getBoundingClientRect().bottom, navTop: (document.querySelector('.bottom-nav')?.getBoundingClientRect().top ?? document.querySelector('.phone-frame').getBoundingClientRect().bottom) }));
     expect(bottomFit.bottom).toBeLessThanOrEqual(bottomFit.navTop + 1);
     await page.screenshot({ path: `${output}/${width}-settings-bottom.png` });
     await page.reload({ waitUntil: "networkidle" });

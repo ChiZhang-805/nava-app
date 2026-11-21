@@ -3,7 +3,7 @@ import { importPKCS8, SignJWT } from "npm:jose@5.9.6";
 import { errorResponse, jsonResponse, optionsResponse, readJson } from "../_shared/http.ts";
 
 type Provider = "apns" | "fcm" | "hms";
-type DispatchBody = { userId?: string; notificationId?: string };
+type DispatchBody = { userId?: string; notificationId?: string; healthAgent?: boolean };
 type NotificationRow = { user_id: string; id: string; title: string; body: string; target: Record<string, unknown> | null };
 type DeviceRow = { id: string; provider: Provider; token: string };
 type DeliveryResult = { ok: boolean; messageId?: string; errorCode?: string; invalidate?: boolean };
@@ -45,12 +45,15 @@ async function apnsToken() {
 async function sendApns(device: DeviceRow, notification: NotificationRow): Promise<DeliveryResult> {
   const environment = Deno.env.get("APNS_ENVIRONMENT") === "production" ? "api.push.apple.com" : "api.sandbox.push.apple.com";
   const response = await fetch(`https://${environment}/3/device/${encodeURIComponent(device.token)}`, {
+    signal: AbortSignal.timeout(15000),
     method: "POST",
     headers: {
       authorization: `bearer ${await apnsToken()}`,
       "apns-topic": requiredEnv("APNS_BUNDLE_ID"),
       "apns-push-type": "alert",
       "apns-priority": "10",
+      "apns-expiration": String(Math.floor(Date.now()/1000)+(notification.id.startsWith("reminder:")?1800:86400)),
+      "apns-collapse-id": notification.id.slice(0,64),
       "content-type": "application/json",
     },
     body: JSON.stringify({
@@ -140,7 +143,9 @@ Deno.serve(async (req) => {
     if (notificationResult.error) throw notificationResult.error;
     if (!notificationResult.data) return errorResponse("Notification not found.", 404);
     const notification = notificationResult.data as NotificationRow;
-    const devicesResult = await admin.from("push_device_tokens").select("id,provider,token").eq("user_id", body.userId).eq("enabled", true).is("invalidated_at", null);
+    let deviceQuery = admin.from("push_device_tokens").select("id,provider,token").eq("user_id", body.userId).eq("enabled", true).is("invalidated_at", null);
+    if (body.healthAgent) deviceQuery = deviceQuery.eq('provider', 'apns').eq('health_agent_enabled', true);
+    const devicesResult = await deviceQuery;
     if (devicesResult.error) throw devicesResult.error;
     let delivered = 0;
     let failed = 0;
