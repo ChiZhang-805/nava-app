@@ -17,7 +17,27 @@ const oldId = '10000000-0000-4000-8000-000000000001';
 async function openHistory(page) {
   await page.getByRole('button', { name: '更多操作', exact: true }).click();
   await page.getByRole('menuitem', { name: '历史', exact: true }).click();
-  await expect(page.locator('.ai-history-sheet')).toBeVisible();
+  await expect(page.locator('.conversation-history-calendar')).toBeVisible();
+}
+async function historyRow(page, title) {
+  const dayKey = await page.evaluate(({ historyKey, title }) => JSON.parse(localStorage.getItem(historyKey) ?? '[]').find(item => item.title === title)?.dayKey, { historyKey, title });
+  assert(dayKey, `Missing history date for ${title}`);
+  if (!await page.locator(`.home-calendar-day[data-date="${dayKey}"]`).count()) {
+    await page.locator('.calendar-expand').click();
+  }
+  if (!await page.locator(`.home-calendar-day[data-date="${dayKey}"]`).count()) {
+    const displayed = await page.locator('.home-calendar-month-switcher h2').textContent();
+    const [targetYear, targetMonth] = dayKey.slice(0, 7).split('-').map(Number);
+    const numbers = displayed.match(/\d+/g)?.map(Number) ?? [];
+    const current = numbers.length >= 2 ? numbers[0] * 12 + numbers[1] : targetYear * 12 + targetMonth;
+    const target = targetYear * 12 + targetMonth;
+    const direction = target < current ? '上个月' : '下个月';
+    for (let offset = Math.abs(target - current); offset > 0; offset--) await page.getByRole('button', { name: direction }).click();
+  }
+  await page.locator(`.home-calendar-day[data-date="${dayKey}"]`).click();
+  const row = page.locator('.conversation-history-list li').filter({ hasText: title });
+  await expect(row).toBeVisible();
+  return row;
 }
 try {
   for (const [engine, type] of [['chromium', chromium], ['webkit', webkit]]) {
@@ -71,8 +91,8 @@ try {
         assert(geometry[2].width < geometry[1].width * .7, JSON.stringify(geometry));
         await page.screenshot({ path: `${output}/${engine}-${width}-bubbles.png` });
         await openHistory(page);
-        await page.locator('.ai-history-open').filter({ hasText: '周末的小事' }).click();
-        await expect(page.locator('.ai-history-sheet')).toHaveCount(0);
+        await (await historyRow(page, '周末的小事')).locator('.conversation-history-open').click();
+        await expect(page.locator('.conversation-history-calendar')).toHaveCount(0);
         await expect(page.locator('.chat-archive-return')).toHaveCount(0);
         await expect(page.locator('.chat-composer')).toBeVisible();
         await expect(page.locator('.app-header h1')).toHaveText('瓦咪儿');
@@ -95,29 +115,27 @@ try {
         await expect(page.locator('.ai-streaming-row')).toHaveCount(0, { timeout: 20000 });
         await expect.poll(async () => page.evaluate(({ historyKey, oldId }) => JSON.parse(localStorage.getItem(historyKey)).find(item => item.id === oldId)?.messages.length, { historyKey, oldId })).toBe(6);
         await openHistory(page);
-        await expect(page.locator('.ai-history-open').first()).toContainText('周末的小事');
+        await expect(await historyRow(page, '周末的小事')).toBeVisible();
         const saved = await page.evaluate(({ historyKey, oldId }) => JSON.parse(localStorage.getItem(historyKey)).find(item => item.id === oldId), { historyKey, oldId });
         assert.equal(saved.messages.filter(message => message.content === '[nava-sticker:hug]').length, 1);
         assert.equal(await page.evaluate(user => localStorage.getItem(`nava-demo-conversation:${user}`), user), currentChatBefore, 'Archive sends must not touch the concurrent current conversation');
-        await page.locator('.ai-history-sheet header button').click();
+        await page.locator('.figma-app-header > button').first().click();
         await page.reload({ waitUntil: 'networkidle' });
         if (await page.locator('.launch-sequence').isVisible().catch(() => false)) await page.locator('.launch-sequence').click();
         await expect(page.locator('.chat-sticker-image')).toHaveCount(1);
         await expect(page.locator('.chat-message-row')).toHaveCount(6);
-        await expect(page.locator('.chat-copy-message')).toHaveCount(6);
-        await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async text => { window.chatTestCopied = text; } } }));
-        await page.locator('.chat-sticker-bubble .chat-copy-message').click();
-        assert.equal(await page.evaluate(() => window.chatTestCopied), '抱抱');
+        await expect(page.locator('.chat-copy-message, .chat-message-meta')).toHaveCount(0);
+        await expect(page.locator('.chat-time-divider')).toHaveCount(2);
         await page.screenshot({ path: `${output}/${engine}-${width}-resumed-sticker.png` });
         await openHistory(page);
         page.once('dialog', dialog => dialog.accept());
-        await page.locator('.ai-history-row').filter({ hasText: '周末的小事' }).locator('.ai-history-delete').click();
+        await (await historyRow(page, '周末的小事')).locator('.conversation-history-delete').click();
         await expect.poll(async () => page.evaluate(({ historyKey, oldId }) => JSON.parse(localStorage.getItem(historyKey)).some(item => item.id === oldId), { historyKey, oldId })).toBe(false);
         assert.equal(await page.evaluate(key => localStorage.getItem(key), activeKey), null);
-        await page.locator('.ai-history-sheet header button').click();
+        await page.locator('.figma-app-header > button').first().click();
         await expect(page.locator('.chat-message-row')).toHaveCount(4);
         assert.equal(await page.evaluate(user => localStorage.getItem(`nava-demo-conversation:${user}`), user), currentChatBefore);
-        report.results.push({ engine, width, geometry, archiveId: saved.id, messagesAfterContinuation: saved.messages.length, reloadedSticker: true, explicitCopy: 'label copied', deleteActive: 'only archive removed; concurrent current conversation unchanged' });
+        report.results.push({ engine, width, geometry, archiveId: saved.id, messagesAfterContinuation: saved.messages.length, reloadedSticker: true, fiveMinuteTimeGroup: true, copyAffordanceRemoved: true, deleteActive: 'only archive removed; concurrent current conversation unchanged' });
         await context.close();
       }
     } finally { await browser.close(); }

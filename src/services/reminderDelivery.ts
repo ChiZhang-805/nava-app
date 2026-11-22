@@ -1,4 +1,5 @@
 import { Capacitor } from "@capacitor/core";
+import { buildNotificationStory } from '../../supabase/functions/_shared/notification-story';
 import { healthAgentAdvice, type HealthAgentContext } from './healthAgent';
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { supabase } from "./supabaseClient";
@@ -151,7 +152,9 @@ export function reminderMessage(kind: ReminderKind, date: string, locale: "zh" |
     title: `${label}${locale === "zh" ? (kind === "sleep" || kind === "focus" || kind === "face" || kind === "exercise" ? "提醒" : "记录提醒") : " reminder"}`,
     body: reminderFallback(kind, locale),
     ...(advice ? { title: advice.title, body: advice.body } : {}),
-    target: reminderTarget(kind),
+    target: { ...reminderTarget(kind), article: buildNotificationStory(
+      ["intake", "breakfast", "lunch", "dinner"].includes(kind) ? 'nutrition' : ['sleep','exercise','mood','focus','face'].includes(kind) ? kind as 'sleep' | 'exercise' | 'mood' | 'focus' | 'face' : 'system',
+      advice?.body ?? reminderFallback(kind, locale), locale, advice?.reason ?? (kind === 'todo' ? 'open_task' : undefined)) },
   };
 }
 
@@ -186,7 +189,7 @@ export function reconcileNativeReminders(userId: string, preferences: ReminderPr
       const message = reminderMessage(kind, date, locale, preferences[kind].mode === 'smart' ? context : null);
       return { id, title: message.title, body: message.body, schedule: { at, repeats: false, allowWhileIdle: true }, extra: {
         independentReminder: true, userId, reminderKind: kind, scheduledDate: date, scheduledAt: at.getTime(), localTime: preferences[kind].localTime, notificationId: message.id, category: message.category,
-        destination: `${message.target.tab}/${message.target.module ?? ""}/${message.target.view ?? ""}`,
+        destination: `${message.target.tab}/${message.target.module ?? ""}/${message.target.view ?? ""}`, article: message.target.article,
       } };
     });
     const unchanged = new Set<number>();

@@ -1,72 +1,23 @@
-import {
-  BellRing,
-  ChartNoAxesCombined,
-  Check,
-  Footprints,
-  Home,
-  Inbox,
-  ListPlus,
-  Mail,
-  MailOpen,
-  MoonStar,
-  ScanFace,
-  SmilePlus,
-  TimerReset,
-  Trash2,
-  Undo2,
-  Utensils,
-  X,
-  type LucideIcon,
-} from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { ArrowLeft, BellRing, Check, Home, Inbox, ListPlus, Mail, MailOpen, Trash2, Undo2, X } from "lucide-react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import MoreMenu from "../components/MoreMenu";
-import BottomSheet from "../components/BottomSheet";
-import "../styles/detail-sheets.css";
+import { buildNotificationStory, validNotificationStory } from '../../supabase/functions/_shared/notification-story';
+import "../styles/notification-articles.css";
 import {
-  deleteNavaNotification,
-  deleteNavaNotifications,
-  markNavaNotification,
-  markNavaNotifications,
-  restoreNavaNotification,
-  restoreNavaNotifications,
-  respondToNavaNotification,
-  type NavaNotificationItem,
-  type NavaNotificationFeedback,
-  type NavaNotificationTarget,
+  deleteNavaNotification, deleteNavaNotifications, markNavaNotification, markNavaNotifications,
+  restoreNavaNotification, restoreNavaNotifications, respondToNavaNotification,
+  type NavaNotificationItem, type NavaNotificationFeedback, type NavaNotificationTarget,
 } from "../services/notifications";
 
-const categoryIcons: Record<NavaNotificationItem["category"], LucideIcon> = {
-  sleep: MoonStar,
-  nutrition: Utensils,
-  mood: SmilePlus,
-  focus: TimerReset,
-  exercise: Footprints,
-  face: ScanFace,
-  weekly: ChartNoAxesCombined,
-  system: BellRing,
-};
-
-function relativeTime(value: string, locale: "zh" | "en") {
-  const deltaMinutes = Math.max(0, Math.round((Date.now() - new Date(value).getTime()) / 60_000));
-  if (deltaMinutes < 1) return locale === "zh" ? "刚刚" : "now";
-  if (deltaMinutes < 60) return locale === "zh" ? `${deltaMinutes} 分钟前` : `${deltaMinutes}m`;
-  const hours = Math.round(deltaMinutes / 60);
-  if (hours < 24) return locale === "zh" ? `${hours} 小时前` : `${hours}h`;
+function notificationTime(value: string, locale: "zh" | "en") {
   const date = new Date(value);
-  return new Intl.DateTimeFormat(locale === "zh" ? "zh-CN" : "en", { month: "short", day: "numeric" }).format(date);
+  if (!Number.isFinite(date.getTime())) return locale === 'zh' ? '时间暂不可用' : 'Time unavailable';
+  return new Intl.DateTimeFormat(locale === 'zh' ? 'zh-CN' : 'en-GB', {
+    year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false,
+  }).format(date);
 }
-
-function categoryLabel(item: NavaNotificationItem, locale: "zh" | "en") {
-  const labels: Record<NavaNotificationItem["category"], [string, string]> = {
-    sleep: ["睡眠", "Sleep"], nutrition: ["饮食", "Diet"], mood: ["情绪", "Mood"], focus: ["专注", "Focus"],
-    exercise: ["运动", "Activity"], face: ["面部", "Face"], weekly: ["周报", "Weekly"], system: ["NAVA", "NAVA"],
-  };
-  return labels[item.category][locale === "zh" ? 0 : 1];
-}
-
-function NotificationCategoryIcon({ item }: { item: NavaNotificationItem }) {
-  const Icon = categoryIcons[item.category];
-  return <span className="notification-row-icon" data-category={item.category} aria-hidden="true"><Icon size={25} /></span>;
+function categoryImage(item: NavaNotificationItem) {
+  return `${import.meta.env.BASE_URL}assets/notifications/${item.category}-v1.webp`;
 }
 
 function feedbackOptions(item: NavaNotificationItem, locale: "zh" | "en"): Array<[NavaNotificationFeedback, string]> {
@@ -201,14 +152,12 @@ function NotificationRow({
       >
         <button type="button" className="notification-row-main" onClick={handleClick} aria-pressed={selectionMode ? selected : undefined}>
           {selectionMode && <span className="notification-select-check" aria-hidden="true">{selected && <Check size={15} />}</span>}
-          <NotificationCategoryIcon item={item} />
+          <img className="notification-row-art" data-category={item.category} src={categoryImage(item)} alt="" loading="lazy" width="88" height="66" />
           <span className="notification-row-copy">
-            <span className="notification-row-meta"><strong>{categoryLabel(item, locale)}</strong></span>
             <b>{item.title}</b>
-            <span className="notification-row-body">{item.body}</span>
+            <time dateTime={item.createdAt}>{notificationTime(item.createdAt, locale)}</time>
           </span>
           <span className="notification-row-side">
-            <time dateTime={item.createdAt}>{relativeTime(item.createdAt, locale)}</time>
             {!item.readAt && !selectionMode && <i className="notification-unread-dot" aria-label={locale === "zh" ? "未读" : "Unread"} />}
           </span>
         </button>
@@ -224,6 +173,9 @@ export default function NotificationCenter({
   onBack,
   onOpenSettings,
   onOpenTarget,
+  detailId = null,
+  onOpenDetail,
+  onCloseDetail,
 }: {
   userId: string;
   items: NavaNotificationItem[];
@@ -231,15 +183,15 @@ export default function NotificationCenter({
   onBack: () => void;
   onOpenSettings: () => void;
   onOpenTarget: (target?: NavaNotificationTarget) => void;
+  detailId?: string | null;
+  onOpenDetail: (id: string) => void;
+  onCloseDetail: () => void;
 }) {
-  const [filter, setFilter] = useState<"all" | "unread">("all");
   const [deleted, setDeleted] = useState<NavaNotificationItem[]>([]);
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
-  const [detailId, setDetailId] = useState<string | null>(null);
-  const unreadCount = items.filter((item) => !item.readAt).length;
-  const shownItems = useMemo(() => filter === "unread" ? items.filter((item) => !item.readAt) : items, [filter, items]);
+  const shownItems = items;
   const detailItem = items.find((item) => item.id === detailId) ?? null;
   const detailFeedbackOptions = detailItem ? feedbackOptions(detailItem, locale) : [];
   const allShownSelected = shownItems.length > 0 && shownItems.every((item) => selectedIds.has(item.id));
@@ -255,7 +207,7 @@ export default function NotificationCenter({
       const next = new Set([...current].filter((id) => available.has(id)));
       return next.size === current.size ? current : next;
     });
-    if (detailId && !items.some((item) => item.id === detailId)) setDetailId(null);
+
   }, [detailId, items]);
   useEffect(() => {
     if (!detailItem || detailItem.readAt) return;
@@ -264,7 +216,7 @@ export default function NotificationCenter({
   useEffect(() => {
     const closeOverlay = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      if (detailId) setDetailId(null);
+      if (detailId) onCloseDetail();
       else if (selectionMode) {
         setSelectionMode(false);
         setSelectedIds(new Set());
@@ -274,10 +226,10 @@ export default function NotificationCenter({
     return () => {
       document.removeEventListener("keydown", closeOverlay);
     };
-  }, [detailId, selectionMode]);
+  }, [detailId, selectionMode, onCloseDetail]);
 
   const openDetails = (item: NavaNotificationItem) => {
-    setDetailId(item.id);
+    onOpenDetail(item.id);
   };
 
   const enterSelection = (id?: string) => {
@@ -312,6 +264,31 @@ export default function NotificationCenter({
     leaveSelection();
   };
 
+  const story = detailItem ? (validNotificationStory(detailItem.target?.article) ? detailItem.target.article
+    : buildNotificationStory(detailItem.category, detailItem.body, /[\u3400-\u9fff]/.test(detailItem.title + detailItem.body) ? 'zh' : 'en')) : null;
+  const articleHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (detailId) articleHeading.current?.focus({ preventScroll: true }); }, [detailId, detailItem?.id]);
+  if (detailId) return (
+    <section className="home-experience notification-center notification-article-page" data-notification-center data-notification-detail>
+      <header className="home-experience-header notification-center-header">
+        <button type="button" onClick={onCloseDetail} aria-label={locale === 'zh' ? '返回通知中心' : 'Back to notifications'}><ArrowLeft size={21} /></button>
+        <div className="notification-center-title"><h1>{locale === 'zh' ? '通知详情' : 'Message'}</h1></div>
+        <MoreMenu open={menuOpen} onOpenChange={setMenuOpen} label={locale === 'zh' ? '通知操作' : 'Notification actions'} />
+      </header>
+      {detailItem && story ? <article className="notification-article" key={detailItem.id}>
+        <h2 ref={articleHeading} tabIndex={-1}>{detailItem.title}</h2>
+        <time dateTime={detailItem.createdAt}>{notificationTime(detailItem.createdAt, locale)}</time>
+        <img src={categoryImage(detailItem)} alt="" width="900" height="600" className="notification-article-art" />
+        <div className="notification-article-body">{story.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
+        {detailFeedbackOptions.length > 0 && <fieldset className="notification-detail-feedback">
+          <legend>{locale === 'zh' ? '告诉纳瓦咪你的近况' : 'Let Nava know how you are doing'}</legend>
+          {detailFeedbackOptions.map(([value, label]) => <button key={value} type="button" className={detailItem.target?.feedback === value ? 'selected' : ''} aria-pressed={detailItem.target?.feedback === value} onClick={() => respondToNavaNotification(userId, detailItem.id, value)}>{label}</button>)}
+          {detailItem.target?.feedbackAt && <small>{locale === 'zh' ? '反馈已保存' : 'Feedback saved'}</small>}
+        </fieldset>}
+        {detailItem.target && !(detailItem.target.tab === 'today' && detailItem.target.view === 'notifications') && <button className="notification-detail-target" type="button" onClick={() => onOpenTarget(detailItem.target)}>{locale === 'zh' ? '打开相关页面' : 'Open related page'}</button>}
+      </article> : <div className="notification-article-missing" role="status">{locale === 'zh' ? '正在同步通知；若这条消息已删除，可返回查看其他消息。' : 'Syncing messages. If this message was deleted, return to your inbox.'}</div>}
+    </section>
+  );
   return (
     <section className="home-experience notification-center" data-notification-center>
       <header className={`home-experience-header notification-center-header${selectionMode ? " is-selecting" : ""}`}>
@@ -331,17 +308,10 @@ export default function NotificationCenter({
       </header>
 
 
-      {selectionMode ? (
-        <div className="notification-selection-bar">
-          <button type="button" onClick={() => setSelectedIds(allShownSelected ? new Set() : new Set(shownItems.map((item) => item.id)))} disabled={shownItems.length === 0}>{allShownSelected ? (locale === "zh" ? "取消全选" : "Clear all") : (locale === "zh" ? "全选" : "Select all")}</button>
-          <span>{locale === "zh" ? `当前显示 ${shownItems.length} 条` : `${shownItems.length} shown`}</span>
-        </div>
-      ) : (
-        <div className="notification-filter-tabs" role="tablist" aria-label={locale === "zh" ? "通知筛选" : "Notification filter"}>
-          <button type="button" role="tab" aria-selected={filter === "all"} onClick={() => setFilter("all")}>{locale === "zh" ? "全部" : "All"}<span>{items.length}</span></button>
-          <button type="button" role="tab" aria-selected={filter === "unread"} onClick={() => setFilter("unread")}>{locale === "zh" ? "未读" : "Unread"}<span>{unreadCount}</span></button>
-        </div>
-      )}
+      {selectionMode && <div className="notification-selection-bar">
+        <button type="button" onClick={() => setSelectedIds(allShownSelected ? new Set() : new Set(shownItems.map((item) => item.id)))} disabled={shownItems.length === 0}>{allShownSelected ? (locale === "zh" ? "取消全选" : "Clear all") : (locale === "zh" ? "全选" : "Select all")}</button>
+        <span>{locale === "zh" ? `当前显示 ${shownItems.length} 条` : `${shownItems.length} shown`}</span>
+      </div>}
 
       <div className="notification-list" aria-live="polite">
         {shownItems.map((item) => (
@@ -358,25 +328,8 @@ export default function NotificationCenter({
             onLongPress={() => enterSelection(item.id)}
           />
         ))}
-        {shownItems.length === 0 && <div className="notification-empty-state"><span><Inbox size={34} /></span><strong>{filter === "unread" ? (locale === "zh" ? "没有未读通知" : "No unread notifications") : (locale === "zh" ? "通知箱很安静" : "Your inbox is quiet")}</strong></div>}
+        {shownItems.length === 0 && <div className="notification-empty-state"><span><Inbox size={34} /></span><strong>{locale === "zh" ? "通知箱很安静" : "Your inbox is quiet"}</strong></div>}
       </div>
-
-      {detailItem && <BottomSheet className="notification-detail-sheet" label={detailItem.title} closeLabel={locale === "zh" ? "关闭通知详情，也可以向下拖动" : "Close notification details, or drag down"} onClose={() => setDetailId(null)}>
-        <div className="notification-detail-content">
-          <div className="notification-detail-heading">
-            <NotificationCategoryIcon item={detailItem} />
-            <div><strong>{categoryLabel(detailItem, locale)}</strong><time dateTime={detailItem.createdAt}>{relativeTime(detailItem.createdAt, locale)}</time></div>
-          </div>
-          <h2 id="notification-detail-title">{detailItem.title}</h2>
-          <p>{detailItem.body}</p>
-          {detailFeedbackOptions.length > 0 && <fieldset className="notification-detail-feedback">
-            <legend>{locale === "zh" ? "反馈当前状态" : "Share current status"}</legend>
-            {detailFeedbackOptions.map(([value, label]) => <button key={value} type="button" className={detailItem.target?.feedback === value ? "selected" : ""} aria-pressed={detailItem.target?.feedback === value} onClick={() => respondToNavaNotification(userId, detailItem.id, value)}>{detailItem.target?.feedback === value && <Check size={14} />}{label}</button>)}
-            {detailItem.target?.feedbackAt && <small>{locale === "zh" ? "反馈已保存到当前账号" : "Feedback saved to your account"}</small>}
-          </fieldset>}
-          {detailItem.target && <button className="notification-detail-target" type="button" onClick={() => { setDetailId(null); onOpenTarget(detailItem.target); }}>{locale === "zh" ? "打开相关页面" : "Open related page"}</button>}
-        </div>
-      </BottomSheet>}
 
       {deleted.length > 0 && <div className="notification-undo" role="status"><span>{locale === "zh" ? `已删除 ${deleted.length} 条通知` : `${deleted.length} notification${deleted.length === 1 ? "" : "s"} deleted`}</span><button type="button" onClick={() => { if (deleted.length === 1) restoreNavaNotification(userId, deleted[0]); else restoreNavaNotifications(userId, deleted); setDeleted([]); }}><Undo2 size={16} />{locale === "zh" ? "撤销" : "Undo"}</button></div>}
     </section>

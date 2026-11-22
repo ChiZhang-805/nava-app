@@ -23,7 +23,7 @@ test("fallbacks only cover direct entry without overwriting real history", () =>
   assert.deepEqual(recordHub, { tab: "record", module: null, view: null });
   assert.deepEqual(fallbackShellRoute(normalizeShellRoute("profile")), { tab: "today", module: null, view: null });
   assert.deepEqual(fallbackShellRoute(normalizeShellRoute("profile", null, "privacy")), { tab: "profile", module: null, view: null });
-  assert.deepEqual(fallbackShellRoute(normalizeShellRoute("today", null, "day-2026-08-30")), { tab: "today", module: null, view: "calendar" });
+  assert.deepEqual(fallbackShellRoute(normalizeShellRoute("today", null, "day-2026-08-30")), { tab: "today", module: null, view: null });
   assert.deepEqual(fallbackShellRoute(normalizeShellRoute("today", null, "calendar")), { tab: "today", module: null, view: null });
 });
 
@@ -46,11 +46,10 @@ test("builds a multi-entry history depth and preserves it on replacement", () =>
   assert.equal(replacedEditor.depth, 3);
 });
 
-test("invalid daily-report links recover to the calendar", () => {
-  for (const value of ['day-invalid', 'day-2026-02-30', 'day-2026-13-01', 'day-']) {
+test("retired daily-report links recover to the calendar", () => {
+  for (const value of ['day-invalid', 'day-2026-02-30', 'day-2026-13-01', 'day-', 'day-2024-02-29']) {
     assert.equal(normalizeShellRoute('today', null, value).view, 'calendar');
   }
-  assert.equal(normalizeShellRoute('today', null, 'day-2024-02-29').view, 'day-2024-02-29');
 });
 
 test('untrusted notification routes cannot select nonexistent modules', () => {

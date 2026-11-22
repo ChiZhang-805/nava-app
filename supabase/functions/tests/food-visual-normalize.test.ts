@@ -1,10 +1,10 @@
-import { normalizeFoodVisualPngV2 } from '../_shared/food-visual-normalize.ts';
-import { FoodPngError, foodPngCrc32, validateFoodVisualPngV2, type FoodPngReason } from '../_shared/food-visual-png.ts';
+import { normalizeFoodVisualPng } from '../_shared/food-visual-normalize.ts';
+import { FoodPngError, foodPngCrc32, validateFoodVisualPng, type FoodPngReason } from '../_shared/food-visual-png.ts';
 import { providerFoodPng, type ProviderPngOptions } from './fixtures/food-png.ts';
 
 function assert(value: unknown, message: string): asserts value { if (!value) throw new Error(message); }
 async function rejects(bytes: Uint8Array, code: FoodPngReason) {
-  try { await normalizeFoodVisualPngV2(bytes); } catch (cause) {
+  try { await normalizeFoodVisualPng(bytes); } catch (cause) {
     assert(cause instanceof FoodPngError && cause.code === code, `expected ${code}, received ${String(cause)}`);
     assert(Object.values(cause.diagnostics).every(value=>typeof value==='number'&&Number.isFinite(value)), 'diagnostics must contain only finite numbers');
     assert(!JSON.stringify(cause).includes('https:'), 'diagnostics must not contain provider URLs');
@@ -15,8 +15,8 @@ async function rejects(bytes: Uint8Array, code: FoodPngReason) {
 
 Deno.test('provider transparent canvas is centered to 1024 with preserved dish aspect, then independently validated', async()=>{
   const source=await providerFoodPng({aspect:.98,filters:true});
-  const result=await normalizeFoodVisualPngV2(source);
-  const image=await validateFoodVisualPngV2(result.bytes);
+  const result=await normalizeFoodVisualPng(source);
+  const image=await validateFoodVisualPng(result.bytes);
   assert(image.width===1024&&image.height===1024,'wrong output canvas');
   assert(image.foregroundWidthRatio>.87&&image.foregroundWidthRatio<.89,'dish target coverage');
   assert(Math.abs(image.foregroundHeightRatio/image.foregroundWidthRatio-.98)<.005,'normalization stretched the dish');
@@ -28,29 +28,29 @@ Deno.test('provider transparent canvas is centered to 1024 with preserved dish a
 
 Deno.test('provider already-square but off-center complete dish is normalized without matting or distortion',async()=>{
   const source=await providerFoodPng({width:1024,height:1024,centerX:550,centerY:510,radius:450});
-  let priorFailed=false;try{await validateFoodVisualPngV2(source);}catch{priorFailed=true;}
+  let priorFailed=false;try{await validateFoodVisualPng(source);}catch{priorFailed=true;}
   assert(priorFailed,'regression fixture must fail the old geometry gate');
-  const {bytes}=await normalizeFoodVisualPngV2(source);
-  assert((await validateFoodVisualPngV2(bytes)).opaqueForegroundRatio>.99,'normalized foreground lost opacity');
+  const {bytes}=await normalizeFoodVisualPng(source);
+  assert((await validateFoodVisualPng(bytes)).opaqueForegroundRatio>.99,'normalized foreground lost opacity');
 });
 
 Deno.test('bounded four-Mi-pixel 16-bit provider image can scale down to the same strict contract',async()=>{
   const input=await providerFoodPng({width:2048,height:2048,centerX:1100,centerY:1024,radius:800,depth:16});
-  const {bytes,diagnostics}=await normalizeFoodVisualPngV2(input);
+  const {bytes,diagnostics}=await normalizeFoodVisualPng(input);
   assert(diagnostics.width===2048&&diagnostics.height===2048&&diagnostics.bitDepth===16,'source format diagnostic lost');
-  assert((await validateFoodVisualPngV2(bytes)).opaqueForegroundRatio>.99,'downsample damaged the foreground');
+  assert((await validateFoodVisualPng(bytes)).opaqueForegroundRatio>.99,'downsample damaged the foreground');
 });
 
 Deno.test('provider indexed alpha at 1/2/4/8 bit and RGBA/gray-alpha 8/16 bit decode all five filters',async()=>{
   const formats:ProviderPngOptions[]=[...[1,2,4,8].map(depth=>({color:3,depth} as ProviderPngOptions)),{color:6,depth:16},{color:4,depth:8},{color:4,depth:16}];
   for(const format of formats){
-    const result=await normalizeFoodVisualPngV2(await providerFoodPng({...format,filters:true}));
-    assert((await validateFoodVisualPngV2(result.bytes)).opaqueForegroundRatio>.97,`format ${format.color}/${format.depth} not opaque`);
+    const result=await normalizeFoodVisualPng(await providerFoodPng({...format,filters:true}));
+    assert((await validateFoodVisualPng(result.bytes)).opaqueForegroundRatio>.97,`format ${format.color}/${format.depth} not opaque`);
   }
 });
 
 Deno.test('normalization keeps color at soft edges instead of mixing RGB from transparent background',async()=>{
-  const {bytes}=await normalizeFoodVisualPngV2(await providerFoodPng({softEdge:true}));
+  const {bytes}=await normalizeFoodVisualPng(await providerFoodPng({softEdge:true}));
   const idat:Uint8Array[]=[];for(let offset=8;offset<bytes.length;){
     const length=new DataView(bytes.buffer,bytes.byteOffset+offset,4).getUint32(0);
     if(String.fromCharCode(...bytes.subarray(offset+4,offset+8))==='IDAT')idat.push(bytes.subarray(offset+8,offset+8+length));

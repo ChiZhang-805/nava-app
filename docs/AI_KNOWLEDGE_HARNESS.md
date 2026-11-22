@@ -272,7 +272,7 @@ examples, plus three optional existing-router comparisons and their replies.
 Use `--cases=meal,safety --skip-router` for bounded defect retests. Evidence never
 contains authentication headers or credentials. No live-user records are read.
 
-Two successful runs used `deepseek-v4-flash`, thinking disabled:
+Two successful runs used `deepseek-flash`, thinking disabled:
 
 - `Build/TestRuns/App-Checks/chat-tone-live-eval/2026-11-20T11-42-34-377Z`:
   30 requests, 27 replies and three router decisions; 43,955 total tokens.
@@ -595,26 +595,26 @@ causes the active conversation to be deleted before that archive succeeds.
   requests reached the post-response schema validator; it does not expose or
   retain the model draft or private health context.
 - The production function downloaded read-only for comparison is version 8 and
-  identifies itself as `deepseek-v4-flash-health-report-v3`. Its second attempt
+  identifies itself as `deepseek-flash-health-report-v3`. Its second attempt
   resends the source data with a generic repair sentence but does not include
   the failed draft or identify which checks failed. Repeating that call can
   therefore reproduce the same invalid shape and never create a cache row.
 - The repaired source identifies itself as
-  `deepseek-v4-flash-health-report-v5-targeted-repair`, includes the targeted
+  `deepseek-flash-health-report-v5-targeted-repair`, includes the targeted
   bounded repair described above, and logs only issue codes. On 2026-09-06 it
   was deployed to the canonical Supabase project as active function version 9
   with JWT verification enabled. A read-only production download matched the
   local `index.ts` SHA-256 exactly, and an unauthenticated canonical endpoint
   call was rejected with `请先登录后再调用 App 后端。`
 - On 2026-09-07 the health-report contract advanced to
-  `deepseek-v4-flash-health-report-v6-health-metrics`: HealthKit snapshots and
+  `deepseek-flash-health-report-v6-health-metrics`: HealthKit snapshots and
   the expanded consent-authorized profile are part of the source fingerprint,
   and numeric evidence that cites a date must be grounded in rows for that date.
   It is deployed as ACTIVE version 10 with JWT verification. The matching diet
   calendar-window report is ACTIVE version 7 and AI chat context is ACTIVE
   version 20; both also have JWT verification enabled.
 - On 2026-09-09 the contract advanced to
-  `deepseek-v4-flash-health-report-v7-retry-resilience` and was deployed as
+  `deepseek-flash-health-report-v7-retry-resilience` and was deployed as
   ACTIVE version 19 with JWT verification. It preserves the grounded schema,
   source fingerprint and targeted repair contract while allowing up to three
   total attempts within 65 seconds. The frontend now renders the safe server
@@ -629,7 +629,7 @@ causes the active conversation to be deleted before that archive succeeds.
   rejected valid model evidence whenever the model rendered an exact derived
   statistic (for example a correlation coefficient as a percentage) rather
   than copying a raw JSON token. The v8 contract,
-  `deepseek-v4-flash-health-report-v8-derived-evidence-normalization`, keeps the
+  `deepseek-flash-health-report-v8-derived-evidence-normalization`, keeps the
   same evidence and association safety boundaries but allowlists only values
   that the server can deterministically recompute from consent-authorized rows:
   counts, period length, range, mean, median, standard deviation, first/last
@@ -651,7 +651,7 @@ causes the active conversation to be deleted before that archive succeeds.
   This exercises the same expected-fingerprint mismatch branch used after a
   consent-authorized source or profile change; all 18 cache checks passed.
 - A separate no-user-data check showed that the developer-machine DeepSeek key
-  currently has available balance and that `deepseek-v4-flash` returns valid
+  currently has available balance and that `deepseek-flash` returns valid
   JSON. Its digest does not match the production Supabase secret, so it is not
   evidence of the production key's numeric balance. The production error class
   above is the stronger evidence that the observed failures were validation
@@ -662,9 +662,9 @@ causes the active conversation to be deleted before that archive succeeds.
 - The earlier numbered versions above are historical acceptance snapshots. The
   canonical project now has ACTIVE, JWT-verified `ai-health-report` function
   version 23 with model contract
-  `deepseek-v4-flash-health-report-v9-grounded-evidence-repair`, and ACTIVE,
+  `deepseek-flash-health-report-v9-grounded-evidence-repair`, and ACTIVE,
   JWT-verified `ai-diet-report` function version 23 with model contract
-  `deepseek-v4-flash-15-18-plus-compact-seven-v11-single-item-repair`.
+  `deepseek-flash-diet-report-compact-repair`.
 - The authorized account audit covers 2026-08-28 through 2026-09-13 inclusive:
   six report scopes have persisted DeepSeek reports on each date, while the
   diet report has a current-source DeepSeek v11 result on all 17 dates. A real

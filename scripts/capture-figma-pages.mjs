@@ -191,7 +191,7 @@ async function auditVisualGeometry(page, scopeSelector) {
 
     const stackSelectors = [
       ".record-editor-stack", ".profile-stack", ".profile-device-stack", ".notification-list",
-      "[data-health-explorer]", ".focus-dashboard", ".page-skeleton", ".page-skeleton-record-grid", ".page-skeleton-daily-metrics",
+      "[data-health-explorer]", ".focus-dashboard", ".page-skeleton", ".page-skeleton-record-grid",
     ];
     for (const container of root.matches(stackSelectors.join(",")) ? [root] : root.querySelectorAll(stackSelectors.join(","))) {
       if (!rendered(container)) continue;
@@ -423,7 +423,6 @@ const skeletonRoutes = [
   ["growth", "#tab=trends"],
   ["profile", "#tab=profile"],
   ["calendar", "#tab=today&view=calendar"],
-  ["daily-report", "#tab=today&view=day-2026-09-03"],
   ["advanced-profile", "#tab=today&view=profile-details"],
 ];
 
@@ -467,7 +466,7 @@ async function captureSkeletonViewport(browser, baseUrl, viewport, report, error
     const blocks = await page.locator(`${selector} .nava-skeleton-block`).count();
     if (blocks < 4) throw new Error(`${viewport.name}/loading-${variant} has only ${blocks} skeleton blocks`);
     let dockGap = null;
-    if (["records", "growth", "daily-report"].includes(variant)) {
+    if (["records", "growth"].includes(variant)) {
       dockGap = await page.locator(selector).evaluate((node) => {
         const dock = document.querySelector(".bottom-nav")?.getBoundingClientRect();
         const children = [...node.children].map((child) => child.getBoundingClientRect()).filter((rect) => rect.width > 0 && rect.height > 0);
@@ -550,10 +549,6 @@ async function captureViewport(browser, baseUrl, viewport, report, errors) {
   await expect(page.locator(".calendar-expand")).toBeVisible();
   await expect(page.locator(".home-calendar-day")).toHaveCount(7);
   await capture(page, viewport, "00c-home-calendar", '[data-home-view="calendar"]', report);
-  await page.locator('.home-calendar-more').click();
-  await page.getByRole('menuitem',{name:'当日综合报告'}).click();
-  await capture(page, viewport, "00d-home-daily-report", '[data-home-view="daily"]', report);
-
   await navigateRoute(page, "#tab=today&view=notifications", "[data-notification-center]");
   await capture(page, viewport, "00e-notifications", "[data-notification-center]", report);
 
@@ -739,11 +734,11 @@ async function captureAdditionalStates(page, viewport, report) {
     await navigateRoute(page,'#tab=ai','.chat-layout');
     await page.locator('.nava-more-trigger').click();
     await page.locator('.app-utility-popover button').filter({hasText:/^历史$|^History$/}).click();
-    await capture(page,viewport,'ai-history','.ai-history-sheet',report);
-    await page.locator('.ai-history-sheet > header button').click();
+    await capture(page,viewport,'ai-history','.conversation-history-calendar',report);
+    await page.locator('.figma-app-header > button').first().click();
     await page.locator('.nava-more-trigger').click();
     await page.locator('.app-utility-popover button').filter({hasText:/^语音聊天$|^Voice chat$/}).click();
-    await capture(page,viewport,'ai-voice','.ai-voice-call',report);
+    await capture(page,viewport,'ai-voice','.ai-voice-call-page',report);
     await page.locator('.voice-call-end').click();
     await page.locator('.chat-input-shell input').fill('明天下午三点要交论文');
     await page.locator('.chat-send-button').click();
@@ -825,7 +820,7 @@ async function main() {
         for (const context of browser.contexts()) await context.close();
       }
     }
-    const expectedContent = `auth-login auth-register auth-otp-login auth-reset 00-onboarding-welcome 00-onboarding-1-gender 00-onboarding-2-occupation 00-onboarding-3-ageGroup 00-onboarding-4-hobbies 00-onboarding-5-sleepDuration 00-onboarding-6-exerciseDuration 00-onboarding-7-dietPreferences 00-onboarding-privacy 00-home 00a-home-health-wheel 00b-home-shortcuts home-utilities 00c-home-calendar 00d-home-daily-report 00e-notifications 00f-home-widgets-select 00g-home-widgets-sort 00h-profile-details 00i-ai 00j-ai-attachment-menu 00k-ai-interrupted-long 01-record-hub 02-mood 03-mood-journal 04-sleep 05-exercise 06-exercise-device 07-focus 08-focus-immersive 09-diet 09b-diet-editor 10-face 10b-face-editor 10c-camera-permission-error 11-weekly-dnb 12-growth-tasks 13-profile 13-profile-devices mood-editor-top mood-editor-long-bottom mood-history mood-history-bottom mood-share sleep-editor-top sleep-editor-long-bottom sleep-history sleep-history-bottom sleep-share exercise-editor-top exercise-editor-long-bottom exercise-history exercise-history-bottom exercise-share diet-editor-top diet-editor-long-bottom diet-history diet-history-bottom diet-share focus-editor-top focus-editor-long-bottom focus-history focus-history-bottom focus-share face-editor-top face-editor-bottom face-history face-history-bottom face-share exercise-detail exercise-vitals exercise-heatmap exercise-clock exercise-sports sleep-alert face-compare face-conditions mood-reminders diet-reminders shop-catalog shop-product shop-empty-cart ai-history ai-voice ai-confirmation ai-confirmation-edit-long morning-collect morning-priorities morning-timeboxes morning-review-long profile-avatar profile-delete-confirmation mood-monthly-empty sleep-monthly-empty`.split(' ');
+    const expectedContent = `auth-login auth-register auth-otp-login auth-reset 00-onboarding-welcome 00-onboarding-1-gender 00-onboarding-2-occupation 00-onboarding-3-ageGroup 00-onboarding-4-hobbies 00-onboarding-5-sleepDuration 00-onboarding-6-exerciseDuration 00-onboarding-7-dietPreferences 00-onboarding-privacy 00-home 00a-home-health-wheel 00b-home-shortcuts home-utilities 00c-home-calendar 00e-notifications 00f-home-widgets-select 00g-home-widgets-sort 00h-profile-details 00i-ai 00j-ai-attachment-menu 00k-ai-interrupted-long 01-record-hub 02-mood 03-mood-journal 04-sleep 05-exercise 06-exercise-device 07-focus 08-focus-immersive 09-diet 09b-diet-editor 10-face 10b-face-editor 10c-camera-permission-error 11-weekly-dnb 12-growth-tasks 13-profile 13-profile-devices mood-editor-top mood-editor-long-bottom mood-history mood-history-bottom mood-share sleep-editor-top sleep-editor-long-bottom sleep-history sleep-history-bottom sleep-share exercise-editor-top exercise-editor-long-bottom exercise-history exercise-history-bottom exercise-share diet-editor-top diet-editor-long-bottom diet-history diet-history-bottom diet-share focus-editor-top focus-editor-long-bottom focus-history focus-history-bottom focus-share face-editor-top face-editor-bottom face-history face-history-bottom face-share exercise-detail exercise-vitals exercise-heatmap exercise-clock exercise-sports sleep-alert face-compare face-conditions mood-reminders diet-reminders shop-catalog shop-product shop-empty-cart ai-history ai-voice ai-confirmation ai-confirmation-edit-long morning-collect morning-priorities morning-timeboxes morning-review-long profile-avatar profile-delete-confirmation mood-monthly-empty sleep-monthly-empty`.split(' ');
     const expected = [...(process.argv.includes('--skeleton-only') ? [] : expectedContent), ...(process.argv.includes('--content-only') ? [] : ['loading-auth', ...skeletonRoutes.map(([variant])=>`loading-${variant}`), 'loading-home-widgets'])];
     for (const viewport of viewports) for (const screen of expected) {
       if (!report.some(row=>row.viewport===viewport.name && row.screen===screen)) report.push({viewport:viewport.name,screen,state:'not-reached',issues:[{kind:'required-state-not-reached'}]});

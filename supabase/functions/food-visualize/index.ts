@@ -3,7 +3,7 @@ import { jsonResponse, optionsResponse } from '../_shared/http.ts';
 import { loadConsentFlags } from '../_shared/consent.ts';
 import { assertOwnedStoragePath } from '../_shared/storage-ownership.ts';
 import { foodRenderDeadline, FoodRenderError, generateFoodAsset, prepareFoodEvidence, reviewFoodAsset, type SavedFoodInput } from '../_shared/food-render-provider.ts';
-import { foodVisualStyleVersionV2 } from '../_shared/food-visual-v2.ts';
+import { foodVisualStyleContract } from '../_shared/food-visual.ts';
 
 declare const EdgeRuntime: { waitUntil(task: Promise<unknown>): void };
 type Job = { id: string; user_id: string; source_revision: string; claimed_revision: string; prompt_version: string; worker_token: string; attempts: number; input: SavedFoodInput };
@@ -53,7 +53,7 @@ async function processJob(admin: SupabaseClient, job: Job) {
     const deadline = foodRenderDeadline();
     const consent = await loadConsentFlags(admin, job.user_id);
     if (!consent.healthSync || !consent.aiPersonalization) throw new FoodRenderError('consent_revoked');
-    if (job.prompt_version !== foodVisualStyleVersionV2) throw new FoodRenderError('style_version_mismatch');
+    if (job.prompt_version !== foodVisualStyleContract) throw new FoodRenderError('style_version_mismatch');
     const input = job.input;
     let sourceUrl: string | null = null;
     if (input.photoPath) {
@@ -73,7 +73,7 @@ async function processJob(admin: SupabaseClient, job: Job) {
     if (signed.error || !signed.data?.signedUrl) throw new FoodRenderError('asset_sign_failed');
     const quality = await reviewFoodAsset(evidence, sourceUrl, signed.data.signedUrl, deadline);
     // SQL checks current source identity, consent, and the rotated lease token again.
-    const saved = await finish(assetPath, generated.modelVersion, { ...quality, promptVersion: foodVisualStyleVersionV2 }, null);
+    const saved = await finish(assetPath, generated.modelVersion, { ...quality, promptVersion: foodVisualStyleContract }, null);
     // A lost response can follow a committed finish. Never remove an asset that
     // may already be the record's accepted image; a lease can safely retry later.
     if (saved.error) { console.info('food_render_result', { code: 'finish_unconfirmed' }); return; }

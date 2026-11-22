@@ -1,6 +1,6 @@
 # NAVA 算法调研与自研路线
 
-本调研面向 Apple Watch / Apple 健康用户。结论是：不采用简单加权平均，也不直接上不可解释黑盒模型。当前后端源码模型版本是 `nava-chronostate-v4.27-2026-07`：42 天鲁棒个人基线、小时活动节律、恢复指标、异常检测、四因子动态状态空间模型、Student-t 鲁棒滤波、信号连续性质量建模、自适应残差区间、风险敏感下尾效用、急性多域一致证据、慢性负债记忆、功能补偿门控、稀疏断崖响应、慢性停滞锚点、绝对生理压力门控、假恢复 drawdown 压力、相位扰动保护、昼夜漂移压力、生理先导预警、硬撑型消耗压力、自适应端点校准、尾部过反应缓释、冲突型假恢复债务、Bayesian online change-point detection、5000 用户固定合成集审计和分数不确定性区间。当前基准见 [`chrono-v4.27-fixed-dataset-benchmark.md`](./chrono-v4.27-fixed-dataset-benchmark.md)。
+本调研面向 Apple Watch / Apple 健康用户。结论是：不采用简单加权平均，也不直接上不可解释黑盒模型。当前后端源码模型版本是 `nava-chronostate-v4.27-2026-07`：42 天鲁棒个人基线、小时活动节律、恢复指标、异常检测、四因子动态状态空间模型、Student-t 鲁棒滤波、信号连续性质量建模、自适应残差区间、风险敏感下尾效用、急性多域一致证据、慢性负债记忆、功能补偿门控、稀疏断崖响应、慢性停滞锚点、绝对生理压力门控、假恢复 drawdown 压力、相位扰动保护、昼夜漂移压力、生理先导预警、硬撑型消耗压力、自适应端点校准、尾部过反应缓释、冲突型假恢复债务、Bayesian online change-point detection、5000 用户固定合成集审计和分数不确定性区间。当前基准见 [`chrono-fixed-dataset-benchmark.md`](./chrono-fixed-dataset-benchmark.md)。
 
 ## 已调研的算法/方法
 
@@ -205,7 +205,7 @@ supabase/functions/_shared/rhythm.ts
 supabase/functions/rhythm-score/index.ts
 supabase/functions/health-sync-ingest/index.ts
 algorithm/synthetic.ts
-scripts/benchmark-rhythm-v4.ts
+scripts/benchmark-rhythm.ts
 tests/rhythm-core.test.ts
 ```
 

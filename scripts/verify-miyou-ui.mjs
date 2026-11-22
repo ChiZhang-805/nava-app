@@ -61,6 +61,13 @@ try {for(const [engine,type] of Object.entries({chromium,webkit})){
    await page.locator('.miyou-invite-identity .miyou-avatar img').evaluate(async img=>{await img.decode();});
    const avatar=await page.locator('.miyou-invite-identity .miyou-avatar').evaluate(el=>({box:el.getBoundingClientRect().toJSON(),img:el.querySelector('img').getBoundingClientRect().toJSON(),grid:getComputedStyle(el).gridTemplateRows}));
    assert(avatar.img.height <= avatar.box.height && avatar.img.width <= avatar.box.width,'Avatar image must fit its circular frame');
+   assert(avatar.box.width>=108&&avatar.box.height>=108,'Invite avatar must be visually prominent');
+   await first.grantPermissions(['clipboard-read','clipboard-write']);
+   await page.getByRole('button',{name:'复制邀请码',exact:true}).click();
+   await expect(page.getByRole('button',{name:'邀请码已复制',exact:true})).toBeVisible();
+   assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),(await rpc(a,'state')).me.code);
+   await expect(page.getByRole('button',{name:'复制邀请码',exact:true})).toBeVisible({timeout:3500});
+   await expect(page.locator('.miyou-invite-tools button')).toHaveCount(4);
    await page.screenshot({path:`${out}/${engine}-add-friend.png`});
    await page.getByLabel('好友的邀请码', {exact:true}).fill(code);await page.getByRole('button',{name:'发送好友请求'}).click();
    await expect(page.locator('.miyou-friend')).toContainText('阿澄');

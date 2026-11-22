@@ -56,7 +56,7 @@ def bake_object(obj, rings,sides,w,h,label):
     obj.data.materials.append(source)
     nodes=source.node_tree.nodes
     links=source.node_tree.links
-    v5=next(n for n in nodes if n.type=='TEX_IMAGE' and n.image and n.image.name=='home-mascot-v5.png')
+    v5=next(n for n in nodes if n.type=='TEX_IMAGE' and n.image and n.image.name=='home-mascot.png')
     source_uv=nodes.new('ShaderNodeUVMap')
     source_uv.uv_map='Front v5 projection'
     links.new(source_uv.outputs['UV'],v5.inputs['Vector'])

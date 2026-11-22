@@ -1,11 +1,13 @@
 import { sumFoodItemNutrition } from "../services/dietPortion";
 import type { User } from "@supabase/supabase-js";
-import { Camera, Check, Copy, FileText, Image as ImageIcon, LoaderCircle, Mic, Pencil, PhoneCall, PhoneOff, Plus, SendHorizontal, Smile, Trash2, X } from "lucide-react";
+import { Camera, Check, FileText, Image as ImageIcon, LoaderCircle, Mic, Pencil, Plus, SendHorizontal, Smile, X } from "lucide-react";
 import { Capacitor } from "@capacitor/core";
-import companionAvatar from "../assets/figma/home-option2/home-mascot-v5.png";
+import companionAvatar from "../assets/figma/home-option2/home-mascot.png";
 import { Fragment, FormEvent, useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useLocale } from "../i18n";
 import PageSkeleton from "../components/PageSkeleton";
+import ConversationHistoryCalendar from "./ConversationHistoryCalendar";
+import AiVoiceCallPage, { type AiVoiceCallPhase } from "./AiVoiceCallPage";
 import CameraCapture from "../components/CameraCapture";
 import ChatStickerPicker from "../components/ChatStickerPicker";
 import { chatStickerLabel, encodeChatSticker, getChatSticker, type ChatSticker } from "../services/chatStickers";
@@ -34,7 +36,6 @@ import { buildChatDocumentRequest, chatAttachmentAccept, isChatImageFile, readCh
 import {
   conversationArchiveId,
   conversationDayKey,
-  conversationLastMessageAt,
   mergeConversationSnapshots,
   normalizeGeneratedConversationTitle,
   conversationNeedsDailyRollover,
@@ -43,20 +44,28 @@ import {
 } from "../services/aiConversationSessions";
 
 import { createConversationWriteQueue } from "../services/aiConversationPersistence";
+import { formatChatTimeMarker, startsChatTimeGroup, startsChatTimeGroupAfter } from "../services/chatTimeGroups";
+import { AiStreamInterruptedError } from "../services/aiStream";
 import "./chat-layout.css";
 
 export type AiCommand = {
   id: number;
-  type: "new" | "history" | "voice-call" | "clear" | "export";
+  type: "new" | "history" | "history-close" | "voice-call" | "clear" | "export";
 };
 
 type StreamingPreview = {
   status: AiProcessingStep | null;
   content: string;
   startedAt: string;
+  interrupted?: boolean;
 };
 
-type VoiceCallPhase = "idle" | "connecting" | "listening" | "thinking" | "speaking" | "error";
+type RetryableReplyRequest = Omit<Parameters<typeof sendAiMessage>[0], "signal" | "onUserMessage" | "onStatus" | "onDelta"> & {
+  existingUserMessage: ChatMessage;
+  sourceText: string;
+  allowStructuredConfirmation: boolean;
+  structuredEntry?: StructuredEntry | null;
+};
 
 type MealType = "breakfast" | "lunch" | "dinner" | "pantry";
 type PendingPhoto = { id: string; file: File; previewUrl: string };
@@ -147,11 +156,12 @@ export default function AIScreen({
   command = null,
   profileRefreshKey = 0,
   speechEnabled = true,
-  onToggleSpeech,
   active = true,
   initialPromptRequest = null,
   onDataSaved,
   onConversationCompleted,
+  onHistoryViewChange,
+  onVoiceCallViewChange,
 }: {
   user: User;
   voiceRequestId?: number;
@@ -161,11 +171,12 @@ export default function AIScreen({
   command?: AiCommand | null;
   profileRefreshKey?: number;
   speechEnabled?: boolean;
-  onToggleSpeech?: () => void;
   active?: boolean;
   initialPromptRequest?: { id: number; text: string } | null;
   onDataSaved?: () => void;
   onConversationCompleted?: (options?: { celebrate?: boolean }) => void;
+  onHistoryViewChange?: (open: boolean) => void;
+  onVoiceCallViewChange?: (open: boolean) => void;
 }) {
   const { locale, t } = useLocale();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -197,31 +208,12 @@ export default function AIScreen({
   const [savingEntry, setSavingEntry] = useState(false);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [streamingPreview, setStreamingPreview] = useState<StreamingPreview | null>(null);
+  const [retryRequest, setRetryRequest] = useState<RetryableReplyRequest | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
-  const historySheetRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!historyOpen) return;
-    const previousFocus = document.activeElement;
-    const sheet = historySheetRef.current;
-    sheet?.querySelector<HTMLButtonElement>('button')?.focus();
-    const handleKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        event.stopPropagation();
-        setHistoryOpen(false);
-      } else if (event.key === 'Tab') {
-        const buttons = [...(sheet?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? [])];
-        const first = buttons[0], last = buttons[buttons.length - 1];
-        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
-        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
-      }
-    };
-    document.addEventListener('keydown', handleKey, true);
-    return () => {
-      document.removeEventListener('keydown', handleKey, true);
-      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
-    };
-  }, [historyOpen]);
+  const setHistoryViewOpen = useCallback((open: boolean) => {
+    setHistoryOpen(open);
+    onHistoryViewChange?.(open);
+  }, [onHistoryViewChange]);
   const [history, setHistory] = useState<ConversationSnapshot[]>([]);
   const activeArchiveKey = `nava-ai-active-archive:${user.id}`;
   const [viewingArchiveId, setViewingArchiveId] = useState<string | null>(() => window.localStorage.getItem(activeArchiveKey));
@@ -240,14 +232,11 @@ export default function AIScreen({
   const [deviceDayKey, setDeviceDayKey] = useState(() => todayISO());
   const [avatarLoadFailed, setAvatarLoadFailed] = useState(false);
   const avatarRetry = useRef(false);
-  const [copiedPart, setCopiedPart] = useState<string | null>(null);
-  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const copyRequest = useRef(0);
-  useEffect(() => () => { if (copyTimer.current) clearTimeout(copyTimer.current); }, []);
   const [voiceCallOpen, setVoiceCallOpen] = useState(false);
-  const [voiceCallPhase, setVoiceCallPhase] = useState<VoiceCallPhase>("idle");
+  const [voiceCallPhase, setVoiceCallPhase] = useState<AiVoiceCallPhase>("idle");
   const [voiceCallTranscript, setVoiceCallTranscript] = useState("");
   const [voiceCallError, setVoiceCallError] = useState<string | null>(null);
+  const [voiceCallMuted, setVoiceCallMuted] = useState(false);
   const listRef = useRef<HTMLDivElement | null>(null);
   const followLatest = useRef(true);
   const previousScrollTop = useRef(0);
@@ -285,6 +274,7 @@ export default function AIScreen({
   const voiceCallSpeakerRef = useRef<StreamingAiSpeaker | null>(null);
   const voiceCallSessionRef = useRef<VoiceInputSession | null>(null);
   const voiceCallOpenRef = useRef(false);
+  const voiceCallMutedRef = useRef(false);
   const voiceCallTranscriptRef = useRef("");
   const voiceCallSilenceTimerRef = useRef<number | null>(null);
   const voiceCallSubmittingRef = useRef(false);
@@ -488,6 +478,7 @@ export default function AIScreen({
     setAttachmentMenuOpen(false);
     setSending(true);
     setError(null);
+    setRetryRequest(null);
     speechRef.current?.start();
     const controller = new AbortController();
     streamAbortRef.current?.abort();
@@ -499,9 +490,12 @@ export default function AIScreen({
     setPendingEntryMessageId(null);
     setEditingEntry(false);
     let userCommitted = false;
+    let committedUserMessage: ChatMessage | null = null;
+    let preparedConversation: Awaited<ReturnType<typeof prepareConversationForMessage>> | null = null;
     setStreamingPreview({ status: null, content: "", startedAt: new Date().toISOString() });
     try {
       const conversation = await prepareConversationForMessage();
+      preparedConversation = conversation;
       const result = await sendAiMessage({
         userId: user.id,
         message,
@@ -517,13 +511,14 @@ export default function AIScreen({
         signal: controller.signal,
         onUserMessage: (userMessage) => {
           userCommitted = true;
+          committedUserMessage = userMessage;
           presentMessage(userMessage);
           setMessages((current) => [...(conversation.rolledOver ? [] : current), userMessage]);
         },
         onStatus: (status) => setStreamingPreview((current) => current ? { ...current, status } : current),
         onDelta: (content) => {
           speechRef.current?.update(content);
-          setStreamingPreview(null);
+          setStreamingPreview((current) => current ? { ...current, status: null, content, interrupted: false } : current);
         },
       });
       speechRef.current?.finish(spokenAssistantMessage(result.assistantMessage.content));
@@ -550,38 +545,29 @@ export default function AIScreen({
         setInput(typedMessage);
         setPendingDocument(document);
       }
-      setStreamingPreview(null);
+      if (e instanceof AiStreamInterruptedError) {
+        setStreamingPreview((current) => ({ status: null, content: e.partialContent, startedAt: current?.startedAt ?? new Date().toISOString(), interrupted: true }));
+        if (committedUserMessage && preparedConversation) {
+          setRetryRequest({
+            userId: user.id,
+            message,
+            displayMessage,
+            documentContext: documentRequest?.documentContext,
+            history: preparedConversation.history,
+            archiveId: preparedConversation.archiveId,
+            lang: locale,
+            profile,
+            ...(photoEntry ? { preExtracted: { dataType: "nutrition", extractedData: photoEntry.payload } } : {}),
+            existingUserMessage: committedUserMessage,
+            sourceText: typedMessage,
+            allowStructuredConfirmation: !sticker && !document,
+          });
+        }
+      } else setStreamingPreview(null);
       controller.abort();
     } finally {
       if (streamAbortRef.current === controller) streamAbortRef.current = null;
       setSending(false);
-    }
-  }
-
-  async function copyMessage(message: ChatMessage, partIndex: number) {
-    const part = chatMessageParts(message)[partIndex];
-    const sticker = part.type === "sticker" ? getChatSticker(part.id) : null;
-    const text = sticker ? chatStickerLabel(sticker, locale) : part.type === "text" ? part.text : "";
-    const request = ++copyRequest.current;
-    setCopiedPart(null);
-    if (copyTimer.current) clearTimeout(copyTimer.current);
-    try {
-      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
-      else {
-        const field = document.createElement("textarea");
-        field.value = text;
-        field.setAttribute("readonly", "");
-        field.style.cssText = "position:fixed;left:-10000px;top:0;opacity:0";
-        document.body.append(field);
-        try { field.select(); if (!document.execCommand("copy")) throw new Error("Copy unavailable"); }
-        finally { field.remove(); }
-      }
-      if (request === copyRequest.current) {
-        setCopiedPart(`${message.id}:${partIndex}`);
-        copyTimer.current = setTimeout(() => setCopiedPart(null), 1400);
-      }
-    } catch {
-      if (request === copyRequest.current) setMediaNotice(locale === "zh" ? "暂时没能复制，请再试一下" : "Could not copy. Please try again.");
     }
   }
 
@@ -636,6 +622,7 @@ export default function AIScreen({
     setPhotoAnalyzing(true);
     setSending(true);
     setError(null);
+    setRetryRequest(null);
     setPendingEntry(null);
     setPendingEntryMessageId(null);
     setEditingEntry(false);
@@ -655,16 +642,20 @@ export default function AIScreen({
     const photoVersion = attachmentReadRef.current.version;
     const photoRequestCurrent = () => photoVersion === attachmentReadRef.current.version && !controller.signal.aborted;
     let userCommitted = false;
+    let committedUserMessage: ChatMessage | null = null;
+    let preparedConversation: Awaited<ReturnType<typeof prepareConversationForMessage>> | null = null;
+    let retryImageAnalysis: Awaited<ReturnType<typeof analyzeChatImages>> | null = null;
+    let candidate: StructuredEntry | null = null;
     try {
       const meal = currentMeal();
       const date = todayISO();
       const imageAnalysis = await analyzeChatImages({ photos, message: typedMessage, locale, signal: controller.signal });
+      retryImageAnalysis = imageAnalysis;
       if (!photoRequestCurrent()) throw new DOMException("Aborted", "AbortError");
       const foodIds = chatFoodImageIds(imageAnalysis);
       // Several photos can depict different meals/days. Only one identified food
       // image enters the existing explicit confirmation card; never merge them.
       const foodPhoto = foodIds.length === 1 ? photos.find(photo => photo.id === foodIds[0]) : undefined;
-      let candidate: StructuredEntry | null = null;
       if (foodPhoto) {
         try {
           const result = await analyzeDietPhoto({ userId: user.id, date, meal, file: foodPhoto.file });
@@ -683,6 +674,7 @@ export default function AIScreen({
       const photoLabel = locale === "zh" ? `[${photos.length} 张图片]` : `[${photos.length} image${photos.length > 1 ? "s" : ""}]`;
       speechRef.current?.start();
       const conversation = await prepareConversationForMessage();
+      preparedConversation = conversation;
       if (!photoRequestCurrent()) throw new DOMException("Aborted", "AbortError");
       const response = await sendAiMessage({
         userId: user.id,
@@ -697,6 +689,7 @@ export default function AIScreen({
         signal: controller.signal,
         onUserMessage: (userMessage) => {
           userCommitted = true;
+          committedUserMessage = userMessage;
           if (!photoRequestCurrent()) return;
           presentMessage(userMessage);
           setPhotoPreviews((current) => ({ ...current, [userMessage.id]: previewUrls }));
@@ -706,7 +699,7 @@ export default function AIScreen({
         onStatus: (status) => setStreamingPreview((current) => current ? { ...current, status } : current),
         onDelta: (content) => {
           speechRef.current?.update(content);
-          setStreamingPreview(null);
+          setStreamingPreview((current) => current ? { ...current, status: null, content, interrupted: false } : current);
         },
       });
       if (!photoRequestCurrent()) throw new DOMException("Aborted", "AbortError");
@@ -728,11 +721,82 @@ export default function AIScreen({
         updatePendingPhotos(photos);
         setPendingPhotoPreview(null);
       }
-      setStreamingPreview(null);
+      if (photoError instanceof AiStreamInterruptedError) {
+        setStreamingPreview((current) => ({ status: null, content: photoError.partialContent, startedAt: current?.startedAt ?? new Date().toISOString(), interrupted: true }));
+        if (committedUserMessage && preparedConversation && retryImageAnalysis) {
+          setRetryRequest({
+            userId: user.id,
+            message: typedMessage || (locale === "zh" ? "看看这几张图片。" : "Take a look at these images."),
+            displayMessage: [locale === "zh" ? `[${photos.length} 张图片]` : `[${photos.length} image${photos.length > 1 ? "s" : ""}]`, typedMessage].filter(Boolean).join("\n"),
+            imageAnalysis: retryImageAnalysis,
+            history: preparedConversation.history,
+            archiveId: preparedConversation.archiveId,
+            lang: locale,
+            profile,
+            preExtracted: { dataType: candidate ? "nutrition" : "unknown", extractedData: candidate?.payload ?? null },
+            existingUserMessage: committedUserMessage,
+            sourceText: typedMessage,
+            allowStructuredConfirmation: false,
+            structuredEntry: candidate,
+          });
+        }
+      } else setStreamingPreview(null);
       controller.abort();
     } finally {
       if (streamAbortRef.current === controller) streamAbortRef.current = null;
       setPhotoAnalyzing(false);
+      setSending(false);
+    }
+  }
+
+  async function retryInterruptedReply() {
+    if (!retryRequest || sending || photoAnalyzing) return;
+    const { sourceText, allowStructuredConfirmation, structuredEntry, ...messageRequest } = retryRequest;
+    const controller = new AbortController();
+    streamAbortRef.current?.abort();
+    streamAbortRef.current = controller;
+    setSending(true);
+    setError(null);
+    setStreamingPreview((current) => current
+      ? { ...current, status: null, interrupted: false }
+      : { status: null, content: "", startedAt: new Date().toISOString() });
+    speechRef.current?.start();
+    try {
+      const result = await sendAiMessage({
+        ...messageRequest,
+        signal: controller.signal,
+        onStatus: (status) => setStreamingPreview((current) => current ? { ...current, status } : current),
+        onDelta: (content) => {
+          speechRef.current?.update(content);
+          setStreamingPreview((current) => current ? { ...current, status: null, content, interrupted: false } : current);
+        },
+      });
+      speechRef.current?.finish(spokenAssistantMessage(result.assistantMessage.content));
+      presentMessage(result.assistantMessage);
+      setMessages((current) => [...current, result.assistantMessage]);
+      setStreamingPreview(null);
+      setRetryRequest(null);
+      const recognizedEntry = structuredEntry ?? (allowStructuredConfirmation && sourceText
+        ? parseStructuredEntry(sourceText, locale, {
+          dataType: result.dataType,
+          extractedData: result.extractedData,
+          confidence: result.extractionConfidence,
+        }, { allowLocalHealthFallback: isDemoMode() })
+        : null);
+      setPendingEntry(recognizedEntry);
+      setPendingEntryMessageId(recognizedEntry ? result.assistantMessage.id : null);
+      setEditingEntry(false);
+      if (!recognizedEntry) onConversationCompleted?.({ celebrate: false });
+    } catch (retryError) {
+      speechRef.current?.cancel();
+      if (!(retryError instanceof DOMException && retryError.name === "AbortError")) {
+        setError(retryError instanceof Error ? retryError.message : String(retryError));
+      }
+      if (retryError instanceof AiStreamInterruptedError) {
+        setStreamingPreview((current) => ({ status: null, content: retryError.partialContent, startedAt: current?.startedAt ?? new Date().toISOString(), interrupted: true }));
+      } else if (!(retryError instanceof DOMException && retryError.name === "AbortError")) setStreamingPreview(null);
+    } finally {
+      if (streamAbortRef.current === controller) streamAbortRef.current = null;
       setSending(false);
     }
   }
@@ -870,7 +934,7 @@ export default function AIScreen({
       setError(null);
       clearComposerPhotos();
       speechRef.current?.cancel();
-      setHistoryOpen(false);
+      setHistoryViewOpen(false);
       void (async () => {
         try {
           let nextMessages: ChatMessage[];
@@ -906,8 +970,12 @@ export default function AIScreen({
     }
     if (command.type === "history") {
       setHistory(isDemoMode() ? readHistory() : []);
-      setHistoryOpen(true);
+      setHistoryViewOpen(true);
       void hydrateHistory().then(setHistory).catch((historyError) => console.warn("AI conversation history restore deferred", historyError));
+      return;
+    }
+    if (command.type === "history-close") {
+      setHistoryViewOpen(false);
       return;
     }
     if (command.type === "voice-call") {
@@ -917,6 +985,8 @@ export default function AIScreen({
       voiceSessionRef.current = null;
       setVoiceState("idle");
       voiceCallOpenRef.current = true;
+      voiceCallMutedRef.current = false;
+      setVoiceCallMuted(false);
       voiceCallSubmittingRef.current = false;
       voiceCallTranscriptRef.current = "";
       setVoiceCallTranscript("");
@@ -932,7 +1002,7 @@ export default function AIScreen({
     link.download = `nava-conversation-${todayISO()}.json`;
     link.click();
     URL.revokeObjectURL(url);
-  }, [activateArchive, archiveConversation, clearComposerPhotos, command, conversationWrites, hydrateHistory, locale, messages, photoAnalyzing, readHistory, resetReveal, resuming, sending, user.id, writeHistory]);
+  }, [activateArchive, archiveConversation, clearComposerPhotos, command, conversationWrites, hydrateHistory, locale, messages, photoAnalyzing, readHistory, resetReveal, resuming, sending, setHistoryViewOpen, user.id, writeHistory]);
 
   useLayoutEffect(() => {
     const list = listRef.current;
@@ -968,7 +1038,7 @@ export default function AIScreen({
       setPendingEntry(null);
       setPendingEntryMessageId(null);
       setStreamingPreview(null);
-      setHistoryOpen(false);
+      setHistoryViewOpen(false);
     } catch (resumeError) {
       setError(locale === "zh"
         ? `暂时没能打开这段聊天，原来的消息仍然保留。${resumeError instanceof Error ? resumeError.message : ""}`
@@ -1023,14 +1093,37 @@ export default function AIScreen({
     voiceCallSpeakerRef.current?.cancel();
     voiceCallSpeakerRef.current = null;
     setVoiceCallOpen(false);
+    voiceCallMutedRef.current = false;
+    setVoiceCallMuted(false);
     setVoiceCallPhase("idle");
     setVoiceCallTranscript("");
     setVoiceCallError(null);
     setSending(false);
   }, [clearVoiceCallSilenceTimer]);
 
+  const toggleVoiceCallMicrophone = useCallback(() => {
+    if (!voiceCallOpenRef.current) return;
+    const nextMuted = !voiceCallMutedRef.current;
+    voiceCallMutedRef.current = nextMuted;
+    setVoiceCallMuted(nextMuted);
+    if (nextMuted) {
+      clearVoiceCallSilenceTimer();
+      voiceCallAbort.current?.abort();
+      voiceCallAbort.current = null;
+      const session = voiceCallSessionRef.current;
+      voiceCallSessionRef.current = null;
+      void session?.cancel().catch(() => undefined);
+      if (!voiceCallSubmittingRef.current) setVoiceCallPhase("paused");
+      return;
+    }
+    if (!voiceCallSubmittingRef.current) {
+      setVoiceCallPhase("connecting");
+      window.setTimeout(() => beginVoiceCallListeningRef.current(), 180);
+    }
+  }, [clearVoiceCallSilenceTimer]);
+
   const beginVoiceCallListening = useCallback(async () => {
-    if (!voiceCallOpenRef.current || voiceCallSessionRef.current || voiceCallSubmittingRef.current) return;
+    if (!voiceCallOpenRef.current || voiceCallMutedRef.current || voiceCallSessionRef.current || voiceCallSubmittingRef.current) return;
     clearVoiceCallSilenceTimer();
     voiceCallTranscriptRef.current = "";
     setVoiceCallTranscript("");
@@ -1146,8 +1239,11 @@ export default function AIScreen({
       await speaker.whenDone();
       if (!voiceCallOpenRef.current) return;
       voiceCallSubmittingRef.current = false;
-      setVoiceCallPhase("connecting");
-      window.setTimeout(() => beginVoiceCallListeningRef.current(), 360);
+      if (voiceCallMutedRef.current) setVoiceCallPhase("paused");
+      else {
+        setVoiceCallPhase("connecting");
+        window.setTimeout(() => beginVoiceCallListeningRef.current(), 360);
+      }
     } catch (callError) {
       speaker.cancel();
       if (!voiceCallOpenRef.current) return;
@@ -1186,6 +1282,10 @@ export default function AIScreen({
     const timer = window.setTimeout(() => beginVoiceCallListeningRef.current(), 420);
     return () => window.clearTimeout(timer);
   }, [voiceCallOpen, voiceCallPhase]);
+
+  useEffect(() => {
+    onVoiceCallViewChange?.(voiceCallOpen);
+  }, [onVoiceCallViewChange, voiceCallOpen]);
 
   const stopVoiceInput = useCallback(async (cancel = false) => {
     voiceStopIntentRef.current = cancel ? "cancel" : "stop";
@@ -1399,13 +1499,15 @@ export default function AIScreen({
   }, [clearVoiceCallSilenceTimer]);
 
   const voiceCallStatus = voiceCallPhase === "listening"
-    ? (locale === "zh" ? "我在听，说完后会自动回应" : "Listening — I will respond when you finish")
+    ? (locale === "zh" ? "正在听" : "Listening")
     : voiceCallPhase === "thinking"
-      ? (locale === "zh" ? "正在理解你的话" : "Understanding what you said")
+      ? (locale === "zh" ? "想一想…" : "Thinking…")
       : voiceCallPhase === "speaking"
-        ? (locale === "zh" ? "瓦咪儿正在回答" : "Wamier is speaking")
+        ? (locale === "zh" ? "正在说" : "Speaking")
+        : voiceCallPhase === "paused"
+          ? (locale === "zh" ? "麦克风已关闭" : "Microphone off")
         : voiceCallPhase === "error"
-          ? (locale === "zh" ? "通话暂时中断" : "The call was interrupted")
+          ? (locale === "zh" ? "连接中断" : "Connection interrupted")
           : (locale === "zh" ? "正在接通…" : "Connecting…");
 
   const structuredConfirmation = pendingEntry ? (
@@ -1458,6 +1560,31 @@ export default function AIScreen({
   ) : null;
 
   if (loading) return <div className="chat-layout"><PageSkeleton variant="ai" /></div>;
+  if (historyOpen) return <ConversationHistoryCalendar
+    locale={locale}
+    deviceDate={deviceDayKey}
+    snapshots={history}
+    activeArchiveId={viewingArchiveId}
+    deletingArchiveId={deletingArchiveId}
+    busy={resuming || sending || photoAnalyzing}
+    onOpen={(snapshot) => { void openArchivedConversation(snapshot); }}
+    onDelete={(snapshot) => { void removeArchivedConversation(snapshot); }}
+  />;
+  if (voiceCallOpen) return <AiVoiceCallPage
+    locale={locale}
+    phase={voiceCallPhase}
+    status={voiceCallStatus}
+    transcript={voiceCallTranscript}
+    error={voiceCallError}
+    muted={voiceCallMuted}
+    onToggleMicrophone={toggleVoiceCallMicrophone}
+    onRetry={() => {
+      voiceCallSubmittingRef.current = false;
+      setVoiceCallError(null);
+      setVoiceCallPhase("connecting");
+    }}
+    onEnd={endVoiceCall}
+  />;
   return (
     <div className="chat-layout" ref={layoutRef}>
       {cameraOpen && <CameraCapture locale={locale} facing="environment" onClose={() => setCameraOpen(false)} onFallback={() => { setCameraOpen(false); cameraInputRef.current?.click(); }} onCapture={(file) => { setCameraOpen(false); void handleComposerPhoto(file); }} />}
@@ -1471,14 +1598,14 @@ export default function AIScreen({
         if (list.scrollTop < previousScrollTop.current - 1 || nearBottom) followLatest.current = nearBottom;
         previousScrollTop.current = list.scrollTop;
       }} onClick={event => { if (revealPending && !(event.target as HTMLElement).closest("button,a,input,textarea")) finishReveal(); }}>
-        {messages.map((message) => {
+        {messages.map((message, messageIndex) => {
           const isUser = message.role === "user";
           const parts = chatMessageParts(message);
           return (
             <Fragment key={message.id}>
+              {startsChatTimeGroup(messages, messageIndex) && <p className="chat-time-divider"><time dateTime={message.created_at}>{formatChatTimeMarker(message.created_at, locale)}</time></p>}
               {parts.slice(0, revealPending?.id === message.id ? revealPending.shown : parts.length).map((part, partIndex) => {
                 const sticker = part.type === "sticker" ? getChatSticker(part.id) : null;
-                const copied = copiedPart === `${message.id}:${partIndex}`;
                 const previews = isUser ? photoPreviews[message.id] : undefined;
                 const text = part.type === "text" ? part.text : "";
                 const caption = previews ? text.replace(/^\[\d+ (?:张图片|images?)\](?:\n|$)/, "") : text;
@@ -1496,10 +1623,6 @@ export default function AIScreen({
                   )}
                   {sticker && <img className="chat-sticker-image" src={sticker.imageSrc} alt={chatStickerLabel(sticker, locale)} draggable={false} />}
                   {caption && !sticker && <p>{caption}</p>}
-                  <footer className="chat-message-meta">
-                    <time>{new Date(message.created_at).toLocaleTimeString(locale === "en" ? "en-US" : "zh-CN", { hour: "2-digit", minute: "2-digit" })}</time>
-                    <button className="chat-copy-message" data-copied={copied ? "true" : undefined} type="button" onClick={() => void copyMessage(message, partIndex)} aria-label={copied ? (locale === "zh" ? "复制好啦" : "Copied!") : (locale === "zh" ? "复制这条消息" : "Copy message")}>{copied ? <Check size={15} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}</button>
-                  </footer>
                 </article>
                 {isUser && (
                   <span className="chat-avatar user" aria-hidden="true">
@@ -1516,11 +1639,12 @@ export default function AIScreen({
         })}
         {revealPending && <button className="chat-reveal-all" type="button" onClick={finishReveal}>{locale === "zh" ? "点一下，看完整回复" : "Show the complete reply"}</button>}
         {pendingPhotoPreview && (
+          <Fragment>
+          {startsChatTimeGroupAfter(messages, streamingPreview?.startedAt ?? new Date().toISOString()) && <p className="chat-time-divider"><time dateTime={streamingPreview?.startedAt}>{formatChatTimeMarker(streamingPreview?.startedAt ?? new Date().toISOString(), locale)}</time></p>}
           <div className="chat-message-row user chat-photo-pending" aria-live="polite">
             <article className="chat-bubble user">
               <img className="chat-photo-preview" src={pendingPhotoPreview} alt={locale === "zh" ? "正在查看的图片" : "Image being analyzed"} data-chat-photo="analyzing" />
               <p><LoaderCircle size={14} aria-hidden="true" />{locale === "zh" ? "正在看看图片…" : "Taking a look…"}</p>
-              <time>{new Date().toLocaleTimeString(locale === "en" ? "en-US" : "zh-CN", { hour: "2-digit", minute: "2-digit" })}</time>
             </article>
             <span className="chat-avatar user" aria-hidden="true">
               {profile?.avatar_url && !avatarLoadFailed
@@ -1528,8 +1652,11 @@ export default function AIScreen({
                 : (profile?.username?.trim().slice(0, 1).toUpperCase() || user.email?.slice(0, 1).toUpperCase() || "N")}
             </span>
           </div>
+          </Fragment>
         )}
         {streamingPreview && (
+          <Fragment>
+          {!pendingPhotoPreview && startsChatTimeGroupAfter(messages, streamingPreview.startedAt) && <p className="chat-time-divider"><time dateTime={streamingPreview.startedAt}>{formatChatTimeMarker(streamingPreview.startedAt, locale)}</time></p>}
           <div className="chat-message-row assistant ai-streaming-row" data-ai-streaming="true" aria-live="polite">
             <span className="chat-avatar assistant" aria-hidden="true">
               <svg viewBox="160 215 1030 845" focusable="false"><image href={companionAvatar} width="1254" height="1254" /></svg>
@@ -1548,14 +1675,18 @@ export default function AIScreen({
               ) : (
                 <p className="ai-streaming-content">
                   {streamingPreview.content}
-                  <span className="ai-streaming-cursor" aria-hidden="true" />
+                  {!streamingPreview.interrupted && <span className="ai-streaming-cursor" aria-hidden="true" />}
                 </p>
               )}
-              {streamingPreview.content && (
-                <time>{new Date(streamingPreview.startedAt).toLocaleTimeString(locale === "en" ? "en-US" : "zh-CN", { hour: "2-digit", minute: "2-digit" })}</time>
+              {streamingPreview.interrupted && (
+                <div className="ai-streaming-interrupted" role="status">
+                  <span>{locale === "zh" ? "回复中断，已保留上面的内容" : "Reply interrupted; received text was kept"}</span>
+                  {retryRequest && <button type="button" disabled={sending} onClick={() => void retryInterruptedReply()}>{locale === "zh" ? "继续生成" : "Try again"}</button>}
+                </div>
               )}
             </article>
           </div>
+          </Fragment>
         )}
       </div>
 
@@ -1695,72 +1826,7 @@ export default function AIScreen({
 
       <ChatStickerPicker open={stickersOpen} onClose={() => setStickersOpen(false)} disabled={sending || resuming || photoAnalyzing} onSelect={(sticker) => void submit(undefined, sticker)} />
 
-      {voiceCallOpen && (
-        <section
-          className={`ai-voice-call phase-${voiceCallPhase}`}
-          role="dialog"
-          aria-modal="true"
-          aria-label={locale === "zh" ? "和瓦咪儿语音聊天" : "Voice chat with Wamier"}
-          data-voice-call-phase={voiceCallPhase}
-        >
-          <div className="ai-voice-call-heading">
-            <span>{locale === "zh" ? "和瓦咪儿通话中" : "Wamier voice chat"}</span>
-            <small>{locale === "zh" ? "自动识别说话结束" : "Automatic turn detection"}</small>
-          </div>
-          <div className="ai-voice-call-stage" aria-live="polite">
-            <span className="voice-ripple ripple-one" aria-hidden="true" />
-            <span className="voice-ripple ripple-two" aria-hidden="true" />
-            <span className="voice-ripple ripple-three" aria-hidden="true" />
-            <div className="voice-call-orb" aria-hidden="true">
-              <PhoneCall size={48} strokeWidth={1.7} />
-            </div>
-          </div>
-          <div className="ai-voice-call-copy">
-            {onToggleSpeech && <button type="button" aria-pressed={speechEnabled} onClick={onToggleSpeech}>{locale === 'zh' ? (speechEnabled ? '关闭朗读' : '开启朗读') : (speechEnabled ? 'Turn off voice' : 'Turn on voice')}</button>}
-            <strong>{voiceCallStatus}</strong>
-            {voiceCallPhase === "listening" && voiceCallTranscript && (
-              <span>{voiceCallTranscript.length > 42 ? `${voiceCallTranscript.slice(0, 42)}…` : voiceCallTranscript}</span>
-            )}
-            {voiceCallError && <span className="voice-call-error">{voiceCallError}</span>}
-            {voiceCallPhase === "error" && (
-              <button type="button" onClick={() => {
-                voiceCallSubmittingRef.current = false;
-                setVoiceCallError(null);
-                setVoiceCallPhase("connecting");
-              }}>
-                {locale === "zh" ? "重新连接" : "Reconnect"}
-              </button>
-            )}
-          </div>
-          <button className="voice-call-end" type="button" onClick={endVoiceCall} aria-label={locale === "zh" ? "结束通话" : "End call"}>
-            <PhoneOff size={25} />
-          </button>
-        </section>
-      )}
 
-      {historyOpen && (
-        <div ref={historySheetRef} className="ai-history-sheet" role="dialog" aria-modal="true" aria-label={locale === "zh" ? "历史会话" : "Conversation history"}>
-          <header>
-            <strong>{locale === "zh" ? "历史会话" : "Conversation history"}</strong>
-            <button type="button" onClick={() => setHistoryOpen(false)} aria-label={locale === "zh" ? "关闭" : "Close"}><X size={20} /></button>
-          </header>
-          <div>
-            {viewingArchiveId && <button className="ai-history-current" type="button" disabled={resuming || sending} onClick={() => { activateArchive(null); setHistoryOpen(false); void refresh(); }}>{locale === "zh" ? "回到当前对话" : "Return to current chat"}</button>}
-            {history.length === 0 && <p className="muted">{locale === "zh" ? "还没有历史会话" : "No archived conversations"}</p>}
-            {history.map((snapshot) => (
-              <div className="ai-history-row" key={snapshot.id}>
-                <button className="ai-history-open" type="button" disabled={resuming || sending || photoAnalyzing} onClick={() => void openArchivedConversation(snapshot)}>
-                  <strong>{snapshot.title}</strong>
-                  <span>{new Date(conversationLastMessageAt(snapshot)).toLocaleString(locale === "zh" ? "zh-CN" : "en-US")}</span>
-                </button>
-                <button className="ai-history-delete" type="button" disabled={!!deletingArchiveId || resuming || sending} onClick={() => void removeArchivedConversation(snapshot)} aria-label={locale === "zh" ? `删除${snapshot.title}` : `Delete ${snapshot.title}`} title={locale === "zh" ? "删除历史会话" : "Delete conversation"}>
-                  {deletingArchiveId === snapshot.id ? <LoaderCircle className="spin" size={17} /> : <Trash2 size={17} />}
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

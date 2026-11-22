@@ -1,4 +1,4 @@
-import { Activity, ArrowLeft, Download, History, Home, MessageSquarePlus, PhoneCall, ScanFace } from "lucide-react";
+import { Activity, ArrowLeft, Download, History, Home, MessageSquarePlus, PhoneCall, ScanFace, Volume2, VolumeX } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import navChatIcon from "./assets/figma/option-two-icons/chat.svg";
 import navHomeIcon from "./assets/figma/option-two-icons/home-glyph.svg";
@@ -158,6 +158,8 @@ function MobileShell({
   const [voiceCancelArmed, setVoiceCancelArmed] = useState(false);
   const [aiPressing, setAiPressing] = useState(false);
   const [aiCommand, setAiCommand] = useState<AiCommand | null>(null);
+  const [aiHistoryView, setAiHistoryView] = useState(false);
+  const [aiVoiceCallView, setAiVoiceCallView] = useState(false);
   const [aiPromptRequest, setAiPromptRequest] = useState<{ id: number; text: string } | null>(null);
   const [aiHasMounted, setAiHasMounted] = useState(initialRouteRef.current.tab === "ai");
   const aiSpeechStorageKey = `nava-ai-speech-enabled:${user?.id ?? "anonymous"}`;
@@ -240,7 +242,7 @@ function MobileShell({
     ? recordTitles[recordModule][locale]
     : activeTab === "profile" && recordView && profileTitles[recordView]
       ? profileTitles[recordView][locale]
-    : activeTab === "ai" ? t("ai.title") : currentTab
+    : activeTab === "ai" ? (aiHistoryView ? (locale === "zh" ? "历史对话" : "Conversation history") : t("ai.title")) : currentTab
       ? t(currentTab.labelKey)
       : "";
 
@@ -411,8 +413,9 @@ function MobileShell({
   const openNotificationItem = useCallback((item: NavaNotificationItem) => {
     if (user && !item.id.startsWith("preview:")) markNavaNotification(user.id, item.id, true);
     setNotificationBanner(null);
-    openNotificationTarget(item.target);
-  }, [openNotificationTarget, user]);
+    if (item.id.startsWith('preview:')) openNotificationTarget(item.target);
+    else navigate('today', null, `notification-${item.id}`);
+  }, [navigate, openNotificationTarget, user]);
 
   const dismissNotificationBanner = useCallback(() => setNotificationBanner(null), []);
   const presentNotification = useCallback((item: NavaNotificationItem) => {
@@ -512,6 +515,8 @@ function MobileShell({
   }, [openNotificationTarget, user]);
 
   const runAiCommand = (type: AiCommand["type"]) => {
+    if (type === "history") setAiHistoryView(true);
+    else if (type === "history-close" || type === "new" || type === "clear") setAiHistoryView(false);
     setAiCommand((current) => ({ id: (current?.id ?? 0) + 1, type }));
     setUtilityOpen(false);
   };
@@ -682,26 +687,34 @@ function MobileShell({
   if (stagedJournal) journalRoutes.push({ route: stagedJournal.route, guidePreviewId: stagedJournal.guidePreviewId, request: stagedJournal });
   const hideBottomNavigation = activeTab === "ai" || focusImmersive || todayFullSubpage || journalOpen || profileSubpage;
   const integratedPage = integratedShellPage(activeTab, recordModule, recordView);
-  const headerReturnsHome = !(activeTab === "profile" && recordView) && !(activeTab === "record" && recordModule && recordView);
+  const headerReturnsHome = !(activeTab === "profile" && recordView) && !(activeTab === "record" && recordModule && recordView) && !(activeTab === "ai" && aiHistoryView);
 
   return (
     <AppSkinContext.Provider value={{ skin: appSkin, changeSkin: changeAppSkin }}><div
       data-app-skin={appSkin}
       data-app-tab={activeTab}
-      data-app-view={recordView ?? "root"}
+      data-app-view={activeTab === "ai" && aiVoiceCallView ? "voice-call" : activeTab === "ai" && aiHistoryView ? "history" : (recordView ?? "root")}
       data-shell-integrated={integratedPage ? "true" : undefined}
       data-shell-page={integratedPage ?? undefined}
       data-has-bottom-nav={!hideBottomNavigation ? "true" : undefined}
       className={["phone-frame", journalOpen ? "phone-frame--journal" : "", activeTab === "today" ? "phone-frame--option2" : "", focusImmersive ? "phone-frame--focus-immersive" : "", profileDetailsSubpage || profileSubpage ? "phone-frame--subpage-no-nav" : ""].filter(Boolean).join(" ")}
     >
+      {integratedPage !== "home" && !journalOpen && <div className="app-canvas-backdrop" aria-hidden="true" />}
       <div className="safe-top" />
       {notificationBanner && <NotificationBanner item={notificationBanner} locale={locale} onOpen={() => openNotificationItem(notificationBanner)} onDismiss={dismissNotificationBanner} />}
-      {activeTab !== "today" && !focusImmersive && !journalOpen && (
+      {activeTab !== "today" && !focusImmersive && !journalOpen && !(activeTab === "ai" && aiVoiceCallView) && (
         <header className="app-header figma-app-header">
           <button
             className="figma-header-action"
             type="button"
-            onClick={() => headerReturnsHome ? navigate("today", null, null, true) : navigateBack(fallbackShellRoute(normalizeShellRoute(activeTab, recordModule, recordView)))}
+            onClick={() => {
+              if (activeTab === "ai" && aiHistoryView) {
+                runAiCommand("history-close");
+                return;
+              }
+              if (headerReturnsHome) navigate("today", null, null, true);
+              else navigateBack(fallbackShellRoute(normalizeShellRoute(activeTab, recordModule, recordView)));
+            }}
             aria-label={headerReturnsHome ? (locale === "zh" ? "返回首页" : "Back home") : t("records.back")}
             title={headerReturnsHome ? (locale === "zh" ? "返回首页" : "Back home") : t("records.back")}
           >
@@ -709,11 +722,15 @@ function MobileShell({
           </button>
           <h1>{currentTitle}</h1>
           <MoreMenu open={utilityOpen} onOpenChange={setUtilityOpen} label={locale === "zh" ? "更多操作" : "More"} buttonClassName="figma-header-action" skin={appSkin} onSkinChange={changeAppSkin}>
-              {activeTab === "ai" && <>
+              {activeTab === "ai" && (aiHistoryView ? <>
+                <button type="button" onClick={() => runAiCommand("history-close")}><History size={17} />{locale === "zh" ? "回到当前对话" : "Current chat"}</button>
+                <button type="button" onClick={() => runAiCommand("new")}><MessageSquarePlus size={17} />{locale === "zh" ? "开启新对话" : "New chat"}</button>
+              </> : <>
                 <button type="button" onClick={() => runAiCommand("new")}><MessageSquarePlus size={17} />{locale === "zh" ? "新会话" : "New chat"}</button>
                 <button type="button" onClick={() => runAiCommand("history")}><History size={17} />{locale === "zh" ? "历史" : "History"}</button>
                 <button type="button" onClick={() => runAiCommand("voice-call")}><PhoneCall size={17} />{locale === "zh" ? "语音聊天" : "Voice chat"}</button>
-              </>}
+                {aiSpeechSupported && <button type="button" onClick={toggleAiSpeech}>{aiSpeechEnabled ? <VolumeX size={17} /> : <Volume2 size={17} />}{locale === "zh" ? (aiSpeechEnabled ? "关闭朗读" : "开启朗读") : (aiSpeechEnabled ? "Turn off read aloud" : "Turn on read aloud")}</button>}
+              </>)}
               {activeTab === "record" && recordModule && <>
                 <button type="button" onClick={() => { navigate("record", recordModule, "history"); setUtilityOpen(false); }}><History size={17} />{locale === "zh" ? "历史记录" : "History"}</button>
                 {recordModule === "face" && <button type="button" onClick={() => { navigate("record", "face", "conditions"); setUtilityOpen(false); }}><ScanFace size={17} />{locale === "zh" ? "条件检验" : "Condition check"}</button>}
@@ -728,6 +745,8 @@ function MobileShell({
           "app-content",
           activeTab === "today" ? "app-content--today" : "",
           activeTab === "ai" ? "app-content--chat" : "",
+          activeTab === "ai" && aiHistoryView ? "app-content--chat-history" : "",
+          activeTab === "ai" && aiVoiceCallView ? "app-content--voice-call" : "",
           activeTab === "record" ? "app-content--record" : "",
           activeTab === "trends" ? "app-content--trends" : "",
           activeTab === "profile" && recordView === "wardrobe" ? "app-content--wardrobe" : "",
@@ -787,7 +806,7 @@ function MobileShell({
           )}
           {aiHasMounted && (
             <div
-              className={["ai-screen-host", activeTab === "ai" ? "is-active" : "is-background"].join(" ")}
+              className={["ai-screen-host", activeTab === "ai" ? "is-active" : "is-background", aiHistoryView ? "is-history" : "", aiVoiceCallView ? "is-voice" : ""].filter(Boolean).join(" ")}
               aria-hidden={activeTab !== "ai"}
               {...(activeTab !== "ai" ? { inert: "" } : {})}
             >
@@ -801,11 +820,12 @@ function MobileShell({
                   command={aiCommand}
                   profileRefreshKey={refreshKey}
                   speechEnabled={aiSpeechEnabled}
-                  onToggleSpeech={aiSpeechSupported ? toggleAiSpeech : undefined}
                   active={activeTab === "ai"}
                   initialPromptRequest={aiPromptRequest}
                   onDataSaved={markChanged}
                   onConversationCompleted={() => void completeGrowthActivity("ai")}
+                  onHistoryViewChange={setAiHistoryView}
+                  onVoiceCallViewChange={setAiVoiceCallView}
                 />
               </Suspense>
             </div>
@@ -849,7 +869,6 @@ function MobileShell({
             user={user}
             module={module}
             locale={locale}
-            skin={appSkin}
             forceGuide={route.view === "guide"}
             guidePreview={guidePreviewId !== null}
             staged={Boolean(request)}

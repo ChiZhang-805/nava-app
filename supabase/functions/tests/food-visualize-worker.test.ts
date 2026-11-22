@@ -1,4 +1,4 @@
-import { foodVisualStyleVersionV2 } from '../_shared/food-visual-v2.ts';
+import { foodVisualStyleContract } from '../_shared/food-visual.ts';
 import { syntheticFoodPng, providerFoodPng } from './fixtures/food-png.ts';
 
 function assert(value:unknown,message:string):asserts value{if(!value)throw new Error(message);}
@@ -15,7 +15,7 @@ Deno.test('saved food render worker never marks failed/opaque/unreviewed media r
   const tasks:Promise<unknown>[]=[];
   const canonical='https://wxteapvwagvhhtrjrbim.supabase.co',owner='10000000-0000-4000-8000-000000000001',jobId='20000000-0000-4000-8000-000000000001',token='a'.repeat(64);
   const requests:Array<{url:string;method:string;body:Record<string,unknown>}>=[];
-  let consent=true,claim=true,finishAccepted=true,lostFinishAcknowledgment=false,photoPath:string|null=null,style=foodVisualStyleVersionV2;
+  let consent=true,claim=true,finishAccepted=true,lostFinishAcknowledgment=false,photoPath:string|null=null,style=foodVisualStyleContract;
   const png=await syntheticFoodPng(),opaque=await syntheticFoodPng(true);let download=png;
   const validQa={dishIdentityScore:.98,visibleIngredientRecall:.96,unexpectedIngredientScore:.01,artifactScore:.02,plateCompositionPass:true,hasTextOrWatermark:false,hasHandsOrUtensils:false,feedback:''};
   let qa:unknown=validQa;
@@ -57,7 +57,7 @@ Deno.test('saved food render worker never marks failed/opaque/unreviewed media r
   }) as typeof fetch;
   try{
     await import('../food-visualize/index.ts');
-    const reset=()=>{requests.length=0;logs.length=0;consent=true;claim=true;finishAccepted=true;lostFinishAcknowledgment=false;photoPath=null;style=foodVisualStyleVersionV2;download=png;qa=validQa;};
+    const reset=()=>{requests.length=0;logs.length=0;consent=true;claim=true;finishAccepted=true;lostFinishAcknowledgment=false;photoPath=null;style=foodVisualStyleContract;download=png;qa=validQa;};
     const run=async()=>{
       const response=await handler(new Request('https://fixture-function.invalid/food-visualize',{method:'POST',body:JSON.stringify({jobId,workerToken:token})}));
       await Promise.all(tasks.splice(0));return response;

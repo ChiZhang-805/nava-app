@@ -246,7 +246,7 @@ try {
   await dismissRewardIfPresent(reducedPage);
   const reducedMascot = reducedPage.locator(".nava-mascot");
   await expect(reducedMascot).toHaveAttribute("data-player-phase", "static");
-  await expect(reducedMascot.locator("img")).toHaveAttribute("src", /home-mascot-v5/);
+  await expect(reducedMascot.locator("img")).toHaveAttribute("src", /home-mascot/);
   await reducedMascot.click();
   await expect(reducedMascot.locator("img")).toBeVisible();
   await expect(reducedMascot.locator("canvas")).toBeHidden();

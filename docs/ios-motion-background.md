@@ -370,17 +370,17 @@ Sites部署成功、Pages Actions `38886362617`成功；每站25项资源与本�
 补拍 APP 四段动作检查无运行错误。本轮饰品/布局发布状态见§170。后续须以当前绑定模型和重新展开的 UV 继续编辑。
 ## 自然招手透明角色资产（2026-10-15，待审看）
 
-以`src/assets/figma/home-option2/home-mascot-v5.png`作为唯一造型基准，正式五视图只用于体积与尾根，
+以`src/assets/figma/home-option2/home-mascot.png`作为唯一造型基准，正式五视图只用于体积与尾根，
 旧黑白挥手猫及既有`animated/home-*.webp`只用于动作/格式审计。五视图缺少准确的前45°肩部过渡；
 探索性前斜视肩部研究留在`Q:/NAVA-Workspace/Build/TestRuns/mascot-wave`，因边缘瑕疵未纳入正式素材。
 内置imagegen先生成抬爪关键姿势，经局部清边并以v5原始外轮廓、
 五官和尾巴校准后，固定画面左肩点制作单爪挥摆。最终静态代表帧为同目录
-`nava-wave-raised-keypose-v1.png`。本动作没有场景背景、道具和衣橱变体。
+`nava-wave-raised-keypose.png`。本动作没有场景背景、道具和衣橱变体。
 
-`src/assets/mascot/animated/nava-natural-wave-v1.webp`是独立透明招手审看母版：768×768、
+`src/assets/mascot/animated/nava-natural-wave.webp`是独立透明招手审看母版：768×768、
 36帧、每帧55ms、总长1.98秒。画面左前爪从已抬起姿态绕固定肩点连续往返两次，保持爪的长度
 和渐变，右前爪支撑；身体轻微移重心，耳尖与低位长尾错峰跟随。三层侧毛主体轮廓保持稳定。
-六个检查姿势见`src/assets/mascot/reference/nava-natural-wave-keyposes-v1.png`（3×2、透明）。
+六个检查姿势见`src/assets/mascot/reference/nava-natural-wave-keyposes.png`（3×2、透明）。
 这段循环不含双爪落地到抬起再放下的转换；若未来需要衔接中立坐姿，必须单独制作过渡。
 
 重新解码全部36帧核对RGBA、55ms时长、四角透明、单一主体连通域、耳/身体/爪/尾完整留边和

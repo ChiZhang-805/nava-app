@@ -13,6 +13,8 @@ import type { ChatImageAnalysis } from "../../supabase/functions/_shared/chat-im
 import { validateChatDocumentContext, type ChatDocumentContext } from "../../supabase/functions/_shared/chat-document-contract.ts";
 import type { PriorityTask } from "./focusPlanning";
 import { validateFocusRequest, validateFocusOutput, type FocusRequest, type FocusResult } from "../../supabase/functions/_shared/focus-contract.ts";
+import { AiStreamInterruptedError, drainAiSseBuffer, type AiSseEvent } from "./aiStream";
+import { shouldExtractHealthData } from "./aiExtractionRouting";
 
 function assertNoError(error: unknown) {
   if (!error) return;
@@ -192,6 +194,7 @@ export async function sendAiMessage(input: {
     extractedData: unknown;
     knowledge?: unknown;
   };
+  existingUserMessage?: ChatMessage;
   signal?: AbortSignal;
   onUserMessage?: (message: ChatMessage) => void;
   onStatus?: (step: AiProcessingStep | null) => void;
@@ -211,9 +214,11 @@ export async function sendAiMessage(input: {
   if (isDemoMode()) {
     const now = new Date().toISOString();
     const content = demoAiReply(input.message, lang);
-    const userMessage = { id: crypto.randomUUID(), role: "user", content: input.displayMessage ?? input.message, created_at: now } as ChatMessage;
-    await persistChatMessage(input.userId, userMessage, input.archiveId);
-    input.onUserMessage?.(userMessage);
+    const userMessage = input.existingUserMessage ?? { id: crypto.randomUUID(), role: "user", content: input.displayMessage ?? input.message, created_at: now } as ChatMessage;
+    if (!input.existingUserMessage) {
+      await persistChatMessage(input.userId, userMessage, input.archiveId);
+      input.onUserMessage?.(userMessage);
+    }
     await processing;
     let streamed = "";
     for (const delta of splitDemoStream(content)) {
@@ -234,12 +239,12 @@ export async function sendAiMessage(input: {
     };
   }
 
-  const userMessage = await persistChatMessage(input.userId, {
+  const userMessage = input.existingUserMessage ?? await persistChatMessage(input.userId, {
     id: crypto.randomUUID(), role: "user", content: input.displayMessage ?? input.message, created_at: new Date().toISOString(),
   }, input.archiveId);
-  input.onUserMessage?.(userMessage);
+  if (!input.existingUserMessage) input.onUserMessage?.(userMessage);
 
-  const extraction = parseChatSticker(input.message) || documentContext ? null : input.preExtracted ?? (input.imageAnalysis ? null : await (async () => {
+  const extraction = parseChatSticker(input.message) || documentContext ? null : input.preExtracted ?? (input.imageAnalysis || !shouldExtractHealthData(input.message) ? null : await (async () => {
     try {
       const extract = await supabase.functions.invoke("ai-extract-data", {
         headers: await authenticatedFunctionHeaders(),
@@ -352,6 +357,20 @@ async function consumeAiStream(response: Response, input: {
   onStatus?: (step: AiProcessingStep | null) => void;
   onDelta?: (content: string, delta: string) => void;
 }) {
+  const contentType = response.headers.get("content-type")?.toLowerCase() ?? "";
+  if (contentType.includes("application/json")) {
+    const payload = await response.json() as Record<string, unknown>;
+    const message = typeof payload.error === "string" ? payload.error : typeof payload.message === "string" ? payload.message : "";
+    if (!response.ok || message) throw new Error(message || "AI 回复失败，请稍后重试。");
+    const jsonSegments = validateChatReplySegments(payload.segments);
+    const content = (jsonSegments ? chatReplySegmentsText(jsonSegments) : typeof payload.reply === "string" ? payload.reply : "").trim();
+    if (!content) throw new Error("真实 AI 服务没有返回有效内容，请稍后重试。");
+    input.processing.finish();
+    await input.processing;
+    input.onStatus?.(null);
+    input.onDelta?.(content, content);
+    return jsonSegments ? encodeChatReplySegments(jsonSegments) : content;
+  }
   if (!response.body) throw new Error("AI 回复服务没有返回可读取的流，请稍后重试。");
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
@@ -360,6 +379,7 @@ async function consumeAiStream(response: Response, input: {
   let finalReply = "";
   let segments: ChatReplySegment[] | null = null;
   let preludeFinished = false;
+  let receivedDone = false;
 
   const finishPrelude = async () => {
     if (preludeFinished) return;
@@ -369,52 +389,49 @@ async function consumeAiStream(response: Response, input: {
     preludeFinished = true;
   };
 
-  while (true) {
-    const { value, done } = await reader.read();
-    buffer += decoder.decode(value ?? new Uint8Array(), { stream: !done });
-    const blocks = buffer.split(/\r?\n\r?\n/);
-    buffer = blocks.pop() ?? "";
-
-    for (const block of blocks) {
-      const parsed = parseSseBlock(block);
-      if (!parsed) continue;
-      if (parsed.event === "error") throw new Error(typeof parsed.data.message === "string" ? parsed.data.message : "AI 回复失败，请稍后重试。");
-      if (parsed.event === "delta") {
-        const delta = typeof parsed.data.text === "string" ? parsed.data.text : "";
-        if (!delta) continue;
-        await finishPrelude();
-        streamed += delta;
-        input.onDelta?.(streamed, delta);
-      }
-      if (parsed.event === "done") {
-        finalReply = typeof parsed.data.reply === "string" ? parsed.data.reply : streamed;
-        segments = validateChatReplySegments(parsed.data.segments);
-      }
+  const acceptEvent = async (parsed: AiSseEvent) => {
+    if (parsed.event === "error") {
+      const message = typeof parsed.data.message === "string" ? parsed.data.message : "AI 回复在生成过程中中断，请重试。";
+      throw streamed ? new AiStreamInterruptedError(message, streamed) : new Error(message);
     }
+    if (parsed.event === "delta") {
+      const delta = typeof parsed.data.text === "string" ? parsed.data.text : "";
+      if (!delta) return;
+      await finishPrelude();
+      streamed += delta;
+      input.onDelta?.(streamed, delta);
+    }
+    if (parsed.event === "done") {
+      receivedDone = true;
+      finalReply = typeof parsed.data.reply === "string" ? parsed.data.reply : streamed;
+      segments = validateChatReplySegments(parsed.data.segments);
+    }
+  };
 
-    if (done) break;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      buffer += decoder.decode(value ?? new Uint8Array(), { stream: !done });
+      const drained = drainAiSseBuffer(buffer, done);
+      buffer = drained.rest;
+      for (const parsed of drained.events) await acceptEvent(parsed);
+
+      if (done) break;
+    }
+  } catch (error) {
+    if (error instanceof AiStreamInterruptedError || !streamed) throw error;
+    const message = error instanceof Error && error.message ? error.message : "AI 回复连接中断，请重试。";
+    throw new AiStreamInterruptedError(message, streamed);
   }
 
   await finishPrelude();
+  if (!receivedDone) throw streamed
+    ? new AiStreamInterruptedError("AI 回复流意外结束，已保留收到的内容；可以重试继续生成。", streamed)
+    : new Error("AI 回复流意外结束，请重试。");
   const content = (segments ? chatReplySegmentsText(segments) : finalReply || streamed).trim();
   if (!content) throw new Error("真实 AI 服务没有返回有效内容，请稍后重试。");
   if (!streamed) input.onDelta?.(content, content);
   return segments ? encodeChatReplySegments(segments) : content;
-}
-
-function parseSseBlock(block: string) {
-  let event = "message";
-  const dataLines: string[] = [];
-  for (const line of block.split(/\r?\n/)) {
-    if (line.startsWith("event:")) event = line.slice(6).trim();
-    if (line.startsWith("data:")) dataLines.push(line.slice(5).trimStart());
-  }
-  if (dataLines.length === 0) return null;
-  try {
-    return { event, data: JSON.parse(dataLines.join("\n")) as Record<string, unknown> };
-  } catch {
-    return null;
-  }
 }
 
 type ProcessingSequence = Promise<void> & { finish: () => void };

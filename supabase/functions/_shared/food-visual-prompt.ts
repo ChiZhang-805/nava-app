@@ -1,4 +1,4 @@
-export const foodVisualPromptVersion = "nava-food-visual-v1";
+export const foodVisualPromptContract = "nava-food-visual";
 
 export const foodVisualSpecification = {
   width: 1024,

@@ -11,6 +11,12 @@ They complement the workspace rules in the parent environment.
   into the source repository.
 - Read `docs/INDEX.md`, `docs/CODEX_HANDOFF_CURRENT.md`, and the relevant current
   feature documentation before changing code.
+- Keep source modules, assets, styles and ordinary implementation identifiers on
+  stable, versionless names. Updating an existing feature replaces its current
+  file instead of creating `-v2`, `-v3`, or similar parallel copies. Version
+  markers remain only where they are part of an external protocol or dependency,
+  an immutable database migration or compatibility key, scientific model
+  provenance, or an Apple/TestFlight marketing or build number.
 - Update the current handoff and current specialist document in place. Do not
   create dated handoff copies, temporary task prompts, or one-off audit reports
   under `docs`; Git history and `Q:\NAVA-Workspace\NAVA-App\Build\TestRuns` preserve

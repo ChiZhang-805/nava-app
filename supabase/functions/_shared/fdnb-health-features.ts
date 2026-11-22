@@ -1,4 +1,5 @@
 import type { FdnbFeatureValue, FdnbHealthObservation, FdnbModule } from "./fdnb-health-core.ts";
+import { projectJournalDaily, journalFirstRows } from "./journal-daily-inputs.ts";
 
 export type FdnbSourceRecords = Record<string, unknown>;
 
@@ -10,6 +11,8 @@ export function buildFdnbHealthObservations(
   endDate: string,
 ) {
   const byTable = Object.fromEntries(Object.entries(records).map(([table, value]) => [table, rows(value)]));
+  const journal = projectJournalDaily(byTable.journal_entries ?? []);
+  for (const [table, entries] of Object.entries(journal)) byTable[table] = journalFirstRows(byTable[table] ?? [], entries);
   const observations: FdnbHealthObservation[] = [];
   for (const date of dateRange(startDate, endDate)) {
     const features: Record<string, FdnbFeatureValue> = {};
@@ -47,7 +50,7 @@ export function buildFdnbHealthObservations(
       ...array(nutrition?.dinner_items),
       ...array(nutrition?.pantry_items),
     ].filter(isRow);
-    if (nutrition) add(features, "nutrition.item_count", mealItems.length, "nutrition", 0.5, "manual-or-ai");
+    if (nutrition && mealItems.length) add(features, "nutrition.item_count", mealItems.length, "nutrition", 0.5, "manual-or-ai");
     add(features, "nutrition.protein_grams", number(nutrition?.protein_grams) ?? sumItem(mealItems, ["protein_grams", "protein_g"]), "nutrition", 0.5, "manual-or-ai");
     add(features, "nutrition.carbohydrate_grams", number(nutrition?.carbohydrate_grams) ?? sumItem(mealItems, ["carbohydrate_grams", "carbs_g"]), "nutrition", 0.5, "manual-or-ai");
     add(features, "nutrition.fat_grams", number(nutrition?.fat_grams) ?? sumItem(mealItems, ["fat_grams", "fat_g"]), "nutrition", 0.5, "manual-or-ai");
@@ -57,9 +60,10 @@ export function buildFdnbHealthObservations(
     const focusMinutes = sum(focusRows.map((row) => number(row.total_minutes)));
     const focusSessions = sum(focusRows.map((row) => number(row.completed_sessions)));
     if (focusRows.length) {
-      add(features, "focus.minutes", focusMinutes, "focus", 0.72, "timer");
-      add(features, "focus.sessions", focusSessions, "focus", 0.7, "timer");
-      add(features, "focus.interruptions", sum(focusRows.map((row) => number(row.interrupted_sessions))), "focus", 0.62, "timer");
+      const journal = focusRows.some(row => row.source === 'journal');
+      if (focusRows.some(row => number(row.total_minutes) !== null)) add(features, "focus.minutes", focusMinutes, "focus", journal ? 0.5 : 0.72, journal ? 'self-report' : 'timer');
+      add(features, "focus.sessions", focusSessions, "focus", journal ? 0.5 : 0.7, journal ? 'self-report' : 'timer');
+      if (focusRows.some(row => number(row.interrupted_sessions) !== null)) add(features, "focus.interruptions", sum(focusRows.map((row) => number(row.interrupted_sessions))), "focus", 0.62, "timer");
     }
     if (focusDistribution) {
       const periods = ["period_0_6", "period_6_12", "period_12_18", "period_18_24"].map((key) => number(focusDistribution[key]) ?? 0);

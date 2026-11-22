@@ -205,7 +205,7 @@ export async function getTodaySnapshot(userId: string, date = todayISO()): Promi
     rhythmScoreUpper: rhythm?.score_upper == null ? undefined : Math.round(Number(rhythm.score_upper)),
     rhythmModelVersion: rhythm
       ? (rhythm.model_version ?? "nava-server-score")
-      : (rhythmScore == null ? undefined : "nava-client-estimate-v1"),
+      : (rhythmScore == null ? undefined : "nava-client-estimate"),
     rhythmDataQuality: rhythm?.data_quality_score == null ? undefined : Math.round(Number(rhythm.data_quality_score)),
     rhythmTrendSlope: rhythm?.trend_slope == null ? undefined : Number(rhythm.trend_slope),
     rhythmAnomalyCount: Array.isArray(rhythm?.anomaly_flags) ? rhythm.anomaly_flags.length : 0,

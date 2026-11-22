@@ -9,7 +9,7 @@ const endDate = argument("end");
 const requestedScope = argument("scope") ?? "all";
 const validScopes = ["mood", "sleep", "exercise", "focus", "face", "weekly"];
 const scopes = requestedScope === "all" ? validScopes : [requestedScope];
-const expectedModelVersion = "deepseek-v4-flash-health-report-v8-derived-evidence-normalization";
+const expectedModelVersion = "deepseek-flash-health-report-v8-derived-evidence-normalization";
 
 if (!email || !password) throw new Error("请通过安全启动脚本提供目标 NAVA 账号。");
 if (!/^\d{4}-\d{2}-\d{2}$/.test(endDate ?? "")) throw new Error("请提供 --end=YYYY-MM-DD。");

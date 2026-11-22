@@ -1,4 +1,4 @@
-import { FoodPngError, foodPngCrc32, validateFoodVisualPngV2, type FoodPngDiagnostics, type FoodPngReason } from './food-visual-png.ts';
+import { FoodPngError, foodPngCrc32, validateFoodVisualPng, type FoodPngDiagnostics, type FoodPngReason } from './food-visual-png.ts';
 
 const maximumBytes = 8 * 1024 * 1024;
 const maximumPixels = 4 * 1024 * 1024;
@@ -133,7 +133,7 @@ async function encodeRgba(rgba: Uint8Array) {
   return output;
 }
 
-export async function normalizeFoodVisualPngV2(bytes: Uint8Array): Promise<{ bytes: Uint8Array; diagnostics: FoodPngDiagnostics }> {
+export async function normalizeFoodVisualPng(bytes: Uint8Array): Promise<{ bytes: Uint8Array; diagnostics: FoodPngDiagnostics }> {
   const source = await decodeTransparentProviderPng(bytes);
   const { width, height, rgba, diagnostics } = source;
   let minX = width, minY = height, maxX = -1, maxY = -1, transparent = 0, foreground = 0, opaque = 0;
@@ -172,6 +172,6 @@ export async function normalizeFoodVisualPngV2(bytes: Uint8Array): Promise<{ byt
   }
   const normalized = await encodeRgba(output);
   // Keep this independent pixel/CRC/geometry validation; normalizing never establishes acceptance.
-  await validateFoodVisualPngV2(normalized);
+  await validateFoodVisualPng(normalized);
   return { bytes: normalized, diagnostics };
 }

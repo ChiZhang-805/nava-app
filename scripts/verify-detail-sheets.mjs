@@ -34,55 +34,54 @@ try {
           const check = async (name, selector) => {
             const sheet = page.locator(selector);
             await expect(sheet).toBeVisible();
-            await expect(sheet.locator(".nava-bottom-sheet-grabber")).toBeFocused();
+            if (selector === ".today-todo-date-dialog") await expect(sheet.locator('[aria-pressed="true"]')).toBeFocused();
+            else await expect(sheet.locator(".nava-bottom-sheet-grabber")).toBeFocused();
             await expect(sheet.locator(".lucide-x")).toHaveCount(0);
             const geometry = await sheet.evaluate((element) => {
               const layer = element.parentElement;
-              const frame = layer.parentElement.getBoundingClientRect();
+              const host = layer.parentElement;
+              const frame = host.getBoundingClientRect();
               const bounds = element.getBoundingClientRect();
               const style = getComputedStyle(layer);
-              const content = element.querySelector(".nava-bottom-sheet-content");
-              return { background: style.backgroundColor, blur: style.backdropFilter || style.webkitBackdropFilter, inside: bounds.left >= frame.left && bounds.right <= frame.right + 1 && bounds.top >= frame.top && bounds.bottom <= frame.bottom + 1, gap: frame.bottom - bounds.bottom, overflow: content.scrollWidth - content.clientWidth, backgroundInert: [...layer.parentElement.children].filter((node) => node !== layer).every((node) => node.inert) };
+              const content = element.querySelector(".nava-bottom-sheet-content") || element;
+              return { background: style.backgroundColor, blur: style.backdropFilter || style.webkitBackdropFilter, inside: bounds.left >= frame.left && bounds.right <= frame.right + 1 && bounds.top >= frame.top && bounds.bottom <= frame.bottom + 1, gap: frame.bottom - bounds.bottom, overflow: content.scrollWidth - content.clientWidth, backgroundInert: [...host.children].filter((node) => node !== layer).every((node) => node.inert) };
             });
-            assert.equal(geometry.background, "rgba(0, 0, 0, 0)");
-            assert.equal(geometry.blur, "none");
-            assert.ok(geometry.inside && geometry.gap <= 35 && geometry.overflow <= 1 && geometry.backgroundInert, JSON.stringify(geometry));
+            if (selector === ".today-todo-date-dialog") {
+              assert.notEqual(geometry.background, "rgba(0, 0, 0, 0)");
+              assert.match(geometry.blur, /blur/);
+              assert.ok(geometry.inside && geometry.overflow <= 1 && geometry.backgroundInert, JSON.stringify(geometry));
+            } else {
+              assert.equal(geometry.background, "rgba(0, 0, 0, 0)");
+              assert.equal(geometry.blur, "none");
+              assert.ok(geometry.inside && geometry.gap <= 35 && geometry.overflow <= 1 && geometry.backgroundInert, JSON.stringify(geometry));
+            }
             await page.screenshot({ path: `${output}/${engine}-${locale}-${width}-${name}.png` });
             report.results.push({ engine, locale, width, height, name, geometry });
           };
-          const dragClose = async (selector) => {
-            const handle = page.locator(`${selector} .nava-bottom-sheet-grabber`);
-            const box = await handle.boundingBox();
-            await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-            await page.mouse.down();
-            await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 75, { steps: 8 });
-            await page.mouse.up();
-            await expect(page.locator(selector)).toHaveCount(0);
-            assert.equal(await page.locator(".app-content").evaluate((node) => node.inert), false);
-          };
-
           await open("tab=today&view=today-todos");
           const openDate = async () => {
             await page.locator(".today-todo-more .nava-more-trigger").click();
             await page.getByRole("menuitem", { name: locale === "zh" ? "切换日期" : "Switch date" }).click();
           };
           await openDate();
-          await check("date", ".today-todo-date-sheet");
-          const selectedDate = await page.locator('.today-todo-date-sheet input[type="date"]').inputValue();
-          await dragClose(".today-todo-date-sheet");
-          await openDate();
-          assert.equal(await page.locator('.today-todo-date-sheet input[type="date"]').inputValue(), selectedDate);
-          await page.locator(".today-todo-date-presets button").last().click();
-          await expect(page.locator(".today-todo-date-sheet")).toHaveCount(0);
-          await openDate();
-          assert.notEqual(await page.locator('.today-todo-date-sheet input[type="date"]').inputValue(), selectedDate);
+          await check("date", ".today-todo-date-dialog");
+          const selectedDate = await page.locator('.today-todo-date-grid button[aria-pressed="true"]').getAttribute('aria-label');
           await page.keyboard.press("Escape");
-          await expect(page.locator(".today-todo-date-sheet")).toHaveCount(0);
+          await expect(page.locator(".today-todo-date-dialog")).toHaveCount(0);
+          await openDate();
+          assert.equal(await page.locator('.today-todo-date-grid button[aria-pressed="true"]').getAttribute('aria-label'), selectedDate);
+          await page.locator(".today-todo-date-dialog footer button").last().click();
+          await expect(page.locator(".today-todo-date-dialog")).toHaveCount(0);
+          await openDate();
+          assert.notEqual(await page.locator('.today-todo-date-grid button[aria-pressed="true"]').getAttribute('aria-label'), selectedDate);
+          await expect(page.locator('.today-todo-date-grid button[aria-pressed="true"]')).toBeFocused();
+          await page.keyboard.press("Escape");
+          await expect(page.locator(".today-todo-date-dialog")).toHaveCount(0);
 
           await open("tab=record");
           await page.locator('[data-health-category="all"]').click();
           const summaries = page.locator(".weekly-ai-summary-list li");
-          await expect(summaries).toHaveCount(3);
+          await expect.poll(() => summaries.count()).toBeGreaterThanOrEqual(3);
           await expect(summaries.locator("button")).toHaveCount(0);
           await open("tab=today&view=notifications");
           await page.evaluate(async () => {
@@ -92,16 +91,13 @@ try {
           const notification = page.locator(".notification-row-main").filter({ hasText: "Sheet interaction fixture" });
           await notification.focus();
           await notification.press("Enter");
-          await check("notification", ".notification-detail-sheet");
-          await expect(page.locator(".notification-detail-content")).toContainText("Local notification body");
-          await dragClose(".notification-detail-sheet");
-          await expect(notification).toBeFocused();
-          await notification.click();
+          await expect(page.locator(".notification-article-page")).toBeVisible();
+          await expect(page.locator(".notification-article-page")).toContainText("Local notification body");
+          await page.screenshot({ path: `${output}/${engine}-${locale}-${width}-notification-page.png` });
           await page.locator(".notification-detail-target").click();
-          await expect(page.locator(".notification-detail-sheet")).toHaveCount(0);
           await expect.poll(() => page.evaluate(() => location.hash)).toContain("module=exercise");
         } finally { await context.close(); }
-        console.log(`${engine} ${locale} ${width}x${height}: date, weekly and notification sheets passed`);
+        console.log(`${engine} ${locale} ${width}x${height}: date dialog, weekly summary and notification page passed`);
       }
     } finally { await browser.close(); }
   }

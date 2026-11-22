@@ -100,7 +100,7 @@ try {
           await writeFile(`${process.env.NAVA_FOCUS_EVIDENCE_DIR}/${site}-${kind}.json`, JSON.stringify(safeTiming, null, 2));
         }
         assert.equal(res.status(), 200, `Actual APP ${kind} HTTP status`);
-        assert.match(data.modelVersion, /focus-v2$/);
+        assert.match(data.modelVersion, /focus$/);
         const request = res.request().postDataJSON().focusRequest;
         validateFocusOutput(JSON.stringify(data.output), request, "zh", kind === "encouragement" ? evidence : []);
         console.log(`Actual logged-in APP: ${kind} returned a validated real-model response.`);

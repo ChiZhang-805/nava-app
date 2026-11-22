@@ -27,7 +27,7 @@ from meshy_pipeline import request
 
 BUILD_ROOT = Path('Q:/NAVA-Workspace/NAVA-App/Build')
 ENDPOINT = '/openapi/v1/multi-image-to-3d'
-CATALOG_PATH = Path(__file__).with_name('accessory-catalog-v1.json')
+CATALOG_PATH = Path(__file__).with_name('accessory-catalog.json')
 CATALOG = json.loads(CATALOG_PATH.read_text(encoding='utf-8'))
 CATALOG_NAMES = tuple(item['slug'] for item in CATALOG['accessories'])
 # Keep the two historical task folders readable for status/download recovery,

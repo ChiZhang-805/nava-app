@@ -14,6 +14,8 @@ import { sourceFingerprint } from "../_shared/source-fingerprint.ts";
 import { summarizeWeeklySleepTiming } from "../_shared/weekly-rhythm-evidence.ts";
 import { normalizeModelHeadline, ungroundedNumericEvidenceTokens } from "../_shared/health-report-validation.ts";
 
+import { projectJournalDaily, journalFirstRows } from "../_shared/journal-daily-inputs.ts";
+
 type Language = "zh" | "en";
 type ReportScope = "mood" | "sleep" | "exercise" | "focus" | "face" | "weekly";
 type ReportConfidence = "high" | "medium" | "low";
@@ -40,7 +42,7 @@ type ReportValidationResult = {
 };
 
 const scopes = new Set<ReportScope>(["mood", "sleep", "exercise", "focus", "face", "weekly"]);
-const modelVersion = "deepseek-v4-flash-health-report-v9-grounded-evidence-repair";
+const modelVersion = "deepseek-flash-health-report-journal-evidence";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return optionsResponse();
@@ -117,23 +119,28 @@ Deno.serve(async (req) => {
 });
 
 async function loadScopeContext(client: SupabaseClient, userId: string, scope: ReportScope, start: string, end: string) {
+  const projected = projectJournalDaily(await query(client, "journal_entries", "record_date,category,fields,focus,estimated", userId, start, end));
+  const readRows = async (table: string, columns: string) => {
+    const legacy = await query(client, table, columns, userId, start, end);
+    return projected[table] ? journalFirstRows(legacy, projected[table]) : legacy;
+  };
   if (scope !== "weekly") {
     const primaryRows = scope === "mood"
-      ? await query(client, "mood_records", "record_date,mood_score,factors,diary_sentiment", userId, start, end)
+      ? await readRows("mood_records", "record_date,mood_score,factors,diary_sentiment")
       : scope === "sleep"
-        ? await query(client, "sleep_records", "record_date,sleep_start,sleep_end,sleep_duration_minutes,deep_sleep_minutes,light_sleep_minutes,rem_minutes,self_rating,rhythm_score,device_type", userId, start, end)
+        ? await readRows("sleep_records", "record_date,sleep_start,sleep_end,sleep_duration_minutes,deep_sleep_minutes,light_sleep_minutes,rem_minutes,self_rating,rhythm_score,device_type")
         : scope === "exercise"
-          ? await query(client, "exercise_records", "record_date,steps,calories,exercise_minutes,heart_rate,spo2,self_rating,device_type", userId, start, end)
+          ? await readRows("exercise_records", "record_date,steps,calories,exercise_minutes,heart_rate,spo2,self_rating,device_type")
           : scope === "face"
-            ? await query(client, "face_records", "record_date,overall_score,skin_age,analysis_confidence,capture_mode,derived_features,model_version", userId, start, end)
-            : await query(client, "focus_records", "record_date,completed_sessions,total_minutes,interrupted_sessions,category", userId, start, end);
+            ? await readRows("face_records", "record_date,overall_score,skin_age,analysis_confidence,capture_mode,derived_features,model_version")
+            : await readRows("focus_records", "record_date,completed_sessions,total_minutes,interrupted_sessions,category");
     const normalizedPrimary = scope === "focus" ? aggregateFocusRows(primaryRows) : primaryRows;
     const companionTables = [
-      scope === "sleep" ? null : query(client, "sleep_records", "record_date,sleep_duration_minutes,self_rating,rhythm_score", userId, start, end),
-      scope === "mood" ? null : query(client, "mood_records", "record_date,mood_score,factors", userId, start, end),
-      scope === "exercise" ? null : query(client, "exercise_records", "record_date,steps,exercise_minutes,calories", userId, start, end),
-      scope === "focus" ? null : query(client, "focus_records", "record_date,total_minutes,completed_sessions,interrupted_sessions", userId, start, end),
-      query(client, "health_metric_snapshots", "record_date,latest_heart_rate,resting_heart_rate,heart_rate_variability_sdnn,blood_oxygen,activity_bins,sleep_stage_minutes,sleep_start_at,sleep_end_at,sleep_efficiency,activity_coverage_hours,source,source_metadata", userId, start, end),
+      scope === "sleep" ? null : readRows("sleep_records", "record_date,sleep_duration_minutes,self_rating,rhythm_score"),
+      scope === "mood" ? null : readRows("mood_records", "record_date,mood_score,factors"),
+      scope === "exercise" ? null : readRows("exercise_records", "record_date,steps,exercise_minutes,calories"),
+      scope === "focus" ? null : readRows("focus_records", "record_date,total_minutes,completed_sessions,interrupted_sessions"),
+      readRows("health_metric_snapshots", "record_date,latest_heart_rate,resting_heart_rate,heart_rate_variability_sdnn,blood_oxygen,activity_bins,sleep_stage_minutes,sleep_start_at,sleep_end_at,sleep_efficiency,activity_coverage_hours,source,source_metadata"),
     ];
     const [sleep, moods, exercise, focus, rawHealthMetrics] = await Promise.all(companionTables.map(async (request) => request ? await request : []));
     const healthMetrics = rawHealthMetrics.filter(hasHealthMetricEvidence);
@@ -159,14 +166,14 @@ async function loadScopeContext(client: SupabaseClient, userId: string, scope: R
   }
 
   const [rhythms, moods, sleeps, exercises, nutrition, focus, faces, healthMetrics] = await Promise.all([
-    query(client, "daily_rhythm_scores", "record_date,score,confidence,data_quality_score,trend_slope,change_point_probability,model_version", userId, start, end),
-    query(client, "mood_records", "record_date,mood_score,factors", userId, start, end),
-    query(client, "sleep_records", "record_date,sleep_start,sleep_end,sleep_duration_minutes,self_rating,rhythm_score", userId, start, end),
-    query(client, "exercise_records", "record_date,steps,calories,exercise_minutes", userId, start, end),
-    query(client, "nutrition_records", "record_date,total_calories,protein_grams,carbohydrate_grams,fat_grams,hydration_ml,health_rating", userId, start, end),
-    query(client, "focus_records", "record_date,total_minutes,completed_sessions,interrupted_sessions", userId, start, end),
-    query(client, "face_records", "record_date,overall_score,analysis_confidence", userId, start, end),
-    query(client, "health_metric_snapshots", "record_date,latest_heart_rate,resting_heart_rate,heart_rate_variability_sdnn,blood_oxygen,activity_bins,sleep_stage_minutes,sleep_start_at,sleep_end_at,sleep_efficiency,activity_coverage_hours,source,source_metadata", userId, start, end),
+    readRows("daily_rhythm_scores", "record_date,score,confidence,data_quality_score,trend_slope,change_point_probability,model_version"),
+    readRows("mood_records", "record_date,mood_score,factors"),
+    readRows("sleep_records", "record_date,sleep_start,sleep_end,sleep_duration_minutes,self_rating,rhythm_score"),
+    readRows("exercise_records", "record_date,steps,calories,exercise_minutes"),
+    readRows("nutrition_records", "record_date,total_calories,protein_grams,carbohydrate_grams,fat_grams,hydration_ml,health_rating"),
+    readRows("focus_records", "record_date,total_minutes,completed_sessions,interrupted_sessions"),
+    readRows("face_records", "record_date,overall_score,analysis_confidence"),
+    readRows("health_metric_snapshots", "record_date,latest_heart_rate,resting_heart_rate,heart_rate_variability_sdnn,blood_oxygen,activity_bins,sleep_stage_minutes,sleep_start_at,sleep_end_at,sleep_efficiency,activity_coverage_hours,source,source_metadata"),
   ]);
   const meaningfulHealthMetrics = healthMetrics.filter(hasHealthMetricEvidence);
   const sourceCount = rhythms.length + moods.length + sleeps.length + exercises.length + nutrition.length + focus.length + faces.length + meaningfulHealthMetrics.length;
@@ -300,7 +307,7 @@ async function generateReport(input: { apiKey: string; userId: string; scope: Re
           method: "POST",
           headers: { Authorization: `Bearer ${input.apiKey}`, "Content-Type": "application/json" },
           body: JSON.stringify({
-            model: "deepseek-v4-flash",
+            model: "deepseek-flash",
             thinking: { type: "disabled" },
             temperature: attempt === 0 ? 0.2 : 0,
             max_tokens: 1800,

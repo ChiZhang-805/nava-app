@@ -7,6 +7,33 @@ html {
   text-size-adjust: 100%;
 }
 
+/* One stable paint surface for app subpages, including the system safe area.
+   Only the interactive phone frame shrinks; this child retains the full canvas. */
+.phone-frame[data-app-skin]:has(> .app-canvas-backdrop) {
+  background: transparent;
+  isolation: isolate;
+}
+.phone-frame[data-app-skin]:has(> .app-canvas-backdrop)::before,
+.phone-frame[data-app-skin]:has(> .app-canvas-backdrop)::after { content: none; }
+.phone-frame[data-app-skin] > .app-canvas-backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--nava-app-canvas-height, 100%);
+  pointer-events: none;
+  z-index: -1;
+  background: var(--skin-page-atmosphere, none), var(--skin-page-background);
+  background-attachment: scroll;
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 700px) {
+  .phone-frame[data-app-skin] > .app-canvas-backdrop { height: var(--nava-device-height); }
+}
+.phone-frame[data-app-skin]:has(> .app-canvas-backdrop) :is(.home-experience, .advanced-profile-screen, .admin-console-screen) {
+  background: transparent;
+}
+.phone-frame[data-app-skin]:has(> .app-canvas-backdrop) .home-experience::before { content: none; }
+
 /* Copy is an explicit app action. Native selection remains for editing only. */
 body,
 body * {
@@ -74,7 +101,7 @@ html[data-keyboard-open="true"] .phone-frame[data-app-skin] :is(.advanced-profil
   overscroll-behavior-y: none;
 }
 html[data-keyboard-open="true"] .phone-frame--option2:not([data-shell-page="home"]):not([data-app-view="friend-space"]):not([data-app-view="calendar"]) > .app-content--today {
-  top: env(safe-area-inset-top, 0px);
+  top: max(env(safe-area-inset-top, 0px), var(--nava-system-safe-top, 0px));
 }
 html[data-keyboard-open="true"] .nava-app-stage > .phone-frame--journal {
   height: var(--nava-keyboard-canvas-height);

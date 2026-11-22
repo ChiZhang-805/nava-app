@@ -9,7 +9,7 @@ test("native picker uses bounded orientation-corrected JPEG URI; no automatic ga
   const pick = createNativePhotoPicker({ getPhoto: async (value) => { options = value; return photo; } }, jpeg);
   const file = await pick("camera", "user");
   assert.equal(file?.type, "image/jpeg"); assert.equal(file?.size, 6);
-  assert.deepEqual(options, { source: "CAMERA", direction: "FRONT", resultType: "uri", quality: 90, width: 1600, height: 1600, correctOrientation: true, allowEditing: false, saveToGallery: false, presentationStyle: "fullscreen" });
+  assert.deepEqual(options, { source: "CAMERA", direction: "FRONT", resultType: "uri", quality: 90, width: 1600, height: 1600, correctOrientation: true, allowEditing: false, saveToGallery: false, presentationStyle: "fullscreen", promptLabelPhoto: "Photos" });
   await pick("library"); assert.equal(options.source, "PHOTOS");
 });
 test("cancellation is quiet, denied permission is a real failure and can be retried", async () => {

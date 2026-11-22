@@ -39,8 +39,8 @@ export interface HealthAuthorizationStatus {
 }
 
 interface NavaHealthPlugin {
-  requestAuthorization: () => Promise<{ granted: boolean }>;
-  openSettings: () => Promise<{ opened: boolean }>;
+  requestAuthorization: () => Promise<{ completed: boolean }>;
+  openHealthApp: () => Promise<{ opened: boolean }>;
   getAuthorizationStatus: () => Promise<HealthAuthorizationStatus>;
   getTodaySummary: () => Promise<HealthTodayNativeSummary>;
   getRecentSummaries: (options: { days: number }) => Promise<{ summaries: HealthTodayNativeSummary[] }>;
@@ -71,7 +71,7 @@ function healthLastSyncKey(userId?: string) {
 
 export function isNativeHealthAvailable() {
   if (isDemoMode()) return true;
-  return Capacitor.isNativePlatform();
+  return Capacitor.getPlatform() === "ios";
 }
 
 export async function isHealthSyncEnabled(userId: string) {
@@ -87,10 +87,10 @@ export async function isHealthSyncEnabled(userId: string) {
 }
 
 export async function requestHealthAuthorization() {
-  if (isDemoMode()) return { granted: true };
+  if (isDemoMode()) return { completed: true };
 
   if (!isNativeHealthAvailable()) {
-    return { granted: false, reason: "当前浏览器无法读取 Apple 健康数据，请在 iPhone 客户端连接。" };
+    return { completed: false, reason: "当前浏览器无法读取 Apple 健康数据，请在 iPhone 客户端连接。" };
   }
   return NavaHealth.requestAuthorization();
 }
@@ -258,8 +258,22 @@ export async function syncNativeHealthNow(userId: string) {
   return result.uploaded > 0 ? rememberHealthSync(userId, result) : result;
 }
 
-export async function openHealthSettings() {
+let returningFromHealthApp = false;
+
+export function consumeHealthAppReturn() {
+  const pending = returningFromHealthApp;
+  returningFromHealthApp = false;
+  return pending;
+}
+
+export async function openHealthApp() {
   if (!isNativeHealthAvailable() || isDemoMode()) return;
-  const result = await NavaHealth.openSettings();
-  if (!result.opened) throw new Error("Unable to open Settings");
+  returningFromHealthApp = true;
+  try {
+    const result = await NavaHealth.openHealthApp();
+    if (!result.opened) throw new Error("Unable to open Health");
+  } catch (error) {
+    returningFromHealthApp = false;
+    throw error;
+  }
 }

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "assetFamily": "NAVA worn accessory catalog",
   "canonicalCat": "src/assets/mascot/models/nava-wardrobe-cat.glb",
-  "identityReference": "src/assets/mascot/reference/nava-character-turnaround-v1.png",
+  "identityReference": "src/assets/mascot/reference/nava-character-turnaround.png",
   "apiProfile": {
     "endpoint": "Multi-Image to 3D",
     "model": "latest",

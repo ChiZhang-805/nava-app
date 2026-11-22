@@ -2,6 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.52.1';
 import { agentShiftDate, healthAgentAdvice } from '../_shared/health-agent.ts';
 import { makeHealthAgentContext } from '../_shared/health-agent-context.ts';
 import { jsonResponse } from '../_shared/http.ts';
+import { buildNotificationStory } from '../_shared/notification-story.ts';
 
 // Only a short-lived, per-job database capability can run this internal worker.
 Deno.serve(async req => {
@@ -78,7 +79,7 @@ Deno.serve(async req => {
     const id=`reminder:${date}:${job.kind}`;
     const category=['breakfast','lunch','dinner','intake'].includes(job.kind)?'nutrition':['sleep','exercise'].includes(job.kind)?job.kind:'system';
     const target=job.kind.startsWith('pet_')?{tab:'today',view:'friend-space'}:job.kind==='todo'?{tab:'today',view:'today-todos'}:job.kind==='record'?{tab:'record'}:{tab:'record',module:job.kind==='sleep'?'sleep':job.kind==='exercise'?'exercise':'diet',view:['breakfast','lunch','dinner'].includes(job.kind)?`editor-${job.kind}`:'editor'};
-    const {error:saveError}=await admin.from('user_notifications').upsert({user_id:job.user_id,id,category,source:'contextual',title:advice.title,body:advice.body,target}, {onConflict:'user_id,id',ignoreDuplicates:true});
+    const {error:saveError}=await admin.from('user_notifications').upsert({user_id:job.user_id,id,category,source:'contextual',title:advice.title,body:advice.body,target:{...target,article:buildNotificationStory(category as 'nutrition'|'sleep'|'exercise'|'system',advice.body,locale,advice.reason)}}, {onConflict:'user_id,id',ignoreDuplicates:true});
     if(saveError)throw saveError;
     const response=await fetch(`${url}/functions/v1/push-dispatch`,{method:'POST',signal:AbortSignal.timeout(15000),headers:{'content-type':'application/json','x-nava-push-secret':Deno.env.get('NAVA_PUSH_DISPATCH_SECRET')??''},body:JSON.stringify({userId:job.user_id,notificationId:id,healthAgent:true})});
     const result=await response.json();

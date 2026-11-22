@@ -113,6 +113,11 @@ export function healthAgentAdvice(kind: string, context: HealthAgentContext | nu
   const earlier = meals.filter(m => m.date < date || order[m.meal] < order[kind as AgentMeal['meal']]);
   const last = earlier.sort((a, b) => b.date.localeCompare(a.date) || order[b.meal] - order[a.meal])[0];
   if (!last || last.date < agentShiftDate(date, -1)) return null;
+  if (!/low_carb/.test(context.diet) && /油炸|炸鸡|炸薯|薯条|炸串|炸鱼|fried chicken|fries|deep.fried/i.test(last.foods)) return answer(
+    zh ? '今天换个清爽口味' : 'A fresh flavour today',
+    zh ? `${last.date === agentShiftDate(date,-1) ? '昨天' : '上一餐'}的饮食记录里有油炸食物。平时能吃水果的话，今天不妨来一小碗新鲜水果捞，给熟悉的饭菜添点清爽。`
+      : 'Your recent meal log includes fried food. If fruit suits you, a small fresh fruit bowl could add a refreshing change alongside your usual meals.',
+    'logged_fried_food', [last.date]);
   const label = ({ breakfast: ['早餐', 'breakfast'], lunch: ['午餐', 'lunch'], dinner: ['晚餐', 'dinner'] } as const)[kind as AgentMeal['meal']][zh ? 0 : 1];
   const prior = earlier.filter(m => m.meal === last.meal && m.date < last.date && m.calories != null && m.calories > 0);
   if (last.calories != null && prior.length >= 3 && last.calories > mean(prior.map(m => m.calories!)) * 1.35) {

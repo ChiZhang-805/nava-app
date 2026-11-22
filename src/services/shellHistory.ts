@@ -20,10 +20,9 @@ export function normalizeShellRoute(tab: AppTab, module: ShellRecordModule | nul
   if (module && !['mood', 'sleep', 'exercise', 'diet', 'focus', 'face'].includes(module)) module = null;
   if (typeof view !== 'string') view = null;
   if (tab === 'today' && view?.startsWith('day-')) {
-    const date = view.slice(4);
-    const parsed = new Date(`${date}T12:00:00Z`);
-    // Reject impossible dates as well as malformed links before any report fetch.
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) view = 'calendar';
+    // Daily aggregate reports were retired. Preserve old deep links by
+    // returning users to the calendar instead of leaving a dead route.
+    view = 'calendar';
   }
   const normalizedModule = tab === "record" ? module : null;
   const normalizedView = tab === "today" || tab === "profile"
@@ -56,8 +55,8 @@ export function nextShellHistoryState(currentState: unknown, route: ShellRoute, 
 }
 
 export function fallbackShellRoute(route: ShellRoute): ShellRoute {
+  if (route.tab === 'today' && route.view?.startsWith('notification-')) return normalizeShellRoute('today', null, 'notifications');
   if (route.tab === "today" && route.view === "reminder-settings") return normalizeShellRoute("today", null, "notifications");
-  if (route.tab === "today" && route.view?.startsWith("day-")) return normalizeShellRoute("today", null, "calendar");
   if (route.tab === "today" && route.view) return normalizeShellRoute("today");
   if (route.tab === "profile" && route.view) return normalizeShellRoute("profile");
   if (route.tab === "record" && route.module && route.view) return normalizeShellRoute("record", route.module);

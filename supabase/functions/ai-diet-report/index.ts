@@ -19,8 +19,8 @@ type StoredReport = {
   sourceFingerprint: string;
 };
 
-const deepSeekModel = "deepseek-v4-flash";
-const modelVersion = "deepseek-v4-flash-15-18-plus-compact-seven-v11-single-item-repair";
+const deepSeekModel = "deepseek-flash";
+const modelVersion = "deepseek-flash-diet-report-compact-repair";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return optionsResponse();

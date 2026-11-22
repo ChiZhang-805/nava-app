@@ -75,7 +75,7 @@ try {
         await focus.locator("#timer-pause").click();
         await expect(focus.locator("#timer-pause")).toHaveAttribute("aria-label", "暂停");
       }
-      if (desktop) await page.screenshot({ path: path.join(output, `focus-${viewport.width}.png`) });
+      if (viewport.width > 700) await page.screenshot({ path: path.join(output, `focus-${viewport.width}.png`) });
       await expect.poll(() => page.evaluate(() => {
         const settings = JSON.parse(localStorage.getItem("nava.review.demo.journal-settings.v1") ?? "{}");
         return settings["fluffy-active-focus-v1"]?.timer?.state ?? null;

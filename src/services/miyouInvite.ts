@@ -8,7 +8,9 @@ export function inviteText(code: string, zh: boolean) {
   return zh ? `来 NAVA 的「咪友空间」加我为好友，一起陪伴纳瓦咪。我的邀请码：${code}` : `Join me in NAVA’s Miyou Space and care for Nava Mi together. My invite code: ${code}`;
 }
 export async function inviteContact(code: string, zh: boolean) {
-  return contacts.invite({ text: inviteText(code, zh) });
+  if (canInviteContact()) return contacts.invite({ text: inviteText(code, zh) });
+  await Share.share({ title: zh ? '邀请咪友' : 'Invite a friend', text: inviteText(code, zh) });
+  return { status: 'sent' as const };
 }
 export async function shareMiyouInvite(code: string, zh: boolean) {
   if (usesNativeFileShare()) {

@@ -8,6 +8,7 @@ import { summarizeWeeklySleepTiming } from "../supabase/functions/_shared/weekly
 import type { TrendBundle } from "../src/types.ts";
 
 const recordsScreen = readFileSync(new URL("../src/features/RecordsScreen.tsx", import.meta.url), "utf8");
+const adaptiveWeeklyInsights = readFileSync(new URL("../src/components/AdaptiveWeeklyInsights.tsx", import.meta.url), "utf8");
 const appShell = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
 const reportFunction = readFileSync(new URL("../supabase/functions/ai-health-report/index.ts", import.meta.url), "utf8");
 const reportValidation = readFileSync(new URL("../supabase/functions/_shared/health-report-validation.ts", import.meta.url), "utf8");
@@ -73,11 +74,12 @@ test("one real weekly rhythm point replaces the no-data placeholder", () => {
 test("weekly AI report is persisted and rejects non-model providers", () => {
   assert.match(reportFunction, /from\("ai_health_reports"\)\.upsert/);
   assert.match(reportFunction, /row\.provider !== "deepseek"/);
-  assert.match(reportFunction, /deepseek-v4-flash-health-report-v9-grounded-evidence-repair/);
+  assert.match(reportFunction, /deepseek-flash-health-report-journal-evidence/);
   assert.match(reportFunction, /expectedIds = \["trend", "variation", "association", "action"\]/);
   assert.match(reportFunction, /bullets: report/);
   assert.doesNotMatch(recordsScreen, /weekly-detail-sheet/);
-  assert.match(recordsScreen, /className="weekly-ai-summary-list"/);
+  assert.match(recordsScreen, /<AdaptiveWeeklyInsights items=/);
+  assert.match(adaptiveWeeklyInsights, /className="weekly-ai-summary-list"/);
   assert.match(reportFunction, /consentAuthorizedCompanionRecords/);
 });
 

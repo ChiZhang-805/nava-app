@@ -23,7 +23,7 @@ try {
         await page.goto('http://127.0.0.1:5314/profile-upload-fixture?demo=1');
         const upload = await page.evaluate(async user => {
           const { saveProfileAvatar } = await import('/src/services/profile.ts');
-          const image = await fetch('/src/assets/figma/home-option2/home-mascot-v5.png').then(response => response.blob());
+          const image = await fetch('/src/assets/figma/home-option2/home-mascot.png').then(response => response.blob());
           const avatar = await saveProfileAvatar(user, new File([image], 'chosen-cat-photo.png', { type: 'image/png' }));
           sessionStorage.setItem('nava.review.demo.auth.v1', 'signed-in');
           localStorage.setItem(`nava.onboarding.v3.${user}`, JSON.stringify({ completed: true, version: 3, answers: {} }));
@@ -51,30 +51,24 @@ try {
         const geometry = await page.evaluate(() => {
           const header = document.querySelector('.app-header').getBoundingClientRect();
           const list = document.querySelector('.chat-list').getBoundingClientRect();
+          const marker = document.querySelector('.chat-time-divider').getBoundingClientRect();
           const first = document.querySelector('.chat-message-row').getBoundingClientRect();
-          return { headerHeight: header.height, listGap: list.top - header.bottom, firstGap: first.top - header.bottom };
+          return { headerHeight: header.height, listGap: list.top - header.bottom, markerGap: marker.top - header.bottom, markerToFirst: first.top - marker.bottom };
         });
-        assert(geometry.headerHeight <= 44.5 && geometry.listGap >= -1 && geometry.listGap <= 1 && geometry.firstGap <= 9, JSON.stringify(geometry));
-        await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: text => new Promise(resolve => { window.copiedText = text; window.finishCopy = resolve; }) } }));
-        const copy = page.locator('[data-message-id="10000000-0000-4000-8000-000000000001"][data-reply-part="0"] .chat-copy-message');
-        await copy.click();
-        await expect(copy).not.toHaveAttribute('data-copied', 'true');
-        await page.evaluate(() => window.finishCopy());
-        await expect(copy).toHaveAttribute('data-copied', 'true');
-        assert.equal(await page.evaluate(() => window.copiedText), '收到啦～');
-        await expect(copy).not.toHaveAttribute('data-copied', 'true', { timeout: 2500 });
-        await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => { throw new Error('Clipboard unavailable'); } } }));
-        await copy.click();
-        await expect(copy).not.toHaveAttribute('data-copied', 'true');
-        await expect(page.locator('.chat-media-notice')).toContainText('暂时没能复制');
-        await page.locator('.chat-media-notice button').click();
+        assert(geometry.headerHeight <= 44.5 && geometry.listGap >= -1 && geometry.listGap <= 1 && geometry.markerGap <= 13 && geometry.markerToFirst >= 0 && geometry.markerToFirst <= 12, JSON.stringify(geometry));
+        await expect(page.locator('.chat-copy-message, .chat-message-meta')).toHaveCount(0);
+        await expect(page.locator('.chat-time-divider')).toHaveCount(1);
+        assert.equal(await page.locator('.chat-message-row').first().evaluate(row => {
+          const style = getComputedStyle(row);
+          return style.getPropertyValue('user-select') || style.getPropertyValue('-webkit-user-select');
+        }), 'none');
         await page.locator('.chat-list').evaluate(list => { list.scrollTop = 0; });
         await page.screenshot({ path: `${output}/${engine}-${width}-uploaded-avatar-segments.png` });
         await page.reload({ waitUntil: 'networkidle' });
         if (await page.locator('.launch-sequence').isVisible().catch(() => false)) await page.locator('.launch-sequence').click();
         await expect(page.locator('[data-message-id="10000000-0000-4000-8000-000000000001"]')).toHaveCount(3);
         await expect(page.locator('.chat-avatar.user img')).toHaveCount(2);
-        report.results.push({ engine, width, geometry, upload, groupedBubbles: 3, assistantSticker: 'hug', copiedOnlyAfterSuccess: true, copiedClears: true, failureDoesNotCheck: true, reload: true });
+        report.results.push({ engine, width, geometry, upload, groupedBubbles: 3, assistantSticker: 'hug', fiveMinuteTimeGroup: true, copyAffordanceRemoved: true, selectionDisabled: true, reload: true });
         await context.close();
       }
     } finally { await browser.close(); }

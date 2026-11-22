@@ -1,8 +1,17 @@
 /* Calendar and agenda share one surface; dates are text, not nested cards. */
-.phone-frame.phone-frame--option2[data-app-view="calendar"][data-app-skin] {
+.phone-frame.phone-frame--option2[data-app-view="calendar"][data-app-skin],
+.phone-frame[data-app-tab="ai"][data-app-view="history"][data-app-skin] {
   /* Paint once across the system lane and content; never restart the gradient
      at the safe-area boundary. */
-  background: var(--skin-page-background);
+  background: var(--skin-calendar-background, #dceff7);
+}
+.phone-frame.phone-frame--option2[data-app-view="calendar"][data-app-skin] > .app-canvas-backdrop,
+.phone-frame[data-app-tab="ai"][data-app-view="history"][data-app-skin] > .app-canvas-backdrop {
+  background: var(--skin-calendar-background, #dceff7);
+}
+.phone-frame[data-app-tab="ai"][data-app-view="history"][data-app-skin] > :is(.safe-top, .figma-app-header) {
+  background: transparent;
+  box-shadow: none;
 }
 .phone-frame.phone-frame--option2[data-app-view="calendar"] > .app-content--today {
   /* Reserve the entire system status-bar lane outside the scrolling calendar.
@@ -10,7 +19,7 @@
   top: max(var(--nava-system-safe-top, 0px), env(safe-area-inset-top, 0px));
 }
 .phone-frame[data-app-skin] .home-calendar-screen.home-experience[data-calendar-layout] {
-  --agenda-paper: #fafbff;
+  --agenda-paper: var(--skin-calendar-paper, #fafbff);
   background: transparent;
   padding: 4px 0 0;
   height: 100%; overflow-x: hidden; overflow-y: auto; display: flex; flex-direction:column;
@@ -53,8 +62,6 @@
 .calendar-activities p { font-size:13px; line-height:1.6; margin:0; color:#536078; overflow-wrap:anywhere; }
 .calendar-activity-note { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
 .calendar-agenda-empty { padding:20px 0 32px; font-size:14px; line-height:1.6; color:#536078; }
-.calendar-statistics { flex:0 0 auto; padding:18px 16px; background:var(--agenda-paper); }
-.calendar-statistics .home-calendar-overview { margin-bottom:16px; }
 @media(min-width:375px) { .phone-frame[data-app-skin] .home-calendar-screen.home-experience[data-calendar-layout] .home-calendar-card { padding-inline:16px; } }
 @media(prefers-reduced-motion:no-preference) { .calendar-agenda { animation:calendar-agenda-enter 180ms ease-out; } @keyframes calendar-agenda-enter { from {opacity:.7;transform:translateY(4px)} to {opacity:1;transform:none} } }
 

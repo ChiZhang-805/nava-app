@@ -588,7 +588,8 @@ export function installColdStartGuide(api) {
       button.type = 'button';
       button.dataset.action = 'guide';
       button.setAttribute('role', 'menuitem');
-      button.textContent = t('新手引导', 'Getting started');
+      button.insertAdjacentHTML('afterbegin', FluffyIcons.svg('sparkle'));
+      button.append(document.createTextNode(t('新手引导', 'Getting started')));
       button.onclick = () => {
         menu.hidden = true;
         document.getElementById('entry-more').setAttribute('aria-expanded', 'false');

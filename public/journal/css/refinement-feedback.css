@@ -1,4 +1,4 @@
-/* v12 只改变反馈出口：保留原布局、原小猫与记录/回顾两种不同的波形区域。 */
+/* 只改变反馈出口：保留原布局、原小猫与记录/回顾两种不同的波形区域。 */
 #phone-toast,.review-status,#draft-note {display:none!important}
 .entry-bubble[data-feedback],.home-bubble[data-feedback]{color:#64829a;background:#fffefb;border-color:#e0eaee}
 .entry-bubble[data-retry="true"]{cursor:pointer;box-shadow:0 5px 18px #689b8b0d}

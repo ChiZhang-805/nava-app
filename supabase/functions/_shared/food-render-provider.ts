@@ -1,6 +1,6 @@
-import { normalizeFoodVisualEvidenceV2, foodVisualPromptV2, foodVisualCriticPromptV2, parseFoodVisualQualityV2, passesFoodVisualQualityV2, foodVisualSpecificationV2 } from './food-visual-v2.ts';
-import { FoodPngError, validateFoodVisualPngV2, type FoodPngDiagnostics } from './food-visual-png.ts';
-import { normalizeFoodVisualPngV2 } from './food-visual-normalize.ts';
+import { normalizeFoodVisualEvidence, foodVisualPrompt, foodVisualCriticPrompt, parseFoodVisualQuality, passesFoodVisualQuality, foodVisualSpecification } from './food-visual.ts';
+import { FoodPngError, validateFoodVisualPng, type FoodPngDiagnostics } from './food-visual-png.ts';
+import { normalizeFoodVisualPng } from './food-visual-normalize.ts';
 import { hasFoodMattingCredentials, matteGeneratedFood } from './food-matting.ts';
 
 export type SavedFoodInput = { name: string | null; amount: string | null; photoPath: string | null; photoBucket: string | null; kind: string };
@@ -54,7 +54,7 @@ export async function prepareFoodEvidence(input: SavedFoodInput, sourceUrl: stri
   // A planner's guessed recipe must never become self-validating "evidence".
   // Text-only rendering and its critic see the exact persisted words, with no
   // model-expanded ingredient list or appearance description.
-  return normalizeFoodVisualEvidenceV2(sourceUrl ? { ...data, kind: 'photo' } : {
+  return normalizeFoodVisualEvidence(sourceUrl ? { ...data, kind: 'photo' } : {
     kind: 'text', dishName: input.name, ingredients: [], container: data.container,
     description: `Saved food: ${input.name ?? ''}\nSaved amount: ${input.amount ?? 'unspecified'}`,
   });
@@ -90,15 +90,15 @@ function decodeImage(value: unknown) {
   return Uint8Array.from(raw, character => character.charCodeAt(0));
 }
 
-export async function generateFoodAsset(evidence: ReturnType<typeof normalizeFoodVisualEvidenceV2>, sourceUrl: string | null, attempt: number, deadline: Deadline) {
+export async function generateFoodAsset(evidence: ReturnType<typeof normalizeFoodVisualEvidence>, sourceUrl: string | null, attempt: number, deadline: Deadline) {
   const model = attempt > 1 ? Deno.env.get('NAVA_FOOD_RENDER_FALLBACK_MODEL') || 'wan2.7-image-pro' : Deno.env.get('NAVA_FOOD_RENDER_MODEL') || 'wan2.7-image';
-  const prompt = foodVisualPromptV2(evidence);
+  const prompt = foodVisualPrompt(evidence);
   const custom = Deno.env.get('NAVA_FOOD_RENDER_URL');
   let bytes: Uint8Array; let resultUrl: string | null = null; let mattingModel = '';
   let normalizationDiagnostics: FoodPngDiagnostics | undefined;
   const normalize = async (input: Uint8Array) => {
     try {
-      const result = await normalizeFoodVisualPngV2(input);
+      const result = await normalizeFoodVisualPng(input);
       normalizationDiagnostics = result.diagnostics;
       return result.bytes;
     } catch (cause) {
@@ -108,7 +108,7 @@ export async function generateFoodAsset(evidence: ReturnType<typeof normalizeFoo
   };
   if (custom) {
     const key = Deno.env.get('NAVA_FOOD_RENDER_KEY');
-    const result = await checkedJson(custom, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(key ? { Authorization: `Bearer ${key}` } : {}) }, body: JSON.stringify({ sourceUrl, plan: evidence, prompt, specification: foodVisualSpecificationV2 }), signal: deadline(75_000) }, 'render');
+    const result = await checkedJson(custom, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(key ? { Authorization: `Bearer ${key}` } : {}) }, body: JSON.stringify({ sourceUrl, plan: evidence, prompt, specification: foodVisualSpecification }), signal: deadline(75_000) }, 'render');
     bytes = decodeImage(result.imageBase64);
   } else {
     const result = await checkedJson(imageEndpoint(), { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${navaDashScopeKey()}` }, body: JSON.stringify({ model, input: { messages: [{ role: 'user', content: [...(sourceUrl ? [{ image: sourceUrl }] : []), { text: prompt }] }] }, parameters: { size: '1024*1024', n: 1, watermark: false } }), signal: deadline(75_000) }, 'render');
@@ -116,13 +116,13 @@ export async function generateFoodAsset(evidence: ReturnType<typeof normalizeFoo
     if (!resultUrl || !/^https:\/\//.test(resultUrl)) throw new FoodRenderError('invalid_render_url');
     bytes = await limitedBytes(await fetch(resultUrl, { signal: deadline(12_000) }));
   }
-  try { await validateFoodVisualPngV2(bytes); }
+  try { await validateFoodVisualPng(bytes); }
   catch {
     try {
       // Real alpha may already exist but the provider canvas/position differs.
       // Normalize before buying another matting call; never invent alpha locally.
       bytes = await normalize(bytes);
-      return { bytes, modelVersion: model + '+png-normalize-v1', normalizationDiagnostics };
+      return { bytes, modelVersion: model + '+png-normalize', normalizationDiagnostics };
     } catch (cause) {
       // Opaque PNG/RGB/JPEG may use the actual matting service. Malformed data,
       // clipped subjects, unsupported interlacing and bad geometry cannot be repaired here.
@@ -132,7 +132,7 @@ export async function generateFoodAsset(evidence: ReturnType<typeof normalizeFoo
     if (!resultUrl) throw new FoodRenderError('transparent_output_unavailable');
     if (matting) {
       const key = Deno.env.get('NAVA_FOOD_MATTING_KEY');
-      const result = await checkedJson(matting, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(key ? { Authorization: `Bearer ${key}` } : {}) }, body: JSON.stringify({ sourceImageUrl: resultUrl, purpose: 'generated-food-plate-postprocess', plan: evidence, specification: foodVisualSpecificationV2, output: { format: 'png', width: 1024, height: 1024, transparentBackground: true } }), signal: deadline(24_000) }, 'matting');
+      const result = await checkedJson(matting, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(key ? { Authorization: `Bearer ${key}` } : {}) }, body: JSON.stringify({ sourceImageUrl: resultUrl, purpose: 'generated-food-plate-postprocess', plan: evidence, specification: foodVisualSpecification, output: { format: 'png', width: 1024, height: 1024, transparentBackground: true } }), signal: deadline(24_000) }, 'matting');
       bytes = decodeImage(result.imageBase64);
       mattingModel = '+configured-matting';
     } else if (hasFoodMattingCredentials()) {
@@ -146,15 +146,15 @@ export async function generateFoodAsset(evidence: ReturnType<typeof normalizeFoo
       }
     } else throw new FoodRenderError('transparent_output_unavailable');
     // A conforming matting result needs no extra resampling or re-encoding.
-    try { await validateFoodVisualPngV2(bytes); }
+    try { await validateFoodVisualPng(bytes); }
     catch { bytes = await normalize(bytes); }
   }
-  return { bytes, modelVersion: model + mattingModel + (normalizationDiagnostics ? '+png-normalize-v1' : ''), normalizationDiagnostics };
+  return { bytes, modelVersion: model + mattingModel + (normalizationDiagnostics ? '+png-normalize' : ''), normalizationDiagnostics };
 }
 
-export async function reviewFoodAsset(evidence: ReturnType<typeof normalizeFoodVisualEvidenceV2>, sourceUrl: string | null, assetUrl: string, deadline: Deadline) {
-  const data = await visionJson([{ type: 'text', text: foodVisualCriticPromptV2(evidence) }, ...(sourceUrl ? [{ type: 'image_url', image_url: { url: sourceUrl, detail: 'high' } }] : []), { type: 'image_url', image_url: { url: assetUrl, detail: 'high' } }], deadline, 'quality');
-  const quality = parseFoodVisualQualityV2(data);
-  if (!passesFoodVisualQualityV2(quality)) throw new FoodRenderError('quality_rejected');
+export async function reviewFoodAsset(evidence: ReturnType<typeof normalizeFoodVisualEvidence>, sourceUrl: string | null, assetUrl: string, deadline: Deadline) {
+  const data = await visionJson([{ type: 'text', text: foodVisualCriticPrompt(evidence) }, ...(sourceUrl ? [{ type: 'image_url', image_url: { url: sourceUrl, detail: 'high' } }] : []), { type: 'image_url', image_url: { url: assetUrl, detail: 'high' } }], deadline, 'quality');
+  const quality = parseFoodVisualQuality(data);
+  if (!passesFoodVisualQuality(quality)) throw new FoodRenderError('quality_rejected');
   return { ...quality, evidenceKind: sourceUrl ? 'photo' : 'text' };
 }

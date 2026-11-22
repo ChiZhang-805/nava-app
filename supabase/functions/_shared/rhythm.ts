@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.52.1";
 import { asArray, assertNoError } from "./http.ts";
+import { projectJournalDaily, journalFirstRows } from "./journal-daily-inputs.ts";
 import {
   calculateRhythm,
   rhythmModelVersion,
@@ -15,23 +16,26 @@ const historyWindowDays = 42;
 
 export async function loadDailyInputs(client: SupabaseClient, userId: string, date: string): Promise<RhythmInputs> {
   const start = shiftDate(date, -historyWindowDays);
-  const [moodRes, sleepRes, exerciseRes, nutritionRes, focusRes, healthRes] = await Promise.all([
+  const [moodRes, sleepRes, exerciseRes, nutritionRes, focusRes, healthRes, journalRes] = await Promise.all([
     client.from("mood_records").select("*").eq("user_id", userId).gte("record_date", start).lte("record_date", date).order("record_date"),
     client.from("sleep_records").select("*").eq("user_id", userId).gte("record_date", start).lte("record_date", date).order("record_date"),
     client.from("exercise_records").select("*").eq("user_id", userId).gte("record_date", start).lte("record_date", date).order("record_date"),
     client.from("nutrition_records").select("*").eq("user_id", userId).gte("record_date", start).lte("record_date", date).order("record_date"),
     client.from("focus_records").select("*").eq("user_id", userId).gte("record_date", start).lte("record_date", date).order("record_date"),
     client.from("health_metric_snapshots").select("*").eq("user_id", userId).gte("record_date", start).lte("record_date", date).order("record_date"),
+    client.from("journal_entries").select("record_date,category,fields,focus,estimated").eq("user_id", userId).gte("record_date", start).lte("record_date", date).order("record_date"),
   ]);
 
-  [moodRes, sleepRes, exerciseRes, nutritionRes, focusRes, healthRes].forEach((response) => assertNoError(response.error));
+  [moodRes, sleepRes, exerciseRes, nutritionRes, focusRes, healthRes, journalRes].forEach((response) => assertNoError(response.error));
+  const projected = projectJournalDaily(asArray<Record<string, unknown>>(journalRes.data));
+  const merged = (response: { data: unknown }, table: string) => journalFirstRows(asArray<Record<string, unknown>>(response.data), projected[table]);
 
-  const moods = latestByDate(asArray<Record<string, unknown>>(moodRes.data));
-  const sleeps = latestByDate(asArray<Record<string, unknown>>(sleepRes.data));
-  const exercises = latestByDate(asArray<Record<string, unknown>>(exerciseRes.data));
-  const nutritions = latestByDate(asArray<Record<string, unknown>>(nutritionRes.data));
+  const moods = latestByDate(merged(moodRes, "mood_records"));
+  const sleeps = latestByDate(merged(sleepRes, "sleep_records"));
+  const exercises = latestByDate(merged(exerciseRes, "exercise_records"));
+  const nutritions = latestByDate(merged(nutritionRes, "nutrition_records"));
   const health = latestByDate(asArray<Record<string, unknown>>(healthRes.data));
-  const focusByDate = aggregateFocus(asArray<Record<string, unknown>>(focusRes.data));
+  const focusByDate = aggregateFocus(merged(focusRes, "focus_records"));
 
   const timeline = eachDate(start, date).map((day) => {
     const focus = focusByDate.get(day) ?? { minutes: 0, sessions: 0 };

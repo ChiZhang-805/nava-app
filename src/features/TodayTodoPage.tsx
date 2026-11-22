@@ -1,8 +1,8 @@
 import type { User } from "@supabase/supabase-js";
-import { CalendarDays, Check, ChevronRight, ClipboardList, Clock3, CopyCheck, Home, ListTodo, LoaderCircle, Mic, Trash2, X } from "lucide-react";
+import { CalendarDays, Check, ChevronLeft, ChevronRight, ClipboardList, Clock3, CopyCheck, Home, ListTodo, LoaderCircle, Mic, Trash2, X } from "lucide-react";
 import { FormEvent, KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useLocale } from "../i18n";
-import BottomSheet from "../components/BottomSheet";
 import "../styles/detail-sheets.css";
 import DurationWheelPicker from "../components/DurationWheelPicker";
 import MoreMenu from "../components/MoreMenu";
@@ -61,6 +61,100 @@ function offsetDate(deviceDate: string, days: number) {
   const value = new Date(`${deviceDate}T12:00:00`);
   value.setDate(value.getDate() + days);
   return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, "0")}-${String(value.getDate()).padStart(2, "0")}`;
+}
+
+function TodoDateDialog({ locale, selectedDate, deviceDate, datesWithTodos, onSelect, onClose }: {
+  locale: "zh" | "en";
+  selectedDate: string;
+  deviceDate: string;
+  datesWithTodos: Set<string>;
+  onSelect: (date: string) => void;
+  onClose: () => void;
+}) {
+  const [month, setMonth] = useState(() => `${selectedDate.slice(0, 7)}-01`);
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  const backdrop = useRef<HTMLDivElement>(null);
+  const dialog = useRef<HTMLElement>(null);
+  const previousFocus = useRef(document.activeElement instanceof HTMLElement ? document.activeElement : null);
+  useEffect(() => {
+    setHost(document.querySelector<HTMLElement>(".phone-frame") ?? document.body);
+  }, []);
+  useEffect(() => {
+    if (!host || !backdrop.current || !dialog.current) return;
+    const layer = backdrop.current;
+    const focusToRestore = previousFocus.current;
+    const siblings = Array.from(host.children).filter((node): node is HTMLElement => node instanceof HTMLElement && node !== layer);
+    const originalInert = siblings.map((node) => node.inert);
+    siblings.forEach((node) => { node.inert = true; });
+    dialog.current.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus({ preventScroll: true });
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        onClose();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const controls = Array.from(dialog.current?.querySelectorAll<HTMLElement>('button:not(:disabled),[tabindex]:not([tabindex="-1"])') ?? []).filter((node) => node.getClientRects().length > 0);
+      const first = controls[0], last = controls[controls.length - 1];
+      if (!first || !last) { event.preventDefault(); dialog.current?.focus(); return; }
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog.current)) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && (document.activeElement === last || !dialog.current?.contains(document.activeElement))) { event.preventDefault(); first.focus(); }
+    };
+    document.addEventListener("keydown", onKeyDown, true);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown, true);
+      siblings.forEach((node, index) => { node.inert = originalInert[index]; });
+      if (focusToRestore?.isConnected) focusToRestore.focus({ preventScroll: true });
+    };
+  }, [host, onClose]);
+  const days = useMemo(() => {
+    const [year, monthNumber] = month.split("-").map(Number);
+    const first = new Date(year, monthNumber - 1, 1, 12);
+    const mondayOffset = (first.getDay() + 6) % 7;
+    return Array.from({ length: 42 }, (_, index) => offsetDate(`${year}-${String(monthNumber).padStart(2, "0")}-01`, index - mondayOffset));
+  }, [month]);
+  const moveMonth = (delta: number) => {
+    const [year, monthNumber] = month.split("-").map(Number);
+    const next = new Date(year, monthNumber - 1 + delta, 1, 12);
+    setMonth(`${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, "0")}-01`);
+  };
+  const monthTitle = new Intl.DateTimeFormat(locale === "zh" ? "zh-CN" : "en-US", { year: "numeric", month: "long" }).format(new Date(`${month}T12:00:00`));
+  const tomorrow = offsetDate(deviceDate, 1);
+  if (!host) return null;
+  return createPortal(<div ref={backdrop} className="today-todo-date-dialog-backdrop" onPointerDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <section ref={dialog} className="today-todo-date-dialog" role="dialog" aria-modal="true" aria-label={locale === "zh" ? "切换日期" : "Switch date"} tabIndex={-1}>
+      <header>
+        <button type="button" onClick={() => moveMonth(-1)} aria-label={locale === "zh" ? "上个月" : "Previous month"}><ChevronLeft size={19} /></button>
+        <h2>{monthTitle}</h2>
+        <button type="button" onClick={() => moveMonth(1)} aria-label={locale === "zh" ? "下个月" : "Next month"}><ChevronRight size={19} /></button>
+      </header>
+      <div className="today-todo-date-weekdays" aria-hidden="true">
+        {(locale === "zh" ? ["一", "二", "三", "四", "五", "六", "日"] : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]).map((day) => <span key={day}>{day}</span>)}
+      </div>
+      <div className="today-todo-date-grid">
+        {days.map((date) => {
+          const outside = date.slice(0, 7) !== month.slice(0, 7);
+          return <button
+            type="button"
+            key={date}
+            className={[outside ? "is-outside" : "", date === selectedDate ? "is-selected" : "", date === deviceDate ? "is-today" : ""].filter(Boolean).join(" ")}
+            aria-label={dayLabel(date, locale)}
+            aria-pressed={date === selectedDate}
+            aria-current={date === deviceDate ? "date" : undefined}
+            onClick={() => onSelect(date)}
+          >
+            <span>{Number(date.slice(-2))}</span>
+            {datesWithTodos.has(date) && <i aria-hidden="true" />}
+          </button>;
+        })}
+      </div>
+      <footer>
+        <button type="button" onClick={() => onSelect(deviceDate)}><strong>{locale === "zh" ? "今天" : "Today"}</strong><small>{dayLabel(deviceDate, locale)}</small></button>
+        <button type="button" onClick={() => onSelect(tomorrow)}><strong>{locale === "zh" ? "明天" : "Tomorrow"}</strong><small>{dayLabel(tomorrow, locale)}</small></button>
+      </footer>
+    </section>
+  </div>, host);
 }
 
 export default function TodayTodoPage({
@@ -418,15 +512,13 @@ export default function TodayTodoPage({
         <button type="button" role="tab" aria-selected={activeCard === 1} aria-controls="today-todo-plan-card" aria-label={planTitle} onClick={() => showCard(1)} />
       </div>
     </div>
-    {datePickerOpen && <BottomSheet className="today-todo-date-sheet" label={locale === "zh" ? "切换待办日期" : "Switch to-do date"} closeLabel={locale === "zh" ? "关闭日期选择，也可以向下拖动" : "Close date picker, or drag down"} onClose={() => setDatePickerOpen(false)}>
-      <div className="today-todo-date-content">
-        <h2>{locale === "zh" ? "切换日期" : "Switch date"}</h2>
-        <div className="today-todo-date-presets">
-          <button type="button" onClick={() => { setSelectedDate(deviceDate); setDatePickerOpen(false); }}>{locale === "zh" ? "今天" : "Today"}<small>{dayLabel(deviceDate, locale)}</small></button>
-          <button type="button" onClick={() => { setSelectedDate(offsetDate(deviceDate, 1)); setDatePickerOpen(false); }}>{locale === "zh" ? "明天" : "Tomorrow"}<small>{dayLabel(offsetDate(deviceDate, 1), locale)}</small></button>
-        </div>
-        <label><span>{locale === "zh" ? "选择其他日期" : "Choose another date"}</span><input type="date" value={selectedDate} onChange={(event) => { if (/^\d{4}-\d{2}-\d{2}$/u.test(event.target.value)) { setSelectedDate(event.target.value); setDatePickerOpen(false); } }} /></label>
-      </div>
-    </BottomSheet>}
+    {datePickerOpen && <TodoDateDialog
+      locale={locale}
+      selectedDate={selectedDate}
+      deviceDate={deviceDate}
+      datesWithTodos={new Set(todos.map((todo) => todo.scheduledDate))}
+      onClose={() => setDatePickerOpen(false)}
+      onSelect={(date) => { setSelectedDate(date); setDatePickerOpen(false); }}
+    />}
   </section>;
 }

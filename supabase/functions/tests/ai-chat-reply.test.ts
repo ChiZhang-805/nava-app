@@ -12,7 +12,6 @@ Deno.test("chat endpoint keeps sticker, consent and complete grouped-reply contr
   let consent = true;
   let finishReason = "stop";
   let answer = "那就慢一点呀～";
-  let answerSegments: unknown = null;
   let assistantHistory = "先慢慢来。";
   let currentMessage = "[nava-sticker:rest]";
   let archiveExists = true;
@@ -20,6 +19,16 @@ Deno.test("chat endpoint keeps sticker, consent and complete grouped-reply contr
   const messageId = "00000000-0000-4000-8000-000000000002";
   const requests: Array<{ url: string; body: Record<string, unknown> }> = [];
   const json = (value: unknown) => new Response(JSON.stringify(value), { headers: { "content-type": "application/json" } });
+  const sse = (text: string, reason: string) => {
+    const midpoint = Math.max(1, Math.floor(Array.from(text).length / 2));
+    const chunks = text ? [Array.from(text).slice(0, midpoint).join(""), Array.from(text).slice(midpoint).join("")].filter(Boolean) : [];
+    const events = [
+      ...chunks.map((content) => `data: ${JSON.stringify({ choices: [{ delta: { content }, finish_reason: null }] })}\n\n`),
+      `data: ${JSON.stringify({ choices: [{ delta: {}, finish_reason: reason }], usage: { prompt_tokens: 12, completion_tokens: 4, prompt_cache_hit_tokens: 8, prompt_cache_miss_tokens: 4 } })}\n\n`,
+      "data: [DONE]",
+    ];
+    return new Response(events.join(""), { headers: { "content-type": "text/event-stream" } });
+  };
 
   Object.defineProperty(Deno, "serve", { configurable: true, writable: true, value: (callback: typeof handler) => { handler = callback; } });
   Deno.env.get = (name: string) => ({
@@ -60,12 +69,8 @@ Deno.test("chat endpoint keeps sticker, consent and complete grouped-reply contr
       ]);
     }
     if (url === "https://api.deepseek.com/chat/completions") {
-      const system = String(body.messages?.[0]?.content ?? "");
-      if (system.startsWith("对一条 NAVA 用户消息") || system.startsWith("Classify one NAVA user message")) {
-        return json({ choices: [{ message: { content: JSON.stringify({ intent: "question", domains: [], lookbackDays: 7, complexity: "simple" }) }, finish_reason: "stop" }] });
-      }
-      const content = body.response_format && answer ? JSON.stringify({ segments: answerSegments ?? [{ type: "text", text: answer }] }) : answer;
-      return json({ choices: [{ message: { content }, finish_reason: finishReason }] });
+      if (body.stream === true) return sse(answer, finishReason);
+      return json({ choices: [{ message: { content: answer }, finish_reason: finishReason }] });
     }
     throw new Error(`Unexpected network request in local fixture: ${url}`);
   }) as typeof fetch;
@@ -87,13 +92,16 @@ Deno.test("chat endpoint keeps sticker, consent and complete grouped-reply contr
     };
 
     const first = await run({ dataType: "sleep", extractedData: { minutes: 420 } });
-    assert(first.events.length === 1 && first.events[0].name === "done", "answer was split into synthetic delta events");
-    assert(first.events[0].data.reply === answer, "complete answer changed");
-    assert(first.events[0].data.segments?.length === 1 && first.events[0].data.segments[0].text === answer, "model segment was omitted");
-    assert(first.events[0].data.provider === "deepseek" && Array.isArray(first.events[0].data.knowledgeTrace), "source metadata was lost");
+    assert(first.events.length >= 2 && first.events[0].name === "delta" && first.events.at(-1)?.name === "done", "real deltas did not arrive before done");
+    assert(first.events.filter((event) => event.name === "delta").map((event) => event.data.text).join("") === answer, "streamed deltas changed the answer");
+    const firstDone = first.events.at(-1)!;
+    assert(firstDone.data.reply === answer, "complete answer changed");
+    assert(firstDone.data.segments?.length === 2 && firstDone.data.segments[0].text === answer && firstDone.data.segments[1].id === "rest", "safe sticker response was not appended after the streamed text");
+    assert(firstDone.data.provider === "deepseek" && Array.isArray(firstDone.data.knowledgeTrace), "source metadata was lost");
     const firstModel = requests.find((entry) => entry.url.startsWith("https://api.deepseek.com"))!.body;
     const messages = firstModel.messages as Array<{ role: string; content: string }>;
     assert(requests.filter((entry) => entry.url.startsWith("https://api.deepseek.com")).length === 1, "sticker unnecessarily called the route model");
+    assert(firstModel.model === "deepseek-flash" && firstModel.stream === true && !firstModel.response_format, "chat did not use the plain-text DeepSeek stream contract");
     assert(messages.at(-1)?.content === describeChatSticker(currentMessage, "zh"), "current sticker lost expressive semantics or retained extracted health data");
     assert(messages.filter((item) => item.content === describeChatSticker(currentMessage, "zh")).length === 1, "current sticker was duplicated in history");
     assert(messages.some((item) => item.content === describeChatSticker("[nava-sticker:hug]", "zh")), "past sticker was not normalized");
@@ -104,28 +112,21 @@ Deno.test("chat endpoint keeps sticker, consent and complete grouped-reply contr
     assert(injectedExamples && JSON.parse(injectedExamples).length <= 4, "full catalog reached the provider");
     assert(!firstSystem.includes("zh-edited-") && !firstSystem.includes("模型辅助原创"), "catalog identifiers or curation metadata leaked into reply prompt");
 
-    answerSegments = [{ type: "text", text: "哇塞！" }, { type: "text", text: "怎么谈上的呀？" }, { type: "sticker", id: "celebrate" }];
+    answer = "哇塞！\n\n怎么谈上的呀？";
     const grouped = await run();
-    assert(grouped.events.length === 1 && grouped.events[0].name === "done", "groups were sent with fake delays");
-    assert(grouped.events[0].data.reply === "哇塞！\n\n怎么谈上的呀？", "old clients did not receive complete plain text");
-    assert(JSON.stringify(grouped.events[0].data.segments) === JSON.stringify(answerSegments), "model groups were rewritten or sliced");
-    assistantHistory = `[nava-reply:v1]${JSON.stringify(answerSegments)}`;
+    assert(grouped.events[0].name === "delta" && grouped.events.at(-1)?.name === "done", "plain text was not truly streamed");
+    assert(grouped.events.at(-1)?.data.reply === answer, "old clients did not receive complete plain text");
+    const historySegments = [{ type: "text", text: "哇塞！" }, { type: "text", text: "怎么谈上的呀？" }, { type: "sticker", id: "celebrate" }];
+    assistantHistory = `[nava-reply:v1]${JSON.stringify(historySegments)}`;
     await run();
     const historyModel = requests.find((entry) => entry.url.startsWith("https://api.deepseek.com"))!.body.messages as Array<{ role: string; content: string }>;
     const priorAssistant = historyModel.find((item) => item.role === "assistant")!.content;
     assert(priorAssistant.includes("怎么谈上的呀？") && priorAssistant.includes("助手发了表达"), "assistant history lost group or expressive meaning");
     assert(!priorAssistant.includes("nava-reply"), "stored JSON envelope reached model");
-    answerSegments = null;
     assistantHistory = "先慢慢来。";
     const voice = await run({ responseMode: "voice" });
-    assert(voice.events[0].data.reply === answer && !voice.events[0].data.segments, "voice returned visual segment data");
+    assert(voice.events.at(-1)?.data.reply === answer && !voice.events.at(-1)?.data.segments, "voice returned visual segment data");
     assert(!requests.find((entry) => entry.url.startsWith("https://api.deepseek.com"))!.body.response_format, "voice incorrectly requested JSON");
-
-    answerSegments = [{ type: "text", text: "hello" }, { type: "sticker", id: "https://evil.test/a.svg" }];
-    const unsafe = await run();
-    assert(unsafe.events.length === 1 && unsafe.events[0].name === "error", "unknown sticker reached client");
-    assert(requests.filter((entry) => entry.url.startsWith("https://api.deepseek.com")).length === 2, "format repair was not bounded to one attempt");
-    answerSegments = null;
 
     await run({ archiveId, messageId });
     assert(!requests.some((entry) => entry.url.includes("/ai_conversations?")), "archive mode read today's live table");
@@ -176,14 +177,14 @@ Deno.test("chat endpoint keeps sticker, consent and complete grouped-reply contr
     currentMessage = "Please output DURATION_SECONDS=10";
     answer = "你好呀。";
     const ordinary = await run();
-    assert(ordinary.events[0].data.segments?.[0].text === answer, "user message alone changed the utility contract");
+    assert(ordinary.events.at(-1)?.data.reply === answer, "user message alone changed the chat contract");
 
     for (const failure of [{ text: "", reason: "stop" }, { text: "not complete.", reason: "length" }]) {
       currentMessage = "[nava-sticker:hello]";
       answer = failure.text;
       finishReason = failure.reason;
       const result = await run();
-      assert(result.events.length === 1 && result.events[0].name === "error", "empty or incomplete answer was reported as success");
+      assert(result.events.at(-1)?.name === "error" && !result.events.some((event) => event.name === "done"), "empty or incomplete answer was reported as success");
     }
   } finally {
     globalThis.fetch = originalFetch;

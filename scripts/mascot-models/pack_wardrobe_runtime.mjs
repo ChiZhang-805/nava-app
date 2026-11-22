@@ -29,7 +29,7 @@ for(const slug of slugs){
  const cat=doc.getRoot().listNodes().find(n=>n.getName()==='NAVA_Canonical_Cat');
  if(!cat)throw new Error('Missing canonical cat '+slug);
  const catTexture=cat.getMesh().listPrimitives()[0].getMaterial().getBaseColorTexture();
- catTexture.setName('canonical-cat-v9').setURI('canonical-cat-v9.jpg');
+ catTexture.setName('canonical-cat').setURI('canonical-cat.jpg');
  for(const tex of doc.getRoot().listTextures()) if(tex!==catTexture) tex.setImage(await sharp(tex.getImage()).resize({width:1024,height:1024,fit:'inside',withoutEnlargement:true}).webp({quality:94,effort:6}).toBuffer()).setMimeType('image/webp').setName('accessory-'+tex.getName()).setURI('');
  await doc.transform(dedup(),prune(),meshopt({encoder:MeshoptEncoder,level:'high',quantizePosition:16,quantizeTexcoord:16}));
  const result=await io.writeJSON(doc,{format:Format.GLTF,basename:slug});
@@ -41,7 +41,7 @@ for(const slug of slugs){
  const pieces=[align(resources[uri])];let offset=pieces[0].length;
  delete json.buffers[0].uri;
  for(const im of json.images??[]){
-   if(im.uri==='canonical-cat-v9.jpg'){
+   if(im.uri==='canonical-cat.jpg'){
      await writeFile(path.join(out,im.uri),resources[im.uri]);continue;
    }
    const bytes=resources[im.uri];if(!bytes)throw new Error('Missing image '+im.uri);
@@ -54,5 +54,5 @@ for(const slug of slugs){
  const bin=Buffer.concat(pieces);const header=Buffer.alloc(20);header.write('glTF');header.writeUInt32LE(2,4);header.writeUInt32LE(28+j.length+bin.length,8);header.writeUInt32LE(j.length,12);header.writeUInt32LE(0x4e4f534a,16);
  const bh=Buffer.alloc(8);bh.writeUInt32LE(bin.length,0);bh.writeUInt32LE(0x004e4942,4);
  const glb=Buffer.concat([header,j,bh,bin]);await writeFile(path.join(out,`${slug}.glb`),glb);
- console.log(JSON.stringify({slug,inputBytes:(await readFile(input)).length,outputBytes:glb.length,sharedTexture:'canonical-cat-v9.jpg',actions:json.animations?.map(a=>a.name),externalBuffers:json.buffers.slice(1)}));
+ console.log(JSON.stringify({slug,inputBytes:(await readFile(input)).length,outputBytes:glb.length,sharedTexture:'canonical-cat.jpg',actions:json.animations?.map(a=>a.name),externalBuffers:json.buffers.slice(1)}));
 }

@@ -95,7 +95,7 @@ async function loadConversationHistory(
     .select("id,role,content,created_at")
     .eq("user_id", userId)
     .order("created_at", { ascending: false })
-    .limit(10);
+    .limit(18);
 
   if (result.error) throw new Error(`AI conversation history unavailable: ${result.error.message ?? "query failed"}`);
 

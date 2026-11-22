@@ -405,7 +405,7 @@ App 的唯一正式后端是 Supabase 项目 `wxteapvwagvhhtrjrbim`。我们负�
 
 这一步没有擅自接入 FatSecret、Passio、Gemini 或 Edamam。现有 USDA FoodData Central 知识工具用于 AI 文本证据，不代表饮食照片链路已经用 USDA 逐项核准。供应商数据库授权、匹配质量、地区覆盖和缓存条款需要另行验证后才能把项目标记为 `usda_fdc`；在此之前 UI 明示 AI 估算或待核对，不宣传“拍照精确测热量”。
 
-最后留存部署记录中，canonical 项目的 `diet-extract` version25、`ai-diet-report` version23、`ai-health-report` version23 和 `ai-extract-data` version27 均为 ACTIVE/JWT；2026-09-15 `ai-chat-reply` 已更新到 ACTIVE version42/JWT，专注优先 Pro、双站四入口真实生成/显示通过，见总交接§77。其余版本的留存部署记录不等于本日全部通路重新验收。`ai-extract-data` v27 新增待办意图及设备本地日期、时间的模型结构化抽取；曾用授权账号验证“下周三上午九点要准备小组汇报”得到事项、日期和09:00，否定句未生成待办，两次抽取均未写任务。饮食摘要合同为 `deepseek-v4-flash-15-18-plus-compact-seven-v11-single-item-repair`，健康报告合同为 `deepseek-v4-flash-health-report-v9-grounded-evidence-repair`。留存的2026-08-28至09-13账号安全审计确认十类记录表各覆盖17/17天、四餐逐项/日聚合一致、饮食摘要17/17有真实DeepSeek v11结果、六种健康报告作用域每个日期有真实DeepSeek结果。当时真实登录两站可读09-07至09-13结构化AI周洞察；Sites饮食页可见09-13四餐、AI即时反馈及份量/热量编辑器。上述读取与来源审计不等于逐历史日期重新调用模型，不作为今天当前可用性保证。
+最后留存部署记录中，canonical 项目的 `diet-extract` version25、`ai-diet-report` version23、`ai-health-report` version23 和 `ai-extract-data` version27 均为 ACTIVE/JWT；2026-09-15 `ai-chat-reply` 已更新到 ACTIVE version42/JWT，专注优先 Pro、双站四入口真实生成/显示通过，见总交接§77。其余版本的留存部署记录不等于本日全部通路重新验收。`ai-extract-data` v27 新增待办意图及设备本地日期、时间的模型结构化抽取；曾用授权账号验证“下周三上午九点要准备小组汇报”得到事项、日期和09:00，否定句未生成待办，两次抽取均未写任务。饮食摘要合同为 `deepseek-flash-diet-report-compact-repair`，健康报告合同为 `deepseek-flash-health-report-v9-grounded-evidence-repair`。留存的2026-08-28至09-13账号安全审计确认十类记录表各覆盖17/17天、四餐逐项/日聚合一致、饮食摘要17/17有真实DeepSeek v11结果、六种健康报告作用域每个日期有真实DeepSeek结果。当时真实登录两站可读09-07至09-13结构化AI周洞察；Sites饮食页可见09-13四餐、AI即时反馈及份量/热量编辑器。上述读取与来源审计不等于逐历史日期重新调用模型，不作为今天当前可用性保证。
 
 以下 2026-09-10 至 09-13 的版本号和验收段落保留为历史快照，不代表上述当前部署版本。
 截至 2026-09-10，当轮涉及的 `ai-chat-reply`、`ai-diet-report`、`ai-health-report`、
@@ -414,7 +414,7 @@ App 的唯一正式后端是 Supabase 项目 `wxteapvwagvhhtrjrbim`。我们负�
 Apple 真机和破坏性账号删除仍按各专项文档明确为人工验收，不因部署完成而自动视为通过。
 
 `ai-health-report` 当时的生产模型合同为
-`deepseek-v4-flash-health-report-v8-derived-evidence-normalization`，canonical Supabase
+`deepseek-flash-health-report-v8-derived-evidence-normalization`，canonical Supabase
 上为 ACTIVE version 21、`verify_jwt=true`。它在 65 秒总预算内最多执行三次有界生成/结构
 修复，并对网络、408、429 与 provider 5xx 做短退避重试；模型使用的派生统计值只有在后端
 可从授权记录精确复算时才通过，无法核对的数字仍会被拒绝。2026-09-10 的真实登录强制刷新

@@ -44,7 +44,7 @@ test("caller cancellation is separate from timeout and stops dispatch/body/backo
 test("primary keep-alive stall cancels before a single alternate, with truthful model provenance", async () => {
   const models: string[] = [];
   const signals: AbortSignal[] = [];
-  const run = createFocusRun("starting_cue", "en", new AbortController().signal, { timeoutMs: 2_000, primaryTimeoutMs: 20, primaryModel: "deepseek-v4-flash",
+  const run = createFocusRun("starting_cue", "en", new AbortController().signal, { timeoutMs: 2_000, primaryTimeoutMs: 20, primaryModel: "deepseek-flash",
     fetch: (async (_url, init) => {
       signals.push(init!.signal!);
       models.push(JSON.parse(String(init!.body)).model);
@@ -54,9 +54,9 @@ test("primary keep-alive stall cancels before a single alternate, with truthful 
     }) as typeof fetch });
   try {
     assert.equal(await run.complete("secret", {}), '{"reply":"Open notes."}');
-    assert.deepEqual(models, ["deepseek-v4-flash", "deepseek-v4-pro"]);
+    assert.deepEqual(models, ["deepseek-flash", "deepseek-v4-pro"]);
     assert.equal(run.model(), "deepseek-v4-pro");
-    assert.deepEqual(run.diagnostics().transfers[0], { model: "deepseek-v4-flash", bytes: 2, nonWhitespace: false });
+    assert.deepEqual(run.diagnostics().transfers[0], { model: "deepseek-flash", bytes: 2, nonWhitespace: false });
     assert.equal(run.diagnostics().transfers[1].nonWhitespace, true);
     assert.equal(await run.complete("secret", {}), '{"reply":"Open notes."}');
     assert.equal(models[2], "deepseek-v4-pro", "Repairs remain on the alternate; no oscillation.");

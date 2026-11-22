@@ -14,7 +14,7 @@ parser.add_argument('--repo',type=Path,required=True)
 parser.add_argument('--out',type=Path,required=True)
 args=parser.parse_args()
 root=args.out.resolve();root.mkdir(parents=True,exist_ok=True)
-im = Image.open(args.repo.resolve()/'src/assets/figma/home-option2/home-mascot-v5.png').convert('RGBA').resize((512,512),Image.Resampling.LANCZOS)
+im = Image.open(args.repo.resolve()/'src/assets/figma/home-option2/home-mascot.png').convert('RGBA').resize((512,512),Image.Resampling.LANCZOS)
 a = np.asarray(im)[:,:,3]
 rows=[]
 for y in range(512):

@@ -1,6 +1,6 @@
 # Standardized Meshy worn-accessory pipeline
 
-The production catalog is defined by `accessory-catalog-v1.json`: 17 complete
+The production catalog is defined by `accessory-catalog.json`: 17 complete
 worn-character inputs, one paid task per single accessory. Each reference folder
 contains one broad design board plus the four strict front/left/back/right images
 accepted by Meshy. Combination models are never submitted to the API.

@@ -35,7 +35,7 @@ async function worker() {
     const response = await fetch('https://api.deepseek.com/chat/completions', {
       method:'POST', headers:{Authorization:`Bearer ${apiKey}`,'Content-Type':'application/json'},
       signal:AbortSignal.timeout(180000),
-      body:JSON.stringify({model:'deepseek-v4-flash',thinking:{type:'disabled'},temperature:1.0,max_tokens:7200,response_format:{type:'json_object'},messages:[
+      body:JSON.stringify({model:'deepseek-flash',thinking:{type:'disabled'},temperature:1.0,max_tokens:7200,response_format:{type:'json_object'},messages:[
         {role:'system',content:'你是中文对话编辑，为虚拟猫伴侣瓦咪儿编写原创语气参考，不是抓取真人聊天。返回JSON对象examples数组，正好36条，每条{context:string,response:string[],register:plain|casual|playful|gentle,features:string[]}。context写明确具体的用户消息与必要前提，20–60字。response为1–3个独立自然聊天气泡，每条2–40字。至少一半含2–3气泡。情绪可以鲜活，但不是每条都追问、祝福、说教、叠字或表情。不允许重复模板换名词，不逐字搬任何网上聊天。禁止链接/手机号/医疗诊断/伪造保存记录/冒充真人/编造共同经历。features必须准确标出slang/emoji/kaomoji/pet-name/affection/dialect，没有则[]。不要使用亲昵称呼或方言，本批不需要。不要解释JSON。'},
         {role:'user',content:`本批意图${intent}，情绪${emotion}。36个不同场景：${theme}。只要可审核的原创例子，不能宣称为流行语调查结论。`},
       ]}),

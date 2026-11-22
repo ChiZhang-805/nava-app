@@ -1,8 +1,8 @@
 /** Shared render contract. Inputs are derived from an owner-checked, saved record. */
-export const foodVisualStyleVersionV2 = "nava-food-visual-v2-overhead-20261120";
+export const foodVisualStyleContract = "nava-food-visual-v2-overhead-20261120";
 
-export const foodVisualSpecificationV2 = {
-  styleVersion: foodVisualStyleVersionV2,
+export const foodVisualSpecification = {
+  styleVersion: foodVisualStyleContract,
   width: 1024,
   height: 1024,
   output_format: "png",
@@ -15,7 +15,7 @@ export const foodVisualSpecificationV2 = {
   forbidden: ["table", "scene background", "hands", "utensils", "text", "logo", "watermark", "cropped rim", "invented ingredients", "exterior cast shadow"],
 } as const;
 
-export type FoodVisualEvidenceV2 = {
+export type FoodVisualEvidence = {
   kind: "photo" | "text";
   dishName: string;
   ingredients: string[];
@@ -36,7 +36,7 @@ function boundedText(value: unknown, label: string, limit: number, allowEmpty = 
 }
 
 /** Never coerce unknown data, invent ingredients, truncate names, or trust client confidence. */
-export function normalizeFoodVisualEvidenceV2(value: unknown): FoodVisualEvidenceV2 {
+export function normalizeFoodVisualEvidence(value: unknown): FoodVisualEvidence {
   const raw = object(value, "Food visual evidence");
   if (raw.kind !== "photo" && raw.kind !== "text") throw new Error("Evidence kind must be photo or text.");
   if (raw.container !== "plate" && raw.container !== "bowl") throw new Error("Container must be plate or bowl.");
@@ -48,11 +48,11 @@ export function normalizeFoodVisualEvidenceV2(value: unknown): FoodVisualEvidenc
   return { kind: raw.kind, dishName, ingredients: [...new Set(ingredients)], description, container: raw.container };
 }
 
-export function foodVisualPromptV2(input: FoodVisualEvidenceV2, criticFeedback?: string): string {
-  const evidence = normalizeFoodVisualEvidenceV2(input);
+export function foodVisualPrompt(input: FoodVisualEvidence, criticFeedback?: string): string {
+  const evidence = normalizeFoodVisualEvidence(input);
   const feedback = criticFeedback === undefined ? undefined : boundedText(criticFeedback, "Critic feedback", 600, true);
   const prompt = [
-    `NAVA food display style: ${foodVisualStyleVersionV2}.`,
+    `NAVA food display style: ${foodVisualStyleContract}.`,
     "Create one photorealistic food display asset, with natural professional food photography and real edible textures; not a cartoon, toy, icon or graphic.",
     evidence.kind === "photo"
       ? "The supplied original meal photo is the visual evidence. Faithfully preserve its visible dish identity, ingredients, cooking state, colors and textures. Use the confirmed dish description to identify the intended dish; do not invent unseen ingredients or hide a conflict with the original photo."
@@ -72,14 +72,14 @@ export function foodVisualPromptV2(input: FoodVisualEvidenceV2, criticFeedback?:
   return prompt;
 }
 
-export const foodVisualQualityThresholdsV2 = {
+export const foodVisualQualityThresholds = {
   dishIdentityScore: 0.90,
   visibleIngredientRecall: 0.85,
   unexpectedIngredientScore: 0.05,
   artifactScore: 0.06,
 } as const;
 
-export type FoodVisualQualityV2 = {
+export type FoodVisualQuality = {
   dishIdentityScore: number;
   /** For text evidence, recall of explicitly described ingredients, not photo recall. */
   visibleIngredientRecall: number;
@@ -95,7 +95,7 @@ const scoreKeys = ["dishIdentityScore", "visibleIngredientRecall", "unexpectedIn
 const booleanKeys = ["plateCompositionPass", "hasTextOrWatermark", "hasHandsOrUtensils"] as const;
 const qualityKeys = [...scoreKeys, ...booleanKeys, "feedback"];
 
-export const foodVisualQualitySchemaV2 = {
+export const foodVisualQualitySchema = {
   type: "object",
   additionalProperties: false,
   properties: {
@@ -112,7 +112,7 @@ export const foodVisualQualitySchemaV2 = {
 } as const;
 
 /** Missing/invalid adverse scores cannot silently become ideal zero scores. */
-export function parseFoodVisualQualityV2(value: unknown): FoodVisualQualityV2 {
+export function parseFoodVisualQuality(value: unknown): FoodVisualQuality {
   const raw = object(value, "Food visual quality");
   if (Object.keys(raw).some(key => !qualityKeys.includes(key))) throw new Error("Food visual quality contains an unexpected field.");
   for (const key of qualityKeys) if (!Object.hasOwn(raw, key)) throw new Error(`Missing quality field: ${key}.`);
@@ -136,21 +136,21 @@ export function parseFoodVisualQualityV2(value: unknown): FoodVisualQualityV2 {
 }
 
 /** Revalidate even typed callers; this predicate always fails closed. */
-export function passesFoodVisualQualityV2(value: unknown): boolean {
+export function passesFoodVisualQuality(value: unknown): boolean {
   try {
-    const quality = parseFoodVisualQualityV2(value);
-    return quality.dishIdentityScore >= foodVisualQualityThresholdsV2.dishIdentityScore &&
-      quality.visibleIngredientRecall >= foodVisualQualityThresholdsV2.visibleIngredientRecall &&
-      quality.unexpectedIngredientScore <= foodVisualQualityThresholdsV2.unexpectedIngredientScore &&
-      quality.artifactScore <= foodVisualQualityThresholdsV2.artifactScore &&
+    const quality = parseFoodVisualQuality(value);
+    return quality.dishIdentityScore >= foodVisualQualityThresholds.dishIdentityScore &&
+      quality.visibleIngredientRecall >= foodVisualQualityThresholds.visibleIngredientRecall &&
+      quality.unexpectedIngredientScore <= foodVisualQualityThresholds.unexpectedIngredientScore &&
+      quality.artifactScore <= foodVisualQualityThresholds.artifactScore &&
       quality.plateCompositionPass && !quality.hasTextOrWatermark && !quality.hasHandsOrUtensils;
   } catch { return false; }
 }
 
-export function foodVisualCriticPromptV2(input: FoodVisualEvidenceV2): string {
-  const evidence = normalizeFoodVisualEvidenceV2(input);
+export function foodVisualCriticPrompt(input: FoodVisualEvidence): string {
+  const evidence = normalizeFoodVisualEvidence(input);
   return [
-    `You are NAVA's strict food display critic for ${foodVisualStyleVersionV2}.`,
+    `You are NAVA's strict food display critic for ${foodVisualStyleContract}.`,
     evidence.kind === "photo"
       ? "Image 1 is the original evidence photo. Image 2 is a generated display asset. Compare image 2 against image 1 and the confirmed intended dish. visibleIngredientRecall means recall of ingredients visibly supported by the original photo."
       : "Only one image is supplied: the generated display asset. There is NO original meal photo. Compare it against the explicitly saved text below. visibleIngredientRecall means recall of explicitly described ingredients; do NOT invent a visual reference or infer hidden recipe ingredients. Text-only output is an AI illustration, not evidence of the user's actual meal.",
@@ -158,6 +158,6 @@ export function foodVisualCriticPromptV2(input: FoodVisualEvidenceV2): string {
     `BEGIN_FOOD_EVIDENCE_JSON\n${JSON.stringify(evidence)}\nEND_FOOD_EVIDENCE_JSON`,
     `Require one centered plain matte white circular shallow ${evidence.container}, exactly 90 degrees overhead, complete rim, 86-90% canvas width and height, equal transparent margins, real food photography texture.`,
     "Reject invented ingredients, cropped or tilted container, background, external shadows, hands, utensils, text, labels, logos, watermarks and obvious artifacts. Missing evidence or uncertainty must lower favorable scores, never be replaced by assumptions. The generated asset must never be used for nutrition analysis.",
-    `Return one JSON object matching this schema, with ALL required fields: ${JSON.stringify(foodVisualQualitySchemaV2)}.`,
+    `Return one JSON object matching this schema, with ALL required fields: ${JSON.stringify(foodVisualQualitySchema)}.`,
   ].join("\n");
 }

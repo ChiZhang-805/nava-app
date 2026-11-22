@@ -9,6 +9,7 @@ import {
   startNativeHealthBackgroundDelivery,
   subscribeNativeHealthChanges,
   syncNativeHealthNow,
+  consumeHealthAppReturn,
 } from "../services/health";
 
 const AUTO_SYNC_COOLDOWN_MS = 15 * 60 * 1000;
@@ -75,7 +76,7 @@ export default function useNativeHealthAutoSync(userId: string | null, onSynced:
       }
 
       const appHandle = await CapacitorApp.addListener("appStateChange", ({ isActive }: AppState) => {
-        if (isActive) run(false);
+        if (isActive) run(consumeHealthAppReturn());
       });
       if (active) foregroundListener = appHandle;
       else void appHandle.remove();

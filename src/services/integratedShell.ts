@@ -79,6 +79,7 @@ export function integratedShellPage(
   if (tab === "profile" && view) return profilePages[view] ?? null;
   if (tab !== "today" || !view) return null;
   if (view.startsWith("day-")) return "daily-record";
+  if (view.startsWith('notification-')) return 'notifications';
   if (view.startsWith("points-shop-category-")) return "points-shop-category";
   if (view.startsWith("points-shop-product-")) return "points-shop-product";
   return todayPages[view] ?? null;

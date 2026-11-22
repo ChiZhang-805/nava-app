@@ -1,11 +1,12 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { chromium, expect } from "@playwright/test";
+import { chromium, webkit, expect } from "@playwright/test";
 import { createServer } from "vite";
 import { applyProjectPublicEnv } from "./project-env.mjs";
 
 const root = process.cwd();
-const outputDir = "Q:\\NAVA-Workspace\\NAVA-App\\Build\\TestRuns\\App-Checks\\nava-notifications-v126-20260908";
+const engine = process.argv.includes("--webkit") ? "webkit" : "chromium";
+const outputDir = `Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/App-Checks/notification-articles/${engine}`;
 const port = 5201;
 const viewports = [
   { name: "360x740", width: 360, height: 740 },
@@ -53,7 +54,7 @@ await mkdir(outputDir, { recursive: true });
 const server = await createServer({ root, server: { host: "127.0.0.1", port }, logLevel: "silent" });
 await server.listen();
 const baseUrl = server.resolvedUrls?.local[0]?.replace(/\/$/, "") ?? `http://127.0.0.1:${port}`;
-const browser = await chromium.launch({ headless: true });
+const browser = await ({chromium,webkit})[engine].launch({ headless: true });
 const results = [];
 
 try {
@@ -146,47 +147,39 @@ try {
     await expect(page.locator(".notification-center-header > button svg")).toHaveClass(/lucide-house/);
     await expect(page.locator(".notification-center-header > button")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     await expect(page.locator(".notification-swipe-hint")).toHaveCount(0);
-    const categoryIcons = await page.locator(".notification-row-icon").evaluateAll((icons) => icons.map((icon) => ({ category: icon.getAttribute("data-category"), svg: icon.innerHTML })));
-    if (new Set(categoryIcons.map((item) => item.svg)).size !== categoryIcons.length) throw new Error(`${viewport.name}: category icons are not distinct ${JSON.stringify(categoryIcons)}`);
-    const initialRowHeights = await page.locator(".notification-row-shell").evaluateAll((rows) => rows.map((row) => row.getBoundingClientRect().height));
-    if (Math.max(...initialRowHeights) - Math.min(...initialRowHeights) < 5) throw new Error(`${viewport.name}: notification rows are not adapting to their content ${JSON.stringify(initialRowHeights)}`);
-    const notificationGeometry = await page.locator(".notification-row-shell").evaluateAll((rows) => rows.map((row) => {
-      const icon = row.querySelector(".notification-row-icon")?.getBoundingClientRect();
-      const side = row.querySelector(".notification-row-side")?.getBoundingClientRect();
-      const time = row.querySelector(".notification-row-side time")?.getBoundingClientRect();
-      const dot = row.querySelector(".notification-unread-dot")?.getBoundingClientRect();
-      return {
-        icon: icon ? { top: icon.top, bottom: icon.bottom, width: icon.width, height: icon.height } : null,
-        side: side ? { top: side.top, bottom: side.bottom } : null,
-        time: time ? { top: time.top, bottom: time.bottom } : null,
-        dot: dot ? { top: dot.top, bottom: dot.bottom } : null,
-      };
+    await expect(page.locator('.notification-filter-tabs')).toHaveCount(0);
+    const categoryIcons = await page.locator('.notification-row-art').evaluateAll(images => images.map(image => ({ category: image.dataset.category, loaded: image.complete && image.naturalWidth > 0 })));
+    if (categoryIcons.some(i => !i.loaded)) throw Error('A category image failed to load');
+    const initialRowHeights = await page.locator('.notification-row-shell').evaluateAll(rows => rows.map(r=>r.getBoundingClientRect().height));
+    const notificationGeometry = await page.locator('.notification-row-main').evaluateAll(rows => rows.map(row => {
+      const title = row.querySelector('.notification-row-copy > b');
+      const time = row.querySelector('time');
+      const image = row.querySelector('img');
+      return { titleHeight: title.getBoundingClientRect().height, titleLine: parseFloat(getComputedStyle(title).lineHeight), time: time.textContent, imageWidth: image.getBoundingClientRect().width };
     }));
-    if (notificationGeometry.some(({ icon }) => !icon || icon.width < 48 || icon.height < 48)) throw new Error(`${viewport.name}: category icons are not enlarged and centered ${JSON.stringify(notificationGeometry)}`);
-    if (notificationGeometry.some(({ side, time, dot }) => dot && (!side || !time || dot.top < time.bottom || Math.abs((dot.top + dot.bottom) / 2 - (time.bottom + side.bottom) / 2) > 4))) throw new Error(`${viewport.name}: unread dot is not centered below the time ${JSON.stringify(notificationGeometry)}`);
+    if (notificationGeometry.some(r => r.titleHeight > r.titleLine + 1 || !/\d{2}:\d{2}/.test(r.time) || r.imageWidth < 64)) throw Error('List must show artwork, one title line, date and time');
     await page.screenshot({ path: path.join(outputDir, `${viewport.name}-center-populated.png`) });
-
-    const nutritionRow = page.locator('.notification-row-shell:has(.notification-row-icon[data-category="nutrition"])');
-    await expect(nutritionRow).toHaveAttribute("data-read", "false");
-    const unreadBeforeDetail = await page.locator('.notification-filter-tabs [role="tab"]').nth(1).locator("span").textContent();
-    if (unreadBeforeDetail !== "4") throw new Error(`${viewport.name}: entering notification center unexpectedly changed unread state (${unreadBeforeDetail})`);
-    const firstBody = await nutritionRow.locator(".notification-row-body").textContent();
-    await nutritionRow.locator(".notification-row-main").click();
-    const detail = page.locator(".notification-detail-sheet");
+    const nutritionRow = page.locator('.notification-row-shell:has(.notification-row-art[data-category="nutrition"])');
+    await expect(nutritionRow).toHaveAttribute('data-read','false');
+    await expect(page.locator('.notification-unread-dot')).toHaveCount(4);
+    await nutritionRow.locator('.notification-row-main').click();
+    const detail = page.locator('[data-notification-detail]');
     await expect(detail).toBeVisible();
-    await expect(detail).toContainText(firstBody ?? "");
-    await expect(detail.locator(".notification-detail-heading strong")).toHaveText("饮食");
-    await expect(nutritionRow).toHaveAttribute("data-read", "true");
-    const detailGeometry = await detail.evaluate((dialog) => {
-      const icon = dialog.querySelector(".notification-detail-heading .notification-row-icon")?.getBoundingClientRect();
-      const category = dialog.querySelector(".notification-detail-heading strong")?.getBoundingClientRect();
-      const time = dialog.querySelector(".notification-detail-heading time")?.getBoundingClientRect();
-      return { icon: icon ? { left: icon.left, right: icon.right } : null, category: category ? { left: category.left, fontSize: getComputedStyle(dialog.querySelector(".notification-detail-heading strong")).fontSize } : null, time: time ? { left: time.left, fontSize: getComputedStyle(dialog.querySelector(".notification-detail-heading time")).fontSize } : null };
+    await expect.poll(()=>new URL(page.url()).hash).toContain('view=notification-qa');
+    await expect(page.locator('.notification-row-shell')).toHaveCount(0);
+    await expect(detail.locator('.notification-article-body p')).toHaveCount(3);
+    const detailGeometry = await detail.locator('.notification-article').evaluate(article => {
+      const elements = ['h2','time','img','.notification-article-body'].map(s=>article.querySelector(s).getBoundingClientRect());
+      return elements.map(r=>({top:r.top,bottom:r.bottom}));
     });
-    if (!detailGeometry.icon || !detailGeometry.category || !detailGeometry.time || detailGeometry.icon.right >= detailGeometry.category.left || parseFloat(detailGeometry.category.fontSize) <= parseFloat(detailGeometry.time.fontSize)) throw new Error(`${viewport.name}: detail hierarchy is invalid ${JSON.stringify(detailGeometry)}`);
+    if (detailGeometry.some((r,i)=>i && r.top < detailGeometry[i-1].bottom)) throw Error('Article order overlaps');
     await page.screenshot({ path: path.join(outputDir, `${viewport.name}-detail.png`) });
-    await detail.locator(".nava-bottom-sheet-grabber").click();
-    await expect(detail).toBeHidden();
+    await page.getByRole('button',{name:'返回通知中心',exact:true}).click();
+    await expect(nutritionRow).toHaveAttribute('data-read','true');
+    await expect(page.locator('.notification-unread-dot')).toHaveCount(3);
+    // Browser history must return to the same article and back to the inbox.
+    await page.goForward(); await expect(detail).toBeVisible();
+    await page.goBack(); await expect(nutritionRow).toBeVisible();
 
     const permissionCard = page.locator(".notification-permission-card");
     await expect(permissionCard).toHaveCount(0);
@@ -234,9 +227,8 @@ try {
     await page.screenshot({ path: path.join(outputDir, `${viewport.name}-multi-select.png`) });
     await page.locator(".notification-selection-actions > button").nth(1).click();
     await expect(page.locator(".notification-center-header")).not.toHaveClass(/is-selecting/);
-    await page.locator('.notification-filter-tabs [role="tab"]').nth(1).click();
-    await expect(page.locator(".notification-empty-state")).toBeVisible();
-    await page.locator('.notification-filter-tabs [role="tab"]').first().click();
+    await expect(page.locator('.notification-unread-dot')).toHaveCount(0);
+    await expect(page.locator('.notification-row-shell')).toHaveCount(5);
 
     row = page.locator(".notification-row-shell").first();
     const longPressBox = await row.locator(".notification-row-card").boundingBox();

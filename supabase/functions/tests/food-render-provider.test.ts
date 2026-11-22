@@ -1,7 +1,7 @@
 import { foodRenderDeadline, generateFoodAsset, navaDashScopeKey, prepareFoodEvidence, reviewFoodAsset } from '../_shared/food-render-provider.ts';
-import type { FoodVisualEvidenceV2 } from '../_shared/food-visual-v2.ts';
+import type { FoodVisualEvidence } from '../_shared/food-visual.ts';
 import { syntheticFoodPng, providerFoodPng, base64 } from './fixtures/food-png.ts';
-import { validateFoodVisualPngV2 } from '../_shared/food-visual-png.ts';
+import { validateFoodVisualPng } from '../_shared/food-visual-png.ts';
 
 function assert(value: unknown, message: string): asserts value { if(!value)throw new Error(message); }
 async function rejects(fn:()=>unknown|Promise<unknown>,pattern:RegExp){try{await fn();}catch(e){assert(pattern.test(String(e)),String(e));return;}throw new Error('Expected rejection');}
@@ -13,7 +13,7 @@ const chatContent=(request:CapturedRequest)=>(request.body as {messages:Array<{c
 const promptText=(request:CapturedRequest)=>{const part=chatContent(request)[0];assert(part.type==='text','expected text prompt');return part.text;};
 const generationBody=(request:CapturedRequest)=>request.body as GenerationBody;
 const canonical='https://wxteapvwagvhhtrjrbim.supabase.co';
-const textEvidence:FoodVisualEvidenceV2={kind:'text',dishName:'燕麦酸奶',ingredients:['燕麦','酸奶'],description:'燕麦和酸奶',container:'bowl'};
+const textEvidence:FoodVisualEvidence={kind:'text',dishName:'燕麦酸奶',ingredients:['燕麦','酸奶'],description:'燕麦和酸奶',container:'bowl'};
 const plan={shouldGenerate:true,confidence:.96,dishName:'燕麦酸奶',ingredients:['燕麦','酸奶'],description:'燕麦和酸奶',container:'bowl'};
 const qa={dishIdentityScore:.98,visibleIngredientRecall:.98,unexpectedIngredientScore:0,artifactScore:0,plateCompositionPass:true,hasTextOrWatermark:false,hasHandsOrUtensils:false,feedback:''};
 
@@ -125,17 +125,17 @@ Deno.test('food provider isolates keys, saved evidence, strict QA and decoded PN
     await t.step('genuine transparent provider image normalizes before any matting call',async()=>{
       download=await providerFoodPng();requests.length=0;
       const result=await generateFoodAsset(textEvidence,null,1,foodRenderDeadline());
-      assert(result.modelVersion==='wan2.7-image+png-normalize-v1','normalizer provenance lost');
+      assert(result.modelVersion==='wan2.7-image+png-normalize','normalizer provenance lost');
       assert(result.normalizationDiagnostics?.width===768,'source diagnostic missing');
-      await validateFoodVisualPngV2(result.bytes);
+      await validateFoodVisualPng(result.bytes);
       assert(requests.length===2,'normalization spent an unnecessary provider call');
     });
     await t.step('Aidge Data.ImageUrl indexed PNG is normalized, opaque and clipped results never escape',async()=>{
       env.AIDGE_ACCESS_KEY_ID_NAVA='fixture-id';env.AIDGE_ACCESS_KEY_SECRET_NAVA='fixture-secret';
       download=opaque;aidgeOutput=await providerFoodPng({color:3,depth:4});requests.length=0;
       const result=await generateFoodAsset(textEvidence,null,1,foodRenderDeadline());
-      assert(result.modelVersion==='wan2.7-image+aidge-image-matting-2026-04-28+png-normalize-v1','Aidge provenance lost');
-      await validateFoodVisualPngV2(result.bytes);
+      assert(result.modelVersion==='wan2.7-image+aidge-image-matting-2026-04-28+png-normalize','Aidge provenance lost');
+      await validateFoodVisualPng(result.bytes);
       assert(requests.some(r=>r.url.includes('BackGroundType=TRANSPARENT')),'Aidge did not request transparency');
       aidgeOutput=png;
       const accepted=await generateFoodAsset(textEvidence,null,1,foodRenderDeadline());

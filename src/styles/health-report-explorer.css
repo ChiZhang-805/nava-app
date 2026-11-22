@@ -70,16 +70,15 @@
 .health-explorer-photo-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #6a8796; font-size: 12px; text-align: center; }
 .health-explorer-photo-empty svg { flex: none; width: 30px; height: 30px; }
 .health-explorer-meal-visual figcaption { padding-top: 5px; color: #647e8d; text-align: center; font-size: 11px; line-height: 16px; }
-.health-explorer-front-nutrition { flex: none; margin: 8px 0 0; font-size: 13px; }
-.health-explorer-front-nutrition > div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-height: 24px; line-height: 24px; }
+.health-explorer-front-nutrition { flex: none; margin: 8px 0 0; font-size: 15px; }
+.health-explorer-front-nutrition > div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-height: 26px; line-height: 26px; }
 .health-explorer-front-nutrition dt { color: #53778a; }
-.health-explorer-front-nutrition dd { margin: 0; color: #285b74; font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.health-explorer-front-nutrition dd { margin: 0; color: #285b74; font-size: 17px; font-weight: 650; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .health-explorer-front-nutrition [data-front-nutrient="calories"] dd { font-size: 18px; font-weight: 750; }
 .health-explorer-front-nutrition dd span { font-size: 12px; font-weight: 500; }
 .health-explorer-front-nutrition [data-missing="true"] dd { color: #7d929f; }
-.health-explorer-meal-meta { flex: none; display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; margin-top: 8px; }
 .health-explorer-meal-date { margin: 0; color: #53778a; font-size: 11px; line-height: 18px; }
-.health-explorer-meal-estimate { color: #6a7c87; font-size: 10px; line-height: 18px; white-space: nowrap; }
+.health-explorer-image-origin { display: block; font-size: 10px; line-height: 14px; }
 .health-explorer-dish-name { margin: 5px 0 8px; color: #285b74; font-size: 14px; font-weight: 650; overflow-wrap: anywhere; }
 .health-explorer-nutrition-note { font-size: 12px; }
 .health-explorer-meal-notes { white-space: pre-wrap; overflow-wrap: anywhere; }

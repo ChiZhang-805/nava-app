@@ -3,7 +3,7 @@ import { createServer } from 'vite';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { applyProjectPublicEnv } from './project-env.mjs';
 applyProjectPublicEnv(process.cwd());
-const out='Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/App-Checks/release-54/journal-menu';await mkdir(out,{recursive:true});
+const out='Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/App-Checks/journal-menu';await mkdir(out,{recursive:true});
 const server=await createServer({server:{host:'127.0.0.1',port:0},logLevel:'silent'});await server.listen();
 const results=[];
 try {
@@ -24,17 +24,18 @@ try {
     const field=frame.locator('#field-notes');await field.fill('保留这段未保存的草稿');
     const identity=await frame.locator('body').evaluate(()=>{window.__draftIdentity=crypto.randomUUID();return window.__draftIdentity;});
     await frame.locator('#entry-more').click();
-    await expect(frame.locator('#entry-menu [role=menuitem]')).toHaveCount(5);
-    for (const action of ['date','language','history','skin','guide']) await expect(frame.locator(`#entry-menu [data-action="${action}"]`)).toBeVisible();
+    await expect(frame.locator('#entry-menu [role=menuitem]')).toHaveCount(4);
+    for (const action of ['date','language','history','guide']) await expect(frame.locator(`#entry-menu [data-action="${action}"]`)).toBeVisible();
+    await expect(frame.locator('#entry-menu [data-action="skin"]')).toHaveCount(0);
+    await expect(frame.locator('#entry-menu [data-action="guide"] svg')).toBeVisible();
     await page.screenshot({path:`${out}/${engine}-${width}-entry.png`});
-    await frame.locator('[data-action=skin]').click();
-    await expect(page.getByRole('dialog',{name:'界面皮肤'})).toBeVisible();
-    await page.locator('.app-skin-option--violet-dusk').click();
-    await expect(page.locator('.phone-frame')).toHaveAttribute('data-app-skin','violet-dusk');
-    await expect(frame.locator('html')).toHaveAttribute('data-app-skin','violet-dusk');
+    await frame.locator('[data-action=language]').click();
+    await expect(frame.locator('#entry-options[aria-label="语言切换"]')).toBeVisible();
+    await frame.locator('#entry-options [data-language="en"]').click();
+    await expect(frame.locator('html')).toHaveAttribute('lang','en');
     await expect(field).toHaveValue('保留这段未保存的草稿');
-    if(await frame.locator('body').evaluate(()=>window.__draftIdentity)!==identity)throw Error('Skin change reloaded journal');
-    await page.screenshot({path:`${out}/${engine}-${width}-skin-draft.png`});
+    if(await frame.locator('body').evaluate(()=>window.__draftIdentity)!==identity)throw Error('Language change reloaded journal');
+    await page.screenshot({path:`${out}/${engine}-${width}-language-draft.png`});
     results.push({engine,width,height,draftPreserved:true});await context.close();
    }
   } finally {await browser.close();}

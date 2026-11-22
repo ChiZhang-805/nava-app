@@ -140,7 +140,7 @@ export async function createDnbWeeklyPoster(report: DnbWeeklyReport, locale: "zh
   }
 
   const artwork = new Image();
-  artwork.src = new URL("../assets/mascot/nava-run-v1.webp", import.meta.url).href;
+  artwork.src = new URL("../assets/mascot/nava-run.webp", import.meta.url).href;
   try {
     await artwork.decode();
     const width = 345;

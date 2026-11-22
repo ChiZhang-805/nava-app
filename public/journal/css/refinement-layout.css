@@ -1,4 +1,4 @@
-/* v6：局部排版校准，保留原画、色彩、卡片与动画坐标。 */
+/* 局部排版校准，保留原画、色彩、卡片与动画坐标。 */
 /* 阶段一：三项短表单占满卡片，不再因统一的备注最小高度而被裁掉。 */
 #entry-form:is([data-category="sport"],[data-category="sleep"],[data-category="focus"],[data-category="mood"]) { height:100%; }
 #entry-form:is([data-category="sport"],[data-category="sleep"],[data-category="focus"],[data-category="mood"]) > .field-long { flex:1 0 95px; min-height:95px; }

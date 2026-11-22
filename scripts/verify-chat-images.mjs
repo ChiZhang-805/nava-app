@@ -7,7 +7,7 @@ import { applyProjectPublicEnv } from './project-env.mjs';
 
 const output='Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/App-Checks/wardrobe-feedback/chat-images';
 await mkdir(output,{recursive:true});applyProjectPublicEnv(process.cwd());
-const imagePath=fileURLToPath(new URL('../src/assets/figma/home-option2/home-mascot-v5.png', import.meta.url));
+const imagePath=fileURLToPath(new URL('../src/assets/figma/home-option2/home-mascot.png', import.meta.url));
 function setup(supabase){
  const s={owner:'00000000-0000-4000-8000-000000000001',live:[],calls:[],uploads:[],kinds:['generic'],failVision:false,hold:false};
  supabase.auth.getSession=async()=>({data:{session:{access_token:'local-fixture'}},error:null});

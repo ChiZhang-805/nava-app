@@ -106,6 +106,8 @@ export function installMobileViewport() {
         closedHeight = window.innerHeight;
       }
       const fullHeight = native?.height ?? closedHeight;
+      // Wallpaper geometry follows the unobstructed canvas, never the keyboard.
+      root.style.setProperty("--nava-app-canvas-height", `${fullHeight}px`);
       const active = window.innerWidth < 700 && fullHeight - height > (native ? 1 : 120);
       const open = active && Boolean(native || input || journal || root.dataset.keyboardOpen === "true");
       if (auth && (native || (!open && !input) || previousWidth !== window.innerWidth)) {
@@ -172,5 +174,6 @@ export function installMobileViewport() {
     root.style.removeProperty("--nava-visible-height");
     root.style.removeProperty("--nava-keyboard-canvas-height");
     root.style.removeProperty("--nava-keyboard-top");
+    root.style.removeProperty("--nava-app-canvas-height");
   };
 }

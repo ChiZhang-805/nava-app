@@ -5,6 +5,7 @@ import ActionButton from "../components/ActionButton";
 import "../styles/detail-sheets.css";
 import { usePreviewActivity } from "../hooks/usePreviewActivity";
 import AnimatedNumber from "../components/AnimatedNumber";
+import AdaptiveWeeklyInsights from "../components/AdaptiveWeeklyInsights";
 import HealthReportExplorer from "../components/HealthReportExplorer";
 import PageSkeleton, { SkeletonBlock } from "../components/PageSkeleton";
 import CameraCapture from "../components/CameraCapture";
@@ -13,8 +14,8 @@ import LineTrendChart from "../components/LineTrendChart";
 import SectionCard from "../components/SectionCard";
 import WeeklyRadarChart from "../components/WeeklyRadarChart";
 import MascotImage from "../components/MascotImage";
-import weeklyRunMascot from "../assets/mascot/nava-run-v1.webp";
-import faceInsightMascot from "../assets/mascot/nava-face-insight-v2.webp";
+import weeklyRunMascot from "../assets/mascot/nava-run.webp";
+import faceInsightMascot from "../assets/mascot/nava-face-insight.webp";
 import weeklyCuriousMascot from "../assets/mascot/animated/home-curious.webp";
 import animatedFaceMascot from "../assets/mascot/animated/module-face.webp";
 import { useLocale, type TranslationKey } from "../i18n";
@@ -165,6 +166,7 @@ function recordedDateCount(bundle: TrendBundle | null, startDate: string, endDat
     ...bundle.nutritions.map((item) => item.record_date),
     ...bundle.focus.map((item) => item.record_date),
     ...bundle.faces.map((item) => item.record_date),
+    ...(bundle.journal ?? []).map((item) => item.recordDate),
   ].filter((date) => date >= startDate && date <= endDate)).size;
 }
 
@@ -1243,12 +1245,12 @@ export default function RecordsScreen({
       ? Math.round(dnbReport.stabilityScore ?? dnbReport.score ?? periodComparison.currentAverage ?? latestReportPoint?.value ?? 0)
       : periodComparison.currentAverage;
     const completedModules = [
-      (trendBundle?.moods ?? []).some((item) => inSelectedWeek(item.record_date)),
-      (trendBundle?.sleeps ?? []).some((item) => inSelectedWeek(item.record_date) && isCompleteSleepRecord(item)),
-      (trendBundle?.exercises ?? []).some((item) => inSelectedWeek(item.record_date) && isCompleteExerciseRecord(item)),
-      (trendBundle?.nutritions ?? []).some((item) => inSelectedWeek(item.record_date) && isCompleteNutritionRecord(item)),
-      (trendBundle?.focus ?? []).some((item) => inSelectedWeek(item.record_date) && Number(item.total_minutes) > 0 && Number(item.completed_sessions) > 0),
-      (trendBundle?.faces ?? []).some((item) => inSelectedWeek(item.record_date) && isCompleteFaceRecord(item)),
+      (trendBundle?.moods ?? []).some((item) => inSelectedWeek(item.record_date)) || (trendBundle?.journal ?? []).some(item => item.category === 'mood' && inSelectedWeek(item.recordDate)),
+      (trendBundle?.sleeps ?? []).some((item) => inSelectedWeek(item.record_date) && isCompleteSleepRecord(item)) || (trendBundle?.journal ?? []).some(item => item.category === 'sleep' && inSelectedWeek(item.recordDate)),
+      (trendBundle?.exercises ?? []).some((item) => inSelectedWeek(item.record_date) && isCompleteExerciseRecord(item)) || (trendBundle?.journal ?? []).some(item => item.category === 'sport' && inSelectedWeek(item.recordDate)),
+      (trendBundle?.nutritions ?? []).some((item) => inSelectedWeek(item.record_date) && isCompleteNutritionRecord(item)) || (trendBundle?.journal ?? []).some(item => item.category === 'food' && inSelectedWeek(item.recordDate)),
+      (trendBundle?.focus ?? []).some((item) => inSelectedWeek(item.record_date) && Number(item.total_minutes) > 0 && Number(item.completed_sessions) > 0) || (trendBundle?.journal ?? []).some(item => item.category === 'focus' && inSelectedWeek(item.recordDate)),
+      (trendBundle?.faces ?? []).some((item) => inSelectedWeek(item.record_date) && isCompleteFaceRecord(item)) || (trendBundle?.journal ?? []).some(item => item.category === 'face' && inSelectedWeek(item.recordDate)),
     ].filter(Boolean).length;
     const radarLabels: Record<WeeklyModuleKey, string> = locale === "zh"
       ? { sleep: "睡眠", exercise: "运动", nutrition: "饮食", focus: "专注", face: "面部", mood: "情绪" }
@@ -1256,11 +1258,9 @@ export default function RecordsScreen({
     const weeklyRadarPoints = calculateWeeklyModuleScores(trendBundle, weeklyStart, weeklyEnd)
       .map((point) => ({ ...point, label: radarLabels[point.key] }));
     const weeklySections = weeklyAiReport?.sections ?? [];
-    const visibleInsights = weeklySections.flatMap((section, index) =>
-      index < 2 || index === weeklySections.length - 1
-        ? [{ id: section.id, text: weeklyAiReport?.compactBullets?.[index] ?? section.title }]
-        : []
-    );
+    const visibleInsights = weeklySections.map((section, index) => ({ id: section.id, text: weeklyAiReport?.compactBullets?.[index] ?? section.headline }));
+    const nextAction = weeklySections.find(section => section.id === 'action')?.action;
+    if (nextAction && !visibleInsights.some(insight => insight.text === nextAction)) visibleInsights.push({ id: 'action', text: nextAction });
     const weeklyTitle = locale === "zh"
       ? "AI 周节律洞察"
       : "Weekly AI insights";
@@ -1328,16 +1328,14 @@ export default function RecordsScreen({
                 <button type="button" className="weekly-share-button" aria-label={locale === "zh" ? "分享节律海报" : "Share rhythm poster"} disabled={!dnbReport || dnbReport.status !== "ready"} onClick={() => void shareWeeklyReport()}><Share2 size={22} aria-hidden="true" /></button>
               </header>
               <div className="weekly-insight-body" aria-live="polite">
-                <ul className="weekly-ai-summary-list">
-                  {(weeklyAiLoading
+                <AdaptiveWeeklyInsights items={weeklyAiLoading
                     ? (locale === "zh" ? ["正在整理本周记录", "正在分析节律变化", "洞察即将呈现在这里"] : ["Reviewing this week’s logs", "Analyzing rhythm changes", "Insights will appear here"])
                     : weeklyRecordedDays < 5
                       ? (locale === "zh" ? [`这周已记录 ${weeklyRecordedDays} 天`, "满五天记录生成洞察", "少量数据暂不作判断"] : [`${weeklyRecordedDays} days recorded`, "Five days unlock insights", "Too little data to assess"])
                       : visibleInsights.length > 0 && !weeklyAiUnavailable
                         ? visibleInsights.map(insight => insight.text)
                         : (locale === "zh" ? ["本周记录已保留", "AI 洞察暂时不可用", "稍后再来查看更新"] : ["Your weekly logs are saved", "AI insights are unavailable", "Check back for an update"])
-                  ).map((text, index) => <li key={index}><span>{text}</span></li>)}
-                </ul>
+                  } />
                 <MascotImage className="weekly-insight-mascot" animatedSrc={weeklyCuriousMascot} staticSrc={weeklyRunMascot} alt="" loading="lazy" />
               </div>
             </section>

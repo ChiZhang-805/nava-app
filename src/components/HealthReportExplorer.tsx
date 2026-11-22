@@ -97,7 +97,7 @@ function DishPhoto({ dish, active, locale, resolvePhoto }: { dish: HealthReportD
   const pending = dish.renderState === 'queued' || dish.renderState === 'processing';
   return <figure className="health-explorer-meal-visual" data-photo-kind={url ? dish.renderPath ? 'generated' : dish.photoKind : illustration ? "illustration" : "empty"}>
     {url ? <img src={url} alt={dish.title} draggable={false} onError={() => setResolved({ path: displayPath!, url: null })} /> : illustration ? <img src={`${import.meta.env.BASE_URL}${illustration}`} alt={locale === "zh" ? `${dish.title}示意图` : `Illustration of ${dish.title}`} draggable={false} onError={() => setFailedIllustration(illustration)} /> : <div className="health-explorer-photo-empty"><ImageOff size={30} strokeWidth={1.4} /><span>{unavailable ? (locale === "zh" ? "图片暂时没加载出来" : "Image is unavailable") : displayPath ? (locale === "zh" ? "图片加载中…" : "Loading image…") : pending ? (locale === "zh" ? "餐食已记好，配图准备中" : "Meal saved · image is on its way") : dish.renderState === 'failed' ? (locale === "zh" ? "餐食已记好，配图暂不可用" : "Meal saved · image unavailable") : (locale === "zh" ? "还没有餐食照片" : "No meal photo yet")}</span></div>}
-    {(url || illustration) && <figcaption>{dish.renderPath ? (locale === 'zh' ? 'AI 餐食示意图' : 'AI meal illustration') : url ? (dish.photoKind === "meal" ? (locale === "zh" ? "这餐的照片" : "Photo of this meal") : (locale === "zh" ? "这道菜的照片" : "Photo of this dish")) : (locale === "zh" ? "食物示意图" : "Food illustration")}</figcaption>}
+    <figcaption><span className="health-explorer-meal-date">{dish.date} · {dish.meal}{dish.time ? ` · ${dish.time}` : ""}</span>{(url || illustration) && (dish.renderPath || !url) && <span className="health-explorer-image-origin">{dish.renderPath ? (locale === "zh" ? "AI 餐食示意图" : "AI meal illustration") : (locale === "zh" ? "食物示意图" : "Food illustration")}</span>}</figcaption>
   </figure>;
 }
 
@@ -121,7 +121,6 @@ function MealCard({ slide, resolvePhoto, ...interaction }: CardInteractionProps 
   return <FlipCard {...interaction} id={slide.id} title={slide.title} kind={slide.kind} front={dish ? <>
     <DishPhoto dish={dish} active={active} locale={locale} resolvePhoto={resolvePhoto} />
     <MealNutrients nutrients={dish.nutrients} locale={locale} front />
-    <div className="health-explorer-meal-meta"><p className="health-explorer-meal-date">{dish.date} · {dish.meal}{dish.time ? ` · ${dish.time}` : ""}</p>{dish.estimated && <span className="health-explorer-meal-estimate">{t("含估算", "Estimated")}</span>}</div>
   </> : <ReportEmptyState locale={locale} />} details={dish ? <>
     <p className="health-explorer-dish-name">{dish.title}</p>
     <p className="health-explorer-range">{dish.date} · {dish.meal}{dish.time ? ` · ${dish.time}` : ""}</p>

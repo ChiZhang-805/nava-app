@@ -432,7 +432,6 @@ try {
 
   const headerRoutes = [
     { view: "calendar", selector: ".home-experience-header", title: "我的月历" },
-    { view: `day-${new Date().toISOString().slice(0, 10)}`, selector: ".home-experience-header", title: "当日综合报告" },
     { view: "home-widgets", selector: ".home-widget-editor-header", title: "选择小组件" },
     { view: "profile-details", selector: ".home-experience-header", title: "详细资料设置" },
     { view: "notifications", selector: ".notification-center-header", title: "通知中心" },

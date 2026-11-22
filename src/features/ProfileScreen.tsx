@@ -14,7 +14,7 @@ import {
   isNativeHealthAvailable,
   readLastHealthSyncAt,
   requestHealthAuthorization,
-  openHealthSettings,
+  openHealthApp,
   syncNativeHealthNow,
   type HealthAuthorizationStatus,
 } from "../services/health";
@@ -309,7 +309,10 @@ export default function ProfileScreen({ user, refreshKey, onChanged, onOpenOnboa
       if (watch.status === "fulfilled") setWatchSnapshot(watch.value);
       if (reachability.status === "fulfilled") setWatchReachable(reachability.value);
       if (authorization.status === "fulfilled") setHealthAuthorization(authorization.value);
-      if (lastSync.status === "fulfilled") setHealthLastSync(lastSync.value);
+      if (lastSync.status === "fulfilled") {
+        setHealthLastSync(lastSync.value);
+        if (lastSync.value) setMessage(null);
+      }
     }).finally(() => { if (active) setDevicesLoading(false); });
     return () => {
       active = false;
@@ -531,7 +534,7 @@ export default function ProfileScreen({ user, refreshKey, onChanged, onOpenOnboa
     setHealthPhase("authorizing");
     const completed = await run("health-auth", null, async () => {
       const authorization = await requestHealthAuthorization();
-      if (!authorization.granted) throw new Error("reason" in authorization ? authorization.reason : (locale === "zh" ? "Apple 健康授权未完成。" : "Apple Health authorization was not completed."));
+      if (!authorization.completed) throw new Error("reason" in authorization ? authorization.reason : (locale === "zh" ? "Apple 健康授权未完成。" : "Apple Health authorization was not completed."));
       await saveProfile({ id: user.id, health_data_consent: true });
       setHealthPhase("checking");
       setHealthAuthorization(await getHealthAuthorizationStatus());
@@ -546,7 +549,7 @@ export default function ProfileScreen({ user, refreshKey, onChanged, onOpenOnboa
     if (completed) {
       setMessage(uploaded > 0
         ? t("profile.syncSuccess")
-        : (locale === "zh" ? "当前未读到健康记录，可检查健康权限后再次连接。" : "No health records were read. Check Health access and try connecting again."));
+        : (locale === "zh" ? "暂未读到近 14 天的记录。可能尚无数据，或未开启相应读取权限；可以稍后重新同步。" : "No records were read from the past 14 days. There may be no data yet, or read access may be off. You can retry later."));
       window.setTimeout(() => setHealthPhase("idle"), 1600);
     }
   }
@@ -683,7 +686,14 @@ export default function ProfileScreen({ user, refreshKey, onChanged, onOpenOnboa
             {healthPhase === "complete" ? <Check size={54} aria-hidden="true" /> : <Apple size={58} aria-hidden="true" />}
           </button>
           <p className="profile-device-status" aria-live="polite" title={error ?? message ?? undefined}>{error ?? message ?? healthPhaseText}</p>
-          {(error || (message && !healthLastSync)) && isNativeHealthAvailable() && <button className="profile-health-settings" type="button" onClick={()=>void openHealthSettings().catch(()=>setError(locale === "zh" ? "请在系统健康 App 中管理 NAVA 的访问权限。" : "Manage NAVA access in the Health app."))}>{locale === "zh" ? "打开系统设置" : "Open Settings"}</button>}
+          {healthAuthorization?.requested && isNativeHealthAvailable() && <div className="profile-health-help">
+            <button className="profile-health-settings" type="button" disabled={busy === "health-auth"} onClick={() => void authorizeHealth()}>{locale === "zh" ? "重新同步" : "Retry sync"}</button>
+            <details>
+              <summary>{locale === "zh" ? "管理健康权限" : "Manage Health access"}</summary>
+              <p>{locale === "zh" ? "健康 App → 右上角头像 → 隐私下的「App」或「App 与服务」→ NAVA，开启希望同步的数据。返回后会自动重试。" : "Health → profile picture → Apps or Apps and Services under Privacy → NAVA. Enable the data you want to sync, then return for an automatic retry."}</p>
+              <button className="profile-health-settings" type="button" onClick={() => void openHealthApp().catch(() => setError(locale === "zh" ? "未能直接打开健康，请从主屏幕打开「健康」，按上方路径管理权限。" : "Could not open Health. Open it from your Home Screen and follow the steps above."))}>{locale === "zh" ? "打开健康 App" : "Open Health"}</button>
+            </details>
+          </div>}
         </div>
         <div className="profile-device-facts">
           <div><span>{locale === "zh" ? "连接状态" : "Connection"}</span><strong>{devicesLoading ? "—" : healthStatus}</strong></div>

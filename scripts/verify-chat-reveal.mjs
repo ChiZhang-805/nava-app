@@ -71,7 +71,8 @@ try{
    await page.locator('.chat-input-shell input').fill('这句不用等');await page.locator('.chat-send-button').click({force:true});await page.waitForTimeout(20);await expect(page.locator(`[data-message-id="${fourth}"]`)).toHaveCount(7);
    await page.evaluate(()=>window.finishReply());await page.waitForTimeout(20);const fifth=await page.evaluate(()=>window.lastReplyId);await expect(page.locator(`[data-message-id="${fifth}"]`)).toHaveCount(1);
    // Change conversations during the display sequence; old timer cannot add rows.
-   await page.getByRole('button',{name:'更多操作',exact:true}).click({force:true});await page.getByRole('menuitem',{name:'历史',exact:true}).click({force:true});await page.locator('.ai-history-open').filter({hasText:'之前的小记'}).click({force:true});await page.waitForTimeout(3500);
+   await page.getByRole('button',{name:'更多操作',exact:true}).click({force:true});await page.getByRole('menuitem',{name:'历史',exact:true}).click({force:true});
+   const archivedRow=page.locator('.conversation-history-list li').filter({hasText:'之前的小记'});await archivedRow.locator('.conversation-history-open').click({force:true});await page.waitForTimeout(3500);
    await expect(page.locator('.chat-message-row')).toHaveCount(1);await expect(page.locator('.chat-reveal-all')).toHaveCount(0);
    // A reload never replays old persisted messages.
    await page.evaluate(user=>localStorage.removeItem(`nava-ai-active-archive:${user}`),user);await page.reload({waitUntil:'networkidle'});if(await page.locator('.launch-sequence').isVisible().catch(()=>false))await page.locator('.launch-sequence').click();await expect(page.locator(`[data-message-id="${fifth}"]`)).toHaveCount(7);await expect(page.locator('.chat-message-new')).toHaveCount(0);

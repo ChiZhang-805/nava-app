@@ -90,7 +90,8 @@ async function attachListeners(userId: string) {
     // user_notifications row is the durable, cross-device source of truth.
   });
   const opened = await PushNotifications.addListener("pushNotificationActionPerformed", (action: ActionPerformed) => {
-    window.dispatchEvent(new CustomEvent<NavaNotificationTarget | undefined>(openEvent, { detail: normalizeTarget(action.notification.data) }));
+    const id = action.notification.data?.notificationId;
+    window.dispatchEvent(new CustomEvent<NavaNotificationTarget | undefined>(openEvent, { detail: typeof id === 'string' && id ? { tab: 'today', view: `notification-${id}` } : normalizeTarget(action.notification.data) }));
   });
   listeners = [registration, registrationError, received, opened];
 }

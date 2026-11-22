@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { expect } from '@playwright/test';
 
-/** Use the public calendar's month and day buttons, never inject a report date. */
+/** Use the public calendar's month and day buttons, then inspect that day's agenda. */
 export async function openCalendarHistoryDay(page, base, date) {
   assert.match(date, /^\d{4}-\d{2}-\d{2}$/);
   await page.goto(`${base}#tab=today&view=calendar`, { waitUntil: 'domcontentloaded' });
@@ -18,10 +18,9 @@ export async function openCalendarHistoryDay(page, base, date) {
   await expect(day).toBeVisible();
   const recordedCount = Number(await day.getAttribute('data-record-count'));
   await day.click();
-  const report = page.locator('.home-daily-report');
-  await expect(report).toHaveAttribute('data-report-date', date);
-  await expect(report.locator('.home-report-metric')).toHaveCount(6);
-  await expect(report.locator('[role="alert"]')).toHaveCount(0);
+  const agenda = page.locator('.calendar-agenda');
+  await expect(agenda).toHaveAttribute('data-selected-date', date);
+  await expect(page.locator('[data-home-view="daily"]')).toHaveCount(0);
   return { date, recordedCount, actualCalendarNavigation: true, providerAiVerified: false };
 }
 

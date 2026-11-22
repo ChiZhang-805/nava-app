@@ -35,8 +35,8 @@ export async function estimateTodoDuration(title: string, lang: "zh" | "en", opt
   const { signal, userId } = options ?? {};
   if (!task || Array.from(task).length > 180) throw new Error(lang === "zh" ? "请先填写待办事项。" : "Write the to-do first.");
   const explicitSeconds = parseExplicitTodoDuration([task, options?.notes].filter(Boolean).join("\n"));
-  if (explicitSeconds != null) return { seconds: explicitSeconds, provider: "explicit", modelVersion: "task-text-v1" };
-  if (isDemoMode()) return { seconds: fallbackTodoDurationSeconds(task), provider: "fallback", modelVersion: "local-fallback-v1" };
+  if (explicitSeconds != null) return { seconds: explicitSeconds, provider: "explicit", modelVersion: "task-text" };
+  if (isDemoMode()) return { seconds: fallbackTodoDurationSeconds(task), provider: "fallback", modelVersion: "local-fallback" };
   const date = todayISO();
   const history = userId ? await recentFocusDuration(userId, task, date, signal).catch(() => null) : null;
   if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
@@ -65,7 +65,7 @@ export async function estimateTodoDuration(title: string, lang: "zh" | "en", opt
     return {
       seconds: options?.focusSession && history ? history.medianSessionSeconds : fallbackTodoDurationSeconds(task),
       provider: "fallback",
-      modelVersion: "local-fallback-v1",
+      modelVersion: "local-fallback",
       ...(options?.focusSession && history ? { usedReference: "history" } : {}),
     };
   }

@@ -935,7 +935,7 @@ __fluffyModules["app.js"] = (() => {
                 openEntryCamera();
             };
             form.append(preview);
-            if (window.NavaJournal.initial.nativePhotos) {
+            if (window.NavaJournal.initial.nativePhotos && !window.NavaJournal.initial.unifiedNativePhotos) {
                 const libraryAction = el("button", "photo-tool", Locale.t("从相册选择照片", "Choose from library"));
                 libraryAction.type = "button";
                 libraryAction.id = "entry-photo-library";
@@ -2408,7 +2408,7 @@ __fluffyModules["app.js"] = (() => {
         window.NavaJournal.notify=toast;
         window.NavaJournal.interrupt=()=>{timer.pause();cancelWork(false);persistFocus();renderFocus();};
         window.NavaJournal.call('ready').catch(()=>{});
-        import('./cold-start-guide.js?v=20261010-guide-v11').then(({installColdStartGuide}) => installColdStartGuide(window.NavaJournal)).catch(() => {});
+        import('./cold-start-guide.js?rev=20261122').then(({installColdStartGuide}) => installColdStartGuide(window.NavaJournal)).catch(() => {});
         $("confirm-entry").disabled = false;
     }
     /**

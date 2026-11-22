@@ -13,7 +13,7 @@ import { chatReplySegmentsText } from '../supabase/functions/_shared/chat-reply-
 if (!process.argv.includes('--paid-run')) throw new Error('Explicit --paid-run is required');
 const key = process.env.DEEPSEEK_API_KEY_NAVA;
 if (!key) throw new Error('DEEPSEEK_API_KEY_NAVA missing; no account fallback');
-const model = 'deepseek-v4-flash';
+const model = 'deepseek-flash';
 const maxCalls = 30;
 let calls = 0;
 const runId = new Date().toISOString().replace(/[:.]/g, '-');

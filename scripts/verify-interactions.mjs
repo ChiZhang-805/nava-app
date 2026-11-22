@@ -979,10 +979,8 @@ async function verifyHomeShortcuts(page, results) {
   await page.locator('.home-calendar-more').click();
   await page.locator('.home-calendar-today').click();
   await page.locator('.home-calendar-more').click();
-  await page.getByRole('menuitem',{name:'当日综合报告'}).click();
-  await expect(page.locator('[data-home-view="daily"]')).toBeVisible();
-  await page.locator('.home-experience-back').click();
-  await expect(page.locator('[data-home-view="calendar"]')).toBeVisible();
+  await expect(page.getByRole('menuitem',{name:'当日综合报告'})).toHaveCount(0);
+  await expect(page.getByRole('menuitem',{name:'月度与季度统计'})).toHaveCount(0);
   await page.locator('.home-experience-back').click();
   await openQuickShortcuts();
   await page.getByRole("button", { name: /详细资料设置|Detailed profile/ }).click();
@@ -1057,7 +1055,7 @@ async function verifyHomeShortcuts(page, results) {
   await expect(page.locator('.record-detail[data-record-detail="focus"] .record-editor-stack > form:not([hidden])')).toBeVisible();
   await expect(page.locator('.record-detail[data-record-detail="focus"] .focus-entry-task-field input')).toHaveValue(reviewLocale === "zh" ? "晚饭后散步 20 分钟" : "Walk for 20 minutes after dinner");
   await expect(page.locator('.record-detail[data-record-detail="focus"] .focus-entry-minutes-field select')).toHaveValue("20");
-  results.push("首页真实积分、小猫动作、快捷入口折叠、上滑健康圆盘、月历/日报告、详细资料与独立待办页入口");
+  results.push("首页真实积分、小猫动作、快捷入口折叠、上滑健康圆盘、精简月历、详细资料与独立待办页入口");
 }
 
 async function verifyAi(page, results, diagnostics) {
@@ -1101,35 +1099,24 @@ async function verifyAi(page, results, diagnostics) {
   await expect(page.locator(".chat-message-row.assistant .chat-bubble p")).toContainText(/嗨|你好|Hi|Hello/);
   await page.locator(".figma-header-action").last().click();
   await page.locator(".app-utility-popover button").filter({ hasText: /历史|History/ }).click();
-  await expect(page.locator(".ai-history-sheet")).toBeVisible();
-  await assertAnimation(page.locator(".ai-history-sheet"), "sheet-rise", "AI history sheet");
-  const historyBackdrop = await page.locator(".chat-layout").evaluate((node) => ({
-    content: getComputedStyle(node, "::before").content,
-    background: getComputedStyle(node, "::before").backgroundColor,
-  }));
-  if (historyBackdrop.content === "none" || historyBackdrop.background === "rgba(0, 0, 0, 0)") {
-    throw new Error(`AI history sheet backdrop is missing: ${JSON.stringify(historyBackdrop)}`);
-  }
+  await expect(page.locator(".conversation-history-calendar")).toBeVisible();
+  await expect(page.locator(".home-calendar-day.has-conversation")).toHaveCount(1);
   await page.waitForTimeout(350);
   await assertStaticLayout(page, "ai-history");
   await page.screenshot({ path: path.join(outputDir, "ai-history.png") });
-  await page.locator(".ai-history-open").first().click();
+  await page.locator(".conversation-history-open").first().click();
   await expect(page.locator(".chat-message-row")).toHaveCount(5);
-  await expect(page.locator(".chat-archive-return")).toBeVisible();
-  await expect(page.locator(".chat-composer")).toHaveCount(0);
+  await expect(page.locator(".chat-composer")).toBeVisible();
   await page.waitForTimeout(100);
   await assertStaticLayout(page, "ai-reply");
   await page.screenshot({ path: path.join(outputDir, "ai-reply.png") });
-  await page.locator(".chat-archive-return button").click();
-  await expect(page.locator(".chat-message-row")).toHaveCount(3);
-  await expect(page.locator(".chat-composer")).toBeVisible();
-
   await headerMenuButton.click();
   await page.locator(".app-utility-popover button").filter({ hasText: /历史|History/ }).click();
-  await expect(page.locator(".ai-history-delete")).toHaveCount(1);
-  await page.locator(".ai-history-delete").click();
-  await expect(page.locator(".ai-history-row")).toHaveCount(0);
-  await page.locator('.ai-history-sheet header button[aria-label="关闭"], .ai-history-sheet header button[aria-label="Close"]').click();
+  await expect(page.locator(".conversation-history-delete")).toHaveCount(1);
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator(".conversation-history-delete").click();
+  await expect(page.locator(".conversation-history-list li")).toHaveCount(0);
+  await page.locator('.figma-app-header > button').first().click();
 
   await headerMenuButton.click();
   const utilityPopover = page.locator(".app-utility-popover");
@@ -1662,7 +1649,6 @@ async function verifyPageSkeletons(browser, baseUrl, results, consoleErrors) {
     ["growth", "#tab=trends"],
     ["profile", "#tab=profile"],
     ["calendar", "#tab=today&view=calendar"],
-    ["daily-report", "#tab=today&view=day-2026-09-03"],
     ["advanced-profile", "#tab=today&view=profile-details"],
   ];
   for (const [variant, hash] of routes) {

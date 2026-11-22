@@ -12,7 +12,7 @@ const base = option("--base-url", "http://127.0.0.1:5278/").replace(/\/?$/, "/")
 const output = resolve(option("--output", "Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/wardrobe-full-worn-v261/app-review"));
 if (!/^http:\/\/(127\.0\.0\.1|localhost):\d+\/$/.test(base)) throw new Error("Worn-model review only runs against localhost");
 await mkdir(output, { recursive: true });
-const catalog = JSON.parse(await readFile("scripts/mascot-models/meshy/accessory-catalog-v1.json", "utf8"));
+const catalog = JSON.parse(await readFile("scripts/mascot-models/meshy/accessory-catalog.json", "utf8"));
 const report = { passed: false, base, models: [], viewports: [], errors: [] };
 const browser = await chromium.launch({ headless: true, args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 

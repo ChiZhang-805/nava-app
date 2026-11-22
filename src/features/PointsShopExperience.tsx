@@ -7,7 +7,7 @@ import ShopCheckoutExperience from "../components/ShopCheckoutExperience";
 import PointsCardGallery from "../components/PointsCardGallery";
 import MoreMenu from "../components/MoreMenu";
 import shopCat from "../assets/mascot/animated/home-drowsy.webp";
-import shopCatStill from "../assets/figma/home-option2/home-mascot-v5.png";
+import shopCatStill from "../assets/figma/home-option2/home-mascot.png";
 import { filterShopProducts, SHOP_CATEGORIES, shopCategory } from "../services/rewardShopCatalog";
 import {
   defaultRewardCardState,

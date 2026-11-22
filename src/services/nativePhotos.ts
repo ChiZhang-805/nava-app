@@ -2,6 +2,7 @@ import { Capacitor } from "@capacitor/core";
 import { Camera, CameraDirection, CameraResultType, CameraSource, type CameraPlugin } from "@capacitor/camera";
 
 export const usesNativePhotos = () => Capacitor.isNativePlatform();
+export const usesUnifiedNativePhotos = () => Capacitor.getPlatform() === "ios";
 export function photoPickerError(locale: "zh" | "en") {
   return locale === "zh" ? "无法打开照片，请检查相机或相册权限后重试。" : "Unable to open photos. Check camera or photo access and try again.";
 }
@@ -33,6 +34,7 @@ export function createNativePhotoPicker(driver: Pick<CameraPlugin, "getPhoto">, 
         direction: facing === "user" ? CameraDirection.Front : CameraDirection.Rear,
         resultType: CameraResultType.Uri, quality: 90, width: 1600, height: 1600,
         correctOrientation: true, allowEditing: false, saveToGallery: false, presentationStyle: "fullscreen",
+        promptLabelPhoto: typeof document !== "undefined" && document.documentElement.lang.startsWith("zh") ? "相册" : "Photos",
       });
       if (signal?.aborted) return null;
       if (!photo.webPath || !/^jpe?g$/i.test(photo.format)) throw new Error("invalid_native_photo");

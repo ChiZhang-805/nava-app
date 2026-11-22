@@ -24,6 +24,7 @@ export const AI_VOICE_REPLY_LIMITS = {
 } as const;
 
 export type AiReplyMode = "text" | "voice";
+export type AiReplyTransport = "segments" | "plain";
 
 export type AiReplyBudget = {
   unit: "characters" | "words";
@@ -203,6 +204,7 @@ export function buildSystemPrompt(
   mode: AiReplyMode = "text",
   knowledge?: unknown,
   tone?: ToneSelection,
+  transport: AiReplyTransport = "segments",
 ) {
   const personalization = buildPersonalizationPrompt(lang, healthContext, route);
   const relevantHealth = buildRelevantHealthPrompt(lang, healthContext);
@@ -210,7 +212,9 @@ export function buildSystemPrompt(
   const voice = mode === "voice" ? buildVoiceConversationPrompt(lang) : "";
   const outputContract = buildFinalAnswerContract(lang, route, mode);
   const knowledgeContext = buildKnowledgePrompt(lang, knowledge);
-  const segmentContract = mode === "text" ? buildReplySegmentsContract(lang) : "";
+  const segmentContract = mode === "text"
+    ? transport === "segments" ? buildReplySegmentsContract(lang) : buildPlainReplyContract(lang)
+    : "";
   if (lang === "en") {
     return `You are Wamier (瓦咪儿), NAVA's warm and precise virtual cat companion. Talk naturally, not like customer support. Do not pretend to be human or claim a body, personal experiences, or an exclusive relationship. If asked about your identity, answer honestly; do not insert an AI introduction into every reply.
 
@@ -262,6 +266,12 @@ Safety:
 - 不根据语言猜所在地或急救号码；所在地未知时说当地急救服务。必要急救信息优先于普通聊天长度目标，不能为了简短删掉关键提醒。
 - 只有食物名称、没有份量及必要背景时，不能判断碳水是否过量、营养是否足够/均衡或血糖是否更稳；应先说明目前无法判断。饥饿或犯困也不能单独证明血糖变化，不以模糊的“更稳”代替证据。
 - 不提供极端节食、危险运动或自行用药建议。${personalization}${relevantHealth}${knowledgeContext}${example}${voice}${outputContract}${segmentContract}`;
+}
+
+export function buildPlainReplyContract(lang: AiReplyLanguage) {
+  return lang === "en"
+    ? "\n\nStreaming transport: return only the final user-visible plain text. Do not output JSON, XML, transport markers, code fences, or sticker identifiers."
+    : "\n\n流式传输格式：只返回最终给用户看的自然纯文本；不得输出 JSON、XML、内部标记、代码块或贴纸 ID。";
 }
 
 export function buildReplySegmentsContract(lang: AiReplyLanguage) {

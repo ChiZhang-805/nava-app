@@ -1,0 +1,149 @@
+.ai-voice-call-page {
+  --voice-call-accent: var(--skin-accent, #2f91be);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: 52px minmax(190px, 1fr) minmax(54px, auto) 88px;
+  justify-items: center;
+  align-items: center;
+  gap: 4px;
+  padding: 0 clamp(18px, 6vw, 28px) max(12px, env(safe-area-inset-bottom));
+  color: var(--skin-ink, #173f53);
+  background:
+    radial-gradient(circle at 50% 43%, color-mix(in srgb, var(--voice-call-accent) 13%, transparent) 0 21%, transparent 55%),
+    var(--skin-page-background, linear-gradient(155deg, #f7fcff, #d9eff8));
+  isolation: isolate;
+  animation: voice-call-page-enter 260ms cubic-bezier(.2,.8,.2,1) both;
+}
+
+.ai-voice-call-page.phase-speaking { --voice-call-accent: var(--skin-accent-2, #42b7a9); }
+.ai-voice-call-page.phase-thinking,
+.ai-voice-call-page.phase-connecting { --voice-call-accent: color-mix(in srgb, var(--skin-accent, #5685cf) 72%, #7d70d8); }
+.ai-voice-call-page.phase-error { --voice-call-accent: #c96b72; }
+
+.voice-call-page-header {
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+}
+.voice-call-page-header strong { font-size: 15px; font-weight: 720; letter-spacing: .02em; }
+
+.voice-call-visual {
+  position: relative;
+  width: min(72cqw, 290px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+.voice-call-visual::before {
+  content: "";
+  position: absolute;
+  inset: 19%;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--voice-call-accent) 18%, rgba(255,255,255,.78));
+  filter: blur(12px);
+}
+.voice-call-aura {
+  position: absolute;
+  z-index: 0;
+  width: 46%;
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--voice-call-accent) 44%, white);
+  border-radius: 50%;
+  opacity: 0;
+}
+.voice-call-companion {
+  position: relative;
+  z-index: 2;
+  width: 43%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.82);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--voice-call-accent) 30%, white);
+  box-shadow: 0 20px 46px color-mix(in srgb, var(--voice-call-accent) 26%, transparent), inset 0 1px 0 rgba(255,255,255,.72);
+  transition: background 240ms ease, box-shadow 240ms ease;
+}
+.voice-call-companion img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.36) translateY(5%); filter: saturate(.72) contrast(.96); }
+.phase-listening .voice-call-aura,
+.phase-speaking .voice-call-aura { animation: voice-call-aura 2.4s cubic-bezier(.2,.65,.35,1) infinite; }
+.phase-listening .aura-two,
+.phase-speaking .aura-two { animation-delay: .8s; }
+.phase-listening .aura-three,
+.phase-speaking .aura-three { animation-delay: 1.6s; }
+.phase-thinking .voice-call-companion,
+.phase-connecting .voice-call-companion { animation: voice-call-breathe 1.45s ease-in-out infinite; }
+.phase-speaking .voice-call-companion { animation: voice-call-speaking 760ms ease-in-out infinite alternate; }
+
+.voice-call-live-copy {
+  width: min(100%, 320px);
+  min-height: 54px;
+  align-self: start;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  text-align: center;
+}
+.voice-call-live-copy strong { font-size: 16px; font-weight: 680; }
+.voice-call-live-copy > span { max-width: 100%; color: var(--skin-muted, #587887); font-size: 12px; line-height: 1.45; }
+.voice-call-live-copy .voice-call-error { color: #a34c56; }
+.voice-call-live-copy button {
+  min-width: 88px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: #fff;
+  background: var(--skin-button, #467b93);
+  font: inherit;
+  font-weight: 720;
+}
+
+.voice-call-controls {
+  align-self: end;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  min-height: 80px;
+}
+.voice-call-controls button {
+  width: 60px;
+  height: 60px;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  transition: transform 150ms ease, filter 150ms ease, background 180ms ease;
+}
+.voice-call-controls button:active { transform: scale(.92); filter: brightness(.95); }
+.voice-call-controls button:focus-visible { outline: 3px solid color-mix(in srgb, var(--skin-accent, #2f91be) 42%, transparent); outline-offset: 3px; }
+.voice-call-microphone { color: var(--skin-ink, #173f53); background: color-mix(in srgb, var(--skin-surface-strong, #fff) 84%, transparent); box-shadow: 0 10px 26px color-mix(in srgb, var(--skin-ink, #173f53) 12%, transparent); }
+.voice-call-microphone.is-muted { color: #7a5660; background: #f4e8eb; }
+.voice-call-end { color: #fff; background: #d85d66; box-shadow: 0 12px 28px rgba(173,56,66,.28); }
+
+@keyframes voice-call-page-enter { from { opacity: 0; transform: scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes voice-call-aura { 0% { opacity: .5; transform: scale(.86); } 72%,100% { opacity: 0; transform: scale(2.28); } }
+@keyframes voice-call-breathe { 0%,100% { transform: scale(.97); } 50% { transform: scale(1.035); } }
+@keyframes voice-call-speaking { from { transform: scale(.985); } to { transform: scale(1.045); } }
+
+@media (max-height: 700px) {
+  .ai-voice-call-page { grid-template-rows: 44px minmax(170px, 1fr) minmax(46px, auto) 76px; }
+  .voice-call-visual { width: min(58cqw, 230px); }
+  .voice-call-controls { min-height: 70px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-voice-call-page,
+  .voice-call-aura,
+  .voice-call-companion { animation: none !important; }
+  .phase-listening .aura-one,
+  .phase-speaking .aura-one { opacity: .28; transform: scale(1.48); }
+}

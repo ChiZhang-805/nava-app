@@ -1,5 +1,12 @@
 # NAVA 当前完整交接（新任务唯一入口）
 
+## 当前追加：稳定文件名与发布候选复核
+
+- 用户要求 APP 源码、样式和素材不再用 `vN` 迭代后缀；修改既有功能时覆盖稳定文件，而不是保留平行旧版。当前运行时素材、Journal CSS、食物图合同模块、节律基准脚本和通知配图已改为语义化稳定名称，旧首页场景和旧图标候选移入项目 `trash`，不进入发布包。
+- 仅保留不能安全移除的版本标识：数据库迁移、外部 API/依赖协议、已发布缓存兼容键、科学模型溯源及 Apple/TestFlight 构建号。该规则已写入仓库 `AGENTS.md`。
+- iOS AppIcon 已由旧的蓝色 NAVA 文字图替换为蓝色纳瓦猫双伴侣图；源设计目录只保留无版本后缀的当前文件，旧图标保留在项目 `trash` 以便人工恢复。
+- 本轮发布门禁在发现周报测试仍断言旧模型标识和旧组件 DOM 后，已将测试改为稳定无版本模型标识与 `AdaptiveWeeklyInsights` 组件合同；完整发布验证需在本段改名后重新执行。
+
 ## 当前追加：认证页统一锚点与单份背景（正在验证）
 
 - 注册、重置密码、验证码登录统一到密码登录的字标大小／位置和首框基准；多出的字段仅在表单内滚动。
@@ -909,7 +916,7 @@ Xcode、Python、shell 文本检查。此清单是自动结构检查，不等于
 
 - `tracked-obsolete/`：31个已被当前WebP/动画/纹理/图标替代且正式代码零引用的旧媒体，
   共33,124,927字节。包括完成页9张未使用PNG原图、旧小猫sprite/PNG、4张旧认证纹理、
-  Option Two原始切图/旧home图标，以及被`printer-cat-press-sprite-v2.png`替代的打印小猫sprite。
+  Option Two原始切图/旧home图标，以及被`printer-cat-press-sprite.png`替代的打印小猫sprite。
 - `regenerable/`：13,272个可重建文件，共612,942,849字节；包括`node_modules`、`dist`、
   Capacitor复制到Android/iOS的Web产物、原生插件生成目录、Supabase CLI临时状态、TypeScript
   build info和由TS配置生成的JS/d.ts。
@@ -1346,18 +1353,18 @@ APP 验证：`wardrobe:test` 15 项；四手机尺寸、34 种外观 × 8 角度
 本轮 APP 开发服务器 5283 已停止，用户可从公开站点进入衣橱审看最终外观。
 ## 168. 自然招手透明动作母版（待用户审看，未接入 APP）
 
-唯一角色身份以`src/assets/figma/home-option2/home-mascot-v5.png`为准。正式五视图只作体积参考；
+唯一角色身份以`src/assets/figma/home-option2/home-mascot.png`为准。正式五视图只作体积参考；
 旧版黑白挥手猫和现有透明WebP只用于技术审计。内置imagegen生成多个抬爪关键姿势及前斜视肩部
 结构研究，选择与v5一致的高位爪，经透明清边和v5外轮廓校准后制作固定肩点挥摆。尝试过完整
 双爪落地→抬起→放下过渡，但中途前臂长度和肩点不稳定，未将该方案放入仓库。探索性前斜视图
 存在边缘瑕疵，仅保留在过程证据中，不替代唯一身份图或正式五视图。
 
-- 动画：`src/assets/mascot/animated/nava-natural-wave-v1.webp`，768×768 RGBA，36帧×55ms＝1.98秒，
+- 动画：`src/assets/mascot/animated/nava-natural-wave.webp`，768×768 RGBA，36帧×55ms＝1.98秒，
   968,788字节。画面左前爪从已抬起姿态绕固定肩点连续往返两次；爪长和渐变保持一致，右前爪承重，
   身体微移重心、耳尖和右侧低位长尾延迟跟随，三层侧毛主体轮廓固定。未导入`homeMascotClips`，
   未改页面，未部署。
-- 关键姿势：`src/assets/mascot/reference/nava-natural-wave-keyposes-v1.png`，3×2透明检查图；
-  同目录`nava-wave-raised-keypose-v1.png`是最终动画的单帧代表图。没有制作场景背景或衣橱变体。
+- 关键姿势：`src/assets/mascot/reference/nava-natural-wave-keyposes.png`，3×2透明检查图；
+  同目录`nava-wave-raised-keypose.png`是最终动画的单帧代表图。没有制作场景背景或衣橱变体。
 - 验证：逐帧解码36帧，均为55ms、RGBA、透明四角；每帧只有一个主体连通域，耳、身体、爪、尾
   均未裁切，首尾可见像素和透明度接缝完全一致。独立目检浅深底下的内外摆、肩毛与尾耳跟随，
   未见额外肢体或透明碎屑。内摆极点的浅色近端仍较淡，小尺寸下幅度克制，需用户审看。
@@ -1367,11 +1374,11 @@ APP 验证：`wardrobe:test` 15 项；四手机尺寸、34 种外观 × 8 角度
 ## 167. 小猫动画前置五视图母版（当前版本）
 
 动画制作前先固定角色结构，不再直接让单张正面图做僵硬位移。当前唯一身份基准仍是
-`src/assets/figma/home-option2/home-mascot-v5.png`：白色蓬松梨形身体、三层脸颊／肩毛、冰蓝边光、
+`src/assets/figma/home-option2/home-mascot.png`：白色蓬松梨形身体、三层脸颊／肩毛、冰蓝边光、
 深蓝柔边面罩、闭眼白弧、白色小三角鼻嘴、深蓝渐变前爪和长尾。仓库中的黑白扁平挥手猫不是本轮
 造型基准，不得在后续动画中混用。
 
-正式多视图母版保存为`src/assets/mascot/reference/nava-character-turnaround-v1.png`，2079×756、
+正式多视图母版保存为`src/assets/mascot/reference/nava-character-turnaround.png`，2079×756、
 1,183,194字节，使用统一浅灰蓝底、统一比例和地线，依次表达正面、前向过渡、正侧、后45°和背面。
 它是后续动画聊天的结构参考，不是直接上线的精灵图，也尚未接入APP。透明八方向初稿因毛边碎片未
 进入项目；补画的左右前45°稿旋转幅度不足，同样未进入项目。§168已制作首个近正面招手循环；
@@ -1394,8 +1401,8 @@ localhost/127.0.0.1/::1且显式demo环境使用隔离的localStorage记录与�
 
 根据用户提供的专注／短暂停息参考图，使用内置图像生成器提取视觉语言并重新生成纯9:16背景：移除
 手机外框、状态栏、计时器、圆环、文字、按钮和面板，只保留粉蓝、淡紫与薄荷的柔和渐变以及极轻的
-几何光面。生产资源为`src/assets/focus/focus-ambient-gradient-v1.png`，Journal镜像资源为
-`public/journal/assets/focus-ambient-gradient-v1.png`；当前Journal专注场景和React兼容场景均已使用该图，
+几何光面。生产资源为`src/assets/focus/focus-ambient-gradient.png`，Journal镜像资源为
+`public/journal/assets/focus-ambient-gradient.png`；当前Journal专注场景和React兼容场景均已使用该图，
 旧的额外色块层在当前场景被禁用。专项门禁要求图片实际加载完成，并在桌面及四档手机视口验证计时、
 暂停／恢复、常亮开关、无溢出和外部打断。
 
@@ -1601,10 +1608,10 @@ NAVA常见食物参考；因此不能宣称照片结果已经由食物数据库�
   `journal-assistant`，六类全部返回`deepseek-flash`，并各写入一条仅供验收的模型来源记录；账号和
   关联数据随后由`finally`删除。
 - AI对话输入与AI语音通话各自启动真实`startVoiceInput`，识别文本分别进入同一个受认证
-  `sendAiMessage`边界；线上文本与voice模式均返回`deepseek-v4-flash`。记录回顾页的语音也复用
+  `sendAiMessage`边界；线上文本与voice模式均返回`deepseek-flash`。记录回顾页的语音也复用
   独立听写后再请求AI，不发送原始录音。
 - 今日待办语音会把最终转写送入时长估算。线上`ai-chat-reply`确实返回
-  `deepseek-v4-flash`，但本次模型没有遵守`DURATION_SECONDS=整数`格式；客户端现有严格解析会拒绝
+  `deepseek-flash`，但本次模型没有遵守`DURATION_SECONDS=整数`格式；客户端现有严格解析会拒绝
   该回复并显示“智能兜底估算”，不会把不合约的模型文本伪装成AI结果。此项是受控降级，不记为
   “模型估时格式通过”；若上线要求每次都必须使用模型时长，需要后续新增专用结构化Edge合同并单独授权部署。
 
@@ -4130,7 +4137,7 @@ OTP、service-role 或私有记录。本交接也不得保存用户曾在聊天�
   自然表情三项判断，用户可以手工改选，未满足也不阻止分析；结果仍是非诊断。
 - 分析完成后显示来自真实分析反馈/annotations 的 AI 状态评价，最多四条适合卡片
   的语义句；不能用空状态固定文案冒充分析结果。
-- 猫图 `src/assets/mascot/nava-face-insight-v2.webp` 的尺寸应与其他 AI 评价卡片
+- 猫图 `src/assets/mascot/nava-face-insight.webp` 的尺寸应与其他 AI 评价卡片
   的角色比例一致，文字不能被猫遮挡或截断。
 - 相片分析草稿用 AES-GCM 加密保存到 IndexedDB，解密 key 只在当前 tab session，
   恢复窗口约 30 分钟。
@@ -4195,7 +4202,7 @@ AI 链路的正确结构是：
 canonical Supabase：
 
 - `ai-health-report`：模型合同
-  `deepseek-v4-flash-health-report-v7-retry-resilience`，生产 ACTIVE version 19，
+  `deepseek-flash-health-report-v7-retry-resilience`，生产 ACTIVE version 19，
   `verify_jwt=true`；在 65 秒总预算内最多执行三次有界生成/修复，对网络、408、429 和
   provider 5xx 做短退避重试；定向 repair、数字/日期证据边界、HealthKit 快照和完整授权
   画像都进入源指纹，相同输入复用持久化报告，相关输入变化才重算；
@@ -4821,7 +4828,7 @@ session、刷新页面或从其他页面返回首页均不会再次出现。卡�
 
 2026-09-06 获用户明确授权后，只将 `supabase/functions/ai-health-report` v5 部署到
 canonical Supabase；生产由 function version 8 / 模型合同 v3 升为 version 9 /
-`deepseek-v4-flash-health-report-v5-targeted-repair`，状态 active 且 `verify_jwt=true`。
+`deepseek-flash-health-report-v5-targeted-repair`，状态 active 且 `verify_jwt=true`。
 生产只读下载的 `index.ts` 与本地 SHA-256 完全一致；对 canonical endpoint 的未登录调用
 实际返回 `请先登录后再调用 App 后端。`，证明线上函数可达且用户边界生效。此次没有部署
 其他 Edge Function，也没有执行 migration、seed、backfill、secret 或访问策略修改。
@@ -5007,7 +5014,7 @@ deployment ID 为 `appgdep_6a9d86942094819199b735d1dd603bbe`，Pages 镜像 comm
 缺失，不把参考图数字写进生产。首页编辑器保留最多六卡，但默认四卡顺序固定为
 `heart, sleep, exercise, steps`。
 
-场景更新为 `home-scene-v3.png`，角色更新为 `home-mascot-v5.png`；两者均是独立装饰层，
+场景更新为 `home-scene.png`，角色更新为 `home-mascot.png`；两者均是独立装饰层，
 不会吞掉组件点击和可访问文本。首页状态、模块和底部导航图标改为本地 SVG/React SVG，
 不依赖操作系统 emoji。`create-home-parity-grid.mjs` 会把实际截图和参考画面裁成同一
 430×932 坐标系并输出 4px 网格及叠加图；默认态和六模块展开态的证据分别在
@@ -5740,7 +5747,7 @@ deployment ID 为 `appgdep_6aa14a9c214481919b68aa10a9741dfe`，状态 succeeded�
 
 截图所示“真实 AI 洞察暂不可用”并非前端未调用 AI，而是旧趋势卡把服务端具体失败折叠成
 通用文案。六模块趋势与总览现在保留服务端安全错误正文并提供“重新生成”。
-`ai-health-report` 已更新为 `deepseek-v4-flash-health-report-v7-retry-resilience` 并明确部署为
+`ai-health-report` 已更新为 `deepseek-flash-health-report-v7-retry-resilience` 并明确部署为
 canonical Supabase ACTIVE version 19、`verify_jwt=true`：总预算 65 秒、最多三次有界尝试，
 会对网络、408、429 和 5xx 短暂故障重试，结构修复继续携带上一稿和非敏感错误码；鉴权、
 余额、限流和超时返回可操作但不泄密的具体原因。生产下载源码与本地 SHA-256 一致，未认证
@@ -5803,7 +5810,7 @@ deployment ID 为 `appgdep_6aa17214c2788191a0a452e71253bf48`，状态 succeeded�
 ## 55. 2026-09-10 ai-health-report v8 生产修复与六作用域真实验收
 
 用户明确授权部署 `ai-health-report` 后，模型合同更新为
-`deepseek-v4-flash-health-report-v8-derived-evidence-normalization`。修复没有放宽真实数据、
+`deepseek-flash-health-report-v8-derived-evidence-normalization`。修复没有放宽真实数据、
 非诊断、相关不冒充因果和同账号授权边界：数字证据仍必须来自原始记录，或是后端可从这些
 记录精确复算的日期跨度、样本数、均值、中位数、范围、标准差、首尾变化、有限比值、分钟/
 小时换算及相关系数百分比。无法核对的数字继续被拒绝，并以只含校验位置和数字的安全问题码

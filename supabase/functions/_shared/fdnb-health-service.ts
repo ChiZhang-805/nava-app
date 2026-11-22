@@ -14,6 +14,7 @@ type QueryBuilder = PromiseLike<QueryResult> & {
 type SupabaseLike = { from: (table: string) => QueryBuilder };
 
 const sourceTables = [
+  "journal_entries",
   "mood_records",
   "sleep_records",
   "exercise_records",

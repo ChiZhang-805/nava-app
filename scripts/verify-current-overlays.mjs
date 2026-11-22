@@ -42,7 +42,9 @@ try{
   await check('weekly-share','.report-share-overlay','.report-share-sheet header button,.report-share-content label,.report-share-sheet footer button');
   await page.keyboard.press('Escape');await expect(page.locator('.report-share-overlay')).toHaveCount(0);
   await open('today&view=today-todos');await page.locator('.today-todo-more > button').click();await page.getByText(locale==='zh'?'切换日期':'Switch date',{exact:true}).click();
-  await check('todo-date','.today-todo-date-sheet','.today-todo-date-sheet button,.today-todo-date-sheet input');
+  await check('todo-date','.today-todo-date-dialog','.today-todo-date-dialog button');
+  await expect(page.locator('.today-todo-date-dialog-backdrop')).toHaveCSS('backdrop-filter',/blur/);
+  await page.keyboard.press('Escape');await expect(page.locator('.today-todo-date-dialog')).toHaveCount(0);
   await open('profile&view=account');
   for(const label of locale==='zh'?['修改密码','备用邮箱','备用手机号']:['Change password','Backup email','Backup phone']){
    await page.getByRole('button',{name:new RegExp(label)}).click();
@@ -51,21 +53,12 @@ try{
   }
   await open('ai');await page.locator('.figma-app-header .nava-more-trigger').click();
   await page.getByRole('menuitem',{name:locale==='zh'?'历史':'History',exact:true}).click();
-  await check('ai-history','.ai-history-sheet','.ai-history-sheet button');
-  const closeHistory=page.locator('.ai-history-sheet > header button');
-  await closeHistory.focus();await page.keyboard.press('Shift+Tab');
-  await expect(page.locator('.ai-history-delete').last()).toBeFocused();
-  await page.keyboard.press('Tab');await expect(closeHistory).toBeFocused();
-  page.once('dialog',dialog=>dialog.dismiss());
-  await page.locator('.ai-history-delete').first().click();
-  await expect(page.locator('.ai-history-open')).toHaveCount(1);
-  await page.keyboard.press('Escape');await expect(page.locator('.ai-history-sheet')).toHaveCount(0);
-  await expect(page.locator('.figma-app-header .nava-more-trigger')).toBeFocused();
-  await page.locator('.figma-app-header .nava-more-trigger').click();
-  await page.getByRole('menuitem',{name:locale==='zh'?'历史':'History',exact:true}).click();
+  await check('ai-history','.conversation-history-calendar','.conversation-history-calendar button');
+  await expect(page.locator('.home-calendar-day.has-conversation')).toHaveCount(1);
+  await expect(page.locator('.conversation-history-list li')).toHaveCount(1);
   const currentBeforeResume=await page.evaluate(()=>localStorage.getItem('nava-demo-conversation:00000000-0000-4000-8000-000000000001'));
-  await page.locator('.ai-history-open').first().click();
-  await expect(page.locator('.ai-history-sheet')).toHaveCount(0);
+  await page.locator('.conversation-history-open').first().click();
+  await expect(page.locator('.conversation-history-calendar')).toHaveCount(0);
   await expect(page.locator('.chat-archive-return')).toHaveCount(0);
   const composer=page.locator('.chat-input-shell input');
   await expect(composer).toBeEnabled();
@@ -76,12 +69,15 @@ try{
   const checkMessageEnd=async()=>{
    await page.locator('.chat-list').evaluate(list=>{list.scrollTop=list.scrollHeight;});
    await expect.poll(()=>page.locator('.chat-list').evaluate(list=>{
-    const tail=list.querySelector('.chat-message-row:last-child .chat-message-meta');
+    const tail=list.querySelector('.chat-message-row:last-child .chat-bubble');
     const composer=document.querySelector('.chat-composer');
     if(!tail||!composer)return false;
     const r=tail.getBoundingClientRect(),bounds=list.getBoundingClientRect(),input=composer.getBoundingClientRect();
-    const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
-    return r.top>=bounds.top&&r.bottom<=bounds.bottom+1&&r.bottom<=input.top&&bounds.bottom<=input.top+1&&r.bottom<=innerHeight&&Boolean(hit&&(tail.contains(hit)||hit.contains(tail)));
+    // A long bubble can be taller than the list viewport. What matters is that
+    // its end can be reached and is not hidden behind the composer.
+    const probeY=Math.max(bounds.top+2,Math.min(r.bottom-4,bounds.bottom-2));
+    const hit=document.elementFromPoint(r.left+r.width/2,probeY);
+    return r.bottom<=bounds.bottom+1&&r.bottom<=input.top&&bounds.bottom<=input.top+1&&r.bottom<=innerHeight&&Boolean(hit&&(tail.contains(hit)||hit.contains(tail)));
    })).toBe(true);
   };
   await checkMessageEnd();

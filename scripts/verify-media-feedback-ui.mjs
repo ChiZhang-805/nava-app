@@ -107,13 +107,13 @@ try {
         return node.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
       }), true, 'composer must remain painted and hittable after interruption');
       await page.screenshot({ path: `${output}/chat-interrupted-${viewport.width}.png` });
+      const beforeCall = await page.locator('.chat-message-row').count();
       await page.locator('.nava-more-trigger').click();
       await page.locator('.app-utility-popover button').filter({ hasText: /^语音聊天$|^Voice chat$/ }).click();
-      await expect(page.locator('.ai-voice-call')).toHaveAttribute('data-voice-call-phase', 'listening');
-      const beforeCall = await page.locator('.chat-message-row').count();
+      await expect(page.locator('.ai-voice-call-page')).toHaveAttribute('data-voice-call-phase', 'listening');
       await page.evaluate(() => window.__recognition.onresult({ results: [{ 0: { transcript: '通话中保留的文字' }, isFinal: false }] }));
       await interrupt();
-      await expect(page.locator('.ai-voice-call')).toHaveCount(0);
+      await expect(page.locator('.ai-voice-call-page')).toHaveCount(0);
       await expect(page.locator('.chat-input-shell input')).toHaveValue(/通话中保留的文字/);
       await expect(page.locator('.chat-media-notice')).toHaveCount(0);
       await page.waitForTimeout(1800);

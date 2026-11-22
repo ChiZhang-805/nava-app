@@ -1,16 +1,16 @@
-import { ArrowLeft, Home, BookUser, Copy, Share2, RefreshCw, Smartphone, Cat, ChevronRight, Settings, Keyboard, Mic, Pencil, Plus, Search, SendHorizontal, Smile, X } from 'lucide-react';
+import { ArrowLeft, Home, BookUser, Check, Copy, Share2, RefreshCw, Smartphone, Cat, ChevronRight, Settings, Keyboard, Mic, Pencil, Plus, Search, SendHorizontal, Smile, X } from 'lucide-react';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import MoreMenu from '../components/MoreMenu';
 import BottomSheet from '../components/BottomSheet';
 import MascotImage from '../components/MascotImage';
-import catStill from '../assets/figma/home-option2/home-mascot-v5.png';
+import catStill from '../assets/figma/home-option2/home-mascot.png';
 import catIdle from '../assets/mascot/animated/home-idle.webp';
 import catEating from '../assets/mascot/animated/home-fish-1.webp';
 import catPlaying from '../assets/mascot/animated/home-butterfly.webp';
 import catSleeping from '../assets/mascot/animated/home-drowsy.webp';
 import { startVoiceInput, type VoiceInputSession } from '../services/voice';
 import { animalAvatar, resolveMiyouAvatar, careAsset, chatTime, miyouError, miyouRpc, type CareItem, type CareKind, type Friend, type FriendMessage, type MiyouState, type PetState } from '../services/miyou';
-import { canInviteContact, inviteContact, shareMiyouInvite } from '../services/miyouInvite';
+import { inviteContact, shareMiyouInvite } from '../services/miyouInvite';
 import MiyouNearby from './MiyouNearby';
 import './miyou-space.css';
 
@@ -46,6 +46,8 @@ export default function MiyouSpace({ userId, locale, onBack }: { userId: string;
   const [reason, setReason] = useState('');
   const [search, setSearch] = useState('');
   const [notice, setNotice] = useState('');
+  const [inviteCodeCopied, setInviteCodeCopied] = useState(false);
+  const copyReset = useRef<number | null>(null);
   const generation = useRef({value:0}).current;
   const busyRef = useRef(false);
   const drafts = useRef(new Map<string,string>());
@@ -65,6 +67,9 @@ export default function MiyouSpace({ userId, locale, onBack }: { userId: string;
     document.addEventListener('visibilitychange',poll);
     return () => { active=false; generation.value++; clearInterval(timer); window.removeEventListener('online',poll); document.removeEventListener('visibilitychange',poll); };
   }, [refresh,zh,generation]);
+  useEffect(() => () => {
+    if (copyReset.current !== null) window.clearTimeout(copyReset.current);
+  }, []);
 
   async function run(action: string, payload: Record<string, unknown> = {}) {
     if (busyRef.current) return false;
@@ -84,6 +89,20 @@ export default function MiyouSpace({ userId, locale, onBack }: { userId: string;
     else if (selected) setSelected(null);
     else onBack();
   };
+  const copyInviteCode = async () => {
+    try {
+      await navigator.clipboard.writeText(state?.me?.code || '');
+      setInviteCodeCopied(true);
+      setNotice('');
+      if (copyReset.current !== null) window.clearTimeout(copyReset.current);
+      copyReset.current = window.setTimeout(() => {
+        setInviteCodeCopied(false);
+        copyReset.current = null;
+      }, 2200);
+    } catch {
+      setNotice(zh ? '请长按邀请码复制' : 'Touch and hold the code to copy');
+    }
+  };
   const openFriend = (id: string) => { setSelected(id); setPetOpen(false); setError(''); };
   return <section className="miyou-space" data-view={petOpen ? 'pet' : selected ? 'chat' : 'list'}>
     <header className="miyou-header">
@@ -95,13 +114,19 @@ export default function MiyouSpace({ userId, locale, onBack }: { userId: string;
     {notice && <p className="miyou-notice" role="status">{notice}</p>}
     {!state ? <p className="miyou-empty" role="status">{zh?'正在连接咪友空间…':'Connecting to Miyou Space…'}</p> : sheet==='nearby' ? <MiyouNearby zh={zh} onInvited={()=>{setSheet(null);setNotice(zh?'好友请求已发出':'Friend request sent');void refresh().catch(e=>setError(miyouError(e,zh)));}}/> : sheet==='invite' ? <div className="miyou-add-friend miyou-scroll">
       <form onSubmit={e=>{e.preventDefault();void run('invite',{code:code.trim()}).then(ok=>{if(ok){setCode('');setSheet(null);setNotice(zh?'好友请求已发出':'Friend request sent');}});}}>
-        <label className="miyou-search"><Search size={19}/><input aria-label={zh?'好友的邀请码':'Your friend’s code'} placeholder={zh?'输入好友邀请码':'Enter a friend’s invite code'} value={code} onChange={e=>setCode(e.target.value)} maxLength={36} autoCapitalize="none" autoCorrect="off" required/></label>
-        <button className="miyou-primary" disabled={busy||!code.trim()}>{zh?'发送好友请求':'Send friend request'}</button>
+        <div className="miyou-search miyou-invite-search"><Search size={19} aria-hidden="true"/><input aria-label={zh?'好友的邀请码':'Your friend’s code'} placeholder={zh?'输入好友邀请码':'Enter a friend’s invite code'} value={code} onChange={e=>setCode(e.target.value)} maxLength={36} autoCapitalize="none" autoCorrect="off" required/><button type="submit" disabled={busy||!code.trim()} aria-label={zh?'发送好友请求':'Send friend request'} title={zh?'发送好友请求':'Send friend request'}><SendHorizontal size={19} aria-hidden="true"/></button></div>
       </form>
-      <div className="miyou-invite-identity"><Avatar name={state.me?.name||''} userId={userId} source={state.me?.avatar}/><strong>{state.me?.name}</strong><div className="miyou-code">{state.me?.code}</div><button className="miyou-icon" aria-label={zh?'复制邀请码':'Copy code'} onClick={()=>void navigator.clipboard.writeText(state.me?.code||'').then(()=>setNotice(zh?'邀请码已复制':'Invite code copied')).catch(()=>setNotice(zh?'请长按邀请码复制':'Touch and hold the code to copy'))}><Copy size={20}/></button></div>
+      <div className="miyou-invite-identity">
+        <Avatar name={state.me?.name||''} userId={userId} source={state.me?.avatar}/>
+        <strong>{state.me?.name}</strong>
+        <div className="miyou-invite-code-line">
+          <span>{state.me?.code}</span>
+          <button type="button" className="miyou-invite-copy" aria-label={inviteCodeCopied ? (zh?'邀请码已复制':'Invite code copied') : (zh?'复制邀请码':'Copy code')} onClick={()=>void copyInviteCode()}>{inviteCodeCopied ? <Check size={19}/> : <Copy size={19}/>}</button>
+        </div>
+      </div>
       <div className="miyou-invite-tools">
-        {canInviteContact()&&<button onClick={()=>setSheet('nearby')}><Smartphone size={27}/>{zh?'面对面':'Face to face'}</button>}
-        {canInviteContact()&&<button disabled={busy} onClick={()=>{setBusy(true);void inviteContact(state.me?.code||'',zh).then(result=>{if(result.status==='sent')setNotice(zh?'邀请已发送':'Invitation sent');}).catch(e=>setError(miyouError(e,zh))).finally(()=>setBusy(false));}}><BookUser size={27}/>{zh?'通讯录邀请':'Contacts'}</button>}
+        <button onClick={()=>setSheet('nearby')}><Smartphone size={27}/>{zh?'面对面':'Face to face'}</button>
+        <button disabled={busy} onClick={()=>{setBusy(true);void inviteContact(state.me?.code||'',zh).then(result=>{if(result.status==='sent')setNotice(zh?'邀请已发送':'Invitation sent');}).catch(e=>{if(!/cancel/i.test(String(e)))setError(miyouError(e,zh));}).finally(()=>setBusy(false));}}><BookUser size={27}/>{zh?'通讯录邀请':'Contacts'}</button>
         <button onClick={()=>void shareMiyouInvite(state.me?.code||'',zh).catch(e=>{if(!/cancel/i.test(String(e)))setError(miyouError(e,zh));})}><Share2 size={27}/>{zh?'分享邀请':'Share invite'}</button>
         <button disabled={busy} onClick={()=>void run('invite_code')}><RefreshCw size={27}/>{zh?'换邀请码':'New code'}</button>
       </div>

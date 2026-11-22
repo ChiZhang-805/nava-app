@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { MessageCircle, Pause, Play, Wind } from "lucide-react";
 import MascotImage from "./MascotImage";
 import animatedCat from "../assets/mascot/animated/module-mood.webp";
-import stillCat from "../assets/mascot/nava-journal-v1.webp";
+import stillCat from "../assets/mascot/nava-journal.webp";
 import "../styles/wellbeing-tools.css";
 
 export default function MoodBreathing({ locale, active = true, savedScore, onOpenAi }: { locale: "zh" | "en"; active?: boolean; savedScore?: number | null; onOpenAi?: (prompt: string) => void }) {

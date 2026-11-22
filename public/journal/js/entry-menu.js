@@ -93,7 +93,6 @@ __fluffyModules["entry-menu.js"] = (() => {
             const actions = this.h.scene() === "entry"
                 ? [["date", "调整日期", () => this.showCalendar()], ["language", "语言切换", () => this.showLanguages()], ["history", "数据回顾", () => { this.close(false); this.h.recap(); }]]
                 : [["language", "语言切换", () => this.showLanguages()], ["history", "数据回顾", () => { this.close(false); this.h.recap(); }]];
-            actions.push(["skin", L.language()==="en"?"Appearance":"界面皮肤", () => { this.close(false); window.NavaJournal.call('appearance').catch(console.warn); }]);
             for (const [kind, label, action] of actions) {
                 const b = node("button", "", L.t(label));
                 b.type = "button";

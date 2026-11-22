@@ -1,9 +1,9 @@
 import type { CSSProperties } from "react";
 import { useLocale } from "../i18n";
-import homeMascot from "../assets/figma/home-option2/home-mascot-v5.png";
+import homeMascot from "../assets/figma/home-option2/home-mascot.png";
 import idleMascot from "../assets/mascot/animated/home-idle.webp";
 import MascotImage from "./MascotImage";
-import homeSceneBackground from "../assets/figma/home-option2/home-scene-v3.png";
+import homeSceneBackground from "../assets/figma/home-option2/home-scene.png";
 
 export type PageSkeletonVariant =
   | "auth"
@@ -25,7 +25,6 @@ export type PageSkeletonVariant =
   | "growth"
   | "profile"
   | "calendar"
-  | "daily-report"
   | "advanced-profile";
 
 export function SkeletonBlock({ className = "", style }: { className?: string; style?: CSSProperties }) {
@@ -271,14 +270,6 @@ function CalendarSkeleton({ weekCount }: { weekCount: number }) {
   </>;
 }
 
-function DailyReportSkeleton() {
-  return <>
-    <section className="page-skeleton-card page-skeleton-daily-hero"><SkeletonBlock className="is-orb" /><span className="page-skeleton-daily-copy"><SkeletonBlock className="is-title" /><SkeletonBlock className="is-track" /><SkeletonLines count={2} compact /></span></section>
-    <section className="page-skeleton-daily-metrics">{Array.from({ length: 6 }, (_, index) => <article key={index}><div><SkeletonBlock className="is-circle" /><SkeletonBlock className="is-title" /><SkeletonBlock className="is-score" /></div><SkeletonBlock className="is-track" /><SkeletonLines count={2} compact /></article>)}</section>
-    <section className="page-skeleton-card is-short"><SkeletonLines count={3} /></section>
-  </>;
-}
-
 function AdvancedProfileSkeleton() {
   return <>
     <section className="page-skeleton-profile-identity"><SkeletonBlock className="is-avatar" /><SkeletonLines count={2} compact /><SkeletonBlock className="is-orb" /></section>
@@ -298,9 +289,8 @@ export default function PageSkeleton({ variant, className = "", calendarWeekCoun
         : variant === "growth" ? <GrowthSkeleton />
           : variant === "profile" ? <ProfileSkeleton />
             : variant === "calendar" ? <CalendarSkeleton weekCount={calendarWeekCount} />
-              : variant === "daily-report" ? <DailyReportSkeleton />
-                : variant === "advanced-profile" ? <AdvancedProfileSkeleton />
-                  : <TodaySkeleton />;
+              : variant === "advanced-profile" ? <AdvancedProfileSkeleton />
+                : <TodaySkeleton />;
 
   return (
     <div

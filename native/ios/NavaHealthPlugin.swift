@@ -8,7 +8,7 @@ public class NavaHealthPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "NavaHealthPlugin"
     public let jsName = "NavaHealth"
     public let pluginMethods: [CAPPluginMethod] = [
-        CAPPluginMethod(name: "openSettings", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "openHealthApp", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "requestAuthorization", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "getAuthorizationStatus", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "getTodaySummary", returnType: CAPPluginReturnPromise),
@@ -60,9 +60,11 @@ public class NavaHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         return types
     }
 
-    @objc func openSettings(_ call: CAPPluginCall) {
+    @objc func openHealthApp(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
-            guard let url = URL(string: UIApplication.openSettingsURLString) else { call.resolve(["opened": false]); return }
+            // Open Health itself, never the unrelated per-app Settings page.
+            // This is only a convenience launch; the UI also supplies the manual path.
+            guard let url = URL(string: "x-apple-health://") else { call.resolve(["opened": false]); return }
             UIApplication.shared.open(url, options: [:]) { opened in call.resolve(["opened": opened]) }
         }
     }
@@ -81,7 +83,8 @@ public class NavaHealthPlugin: CAPPlugin, CAPBridgedPlugin {
             if success {
                 NavaHealthBackgroundObserver.shared.start()
             }
-            call.resolve(["granted": success])
+            // Success means the request completed, not that read access was granted.
+            call.resolve(["completed": success])
         }
     }
 

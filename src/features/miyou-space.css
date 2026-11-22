@@ -27,6 +27,9 @@
 .miyou-search { display:flex; align-items:center; gap:8px; background:#f6faffb8; padding:0 12px; border-radius:16px; }
 .miyou-space input,.miyou-space textarea,.miyou-sheet input,.miyou-sheet textarea { min-height:44px; min-width:0; width:100%; border:1px solid #bed2e4; border-radius:14px; background:#f7fbff; color:#26334e; padding:10px 12px; font:inherit; font-size:16px; }
 .miyou-search input { border:0; background:transparent; padding-inline:0; }
+.miyou-invite-search input { min-width:0; flex:1; }
+.miyou-invite-search > button { width:44px; height:44px; flex:0 0 44px; border:0; border-radius:13px; display:grid; place-items:center; padding:0; color:#fff; background:var(--mi-accent); box-shadow:0 7px 16px color-mix(in srgb,var(--mi-accent) 24%,transparent); }
+.miyou-invite-search > button:disabled { color:var(--mi-muted); background:transparent; box-shadow:none; opacity:.5; }
 .miyou-friend { display:flex; gap:12px; align-items:center; width:100%; background:transparent; border:0; padding:18px 0; text-align:start; }
 .miyou-friend .miyou-avatar { width:54px; height:54px; flex-basis:54px; font-size:22px; }
 .miyou-friend>div { min-width:0; flex:1; }
@@ -125,14 +128,15 @@ html[data-keyboard-open="true"] :is(.miyou-quick-replies,.miyou-pet-banner) { di
 .miyou-search:focus-within { box-shadow:inset 0 0 0 1px var(--mi-accent); }
 .miyou-add-friend { padding-top:6px; }
 .miyou-add-friend form { display:grid; gap:12px; }
-.miyou-invite-identity { display:grid; justify-items:center; gap:14px; padding:32px 8px 24px; text-align:center; }
-.miyou-invite-identity .miyou-avatar { width:88px; height:88px; }
-.miyou-invite-identity strong { font-size:20px; }
-.miyou-invite-identity .miyou-code { font-size:14px; word-break:break-all; user-select:all; }
-.miyou-invite-tools { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
-.miyou-invite-tools button { display:grid; justify-items:center; gap:10px; padding:16px 4px; border:1px solid #fff9; border-radius:18px; background:var(--mi-surface); font-size:13px; }
-
-.miyou-invite-tools { grid-template-columns:repeat(auto-fit,minmax(72px,1fr)); }
+.miyou-invite-identity { display:grid; justify-items:center; gap:10px; padding:clamp(28px,6dvh,58px) 8px 0; text-align:center; }
+.miyou-invite-identity .miyou-avatar { width:clamp(108px,30vw,126px); height:clamp(108px,30vw,126px); }
+.miyou-invite-identity strong { margin-top:6px; font-size:clamp(22px,6vw,28px); line-height:1.25; }
+.miyou-invite-code-line { display:flex; align-items:center; justify-content:center; gap:5px; max-width:100%; min-height:44px; color:var(--mi-soft); font:500 12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace; }
+.miyou-invite-code-line span { min-width:0; overflow-wrap:anywhere; user-select:all; -webkit-user-select:all; -webkit-touch-callout:default; }
+.miyou-invite-copy { display:grid; place-items:center; flex:0 0 44px; width:44px; height:44px; padding:0; border:0; border-radius:50%; color:var(--mi-accent); background:transparent; }
+.miyou-invite-tools { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-top:clamp(30px,5dvh,52px); padding-bottom:18px; }
+.miyou-invite-tools button { display:grid; align-content:center; justify-items:center; gap:10px; min-height:104px; padding:14px 4px; border:1px solid #fff9; border-radius:20px; background:var(--mi-surface); font-size:12px; line-height:1.25; }
+@media(max-width:350px) { .miyou-invite-tools { gap:6px; }.miyou-invite-tools button { min-height:94px; font-size:11px; } }
 .miyou-nearby { text-align:center; padding:0 4px 16px; }
 .miyou-nearby-intro { min-height:max(280px,calc(62dvh - 56px)); display:flex; flex-direction:column; align-items:center; justify-content:center; }
 .miyou-nearby-intro>svg { flex:none; color:var(--mi-accent); }

@@ -43,7 +43,7 @@ export default function TodayScreen({
   const refreshRequestRef = useRef(0);
   const nextAction = snapshot?.nextAction === demoNextActionZh ? t("today.demoNextAction") : snapshot?.nextAction;
   const recommendation = t("today.adviceCompact", { action: nextAction ?? t("today.adviceWaiting") });
-  const rhythmIsLocalEstimate = snapshot?.rhythmModelVersion === "nava-client-estimate-v1";
+  const rhythmIsLocalEstimate = snapshot?.rhythmModelVersion === "nava-client-estimate";
 
   const refresh = useCallback(async () => {
     const requestId = ++refreshRequestRef.current;

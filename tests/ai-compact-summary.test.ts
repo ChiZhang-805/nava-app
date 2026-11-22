@@ -171,7 +171,8 @@ test("conversation lifecycle persists metadata, removes active rows, and support
   assert.equal(aiScreen.match(/prepareConversationForMessage\(\)/g)?.length, 3);
   assert.match(aiScreen, /archiveConsent\.current = profile\?\.ai_personalization_consent === true/);
   assert.match(aiScreen, /generateConversationTitle\(current, locale\)/);
-  assert.match(aiScreen, /className="ai-history-delete"/);
+  assert.match(aiScreen, /<ConversationHistoryCalendar/);
+  assert.match(aiScreen, /onDelete=\{\(snapshot\) => \{ void removeArchivedConversation\(snapshot\); \}\}/);
   assert.doesNotMatch(aiScreen, /历史会话只读预览/);
   assert.match(aiScreen, /loadConversationArchive<ChatMessage>\(user\.id, selectedArchive\)/);
   assert.match(userCloudState, /order\("updated_at", \{ ascending: false \}\)/);

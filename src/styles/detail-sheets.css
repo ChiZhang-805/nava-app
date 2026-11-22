@@ -1,23 +1,43 @@
 /* Content-only styles: positioning, safe areas, motion and dismissal belong to BottomSheet. */
-.nava-bottom-sheet:is(.today-todo-date-sheet, .notification-detail-sheet) {
+.nava-bottom-sheet.notification-detail-sheet {
   color: var(--skin-ink, #153e51);
   background: linear-gradient(var(--skin-surface-strong, #f6fcff), var(--skin-surface-strong, #f6fcff)), #f6fcff;
 }
-.today-todo-date-content { display: grid; gap: 16px; }
-.today-todo-date-content h2 { margin: 0; font-size: 19px; line-height: 1.35; }
-.today-todo-date-presets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.today-todo-date-presets button {
-  min-width: 0; min-height: 70px; border: 1px solid var(--skin-line, #cfe6ea); border-radius: 17px;
-  display: grid; place-items: center; gap: 4px; padding: 10px 6px;
-  color: inherit; background: var(--skin-field, #fff); font: inherit; font-size: 16px; font-weight: 760;
+.today-todo-date-dialog-backdrop {
+  position: absolute; inset: 0; z-index: 300; display: grid; place-items: start center;
+  padding: max(90px, calc(env(safe-area-inset-top) + 72px)) 18px 28px;
+  background: rgba(15, 24, 29, .42); backdrop-filter: blur(9px) saturate(.72);
+  -webkit-backdrop-filter: blur(9px) saturate(.72);
+  animation: todo-calendar-backdrop-in 180ms ease-out both;
 }
-.today-todo-date-presets small { color: var(--skin-muted, #75929a); font-size: 12px; font-weight: 500; }
-.today-todo-date-content label { display: grid; gap: 8px; color: var(--skin-muted, #577c88); font-size: 14px; font-weight: 650; }
-.today-todo-date-content input {
-  width: 100%; min-width: 0; min-height: 50px; box-sizing: border-box;
-  border: 1px solid var(--skin-line, #cfe6ea); border-radius: 16px; padding: 10px 14px;
-  color: var(--skin-ink, #245464); background: var(--skin-field, #fff); font: inherit; font-size: 16px;
+.today-todo-date-dialog {
+  width: min(100%, 390px); max-height: min(68svh, 590px); overflow: auto;
+  border: 1px solid rgba(255,255,255,.92); border-radius: 30px; padding: 19px 18px 18px;
+  color: var(--skin-ink, #183f52); background: color-mix(in srgb, var(--skin-surface-strong, #fff) 97%, transparent);
+  box-shadow: 0 28px 76px rgba(9,29,38,.34), 0 3px 12px rgba(9,29,38,.12);
+  animation: todo-calendar-in 220ms cubic-bezier(.2,.8,.2,1) both;
 }
+.today-todo-date-dialog > header { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; gap:8px; }
+.today-todo-date-dialog h2 { margin:0; text-align:center; font-size:19px; line-height:1.25; }
+.today-todo-date-dialog > header button { width:44px; height:44px; border:0; border-radius:50%; display:grid; place-items:center; color:inherit; background:var(--skin-field,#f2f6f7); }
+.today-todo-date-weekdays,.today-todo-date-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); }
+.today-todo-date-weekdays { margin-top:12px; padding-bottom:7px; border-bottom:1px solid var(--skin-line,#e2eaec); }
+.today-todo-date-weekdays span { text-align:center; color:var(--skin-muted,#80939b); font-size:10px; font-weight:650; }
+.today-todo-date-grid { gap:2px; padding-top:7px; }
+.today-todo-date-grid button { position:relative; min-width:0; aspect-ratio:1; border:0; border-radius:13px; display:grid; place-items:center; padding:0; color:inherit; background:transparent; font:inherit; font-size:14px; font-weight:650; }
+.today-todo-date-grid button.is-outside { color:color-mix(in srgb,var(--skin-muted,#82949b) 43%,transparent); }
+.today-todo-date-grid button.is-selected { color:#fff; background:var(--skin-accent,#4f7da8); box-shadow:0 7px 18px color-mix(in srgb,var(--skin-accent,#4f7da8) 26%,transparent); }
+.today-todo-date-grid button.is-today:not(.is-selected) { box-shadow:inset 0 0 0 1.5px var(--skin-accent,#4f7da8); }
+.today-todo-date-grid button i { position:absolute; left:50%; bottom:4px; width:4px; height:4px; border-radius:50%; transform:translateX(-50%); background:var(--skin-accent-2,#51b69f); }
+.today-todo-date-grid button.is-selected i { background:#fff; }
+.today-todo-date-dialog > footer { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-top:12px; padding-top:12px; border-top:1px solid var(--skin-line,#e2eaec); }
+.today-todo-date-dialog > footer button { min-height:58px; border:1px solid var(--skin-line,#dce7e9); border-radius:17px; display:grid; place-items:center; gap:2px; color:inherit; background:var(--skin-field,#f7faf9); font:inherit; }
+.today-todo-date-dialog > footer strong { font-size:14px; }
+.today-todo-date-dialog > footer small { color:var(--skin-muted,#78919a); font-size:10px; }
+@keyframes todo-calendar-backdrop-in { from { opacity:0; } }
+@keyframes todo-calendar-in { from { opacity:0; transform:translateY(10px) scale(.975); } }
+@media (max-height:700px) { .today-todo-date-dialog-backdrop { padding-top:max(64px,calc(env(safe-area-inset-top) + 48px)); } .today-todo-date-dialog { max-height:76svh; } }
+@media (prefers-reduced-motion:reduce) { .today-todo-date-dialog-backdrop,.today-todo-date-dialog { animation:none; } }
 .notification-detail-content .notification-detail-heading { padding-right: 0; }
 .notification-detail-content h2 { margin: 16px 0 0; font-size: 20px; line-height: 1.35; }
 .notification-detail-content p { margin: 12px 0 0; color: var(--skin-muted, #4f7180); font-size: 15px; line-height: 1.65; white-space: pre-wrap; }

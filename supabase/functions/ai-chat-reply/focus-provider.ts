@@ -9,7 +9,7 @@ type Phase =
   | "validation"
   | "complete";
 type Outcome = "running" | "success" | "deadline" | "cancelled" | "failed";
-type FocusModel = "deepseek-v4-flash" | "deepseek-v4-pro";
+type FocusModel = "deepseek-flash" | "deepseek-v4-pro";
 type Event = {
   phase: Phase;
   elapsedMs: number;
@@ -251,7 +251,7 @@ export function createFocusRun(
             error.name === "FocusPrimaryTimeoutError"
           ) {
             if (!switched && calls < 4 && deadline - Date.now() >= 1_000) {
-              model = model === "deepseek-v4-pro" ? "deepseek-v4-flash" : "deepseek-v4-pro";
+              model = model === "deepseek-v4-pro" ? "deepseek-flash" : "deepseek-v4-pro";
               switched = true;
               mark("provider_switch");
               continue;

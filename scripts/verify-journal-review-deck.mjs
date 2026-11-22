@@ -113,6 +113,13 @@ try{
    assert.equal(await color.evaluate(node => getComputedStyle(node).visibility), 'hidden', 'The color reveal starts on release');
    await page.mouse.up();
    await expect(term).toHaveText(words[locale][9]);
+   const layers = await rating.evaluate(node => ({
+    isolated: getComputedStyle(node).isolation,
+    rail: Number(getComputedStyle(node.querySelector('.field-rating-rail')).zIndex),
+    input: Number(getComputedStyle(node.querySelector('input')).zIndex),
+   }));
+   assert.equal(layers.isolated, 'isolate');
+   assert.ok(layers.input > layers.rail, 'Animated color must stay beneath the native thumb');
    const charging = await color.evaluate(node => node.getAnimations().length);
    assert.ok(charging > 0, 'Releasing the drag must animate the color fill');
    if (width === 430 && locale === 'zh') {
@@ -120,6 +127,30 @@ try{
     await page.screenshot({path:`${output}/mood-slider-charge.png`});
     await rating.evaluate(node => node.getAnimations({subtree:true}).forEach(animation => animation.finish()));
     await page.screenshot({path:`${output}/mood-slider-settled.png`});
+    // Check the left half of the white thumb, where the user saw the rail cover it.
+    for (const scroll of [0, 12, -12]) {
+     await rating.evaluate((node, delta) => {
+      for (let parent = node.parentElement; parent; parent = parent.parentElement) {
+       if (parent.scrollHeight > parent.clientHeight && /auto|scroll/.test(getComputedStyle(parent).overflowY)) { parent.scrollTop += delta; break; }
+      }
+     }, scroll);
+     const geometry = await slider.evaluate(node => {
+      const box = node.getBoundingClientRect();
+      const thumb = parseFloat(getComputedStyle(node.parentElement).getPropertyValue('--rating-thumb')) * box.width / node.offsetWidth;
+      return { x: box.right - thumb / 2, y: box.top + box.height / 2, radius: thumb / 2 };
+     });
+     const png = (await page.screenshot()).toString('base64');
+     const white = await page.evaluate(async ({png, geometry}) => {
+      const image = new Image(); image.src = 'data:image/png;base64,' + png; await image.decode();
+      const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height;
+      const ctx = canvas.getContext('2d'); ctx.drawImage(image, 0, 0);
+      return [-.55, 0, .55].every(offset => {
+       const rgba = ctx.getImageData(Math.round(geometry.x + offset * geometry.radius), Math.round(geometry.y), 1, 1).data;
+       return rgba[0] > 240 && rgba[1] > 240 && rgba[2] > 240;
+      });
+     }, {png, geometry});
+     assert.ok(white, 'The colored rail covered part of the white thumb during scrolling');
+    }
    }
    await page.emulateMedia({reducedMotion:'reduce'});
    if (ratingOnly) {

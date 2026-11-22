@@ -5,6 +5,7 @@ import { supabase } from "./supabaseClient";
 import { buildContextualNotificationDrafts } from "./notificationPlanner";
 import { replaceNotificationSchedules } from "./notificationSchedule";
 import { localReminderDate } from "./independentReminders";
+import { buildNotificationStory, validNotificationStory, type NotificationStory } from '../../supabase/functions/_shared/notification-story';
 
 const SLEEP_ID = 41001;
 const WEEKLY_ID = 41002;
@@ -28,6 +29,7 @@ export interface NavaNotificationTarget {
   view?: string | null;
   feedback?: NavaNotificationFeedback;
   feedbackAt?: string;
+  article?: NotificationStory;
 }
 
 export interface NavaNotificationItem {
@@ -319,7 +321,10 @@ export function publishNavaNotification(
   if (existingIndex >= 0 && !options.replace) return { item: items[existingIndex], created: false };
 
   const now = new Date().toISOString();
-  const item: NavaNotificationItem = { ...input, createdAt: input.createdAt ?? now, updatedAt: now };
+  const item: NavaNotificationItem = { ...input, createdAt: input.createdAt ?? now, updatedAt: now,
+    target: { ...(input.target ?? { tab: 'today', view: 'notifications' }), article: validNotificationStory(input.target?.article)
+      ? input.target.article : buildNotificationStory(input.category, input.body, /[\u3400-\u9fff]/.test(input.title + input.body) ? 'zh' : 'en') },
+  };
   if (existingIndex >= 0) items.splice(existingIndex, 1, item);
   else items.unshift(item);
   writeStoredItems(userId, items, options.present ? item : undefined, [item]);
@@ -629,27 +634,40 @@ function inboxItemFromNative(notification: LocalNotificationSchema): NavaNotific
   const category = typeof extra?.category === "string" ? extra.category as NavaNotificationCategory : "system";
   return {
     id: extra?.independentReminder ? notificationId : `${notificationId}:${localReminderDate(new Date())}`, category, source: "native",
-    title: notification.title ?? "NAVA", body: notification.body ?? "", createdAt: new Date().toISOString(),
-    target: targetFromDestination(extra?.destination),
+    title: notification.title ?? "NAVA", body: notification.body ?? "", createdAt: typeof extra?.scheduledAt === 'number' ? new Date(extra.scheduledAt).toISOString() : new Date().toISOString(),
+    target: { ...(targetFromDestination(extra?.destination) ?? { tab: 'today', view: 'notifications' }), ...(validNotificationStory(extra?.article) ? { article: extra.article } : {}) },
   };
 }
 
 export async function subscribeNativeNotificationActions(userId: string, onOpen: (item: NavaNotificationItem) => void) {
   if (!Capacitor.isNativePlatform()) return null;
+  let active = true;
+  const restoreDelivered = async () => {
+    const delivered = await LocalNotifications.getDeliveredNotifications();
+    if (!active) return;
+    for (const notification of delivered.notifications) {
+      if (notification.extra?.userId !== userId) continue;
+      publishNavaNotification(userId, inboxItemFromNative(notification as LocalNotificationSchema));
+    }
+  };
+  const onForeground = () => { void restoreDelivered().catch(() => console.warn('Delivered notification restore deferred')); };
+  window.addEventListener('focus', onForeground);
+  onForeground();
   const handles: PluginListenerHandle[] = [];
   handles.push(await LocalNotifications.addListener("localNotificationReceived", (notification) => {
-    if (notification.extra?.independentReminder && (notification.extra.userId !== userId || notification.extra.scheduledDate !== localReminderDate(new Date()))) return;
+    if (!active || (notification.extra?.independentReminder && notification.extra.userId !== userId)) return;
     const item = inboxItemFromNative(notification);
     // The iOS plugin already presents its system banner in the foreground.
-    publishNavaNotification(userId, item, { replace: true });
+    publishNavaNotification(userId, item);
   }));
   handles.push(await LocalNotifications.addListener("localNotificationActionPerformed", (action) => {
-    if (action.notification.extra?.independentReminder && (action.notification.extra.userId !== userId || action.notification.extra.scheduledDate !== localReminderDate(new Date()))) return;
+    if (!active || (action.notification.extra?.independentReminder && action.notification.extra.userId !== userId)) return;
     const item = inboxItemFromNative(action.notification);
-    publishNavaNotification(userId, { ...item, readAt: new Date().toISOString() }, { replace: true });
+    publishNavaNotification(userId, item);
+    markNavaNotification(userId, item.id, true);
     onOpen(item);
   }));
-  return { remove: async () => Promise.all(handles.map((handle) => handle.remove())) };
+  return { remove: async () => { active = false; window.removeEventListener('focus', onForeground); return Promise.all(handles.map((handle) => handle.remove())); } };
 }
 
 function presentBrowserNotification(userId: string, item: NavaNotificationItem) {

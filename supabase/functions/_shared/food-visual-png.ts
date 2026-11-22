@@ -3,7 +3,7 @@
  * or gray+alpha PNGs. Other valid PNG formats must first pass through the matting
  * normalizer. A color-type alpha header alone never establishes transparency.
  */
-export type FoodVisualPngInspectionV2 = {
+export type FoodVisualPngInspection = {
   width: number;
   height: number;
   hasAlpha: true;
@@ -74,7 +74,7 @@ async function inflateBounded(bytes: Uint8Array, expectedBytes: number) {
   return output;
 }
 
-export async function validateFoodVisualPngV2(bytes: Uint8Array): Promise<FoodVisualPngInspectionV2> {
+export async function validateFoodVisualPng(bytes: Uint8Array): Promise<FoodVisualPngInspection> {
   if (bytes.length < 57 || bytes.length > maximumBytes) invalid("file is incomplete or exceeds 8 MiB.", 'png_file_size');
   if (!signature.every((value, index) => bytes[index] === value)) invalid("incorrect PNG signature.", 'png_signature');
   let width = 0, height = 0, bytesPerPixel = 0, bytesPerSample = 0;

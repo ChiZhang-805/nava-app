@@ -16,10 +16,10 @@ import {
   UsersRound,
 } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ComponentType, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
-import homeSceneBackground from "../assets/figma/home-option2/home-scene-v3.png";
+import homeSceneBackground from "../assets/figma/home-option2/home-scene.png";
 import homeTodoNotebook from "../assets/figma/home-option2/home-todo-notebook.webp";
 import "./home-scene-props.css";
-import homeMascotStill from "../assets/figma/home-option2/home-mascot-v5.png";
+import homeMascotStill from "../assets/figma/home-option2/home-mascot.png";
 import pullRefreshMascot from "../assets/mascot/animated/loading-pull-refresh.webp";
 import healthDietIcon from "../assets/figma/option-two-icons/diet.svg";
 import healthExerciseIcon from "../assets/figma/option-two-icons/exercise.svg";
@@ -308,8 +308,8 @@ export default function OptionTwoHome({
   const homeGuidance = snapshot ? buildHomeGuidance(snapshot, localHour, locale, guidanceVariantSeed) : null;
   const phase = homeGuidance?.phase ?? homeDayPhase(localHour);
 
-  if (view === "calendar" || view?.startsWith("day-")) {
-    return <HomeCalendarExperience user={user} deviceDate={deviceDate} view={view} onOpenDate={(date) => onViewChange(`day-${date}`)} onBack={onBack} />;
+  if (view === "calendar") {
+    return <HomeCalendarExperience user={user} deviceDate={deviceDate} onBack={onBack} />;
   }
 
   if (view === "profile-details") {
@@ -320,8 +320,8 @@ export default function OptionTwoHome({
     return <Suspense fallback={<p role="status">{locale === "zh" ? "正在打开咪友空间…" : "Opening Miyou Space…"}</p>}><MiyouSpace key={user.id} userId={user.id} locale={locale} onBack={() => onBack(null)} /></Suspense>;
   }
 
-  if (view === "notifications") {
-    return <NotificationCenter userId={user.id} items={notifications} locale={locale} onBack={() => onBack(null)} onOpenSettings={() => onViewChange("reminder-settings")} onOpenTarget={onOpenNotificationTarget} />;
+  if (view === "notifications" || view?.startsWith('notification-')) {
+    return <NotificationCenter userId={user.id} items={notifications} locale={locale} detailId={view.startsWith('notification-') ? view.slice('notification-'.length) : null} onOpenDetail={(id) => onViewChange(`notification-${id}`)} onCloseDetail={() => onBack('notifications')} onBack={() => onBack(null)} onOpenSettings={() => onViewChange("reminder-settings")} onOpenTarget={onOpenNotificationTarget} />;
   }
   if (view === "reminder-settings") return <ReminderSettingsPage userId={user.id} locale={locale} onBack={() => onBack("notifications")} />;
 

@@ -21,6 +21,8 @@
     radial-gradient(circle at 82% 8%, rgba(255,255,255,.82), transparent 30%),
     linear-gradient(180deg, rgba(224,247,255,.6), rgba(83,190,229,.2)),
     url("../assets/figma/auth-texture.jpg") center / cover fixed;
+  --skin-calendar-background: #dceff7;
+  --skin-calendar-paper: #f8fbfd;
   --skin-shadow: 0 14px 34px rgba(13, 54, 83, .15);
   --skin-card-shadow: 0 10px 24px rgba(17,105,143,.1), inset 0 1px 0 rgba(255,255,255,.88);
   --skin-button: linear-gradient(135deg, #2fb0e5, #178f97);
@@ -417,7 +419,7 @@
 .phone-frame[data-app-skin]:not([data-app-skin="glacier-mist"]) .record-detail .face-mode-picker button.selected { color: #fff; background: var(--skin-button); }
 .phone-frame[data-app-skin]:not([data-app-skin="glacier-mist"]) .growth-progress-track { background: color-mix(in srgb, var(--skin-accent) 15%, white); }
 .phone-frame[data-app-skin]:not([data-app-skin="glacier-mist"]) .growth-progress-track span { background: var(--skin-button); }
-.phone-frame[data-app-skin]:not([data-app-skin="glacier-mist"]) :is(.page-skeleton-card, .page-skeleton-record-card, .page-skeleton-task-group > article, .page-skeleton-daily-metrics > article, .page-skeleton-profile-identity, .page-skeleton-tabs, .page-skeleton-composer) {
+.phone-frame[data-app-skin]:not([data-app-skin="glacier-mist"]) :is(.page-skeleton-card, .page-skeleton-record-card, .page-skeleton-task-group > article, .page-skeleton-profile-identity, .page-skeleton-tabs, .page-skeleton-composer) {
   border-color: var(--skin-line);
   background: var(--skin-surface);
   box-shadow: var(--skin-card-shadow);
@@ -483,6 +485,8 @@
     radial-gradient(circle at 88% 6%, rgba(255,255,255,.82), transparent 24%),
     radial-gradient(ellipse 115% 64% at 4% 86%, rgba(72,216,211,.24), transparent 58%),
     linear-gradient(154deg, #f6efff 0%, #ddd8ff 42%, #d0f2f1 100%);
+  --skin-calendar-background: #e7e2f8;
+  --skin-calendar-paper: #faf8ff;
   --skin-page-atmosphere:
     radial-gradient(ellipse 92% 56% at 92% 6%, rgba(111,86,230,.28), transparent 62%),
     radial-gradient(ellipse 90% 52% at 3% 88%, rgba(30,199,195,.22), transparent 60%);
@@ -559,6 +563,8 @@
     radial-gradient(ellipse 130% 58% at -10% 65%, rgba(83,210,202,.23) 0%, rgba(83,210,202,0) 42%),
     radial-gradient(ellipse 120% 52% at 84% 100%, rgba(174,153,226,.18) 0%, rgba(174,153,226,0) 38%),
     linear-gradient(144deg, #f5fbff 4%, #dfedf9 49%, #e3f7f2 100%);
+  --skin-calendar-background: #e4f0f6;
+  --skin-calendar-paper: #f8fbfd;
   --skin-page-atmosphere:
     repeating-radial-gradient(ellipse 140% 48% at 7% 92%, rgba(255,255,255,.22) 0 2px, transparent 3px 38px);
   --skin-page-texture: none;

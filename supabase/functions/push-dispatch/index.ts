@@ -58,7 +58,7 @@ async function sendApns(device: DeviceRow, notification: NotificationRow): Promi
     },
     body: JSON.stringify({
       aps: { alert: { title: notification.title, body: notification.body }, sound: "default" },
-      target: notification.target ?? { tab: "today", view: "notifications" },
+      target: { tab: "today", view: `notification-${notification.id}` },
       notificationId: notification.id,
     }),
   });
@@ -94,7 +94,7 @@ async function sendFcm(device: DeviceRow, notification: NotificationRow): Promis
   const response = await fetch(`https://fcm.googleapis.com/v1/projects/${encodeURIComponent(account.project_id)}/messages:send`, {
     method: "POST",
     headers: { authorization: `Bearer ${await firebaseAccessToken()}`, "content-type": "application/json" },
-    body: JSON.stringify({ message: { token: device.token, notification: { title: notification.title, body: notification.body }, data: { notificationId: notification.id, target: JSON.stringify(notification.target ?? { tab: "today", view: "notifications" }) }, android: { priority: "high", notification: { channel_id: "nava_general" } } } }),
+    body: JSON.stringify({ message: { token: device.token, notification: { title: notification.title, body: notification.body }, data: { notificationId: notification.id, target: JSON.stringify({ tab: "today", view: `notification-${notification.id}` }) }, android: { priority: "high", notification: { channel_id: "nava_general" } } } }),
   });
   const payload = await response.json().catch(() => ({})) as { name?: string; error?: { status?: string; details?: Array<{ errorCode?: string }> } };
   const detailCode = payload.error?.details?.find((detail) => detail.errorCode)?.errorCode;
@@ -117,7 +117,7 @@ async function sendHms(device: DeviceRow, notification: NotificationRow): Promis
   const response = await fetch(`https://push-api.cloud.huawei.com/v1/${encodeURIComponent(requiredEnv("HMS_APP_ID"))}/messages:send`, {
     method: "POST",
     headers: { authorization: `Bearer ${await hmsAccessToken()}`, "content-type": "application/json" },
-    body: JSON.stringify({ validate_only: false, message: { token: [device.token], notification: { title: notification.title, body: notification.body }, data: JSON.stringify({ notificationId: notification.id, target: notification.target ?? { tab: "today", view: "notifications" } }), android: { notification: { click_action: { type: 1, intent: "#Intent;action=health.nava.mobile.PUSH;end" } } } } }),
+    body: JSON.stringify({ validate_only: false, message: { token: [device.token], notification: { title: notification.title, body: notification.body }, data: JSON.stringify({ notificationId: notification.id, target: { tab: "today", view: `notification-${notification.id}` } }), android: { notification: { click_action: { type: 1, intent: "#Intent;action=health.nava.mobile.PUSH;end" } } } } }),
   });
   const payload = await response.json().catch(() => ({})) as { code?: string; requestId?: string; msg?: string };
   const ok = response.ok && payload.code === "80000000";

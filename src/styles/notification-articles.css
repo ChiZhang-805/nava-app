@@ -1,0 +1,21 @@
+.notification-center { grid-template-rows: auto minmax(0, 1fr); }
+.notification-center:has(.notification-selection-bar) { grid-template-rows: auto auto minmax(0, 1fr); }
+.notification-center .notification-list { gap: 10px; padding-top: 8px; }
+.notification-center .notification-row-main { grid-template-columns: 88px minmax(0, 1fr) 12px; min-height: 92px; gap: 12px; padding: 12px; }
+.notification-center .notification-row-shell[data-selection-mode="true"] .notification-row-main { grid-template-columns: 20px 64px minmax(0, 1fr) 8px; gap: 8px; }
+.notification-row-art { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 12px; object-fit: cover; }
+.notification-center .notification-row-copy { gap: 8px; }
+.notification-center .notification-row-copy > b { font-size: 15px; line-height: 1.4; }
+.notification-center .notification-row-copy > time { color: var(--text-secondary, #58687b); font-size: 12px; line-height: 1.4; white-space: nowrap; }
+.notification-center .notification-row-side { align-self: center; display: grid; place-items: center; }
+.notification-center .notification-unread-dot { box-shadow: none; width: 7px; height: 7px; }
+.notification-article { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 6px 24px; scrollbar-width: none; }
+.notification-article > h2 { margin: 0 0 10px; color: var(--text-primary, #293453); font-size: 23px; line-height: 1.4; overflow-wrap: anywhere; }
+.notification-article > h2:focus { outline: none; }
+.notification-article > time { display: block; color: var(--text-secondary, #58687b); font-size: 13px; line-height: 1.5; }
+.notification-article-art { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 20px; margin: 22px 0; }
+.notification-article-body p { margin: 0 0 20px; color: var(--text-primary, #293453); font-size: 16px; line-height: 1.85; overflow-wrap: anywhere; }
+.notification-article .notification-detail-feedback button { min-height: 44px; font-size: 12px; }
+.notification-article .notification-detail-feedback legend { font-size: 13px; }
+.notification-article .notification-detail-target { min-height: 48px; font-size: 14px; }
+.notification-article-missing { padding: 24px 8px; line-height: 1.7; color: var(--text-secondary, #58687b); }

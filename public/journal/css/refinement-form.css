@@ -1,4 +1,4 @@
-/* v5：保持原猫/空间/卡片不变，只优化表单、九位置拖拽和外置AI设置。 */
+/* 保持原猫、空间和卡片，只优化表单、九位置拖拽和外置 AI 设置。 */
 /* 阶段一：可以触摸/滚轮滚动，不显示滚动条、箭头或横向溢出。 */
 *, *::before, *::after { scrollbar-width:none !important; -ms-overflow-style:none; }
 *::-webkit-scrollbar { width:0 !important; height:0 !important; display:none !important; }

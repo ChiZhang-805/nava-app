@@ -175,6 +175,7 @@ export function healthReportSourceRevision(input: {
       onboardingAnswers: input.profile.onboarding_answers,
     } : null,
     records,
+    journal: (bundle.journal ?? []).filter(row => row.recordDate >= startDate && row.recordDate <= input.endDate),
   });
 }
 
@@ -207,7 +208,7 @@ export async function loadHealthAiReport(input: {
         : "This explicitly labeled local review report tests the detailed report structure, expansion behavior, and mobile layout. It does not read production records or call the production model, and public builds never present it as a user conclusion.",
       sections,
       provider: "demo",
-      modelVersion: "review-demo-health-report-v1",
+      modelVersion: "review-demo-health-report",
       generatedAt: new Date().toISOString(),
       sourceCount: 7,
       periodStart: shiftDateISO(input.endDate, -6),

@@ -41,13 +41,13 @@ try {
         await expect(page.locator(".weekly-insight-mascot")).toBeVisible();
       };
       await open();
-      await expect(page.locator(".weekly-ai-summary-list li")).toHaveCount(3);
+      await expect(page.locator(".weekly-insight-copy")).toHaveAttribute("data-available-insights", "5");
       const measure = async (state) => {
         const data = await page.locator(".weekly-health-report").evaluate((report) => {
           const box = (node) => { const r = node.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height }; };
           const font = (node) => parseFloat(getComputedStyle(node).fontSize);
           const card = report.querySelector(".weekly-insight-card");
-          const text = [...card.querySelectorAll("p, li > span")].filter((node) => node.getClientRects().length > 0);
+          const text = [...card.querySelectorAll("p, li > span")].filter((node) => node.getClientRects().length > 0 && getComputedStyle(node).visibility !== "hidden");
           const chart = report.querySelector(".weekly-trend-card");
           const svg = chart.querySelector("svg[role=img]") ?? chart.querySelector(".line-trend-chart svg, .weekly-radar-chart svg");
           const svgText = [...chart.querySelectorAll(".trend-date, .trend-value, .weekly-radar-caption, .weekly-radar-score")];
@@ -76,7 +76,7 @@ try {
         assert(data.date >= 13);
         for (const item of data.text) {
           assert(item.font >= 14 && !item.clipped, `${width}/${state}: text is too small or clipped ${JSON.stringify(item)}`);
-          if (item.bullet) assert(item.lines <= (state === "english" && width === 320 ? 2 : 1), `${width}/${state}: short insight wraps`);
+          // Complete actionable sentences may wrap; geometry below must still fit without clipping.
           assert(item.left >= data.card.left - 1 && item.right <= data.card.right + 1 && item.bottom <= data.card.bottom + 1, `${width}/${state}: text outside card ${JSON.stringify({ item, card: data.card, mascot: data.mascot })}`);
           const overlapsCat = item.right > data.mascot.left + 1 && item.left < data.mascot.right - 1 && item.bottom > data.mascot.top + 1 && item.top < data.mascot.bottom - 1;
           assert(!overlapsCat, `${width}/${state}: text overlaps mascot`);
@@ -85,6 +85,9 @@ try {
         results.push({ width, height, state, ...data });
       };
       await measure("populated-trend");
+      const visible = await page.locator(".weekly-ai-summary-list li").count();
+      assert(visible >= 1 && visible <= 5);
+      if (height >= 932) assert.equal(visible, 5, "Large screen should fit five insights");
       await expect(page.locator(".weekly-trend-card > header strong")).toHaveCSS("font-size", "16px");
       if (height >= 812) {
         const fits = await page.locator(".weekly-insight-card").evaluate((card) =>
@@ -123,7 +126,7 @@ try {
       await measure("empty");
       await page.screenshot({ path: `${output}/${width}-empty.png` });
       await open(true, "en");
-      await expect(page.locator(".weekly-ai-summary-list li")).toHaveCount(3);
+      await expect(page.locator(".weekly-insight-copy")).toHaveAttribute("data-available-insights", "5");
       await measure("english");
       await page.screenshot({ path: `${output}/${width}-english.png` });
       assert.deepEqual(errors, []);

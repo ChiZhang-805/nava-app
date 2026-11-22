@@ -95,20 +95,13 @@ try {for(const [engine,type] of Object.entries({chromium,webkit})) {
   assert.equal((await geometry()).grid.height,324);
   await page.getByRole('button',{name:'今天',exact:true}).click();
   await page.getByRole('button',{name:'更多月历操作'}).click();
-  await page.getByRole('menuitem',{name:'月度与季度统计'}).click();
-  const quarter=page.locator('.home-year-card');await expect(quarter).toHaveAttribute('data-quarter','1');
-  await expect(page.locator('.home-year-months > span')).toHaveCount(3);
-  await page.getByRole('button',{name:'上一季度'}).click();
-  await expect(quarter).toHaveAttribute('data-year','2026');await expect(quarter).toHaveAttribute('data-quarter','4');
-  await expect(page.locator('.home-year-day[data-date^="2026-"]')).toHaveCount(92);
-  await checkSafeArea();
-  await page.screenshot({path:`${outputDir}/${engine}-${width}-statistics.png`});
-  await page.getByRole('button',{name:'更多月历操作'}).click();
-  await page.getByRole('menuitem',{name:'当日综合报告'}).click();
-  await expect(page.locator('[data-home-view="daily"]')).toBeVisible();
+  await expect(page.getByRole('menuitem',{name:'月度与季度统计'})).toHaveCount(0);
+  await expect(page.getByRole('menuitem',{name:'当日综合报告'})).toHaveCount(0);
+  await expect(page.locator('.app-utility-popover')).toBeVisible();
+  await page.screenshot({path:`${outputDir}/${engine}-${width}-simplified-menu.png`});
   assert.deepEqual(errors,[]);results.push({engine,width,height,week,month});await context.close();
  }}finally{await browser.close();}
 }}
 finally{await server.close();}
 await writeFile(`${outputDir}/report.json`,JSON.stringify({passed:true,fixtures:'local demo journal only',results},null,2));
-console.log(`Calendar: week/month, date timelines, empty state and quarter navigation passed at ${results.length} layouts.`);
+console.log(`Calendar: week/month, date timelines, empty state and simplified menu passed at ${results.length} layouts.`);

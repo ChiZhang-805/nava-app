@@ -17,7 +17,6 @@ export function currentSkeletonVariant(): PageSkeletonVariant {
   if (tab === "trends") return "growth";
   if (tab === "profile") return "profile";
   if (view === "calendar") return "calendar";
-  if (view.startsWith("day-")) return "daily-report";
   if (view === "profile-details") return "advanced-profile";
   return "today";
 }

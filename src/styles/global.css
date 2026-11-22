@@ -844,23 +844,12 @@ textarea {
   overflow-wrap: anywhere;
 }
 
-.chat-bubble time {
-  display: block;
-  margin-top: 6px;
-  color: rgba(82, 94, 87, 0.72);
-  font-size: 11px;
-}
-
 .chat-bubble.user {
   align-self: auto;
   max-width: min(72%, 300px);
   border-bottom-right-radius: 6px;
   color: #ffffff;
   background: #1f7a5a;
-}
-
-.chat-bubble.user time {
-  color: rgba(255, 255, 255, 0.72);
 }
 
 .chat-bubble.assistant {
@@ -927,6 +916,29 @@ textarea {
   vertical-align: -0.12em;
   background: #178dbd;
   animation: ai-streaming-cursor 720ms steps(1, end) infinite;
+}
+
+.ai-streaming-interrupted {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(31, 117, 149, 0.16);
+  color: #607f8d;
+  font-size: 12px;
+}
+
+.ai-streaming-interrupted button {
+  min-height: 30px;
+  padding: 5px 10px;
+  border: 1px solid rgba(23, 141, 189, 0.24);
+  border-radius: 999px;
+  color: #0b809f;
+  background: rgba(255, 255, 255, 0.76);
+  font: inherit;
+  font-weight: 700;
 }
 
 @keyframes ai-processing-step {
@@ -1240,6 +1252,13 @@ body::before {
   padding-bottom: 8px;
 }
 
+.app-content--chat-history {
+  padding: 0;
+}
+
+.app-content--voice-call { padding: 0; }
+.ai-screen-host.is-active.is-voice { overflow: hidden; }
+
 .app-content--today {
   overflow: hidden;
   padding-bottom: 8px;
@@ -1277,6 +1296,10 @@ body::before {
 .ai-screen-host.is-active .chat-layout {
   height: 100%;
   min-height: 0;
+}
+
+.ai-screen-host.is-active.is-history {
+  overflow: hidden;
 }
 
 .ai-screen-host.is-background {

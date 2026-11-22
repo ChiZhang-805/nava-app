@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--input", required=True)
-parser.add_argument("--catalog", default="scripts/mascot-models/meshy/accessory-catalog-v1.json")
+parser.add_argument("--catalog", default="scripts/mascot-models/meshy/accessory-catalog.json")
 args = parser.parse_args()
 
 root = Path(args.input).resolve()

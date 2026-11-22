@@ -148,7 +148,7 @@ try {
         s.archives = [{ id: a.id, created_at: a.createdAt, updated_at: 'v1', messages: [{ __navaArchive: { version: 1, dayKey: a.createdAt.slice(0,10), title: 'Cloud chat' } }, ...a.messages] }];
         window.chatCommand('history');
       });
-      await page.locator('.ai-history-open').click();
+      await page.locator('.conversation-history-open').click();
       await expect(page.locator('.chat-bubble')).toContainText(['stale local text']);
       await page.evaluate(() => { window.fixture.archives = []; window.fixture.live = []; window.dispatchEvent(new Event('focus')); });
       await expect.poll(() => page.evaluate(() => localStorage.getItem(`nava-ai-active-archive:${window.fixture.owner}`))).toBe(null);

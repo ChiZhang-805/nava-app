@@ -84,7 +84,7 @@ try {
       screenWidth: screen.getBoundingClientRect().width,
       viewportWidth: innerWidth,
     }));
-    assert.match(background.image, /focus-ambient-gradient-v1\.png/, `${viewport.name}: dedicated focus background was not loaded`);
+    assert.match(background.image, /focus-ambient-gradient\.png/, `${viewport.name}: dedicated focus background was not loaded`);
     assert.ok(background.overflowX <= 1 && background.screenWidth <= background.viewportWidth + 1, `${viewport.name}: focus screen overflows ${JSON.stringify(background)}`);
 
     const geometry = await journal.locator("#focus-page").evaluate((root) => {

@@ -7,7 +7,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
-$catalogPath = Join-Path $PSScriptRoot 'accessory-catalog-v1.json'
+$catalogPath = Join-Path $PSScriptRoot 'accessory-catalog.json'
 $optimizer = Join-Path $PSScriptRoot 'optimize_full_worn_model.py'
 $outputDirectory = Join-Path $repoRoot $OutputRoot
 New-Item -ItemType Directory -Force -Path $outputDirectory | Out-Null

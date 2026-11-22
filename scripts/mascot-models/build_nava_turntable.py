@@ -21,7 +21,7 @@ args=parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv els
 REPO=args.repo.resolve()
 OUT=args.out.resolve()
 OUT.mkdir(parents=True, exist_ok=True)
-SOURCE=REPO/'src/assets/figma/home-option2/home-mascot-v5.png'
+SOURCE=REPO/'src/assets/figma/home-option2/home-mascot.png'
 CONTOUR = json.loads((args.contour or OUT/'source-body-contour.json').read_text(encoding='utf-8'))
 CONTOUR_FIRST=CONTOUR[0][0]
 SMOOTH_CONTOUR=[]
