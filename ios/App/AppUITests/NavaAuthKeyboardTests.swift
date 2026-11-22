@@ -135,10 +135,6 @@ final class NavaAuthKeyboardTests: XCTestCase {
                 account.tap()
                 XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
                 assertAboveKeyboard(account, logo: logo, app: app)
-                let password = web.secureTextFields.firstMatch
-                let submit = web.buttons["进入 NAVA"].firstMatch
-                XCTAssertGreaterThanOrEqual(feedback.frame.minY, password.frame.maxY)
-                XCTAssertLessThanOrEqual(feedback.frame.maxY, submit.frame.minY + 1)
                 assertLoginLayout(web, logo: logo, app: app, english: false, feedback: feedback)
                 capture("login-feedback-keyboard")
             }
@@ -248,8 +244,23 @@ final class NavaAuthKeyboardTests: XCTestCase {
         if let feedback {
             XCTAssertTrue(feedback.exists)
             XCTAssertTrue(feedback.isHittable, "Feedback must remain readable above the keyboard")
-            XCTAssertGreaterThanOrEqual(feedback.frame.minY, password.frame.maxY - 1)
-            XCTAssertLessThanOrEqual(feedback.frame.maxY, submit.frame.minY + 1)
+            // Keyboard/AutoFill transitions can occur between independent AX
+            // queries. Compare these adjacent rows from one hierarchy snapshot;
+            // never combine a pre-transition message with a post-transition button.
+            let feedbackLabel = feedback.label
+            do {
+                let nodes = snapshotDescendants(try web.snapshot())
+                guard let message = nodes.first(where: { $0.elementType == .staticText && $0.label == feedbackLabel }),
+                      let passwordRow = nodes.first(where: { $0.elementType == .secureTextField }),
+                      let submitRow = nodes.first(where: { $0.elementType == .button && $0.label == (english ? "Enter NAVA" : "进入 NAVA") }) else {
+                    XCTFail("Login feedback rows are missing from the same accessibility snapshot")
+                    return
+                }
+                XCTAssertGreaterThanOrEqual(message.frame.minY, passwordRow.frame.maxY - 1)
+                XCTAssertLessThanOrEqual(message.frame.maxY, submitRow.frame.minY + 1)
+            } catch {
+                XCTFail("Could not capture login feedback geometry: \(error)")
+            }
         }
         let inputHeight = account.frame.height
         let didScroll = revealLoginShortcutsIfNeeded(web, app: app)
@@ -286,6 +297,10 @@ final class NavaAuthKeyboardTests: XCTestCase {
             let start = loginCoordinate(in: web, y: logo.frame.maxY + 40)
             start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 85)))
         }
+    }
+
+    private func snapshotDescendants(_ root: any XCUIElementSnapshot) -> [any XCUIElementSnapshot] {
+        [root] + root.children.flatMap { snapshotDescendants($0) }
     }
 
     @discardableResult
