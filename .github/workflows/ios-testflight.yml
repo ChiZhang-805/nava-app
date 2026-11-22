@@ -46,9 +46,10 @@ jobs:
             artifact_label: large
           - device: iPhone SE (3rd generation)
             artifact_label: compact
-    # The Intel iOS 26 simulator stalled while requesting its first screenshot.
-    # Use the standard Apple Silicon image for native UI execution.
-    runs-on: macos-26
+    # Keep UI execution on Apple Silicon, with the Xcode 26.3 toolchain family
+    # used by distribution. The macOS 26 / Xcode 26.6 hosted cohort repeatedly
+    # lost simulator keyboard/remote-view snapshots during this release check.
+    runs-on: macos-15
     timeout-minutes: 60
     steps:
       - name: Check out the exact source revision

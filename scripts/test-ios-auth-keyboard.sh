@@ -19,7 +19,6 @@ for DEVICE in "${DEVICES[@]}"; do
   defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool NO
   xcrun simctl boot "$ID"
   xcrun simctl bootstatus "$ID" -b
-  open -a Simulator --args -CurrentDeviceUDID "$ID"
   xcrun simctl ui "$ID" appearance light
   # Check the simulator's capture service before starting XCTest. A hung
   # capture request otherwise holds the whole UI test for many minutes.
