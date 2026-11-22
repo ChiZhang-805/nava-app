@@ -12,8 +12,9 @@ Apple User Notifications 框架文档及 iPhone 用户指南为准：应用在�
 
 后台已部署 `202611220006_health_agent_notifications.sql`、`health-agent-notify` 和更新的
 `push-dispatch`；APNs 凭据及内部调度 secret 已配置。私钥只在项目外的受限私人目录和
-Supabase secrets 中，未进入源码。当前没有已登记的有效 APNs 设备，尚无真实送达证据。
-新增客户端接线尚需随新版安装包交付，已安装 53 版不会自动采用新计划。
+Supabase secrets 中，未进入源码。发布前核查没有已登记的有效 APNs 设备，尚无真实送达证据。
+新增客户端接线已随 TestFlight 1.0.0（54）上传并获 Apple 接收（Actions `44972384595`）；
+需安装新版并授权系统通知，已安装 53 版不会自动采用新计划。真实 APNs 送达仍待设备侧确认。
 
 - 提醒设置扩为 14 项：原八项加饮水摄入、补记、待办、纳瓦咪喂食/运动/休息。
   新项默认关闭、默认智能，原有开关和固定时间保持。用户主动开启后才加入计划。
