@@ -98,6 +98,11 @@ They complement the workspace rules in the parent environment.
   Reuse `ContinuousField` for auth field surfaces; its Figma-compatible smoothing
   is not an exact reproduction of Apple's private native shape. Preserve native
   HTML editing, focus visibility, hit areas, keyboard avoidance and row spacing.
+- Authentication modes share the password-login wordmark size, position and
+  first-field anchor for the same viewport and keyboard state. Extra fields
+  scroll inside the form; never shrink the wordmark because a mode has more
+  fields. Auth inputs have no shadow or inner tap-highlight capsule; preserve
+  the shared focus outline, caret, text selection and native autofill.
 - UI reviews can use `Q:/Codex/Live/skills/web-design-guidelines/SKILL.md` and
   React reviews `Q:/Codex/Live/skills/react-best-practices/SKILL.md` (Vercel).
   Apply rules relevant to this React/Vite/Capacitor stack; Next.js, React Native

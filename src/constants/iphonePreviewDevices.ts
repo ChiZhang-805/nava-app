@@ -533,7 +533,7 @@ export const IPHONE_PREVIEW_DEVICES = [
   },
 ] as const satisfies readonly IPhonePreviewDevice[];
 
-export const DEFAULT_IPHONE_PREVIEW_DEVICE_ID = "iphone-15-pro-max";
+export const DEFAULT_IPHONE_PREVIEW_DEVICE_ID = "iphone-15-plus";
 
 export function findIPhonePreviewDevice(id: string | null | undefined): IPhonePreviewDevice {
   return IPHONE_PREVIEW_DEVICES.find((device) => device.id === id)

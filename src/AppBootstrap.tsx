@@ -1,28 +1,18 @@
 import { Activity } from "lucide-react";
 import { Capacitor } from "@capacitor/core";
-import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { assertConfig } from "./config";
 import AuthScreen from "./features/AuthScreen";
-import OnboardingScreen from "./features/OnboardingScreen";
 import { LocaleProvider, useT } from "./i18n";
 import { isDemoMode } from "./services/demo";
 import { SOCIAL_AUTH_RETURN_KEY } from "./services/auth";
-import type { OnboardingStatus } from "./services/onboarding";
 import { AuthProvider } from "./state/AuthProvider";
 import { useAuth } from "./state/authContext";
 import DesktopDevicePreviewChrome from "./components/DesktopDevicePreviewChrome";
 
 const loadAuthenticatedApp = () => import("./App");
 const AuthenticatedApp = lazy(loadAuthenticatedApp);
-const firstLoginPreviewStatus: OnboardingStatus = {
-  completed: false,
-  completedAt: null,
-  version: 3,
-  answers: {},
-  source: "none",
-};
-
 type NavaNativeAuthMessageWindow = Window & {
   webkit?: {
     messageHandlers?: {
@@ -53,19 +43,8 @@ function ConfigErrorScreen({ message }: { message: string }) {
   );
 }
 
-function BootstrapStage({
-  children,
-  onFirstLoginPreview,
-}: {
-  children: ReactNode;
-  onFirstLoginPreview: () => void;
-}) {
-  return (
-    <div className="nava-app-stage">
-      {children}
-      <DesktopDevicePreviewChrome onFirstLoginPreview={onFirstLoginPreview} />
-    </div>
-  );
+function BootstrapStage({ children }: { children: ReactNode }) {
+  return <div className="nava-app-stage">{children}<DesktopDevicePreviewChrome /></div>;
 }
 
 function BootstrapContent() {
@@ -75,8 +54,6 @@ function BootstrapContent() {
   const [freshAuthentication, setFreshAuthentication] = useState(false);
   const [preparedUserId, setPreparedUserId] = useState<string | null>(null);
   const [sessionUnlocked, setSessionUnlocked] = useState(() => !isNativePlatform || hasRecentSocialAuthReturn());
-  const [firstLoginPreviewOpen, setFirstLoginPreviewOpen] = useState(false);
-  const [firstLoginPreviewKey, setFirstLoginPreviewKey] = useState(0);
   const authenticated = Boolean(user && sessionUnlocked);
   const appUser = !loading && sessionUnlocked ? user : null;
   const appUserId = appUser?.id;
@@ -118,35 +95,16 @@ function BootstrapContent() {
     return () => window.clearTimeout(preloadTimer);
   }, [loading, user]);
 
-  useEffect(() => {
-    if (user) setFirstLoginPreviewOpen(false);
-  }, [user]);
-
-  const openFirstLoginPreview = useCallback(() => {
-    setFirstLoginPreviewKey((value) => value + 1);
-    setFirstLoginPreviewOpen(true);
-  }, []);
-  const firstLoginPreview = firstLoginPreviewOpen ? (
-    <OnboardingScreen
-      key={`signed-out-first-login-preview-${firstLoginPreviewKey}`}
-      user={{ id: "desktop-first-login-preview" }}
-      status={firstLoginPreviewStatus}
-      mode="first"
-      previewOnly
-      onComplete={() => setFirstLoginPreviewOpen(false)}
-    />
-  ) : null;
-
-  if (configError && !isDemoMode()) return <BootstrapStage onFirstLoginPreview={openFirstLoginPreview}>{firstLoginPreview ?? <ConfigErrorScreen message={configError} />}</BootstrapStage>;
+  if (configError && !isDemoMode()) return <BootstrapStage><ConfigErrorScreen message={configError} /></BootstrapStage>;
 
   return (
     <>
       {(!appUser || preparingApp) && (
-        <BootstrapStage onFirstLoginPreview={openFirstLoginPreview}>
-          {firstLoginPreview ?? <AuthScreen transitionPending={preparingApp} onAuthenticated={() => {
+        <BootstrapStage>
+          <AuthScreen transitionPending={preparingApp} onAuthenticated={() => {
             setFreshAuthentication(true);
             setSessionUnlocked(true);
-          }} />}
+          }} />
         </BootstrapStage>
       )}
       {appUser && (

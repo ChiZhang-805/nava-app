@@ -48,13 +48,9 @@ try {
         await expect(page.locator(".journal-loading.is-error")).toHaveCount(0);
         return page.frameLocator(iframe);
       };
-      const desktop = viewport.width > 700;
       const trigger = async reason => {
-        if (desktop) {
-          await expect(page.locator(`[data-preview-event="${reason}"]`)).toBeEnabled();
-        } else {
-          await expect(page.locator('[data-preview-only="focus-event-simulator"]')).toBeHidden();
-        }
+        await expect(page.locator('[data-preview-only="focus-event-simulator"]')).toHaveCount(0);
+        // Exercise interruption handling directly; public browsers no longer expose test controls.
         const accepted = await page.evaluate(async value => (await import("/src/services/previewEnvironment.ts")).simulatePreviewInterruption(value), reason);
         assert.equal(accepted, true, `${reason}: visible journal activity must accept the external interruption`);
         await page.waitForTimeout(100);

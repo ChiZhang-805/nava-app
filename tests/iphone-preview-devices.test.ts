@@ -64,6 +64,6 @@ test("camera and upper-control details follow the model generations", () => {
     "iphone-16-pro",
     "iphone-16-pro-max",
   ]);
-  assert.equal(findIPhonePreviewDevice(DEFAULT_IPHONE_PREVIEW_DEVICE_ID).label, "iPhone 15 Pro Max");
+  assert.equal(findIPhonePreviewDevice(DEFAULT_IPHONE_PREVIEW_DEVICE_ID).label, "iPhone 15 Plus");
   assert.equal(findIPhonePreviewDevice("unknown").id, DEFAULT_IPHONE_PREVIEW_DEVICE_ID);
 });

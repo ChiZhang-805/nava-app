@@ -53,20 +53,13 @@ test("completion presentation cannot award points or resurrect the trophy popup"
   assert.doesNotMatch(app, /rewardQueue|setRewardQueue/);
 });
 
-test("desktop controls expose all nine named scenes without a reward write", () => {
+test("browser preview omits developer scene controls while completion rendering stays available", () => {
   const chrome = readFileSync("src/components/DesktopDevicePreviewChrome.tsx", "utf8");
   const celebration = readFileSync("src/components/RewardCelebration.tsx", "utf8");
   const host = readFileSync("public/journal/js/completion-host.js", "utf8");
   const journalCelebration = readFileSync("public/journal/js/celebration-garden.js", "utf8");
   const styles = readFileSync("public/journal/css/celebration-garden.css", "utf8");
-  for (const scene of ["01", "02", "03", "04", "05", "06", "07", "08", "09"]) {
-    assert.match(chrome, new RegExp(`scene: "${scene}"`));
-  }
-  for (const label of ["通用晨间", "专注阅读", "任务／AI", "面部记录", "饮食记录", "运动记录", "睡眠记录", "情绪记录", "通用夜间"]) {
-    assert.match(chrome, new RegExp(label));
-  }
-  assert.match(chrome, /data-preview-completion=\{scene\}/);
-  assert.match(chrome, /onCompletionPreview\?\.\(scene\)/);
+  assert.doesNotMatch(chrome, /data-preview-completion|onCompletionPreview|nava-preview-controls/);
   assert.match(celebration, /sceneOverride \?\? completionSceneForReward/);
   assert.match(celebration, /completion\.html\?scene=/);
   assert.match(celebration, /data-ready/);

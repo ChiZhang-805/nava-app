@@ -9980,7 +9980,7 @@ body::before {
 .nava-device-selector,
 .nava-focus-event-simulator { display: none; }
 
-@media (hover: hover) and (pointer: fine) and (min-width: 700px) and (min-height: 700px) {
+@media (hover: hover) and (pointer: fine) and (min-width: 700px) {
   :root { --nava-preview-tools-right: 298px; }
   .focus-immersive .focus-immersive-tools,
   .focus-immersive .focus-noise-panel,
@@ -10437,7 +10437,7 @@ body::before {
   }
 }
 
-@media (hover: hover) and (pointer: fine) and (min-width: 700px) and (min-height: 700px) and (max-width: 900px) {
+@media (hover: hover) and (pointer: fine) and (min-width: 700px) and (max-width: 900px) {
   :root { --nava-preview-tools-right: 156px; }
   .nava-app-stage > .nava-preview-controls {
     right: 12px;
@@ -10462,7 +10462,7 @@ body::before {
   .nava-device-selector dl > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }
 
-@media (hover: hover) and (pointer: fine) and (min-width: 901px) and (max-width: 1090px) and (min-height: 700px) {
+@media (hover: hover) and (pointer: fine) and (min-width: 901px) and (max-width: 1090px) {
   :root { --nava-preview-tools-right: 216px; }
   .nava-app-stage > .nava-preview-controls { width: 180px; }
   .nava-focus-event-simulator > header { flex-wrap: wrap; }

@@ -30,8 +30,12 @@ try {
   });
   const cat = page.locator(".option-two-life-stage .nava-mascot");
   const hit = cat.locator(".nava-mascot-hit-target");
+  await expect(cat.locator('canvas')).toHaveAttribute('data-ready', 'true', { timeout: 30000 });
   for (let n = 0; n < 10 && await cat.getAttribute("data-next-motion") !== "fluff"; n++) {
-    await hit.click(); await expect(cat).toHaveAttribute("data-player-phase", "idle", { timeout: 30000 });
+    const run = await cat.getAttribute('data-motion-run');
+    await hit.click();
+    await expect(cat).not.toHaveAttribute('data-motion-run', run, { timeout: 10000 });
+    await expect(cat).toHaveAttribute("data-player-phase", "idle", { timeout: 30000 });
   }
   await expect(cat).toHaveAttribute("data-next-motion", "fluff");
   await hit.click(); await expect(cat).toHaveAttribute("data-player-phase", "waiting", { timeout: 15000 });

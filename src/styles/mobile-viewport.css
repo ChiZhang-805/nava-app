@@ -89,6 +89,13 @@ html[data-keyboard-open="true"] .nava-app-stage > .phone-frame--journal {
   background: linear-gradient(180deg, rgba(235, 248, 254, 0.08), rgba(22, 128, 184, 0.06)),
     url("../assets/figma/auth-texture.jpg") center / cover no-repeat, #8fcfe9;
 }
+/* Outside the intentional desktop device simulator, the stage owns a single
+   full-window texture. A phone-width second copy creates seams on wide touch
+   browsers and zoomed desktop windows. Keep the backdrop box for keyboard
+   geometry, but do not paint it over the stage. */
+@media (hover: none), (pointer: coarse), (max-width: 699px) {
+  html[data-auth-viewport="true"] .auth-backdrop { background: none; }
+}
 html[data-auth-viewport="true"] .auth-screen:is(.auth-screen--signIn, .auth-screen--signUp, .auth-screen--reset) {
   height: var(--auth-canvas-height, 100dvh);
   min-height: 0;
@@ -114,7 +121,7 @@ html[data-auth-viewport="true"][data-keyboard-open="true"] .auth-screen {
   padding-bottom: max(6px, calc(var(--auth-canvas-height, 100dvh) - var(--nava-visible-height) + 6px));
   overflow: hidden;
 }
-html[data-auth-viewport="true"][data-keyboard-open="true"] .auth-screen--signIn:has(.auth-social) {
+html[data-auth-viewport="true"][data-keyboard-open="true"] .auth-screen {
   /* Keep the form against the keyboard and center the wordmark in the
      remaining space between the language row and the first field. */
   display: flex;
@@ -137,13 +144,13 @@ html[data-auth-viewport="true"][data-keyboard-open="true"] .auth-screen .auth-br
   min-height: 0;
   animation: none;
 }
-html[data-auth-viewport="true"][data-keyboard-open="true"] .auth-screen--signIn:has(.auth-social) .auth-brand {
+html[data-auth-viewport="true"][data-keyboard-open="true"] .auth-screen .auth-brand {
   flex: 1 0 auto;
   min-height: 72px;
   padding-top: calc(var(--auth-header-control) + 4px);
   container-type: size;
 }
-html[data-auth-viewport="true"][data-keyboard-open="true"] .auth-screen--signIn:has(.auth-social) .auth-brand .nava-wordmark {
+html[data-auth-viewport="true"][data-keyboard-open="true"] .auth-screen .auth-brand .nava-wordmark {
   --wordmark-size: min(var(--auth-page-wordmark-size), 100cqh);
   height: var(--wordmark-size);
 }
@@ -169,7 +176,7 @@ html[data-auth-viewport="true"][data-keyboard-open="true"] .auth-screen .auth-fo
   scroll-padding-block: 4px;
   padding: 0;
 }
-html[data-auth-viewport="true"][data-keyboard-open="true"] .auth-screen--signIn:has(.auth-social) .auth-form-region {
+html[data-auth-viewport="true"][data-keyboard-open="true"] .auth-screen .auth-form-region {
   height: auto;
   flex: 0 1 auto;
 }
@@ -185,7 +192,7 @@ html[data-keyboard-open="true"] .auth-consent.auth-consent--screen { display: no
   min-height: 20px;
   margin: 2px 0;
 }
-html[data-auth-viewport="true"][data-keyboard-open="true"] .auth-screen .auth-form--signIn:has(.auth-social) {
+html[data-auth-viewport="true"][data-keyboard-open="true"] .auth-screen .auth-form {
   --auth-control: 44px;
   --auth-label: 18px;
   --auth-label-gap: 3px;
@@ -203,18 +210,18 @@ html[data-auth-viewport="true"][data-keyboard-open="true"] .auth-screen .auth-fo
   min-height: 0;
   margin-top: auto;
 }
-html[data-keyboard-open="true"] .auth-form--signIn:has(.auth-social) .auth-fields {
+html[data-keyboard-open="true"] .auth-form .auth-fields {
   display: grid;
   gap: var(--auth-field-gap);
 }
-html[data-keyboard-open="true"] .auth-form--signIn:has(.auth-social) .field { position: relative; margin: 0; }
-html[data-keyboard-open="true"] .auth-form--signIn:has(.auth-social) .auth-field-heading {
+html[data-keyboard-open="true"] .auth-form .field { position: relative; margin: 0; }
+html[data-keyboard-open="true"] .auth-form .auth-field-heading {
   display: flex;
   min-height: var(--auth-label);
   height: var(--auth-label);
   margin: 0 3px var(--auth-label-gap);
 }
-html[data-keyboard-open="true"] .auth-form--signIn:has(.auth-social) .field-label {
+html[data-keyboard-open="true"] .auth-form .field-label {
   position: static;
   width: auto;
   height: auto;
@@ -224,13 +231,13 @@ html[data-keyboard-open="true"] .auth-form--signIn:has(.auth-social) .field-labe
   font-size: 12px;
   line-height: var(--auth-label);
 }
-html[data-keyboard-open="true"] .auth-form--signIn:has(.auth-social) :is(.input-wrap, .auth-submit, .auth-social-button) {
+html[data-keyboard-open="true"] .auth-form :is(.input-wrap, .auth-submit, .auth-social-button) {
   min-height: var(--auth-control);
   height: var(--auth-control);
 }
-html[data-keyboard-open="true"] .auth-form--signIn:has(.auth-social) .input-wrap input { min-height: calc(var(--auth-control) - 2px); }
-html[data-keyboard-open="true"] .auth-form--signIn:has(.auth-social) .auth-input-icon-button { height: calc(var(--auth-control) - 2px); }
-html[data-keyboard-open="true"] .auth-form--signIn:has(.auth-social) .auth-forgot {
+html[data-keyboard-open="true"] .auth-form .input-wrap input { min-height: calc(var(--auth-control) - 2px); }
+html[data-keyboard-open="true"] .auth-form .auth-input-icon-button { height: calc(var(--auth-control) - 2px); }
+html[data-keyboard-open="true"] .auth-form .auth-forgot {
   position: absolute;
   right: 48px;
   top: calc(var(--auth-label) + var(--auth-label-gap));
@@ -238,14 +245,14 @@ html[data-keyboard-open="true"] .auth-form--signIn:has(.auth-social) .auth-forgo
   min-height: var(--auth-control);
   font-size: 11px;
 }
-html[data-keyboard-open="true"] .auth-form--signIn:has(.auth-social) #nava-auth-password { padding-right: 64px; }
-html[data-auth-viewport="true"][data-keyboard-open="true"] .auth-screen .auth-form--signIn:has(.auth-social) .auth-feedback-slot {
+html[data-keyboard-open="true"] .auth-form #nava-auth-password { padding-right: 64px; }
+html[data-auth-viewport="true"][data-keyboard-open="true"] .auth-screen .auth-form .auth-feedback-slot {
   flex: none;
   min-height: var(--auth-message);
   height: var(--auth-message);
   margin: var(--auth-message-margin) 0;
 }
-html[data-keyboard-open="true"] .auth-form--signIn:has(.auth-social) .auth-feedback-slot :is(p, span) {
+html[data-keyboard-open="true"] .auth-form .auth-feedback-slot :is(p, span) {
   min-width: 0;
   min-height: 0;
   margin: 0;
@@ -306,7 +313,7 @@ html[data-auth-viewport="true"][data-keyboard-open="true"] .auth-screen .auth-so
 /* The regular layout needs a 72px header and 322px form. Reserve
    one extra pixel while switching densities to account for rounding. */
 @container auth-keyboard-space (max-height: 395px) {
-  html[data-auth-viewport="true"][data-keyboard-open="true"] .auth-screen .auth-form--signIn:has(.auth-social) {
+  html[data-auth-viewport="true"][data-keyboard-open="true"] .auth-screen .auth-form {
     --auth-control: 36px;
     --auth-label: 16px;
     --auth-label-gap: 3px;
@@ -320,7 +327,7 @@ html[data-auth-viewport="true"][data-keyboard-open="true"] .auth-screen .auth-so
 /* A 339px SE keyboard viewport has 313px after safe area and keyboard gap.
    Budget 64px for the two header rows and 248px for the form. */
 @container auth-keyboard-space (max-height: 345px) {
-  html[data-auth-viewport="true"][data-keyboard-open="true"] .auth-screen--signIn:has(.auth-social) .auth-brand {
+  html[data-auth-viewport="true"][data-keyboard-open="true"] .auth-screen .auth-brand {
     min-height: 64px;
     padding-top: 32px;
   }
@@ -328,7 +335,7 @@ html[data-auth-viewport="true"][data-keyboard-open="true"] .auth-screen .auth-so
     min-height: 28px;
     height: 28px;
   }
-  html[data-auth-viewport="true"][data-keyboard-open="true"] .auth-screen .auth-form--signIn:has(.auth-social) {
+  html[data-auth-viewport="true"][data-keyboard-open="true"] .auth-screen .auth-form {
     --auth-label: 14px;
     --auth-label-gap: 2px;
     --auth-field-gap: 8px;
@@ -457,4 +464,67 @@ html[data-keyboard-open="true"] .profile-subpage[data-profile-view="personal"] .
   fill: rgba(255, 255, 255, 0.94);
   stroke: #327393;
   stroke-width: 2;
+}
+
+/* The surface and its outline own feedback; iOS must not paint a second
+   rounded tap highlight or native inset inside the real editable input. */
+.auth-form :is(.field, .input-wrap, input, .auth-code-button) {
+  -webkit-tap-highlight-color: transparent;
+}
+.auth-form .input-wrap input {
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 0;
+  background: transparent;
+  -webkit-box-shadow: none;
+  box-shadow: none;
+  text-shadow: none;
+}
+.auth-form .auth-code-button { box-shadow: none; }
+
+/* Additional fields scroll below the password-login baseline. Their count
+   must not shrink or move the wordmark, or lift the first field toward it. */
+html[data-auth-viewport="true"][data-keyboard-open="true"] .auth-screen:not(:has(.auth-social)) .auth-brand {
+  flex: 0 0 max(72px, calc(100% - 322px));
+}
+html[data-auth-viewport="true"][data-keyboard-open="true"] .auth-screen:not(:has(.auth-social)) .auth-form-region {
+  flex: 1 1 0;
+}
+html[data-auth-viewport="true"][data-keyboard-open="true"] .auth-screen:not(:has(.auth-social)) .auth-form {
+  margin-top: 0;
+}
+html[data-keyboard-open="true"] .auth-form .field > .field-label {
+  display: block;
+  min-height: var(--auth-label);
+  margin: 0 3px var(--auth-label-gap);
+}
+html[data-keyboard-open="true"] .auth-form .auth-return-inline {
+  height: var(--auth-label);
+  min-height: var(--auth-label);
+  font-size: 11px;
+}
+html[data-keyboard-open="true"] .auth-form .auth-code-button {
+  min-height: 0;
+  height: calc(var(--auth-control) - 6px);
+}
+@container auth-keyboard-space (max-height: 395px) {
+  html[data-auth-viewport="true"][data-keyboard-open="true"] .auth-screen:not(:has(.auth-social)) .auth-brand {
+    flex-basis: max(72px, calc(100% - 272px));
+  }
+}
+@container auth-keyboard-space (max-height: 345px) {
+  html[data-auth-viewport="true"][data-keyboard-open="true"] .auth-screen:not(:has(.auth-social)) .auth-brand {
+    flex-basis: max(64px, calc(100% - 248px));
+  }
+}
+
+/* A browser resize scales the phone, not its logical authentication canvas. */
+@media (hover: hover) and (pointer: fine) and (min-width: 700px) {
+  html[data-auth-viewport="true"] .nava-app-stage {
+    --auth-canvas-height: var(--nava-device-height);
+    min-height: 0;
+  }
+  html[data-auth-viewport="true"] .auth-screen {
+    grid-template-rows: clamp(194px, calc(var(--nava-device-height) * .29), 272px) minmax(0, 1fr);
+  }
 }

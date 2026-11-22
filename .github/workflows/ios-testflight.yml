@@ -82,7 +82,7 @@ jobs:
           NAVA_AUTH_TEST_DEVICE: ${{ matrix.device }}
         run: bash scripts/test-ios-auth-keyboard.sh
 
-      - name: Preserve native keyboard screenshots and results
+      - name: Preserve native keyboard screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -90,7 +90,15 @@ jobs:
           path: |
             artifacts/ios-auth-keyboard/preflight-*.png
             artifacts/ios-auth-keyboard/*-screenshots/
-            artifacts/ios-auth-keyboard/*.xcresult/
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Preserve native test result bundles
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nava-auth-results-${{ matrix.artifact_label }}
+          path: artifacts/ios-auth-keyboard/*.xcresult/
           if-no-files-found: warn
           retention-days: 7
 

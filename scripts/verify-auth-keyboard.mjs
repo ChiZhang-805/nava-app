@@ -7,7 +7,7 @@ import { applyProjectPublicEnv } from './project-env.mjs';
 applyProjectPublicEnv(process.cwd());
 const output = 'Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/App-Checks/auth-keyboard';
 await mkdir(output, { recursive: true });
-const server = await createServer({ server: { host: '127.0.0.1', port: 0 }, logLevel: 'silent' });
+const server = await createServer({ cacheDir: `${output}/vite-cache`, server: { host: '127.0.0.1', port: 0 }, logLevel: 'silent' });
 await server.listen();
 const report = [];
 const viewportStyles = await readFile(new URL('../src/styles/mobile-viewport.css', import.meta.url), 'utf8');
@@ -24,6 +24,78 @@ async function captureKeyboardLayout(page, visible, filename) {
   }, visible);
   await page.screenshot({ path: `${output}/${filename}` });
   await page.locator('#auth-keyboard-test-occupied').evaluate(element => element.remove());
+}
+
+async function verifySharedAnchors(browser, engine) {
+  for (const [width, height, safeTop, visible] of [[320,568,20,278],[375,667,20,339],[390,844,59,484],[430,932,59,573]]) {
+    for (const language of ['zh', 'en']) {
+      const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true });
+      try {
+        await context.route('**/*.supabase.co/**', route => route.fulfill({ json: [] }));
+        await context.addInitScript(() => {
+          const vv = visualViewport;
+          let visibleHeight;
+          const original = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(vv), 'height');
+          Object.defineProperty(vv, 'height', { get: () => visibleHeight ?? original.get.call(vv) });
+          window.authTestKeyboard = value => { visibleHeight = value; vv.dispatchEvent(new Event('resize')); };
+        });
+        const page = await context.newPage();
+        const baseline = {};
+        for (const mode of ['login', 'register', 'reset', 'otp']) {
+          await page.goto(server.resolvedUrls.local[0]);
+          await page.locator('.auth-screen').waitFor();
+          if (!(await page.locator('html').getAttribute('lang'))?.startsWith(language)) await page.locator('.auth-locale').click();
+          await page.addStyleTag({ content: viewportStyles.replaceAll('env(safe-area-inset-top)', `${safeTop}px`).replaceAll('../assets/figma/auth-texture.jpg', '/src/assets/figma/auth-texture.jpg') });
+          if (mode === 'register') await page.locator('.auth-mode-icon').click();
+          if (mode === 'reset') await page.locator('.auth-forgot').click();
+          if (mode === 'otp') await page.locator('.auth-method-switch').click();
+          await page.waitForTimeout(900); // Finish the auth route entrance animation before measuring anchors.
+          const measure = () => page.evaluate(() => {
+            const rect = selector => { const r = document.querySelector(selector).getBoundingClientRect(); return { x:r.x, y:r.y, width:r.width, height:r.height }; };
+            return { brand:rect('.nava-wordmark'), first:rect('.auth-fields .input-wrap'), font:getComputedStyle(document.querySelector('.nava-wordmark__text')).fontSize };
+          });
+          for (const keyboard of [false, true]) {
+            if (keyboard) {
+              await page.locator('.auth-fields input').first().evaluate(input => input.focus({ preventScroll:true }));
+              await page.evaluate(value => window.authTestKeyboard(value), visible);
+              await page.waitForFunction(() => document.documentElement.dataset.keyboardOpen === 'true');
+            }
+            await page.waitForTimeout(180);
+            const current = await measure();
+            const key = keyboard ? 'open' : 'closed';
+            if (mode === 'login') baseline[key] = current;
+            else {
+              for (const element of ['brand', 'first']) for (const dimension of ['x','y','width','height']) {
+                assert(Math.abs(current[element][dimension] - baseline[key][element][dimension]) < 1,
+                  `${engine}/${width}/${language}/${mode}/${key}: ${element}.${dimension} differs from login ${JSON.stringify({current,baseline:baseline[key]})}`);
+              }
+              assert.equal(current.font, baseline[key].font);
+            }
+            const inputStyles = await page.locator('.auth-fields input').evaluateAll(inputs => inputs.map(input => {
+              const style = getComputedStyle(input); return { shadow:style.boxShadow, tap:style.getPropertyValue('-webkit-tap-highlight-color'), supportsTap:CSS.supports('-webkit-tap-highlight-color', 'transparent'), background:style.backgroundColor };
+            }));
+            for (const style of inputStyles) {
+              assert.equal(style.shadow, 'none');
+              if (style.supportsTap) assert.equal(style.tap, 'rgba(0, 0, 0, 0)');
+              assert.equal(style.background, 'rgba(0, 0, 0, 0)');
+            }
+            report.push({ engine,width,height,language,mode,keyboard,sharedAnchors:current });
+          }
+          // Focusing the last field must scroll only the form, leaving NAVA still.
+          const fixedBrand = (await measure()).brand;
+          const fields = page.locator('.auth-fields input');
+          await fields.last().evaluate(input => input.focus({ preventScroll:true }));
+          await page.waitForTimeout(220);
+          const last = await fields.last().boundingBox();
+          const region = await page.locator('.auth-form-region').boundingBox();
+          assert(last.y >= region.y - 1 && last.y + last.height <= visible + 1, `${engine}/${width}/${mode}: last field hidden`);
+          assert.deepEqual((await measure()).brand, fixedBrand, 'Scrolling fields moved NAVA');
+          assert.equal(await page.evaluate(() => scrollY), 0);
+          if (width === 390 && mode === 'reset' && language === 'zh') await captureKeyboardLayout(page, visible, `${engine}-shared-anchor-reset.png`);
+        }
+      } finally { await context.close(); }
+    }
+  }
 }
 
 async function verifyDensityBoundaries(browser, engine) {
@@ -150,6 +222,7 @@ try {
     try {
       await verifyDensityBoundaries(browser, engine);
       if (process.env.NAVA_AUTH_DENSITY_ONLY) continue;
+      await verifySharedAnchors(browser, engine);
       for (const [width, height] of [[320,568],[375,667],[360,740],[375,812],[390,844],[402,874],[430,932]]) {
         if (process.env.NAVA_AUTH_WIDTH && width !== Number(process.env.NAVA_AUTH_WIDTH)) continue;
         const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: 'zh-CN' });

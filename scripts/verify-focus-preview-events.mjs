@@ -129,15 +129,13 @@ try {
 
     const simulator = page.locator('[data-preview-only="focus-event-simulator"]');
     if (viewport.name === "desktop") {
-      await expect(simulator).toBeVisible();
-      await expect(simulator.locator("[data-preview-event]:enabled")).toHaveCount(3);
-      await simulator.locator('[data-preview-event="call"]').click();
+      await expect(simulator).toHaveCount(0);
+      const accepted = await page.evaluate(async () => (await import("/src/services/previewEnvironment.ts")).simulatePreviewInterruption("call"));
+      assert.equal(accepted, true);
       await expect(journal.locator("#timer-pause")).toHaveAttribute("aria-label", "继续");
       const paused = await journal.locator("#timer-time").textContent();
       await page.waitForTimeout(1_100);
       assert.equal(await journal.locator("#timer-time").textContent(), paused, "desktop call must freeze the focus timer");
-      await page.locator('[data-phone-action="end-call"]').click();
-      await page.locator('[data-phone-action="app"]').click();
       await journal.locator("#timer-pause").click();
       await expect(journal.locator("#timer-pause")).toHaveAttribute("aria-label", "暂停");
     } else {

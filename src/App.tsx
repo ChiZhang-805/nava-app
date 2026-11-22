@@ -18,7 +18,6 @@ import { useAuth } from "./state/authContext";
 import { flushPendingWatchActions, subscribeWatchActions } from "./services/watch";
 import MoreMenu from "./components/MoreMenu";
 import DevSeedPanel from "./components/DevSeedPanel";
-import RewardCelebration from "./components/RewardCelebration";
 import NotificationBanner from "./components/NotificationBanner";
 import { AppSkinContext } from "./services/appSkinContext";
 import DesktopDevicePreviewChrome from "./components/DesktopDevicePreviewChrome";
@@ -66,13 +65,7 @@ import { readAppSkin, writeAppSkin, type AppSkin } from "./services/appSkin";
 import { integratedShellPage } from "./services/integratedShell";
 
 const aiLongPressDelayMs = 450;
-const firstLoginPreviewStatus: OnboardingStatus = {
-  completed: false,
-  completedAt: null,
-  version: 3,
-  answers: {},
-  source: "none",
-};
+
 
 const loadRecordsScreen = () => import("./features/RecordsScreen");
 const loadJournalExperience = () => import("./features/JournalExperience");
@@ -134,17 +127,9 @@ function ConfigErrorScreen({ message }: { message: string }) {
 function MobileShell({
   showInitialHomeGuidance,
   onOpenOnboarding,
-  guidePreviewRequest,
-  onGuidePreviewConsumed,
-  completionPreviewScene,
-  onCompletionPreviewDismiss,
 }: {
   showInitialHomeGuidance: boolean;
   onOpenOnboarding: () => void;
-  guidePreviewRequest: { id: number; module: RecordModule } | null;
-  onGuidePreviewConsumed: () => void;
-  completionPreviewScene: string | null;
-  onCompletionPreviewDismiss: () => void;
 }) {
   const { user } = useAuth();
   useEffect(activateAppViewport, []);
@@ -386,12 +371,6 @@ function MobileShell({
     cancelRecordNavigation();
     commitRoute(request.route, request.history, request.guidePreviewId);
   };
-
-  useEffect(() => {
-    if (!guidePreviewRequest) return;
-    onGuidePreviewConsumed();
-    openRoute(normalizeShellRoute("record", guidePreviewRequest.module, "guide"), "push", guidePreviewRequest.id);
-  }, [guidePreviewRequest, onGuidePreviewConsumed, openRoute]);
 
   const openTodoFocus = (todo: TodoItem) => {
     if (!user) return;
@@ -927,7 +906,6 @@ function MobileShell({
           );
         })}
       </nav>}
-      {completionPreviewScene && <RewardCelebration sceneOverride={completionPreviewScene} locale={locale} onDismiss={onCompletionPreviewDismiss} />}
     </div></AppSkinContext.Provider>
   );
 }
@@ -949,11 +927,6 @@ function AppContent({
   const [onboardingRoute, setOnboardingRoute] = useState<{ userId: string; required: boolean; status?: OnboardingStatus | null; mode?: "first" | "review" } | null>(null);
   const [onboardingError, setOnboardingError] = useState<string | null>(null);
   const [onboardingRetryKey, setOnboardingRetryKey] = useState(0);
-  const [firstLoginPreviewOpen, setFirstLoginPreviewOpen] = useState(false);
-  const [firstLoginPreviewKey, setFirstLoginPreviewKey] = useState(0);
-  const [journalGuidePreview, setJournalGuidePreview] = useState<{ id: number; module: RecordModule } | null>(null);
-  const [completionPreviewScene, setCompletionPreviewScene] = useState<string | null>(null);
-  const journalGuidePreviewIdRef = useRef(0);
 
   useEffect(() => {
     let alive = true;
@@ -1008,27 +981,6 @@ function AppContent({
         setOnboardingRoute({ userId: user.id, required: true, status: onboardingRoute?.status ?? null, mode: "review" });
       });
   }, [onboardingRoute?.status, user]);
-  const openFirstLoginPreview = useCallback(() => {
-    setJournalGuidePreview(null);
-    setCompletionPreviewScene(null);
-    setFirstLoginPreviewKey((value) => value + 1);
-    setFirstLoginPreviewOpen(true);
-  }, []);
-  const closeFirstLoginPreview = useCallback(() => setFirstLoginPreviewOpen(false), []);
-  const openJournalGuidePreview = useCallback((module: RecordModule) => {
-    setFirstLoginPreviewOpen(false);
-    setCompletionPreviewScene(null);
-    journalGuidePreviewIdRef.current += 1;
-    setJournalGuidePreview({ id: journalGuidePreviewIdRef.current, module });
-  }, []);
-  const consumeJournalGuidePreview = useCallback(() => setJournalGuidePreview(null), []);
-  const openCompletionPreview = useCallback((scene: string) => {
-    setFirstLoginPreviewOpen(false);
-    setJournalGuidePreview(null);
-    setCompletionPreviewScene(scene);
-  }, []);
-  const closeCompletionPreview = useCallback(() => setCompletionPreviewScene(null), []);
-
   if (preparing) return null;
 
   let screen;
@@ -1036,18 +988,6 @@ function AppContent({
   else if (loading) screen = <LoadingScreen />;
   else if (user && passwordRecovery) screen = <PasswordRecoveryScreen />;
   else if (!user) screen = <AuthScreen />;
-  else if (firstLoginPreviewOpen) {
-    screen = (
-      <OnboardingScreen
-        key={`authenticated-first-login-preview-${firstLoginPreviewKey}`}
-        user={{ id: `desktop-first-login-preview-${user.id}` }}
-        status={firstLoginPreviewStatus}
-        mode="first"
-        previewOnly
-        onComplete={closeFirstLoginPreview}
-      />
-    );
-  }
   else if (onboardingError) {
     screen = <main className="app-screen centered-screen"><div className="brand-mark warn"><Activity size={28} /></div><h1>{locale === "zh" ? "暂时无法进入" : "Unable to continue"}</h1><p className="muted">{onboardingError}</p><button className="primary" type="button" onClick={() => setOnboardingRetryKey((value) => value + 1)}>{locale === "zh" ? "重新检查" : "Retry"}</button></main>;
   } else if (checkingOnboarding) {
@@ -1063,23 +1003,12 @@ function AppContent({
   } else screen = <MobileShell
     showInitialHomeGuidance={showInitialHomeGuidance}
     onOpenOnboarding={openOnboarding}
-    guidePreviewRequest={journalGuidePreview}
-    onGuidePreviewConsumed={consumeJournalGuidePreview}
-    completionPreviewScene={completionPreviewScene}
-    onCompletionPreviewDismiss={closeCompletionPreview}
   />;
-
-  const journalGuidePreviewAvailable = Boolean(user && !checkingOnboarding && !onboardingError && !onboardingRoute?.required && !passwordRecovery);
 
   return (
     <div className="nava-app-stage">
       {screen}
-      <DesktopDevicePreviewChrome
-        reminderUserId={user?.id}
-        onFirstLoginPreview={openFirstLoginPreview}
-        onJournalGuidePreview={journalGuidePreviewAvailable ? openJournalGuidePreview : undefined}
-        onCompletionPreview={journalGuidePreviewAvailable ? openCompletionPreview : undefined}
-      />
+      <DesktopDevicePreviewChrome />
       {user && <DevSeedPanel user={user} />}
     </div>
   );
