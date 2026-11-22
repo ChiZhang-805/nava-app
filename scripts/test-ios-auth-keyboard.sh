@@ -27,7 +27,7 @@ import subprocess
 import sys
 
 subprocess.run(["xcrun", "simctl", "io", sys.argv[1], "screenshot", sys.argv[2]],
-               check=True, timeout=45)
+               check=True, timeout=90)
 PY
   # A brand-new iOS 26 simulator can finish bootstatus before SpringBoard and
   # WebKit's first app launch settle. Prime that cold-start boundary outside
@@ -47,7 +47,7 @@ try:
     subprocess.run(["xcrun", "simctl", "launch", device, bundle], check=True, timeout=180)
     time.sleep(10)
 finally:
-    subprocess.run(["xcrun", "simctl", "io", device, "screenshot", f"artifacts/ios-auth-keyboard/preflight-app-{device}.png"], check=True, timeout=45)
+    subprocess.run(["xcrun", "simctl", "io", device, "screenshot", f"artifacts/ios-auth-keyboard/preflight-app-{device}.png"], check=True, timeout=90)
 subprocess.run(["xcrun", "simctl", "terminate", device, bundle], check=True, timeout=30)
 PY
   RESULT="artifacts/ios-auth-keyboard/${ID}.xcresult"
