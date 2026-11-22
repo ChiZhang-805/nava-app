@@ -18,9 +18,22 @@ final class NavaAuthKeyboardTests: XCTestCase {
         // A fresh simulator has no saved permission choice.
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let permission = springboard.alerts.firstMatch
-        let cancelButtons = app.buttons.matching(NSPredicate(format: "label IN %@", ["Cancel", "Close", "取消", "关闭"]))
+        let cancelButtons = app.navigationBars.buttons.matching(NSPredicate(format: "label IN %@", ["Cancel", "Close", "取消", "关闭"]))
         func visibleCancel() -> XCUIElement? {
-            cancelButtons.allElementsBoundByIndex.first(where: { $0.isHittable })
+            cancelButtons.allElementsBoundByIndex.first(where: {
+                let frame = $0.frame
+                return !frame.isEmpty && !frame.isNull && !frame.isInfinite
+                    && app.frame.contains(CGPoint(x: frame.midX, y: frame.midY))
+            })
+        }
+        func tapSystemCancel(_ button: XCUIElement) {
+            // PHPicker's remote AX node can have a valid visible frame but no
+            // activation point on iOS 26. Tap the observed navigation button's
+            // center, then require real dismissal and preserved draft below.
+            let frame = button.frame
+            let origin = app.frame.origin
+            app.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: frame.midX - origin.x, dy: frame.midY - origin.y)).tap()
         }
         // Either a permission sheet or the picker can appear first.
         let presentation = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
@@ -43,7 +56,7 @@ final class NavaAuthKeyboardTests: XCTestCase {
             return
         }
         capture("system-photo-library")
-        photoCancel.tap()
+        tapSystemCancel(photoCancel)
         XCTAssertTrue(web.staticTexts["Photo cancelled"].waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertEqual(web.textFields["Preserved draft"].value as? String, "Keep this draft")
         web.buttons["Choose file"].tap()
@@ -56,7 +69,7 @@ final class NavaAuthKeyboardTests: XCTestCase {
             return
         }
         capture("system-file-browser")
-        fileCancel.tap()
+        tapSystemCancel(fileCancel)
         XCTAssertTrue(web.buttons["Choose file"].waitForExistence(timeout: 10))
         XCTAssertEqual(web.textFields["Preserved draft"].value as? String, "Keep this draft")
         XCUIDevice.shared.press(.home)
@@ -102,7 +115,9 @@ final class NavaAuthKeyboardTests: XCTestCase {
             let closedLogo = logo.frame
             capture("\(mode)-closed")
             account.tap()
-            if !app.keyboards.firstMatch.waitForExistence(timeout: 10) {
+            // The first keyboard service launch is slower on a fresh hosted
+            // simulator; retain all subsequent layout and visibility checks.
+            if !app.keyboards.firstMatch.waitForExistence(timeout: 30) {
                 capture("\(mode)-keyboard-not-presented")
                 XCTFail(app.debugDescription + "\n" + XCUIApplication(bundleIdentifier: "com.apple.springboard").debugDescription)
             }
