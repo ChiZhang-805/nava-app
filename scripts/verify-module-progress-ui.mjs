@@ -15,7 +15,7 @@ const viewports = [
   { name: "375x812", width: 375, height: 812 },
   { name: "390x844", width: 390, height: 844 },
   { name: "430x932", width: 430, height: 932 },
-  ...IPHONE_PREVIEW_DEVICES.map((device) => ({ name: device.id, width: 1365, height: 1050, device })),
+  ...IPHONE_PREVIEW_DEVICES.map((device) => ({ name: device.id, width: device.logicalWidth, height: device.logicalHeight, device })),
 ];
 
 applyProjectPublicEnv(root);
@@ -32,8 +32,8 @@ try {
     const context = await browser.newContext({ locale: "zh-CN",
       viewport: { width: viewport.width, height: viewport.height },
       deviceScaleFactor: 1,
-      isMobile: !viewport.device,
-      hasTouch: !viewport.device,
+      isMobile: true,
+      hasTouch: true,
       timezoneId: "Asia/Shanghai",
       userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 Version/17.5 Mobile/15E148 Safari/604.1",
     });
@@ -91,7 +91,7 @@ try {
     await expect(page.locator(".option-two-home")).toBeVisible();
     const reward = page.locator(".reward-celebration-layer");
     if (await reward.isVisible().catch(() => false)) await reward.locator("button").click();
-    if (viewport.device) await page.locator('.nava-device-selector select').selectOption(viewport.device.id);
+    await expect(page.locator('.nava-device-selector')).toHaveCount(0);
 
     const home = page.locator(".option-two-home");
     const homeBox = await home.boundingBox();
@@ -233,8 +233,8 @@ try {
     await page.screenshot({ path: path.join(outputDir, `${viewport.name}-partial-diet-editor.png`) });
     const food = journal.locator('#field-foods');
     await food.fill('燕麦、鸡蛋、全麦面包、牛奶和新鲜蔬菜，分量按实际记录。');
-    for (const deviceId of viewport.device ? [viewport.device.logicalWidth > 400 ? 'iphone-14' : 'iphone-17-pro-max', viewport.device.id] : [null]) {
-      if (deviceId) await page.locator('.nava-device-selector select').selectOption(deviceId);
+    for (const size of [{width:393,height:852}, {width:viewport.width,height:viewport.height}]) {
+      await page.setViewportSize(size);
       await page.waitForTimeout(120);
       const textBounds = await food.evaluate((node) => ({ height: node.offsetHeight, clipped: node.scrollHeight > node.clientHeight + 1, overflow: getComputedStyle(node).overflowY }));
       if (textBounds.height > 180 || (textBounds.clipped && textBounds.overflow !== 'auto')) throw new Error(`Diet text cannot be reached after width change ${JSON.stringify(textBounds)}`);

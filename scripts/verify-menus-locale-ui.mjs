@@ -184,18 +184,16 @@ try {
     assert.equal(await page.locator('[data-reminder-settings="all"] [aria-checked="true"]').count(), 0, "leaving settings cancels pending opt-in");
     report.permissionReturnFixture = "cancelled, denied, granted, one item only, unmounted cancellation passed";
   } finally { await permissionContext.close(); }
-  // Every desktop phone preset uses its real scaled canvas, not outer-window breakpoints.
+  // The public desktop preview is now fixed to iPhone 15 Plus.
   const desktop = await browser.newContext({ locale: "en-US", viewport: { width: 1440, height: 1080 }, reducedMotion: "reduce" });
   try {
     await init(desktop); const page = await desktop.newPage(); page.setDefaultTimeout(20000);
     await dismissCompletionWhenPresent(page);
     await page.goto(`${base}?demo=1#tab=today&view=calendar`, { waitUntil: "networkidle" });
     if (await page.locator(".launch-sequence").isVisible()) await page.locator(".launch-sequence").click();
-    const select = page.getByTestId("nava-preview-device-select");
-    for (const id of await select.locator("option").evaluateAll((opts) => opts.map((o) => o.value))) {
-      await select.selectOption(id); await route(page, "tab=today&view=calendar"); await menuCheck(page, `desktop-${id}`);
-      await route(page, "tab=today&view=profile-details"); await avatarCheck(page, `desktop-${id}`);
-    }
+    await expect(page.locator('.nava-device-selector')).toHaveCount(0);
+    await route(page, "tab=today&view=calendar"); await menuCheck(page, 'desktop-iphone-15-plus');
+    await route(page, "tab=today&view=profile-details"); await avatarCheck(page, 'desktop-iphone-15-plus');
   } finally { await desktop.close(); }
   assert.deepEqual(report.errors, []);
   report.passed = true;

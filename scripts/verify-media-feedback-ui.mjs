@@ -65,13 +65,9 @@ try {
         }
       };
       const interrupt = async () => {
-        if (viewport.width > 700) await page.locator('[data-preview-event="call"]').click();
-        else await page.evaluate(async () => (await import("/src/services/previewEnvironment.ts")).simulatePreviewInterruption("call"));
+        await expect(page.locator('.nava-preview-controls')).toHaveCount(0);
+        await page.evaluate(async () => (await import("/src/services/previewEnvironment.ts")).simulatePreviewInterruption("call"));
         await expect(page.locator('.phone-frame')).not.toContainText(/模拟中断|模拟来电|网页预览事件|Simulated interruption/);
-        if (viewport.width > 700) await expect(page.locator('[data-preview-event-result]')).toBeVisible();
-        // The phone harness now presents a real-layout call banner above the
-        // camera. End that simulated call before operating the paused camera.
-        if (viewport.width > 700) await page.locator('[data-phone-action="end-call"]').click();
       };
       await open("tab=record&module=face");
       const journal = page.frameLocator(".journal-experience iframe");
@@ -128,7 +124,7 @@ try {
       await expect(page.locator(".chat-message-row.user").last()).toContainText("今天状态不错，想聊聊休息。");
       await expect(page.locator(".error-text")).toHaveCount(0);
       await expect.poll(() => page.evaluate(() => window.__speechQueue.length), { timeout: 30000 }).toBeGreaterThan(0);
-      if (viewport.width > 700) await expect(page.locator('[data-preview-module="playback"]')).toBeVisible();
+      await expect.poll(() => page.evaluate(async () => (await import("/src/services/previewEnvironment.ts")).getPreviewActivity()?.module)).toBe("playback");
       await interrupt();
       const spoken = await page.evaluate(() => window.__speechCalls);
       assert.equal(await page.evaluate(() => window.__speechQueue.length), 0);
