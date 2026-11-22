@@ -6,7 +6,7 @@ import {applyProjectPublicEnv} from './project-env.mjs';
 applyProjectPublicEnv(process.cwd());
 const out='Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/App-Checks/home-scene';
 await mkdir(out,{recursive:true});
-const server=await createServer({server:{host:'127.0.0.1',port:0},logLevel:'silent'});await server.listen();
+const server=await createServer({cacheDir:`${out}/cache`,server:{host:'127.0.0.1',port:0},logLevel:'silent'});await server.listen();
 const results=[];
 try{for(const [engine,type] of Object.entries({chromium,webkit})){
  const browser=await type.launch();

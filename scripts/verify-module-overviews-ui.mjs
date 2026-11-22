@@ -44,6 +44,16 @@ async function main() {
         timezoneId: "Asia/Shanghai",
         userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 Version/17.5 Mobile/15E148 Safari/604.1",
       });
+      // This geometry test owns local fixtures, not production Realtime.
+      await context.routeWebSocket('**/realtime/v1/websocket*',socket=>{
+        socket.onMessage(raw=>{
+          const message=JSON.parse(String(raw));
+          if(['phx_join','phx_leave','heartbeat'].includes(message.event))socket.send(JSON.stringify({
+            topic:message.topic,event:'phx_reply',ref:message.ref,
+            payload:{status:'ok',response:{postgres_changes:[]}},
+          }));
+        });
+      });
       await context.addInitScript(() => {
         const userId = "00000000-0000-4000-8000-000000000001";
         sessionStorage.setItem("nava.review.demo.auth.v1", "signed-in");

@@ -5,6 +5,10 @@
 - 用户于 2026-11-22 明确恢复两个网站发布，覆盖此前网站暂停要求。当前正在验证/准备发布，尚不能称为线上已更新。
 - 用户指出首页预览小猫不同：截图脚本使用 reducedMotion=reduce，显示旧 home-mascot-v5 备用图；App 正常使用 home-idle.webp，未被替换。现从真实播放器画布提取 home-idle-poster.webp 作为静态备用，保留同一角色；正常截图另验画布 ready、clip 和静态图隐藏。
 - 记事册缩小、靠近小猫左下方并降低透视；独立透明圆形点击区与小猫、快速记录分开，保持原待办入口。Web/iOS 共用素材与组件，设计记忆已加入 AGENTS.md。
+- 场景专项复核：Chromium/WebKit 在320–430宽的10组正常动画/静态备用状态通过；记事册圆形点击区约65–88px、小猫约77–104px，彼此有间隔，不覆盖快速记录，透明角落不接收记事册点击。证据含真实命中几何，位于 Build/TestRuns/App-Checks/home-scene。此处为浏览器预览，非真机截图。
+- Web/native模式在相同模拟安全区下，首页/日历/待办×三宽度×中英文18组几何和样式一致；证据位于 platform-parity。生产认证合同与共享Supabase核验通过。
+- 发布回归已完成 verify.ps1 的全部检查：首次运行在静态备用图误放动画目录处中止，修正后从该项继续；六模块视觉检查另遇夹具访问生产Realtime的DNS错误，隔离夹具连接后该项及后续全部通过。原检查断言未减弱；三段日志为 release-web-sync-verify.log、release-web-sync-verify-resume.log、release-web-sync-verify-8.log。最终咪友38布局通过，记录页70动画状态、导航224检查、弹层70状态及200%文字24状态通过。
+- 原生验证使用运行45023310138：大屏已通过，小屏首次冷启动simctl launch在180秒超时，尚未进入XCTest，已重试该设备；不把失败尝试计为通过。产品源码0d0e75ca773f8917e0719861dbe66c2c0b8909ca之后仅修改检查夹具/证据文档。
 - 用户明确授权向其既有账号增加待办，并向当前全部内部账号复制长期记录。已向模板账号新增22条测试待办（历史9天隔天分布，后续2天）；向另外8个既有账号复制1024条非面容日记、8条旧版饮食记录和192条待办，复制280张私有食物照片。没有新增账号、面容、11月22日记录，也没有改权限、认证、聊天或已有记录。
 - 整天记录按账号在两个隔日组中重排，保持睡眠跨日时间和同日饮食/运动关联，并保持待办稀疏。数据标注模拟测试；校验字段合同、归属、照片数量及已有行不变。私人快照、计划、SQL及回执仅在 Build/TestRuns/App-Checks/internal-history，不进Git。
 - 后续保存时间校正意外触发了既有食物配图钩子；270个相关任务已置为stale、轮换worker token并停止重试。已发出请求无法撤回，不宣称零模型调用/零费用。后续日期重排在事务内仅临时关闭配图触发器，提交前恢复，其他约束和权限不变。
@@ -18,7 +22,7 @@
 - 管理员升级直接请求原有受保护后端，成功后刷新角色列表，不展示升级确认/成功横幅；失败提示和降级确认保留。没有变更真实账号权限。
 - 原生分享邀请从纯文本改为 PNG 邀请卡（邀请码与步骤），复用临时文件分享与清理；网页版和通讯录仍使用文字。该入口不依赖微信 OAuth，微信登录配置未动；微信真机接收仍待验证。
 - 已通过：日历 Chromium/WebKit 10 布局及三皮肤安全区背景连续性；首页/咪友/日历安全区、连续语言切换和记事册待办导航 12 布局；面对面 5 尺寸及模拟原生分享文件合同；管理员27设备组；原生分享清理/取消等4测试；lint、最终 build:native。附近无线电和微信发送仍非真机验收。
-- 专项检查及截图见 Build/TestRuns/App-Checks/calendar-readability、home-navigation-insets、miyou-nearby，以及 Build/TestRuns/workspace-runs/admin-console-navigation。测试均使用本地夹具/隔离数据库，附近原生无线电桥为模拟。网站保持暂停。
+- 专项检查及截图见 Build/TestRuns/App-Checks/calendar-readability、home-navigation-insets、miyou-nearby，以及 Build/TestRuns/workspace-runs/admin-console-navigation。测试均使用本地夹具/隔离数据库，附近原生无线电桥为模拟。网站发布授权已恢复，以本文顶部最新发布状态为准。
 
 ## 当前发布：TestFlight 1.0.0（54）已获 Apple 接收
 
