@@ -133,9 +133,11 @@ html[data-keyboard-open="true"] :is(.miyou-quick-replies,.miyou-pet-banner) { di
 .miyou-invite-tools button { display:grid; justify-items:center; gap:10px; padding:16px 4px; border:1px solid #fff9; border-radius:18px; background:var(--mi-surface); font-size:13px; }
 
 .miyou-invite-tools { grid-template-columns:repeat(auto-fit,minmax(72px,1fr)); }
-.miyou-nearby { text-align:center; padding:40px 4px 16px; }
-.miyou-nearby>svg { color:var(--mi-accent); }
-.miyou-nearby h2 { font-size:21px; margin:20px 0 12px; }
+.miyou-nearby { text-align:center; padding:0 4px 16px; }
+.miyou-nearby-intro { min-height:max(280px,calc(62dvh - 56px)); display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.miyou-nearby-intro>svg { flex:none; color:var(--mi-accent); }
+.miyou-nearby h2 { font-size:21px; margin:20px 0 8px; line-height:1.4; }
+.miyou-space .miyou-nearby-action { min-height:44px; padding:8px 12px; border:0; border-radius:0; background:transparent; box-shadow:none; color:var(--mi-soft); font-size:14px; }
 .miyou-nearby p { font-size:14px; color:var(--mi-soft); }
 .miyou-nearby-peers { margin-top:28px; }
 .miyou-nearby-peers>div { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--mi-line); }

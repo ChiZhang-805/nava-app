@@ -55,6 +55,28 @@ They complement the workspace rules in the parent environment.
 
 ## Visual and interaction invariants
 
+- Web and iOS share page components, theme tokens and approved mascot assets.
+  Platform adapters may change capabilities and system insets, not the mascot's
+  identity or page design. Capture normal-motion previews only after the live
+  idle canvas is ready; label reduced-motion and simulated-inset evidence.
+  Static fallback artwork must be captured from the same approved animation.
+- Scene objects use invisible, shaped hit areas anchored to their artwork.
+  Keep separate object hit areas disjoint and clear of nearby visible controls;
+  resize their circles with the scene, retain at least 44px targets, and test
+  both their centers and excluded transparent corners on compact screens.
+
+- Paint full-screen page backgrounds once across the system lane and content.
+  Safe-area spacing must not restart a gradient or texture at the inset boundary;
+  keep inner scrolling surfaces transparent unless a deliberate panel begins.
+- Reserve the full-width iOS status-bar / Dynamic Island safe-area lane for
+  system UI. Page titles and both corner controls must stay below it in every
+  calendar mode, menu, navigation, scroll and keyboard-open/closed state.
+  Full-bleed backgrounds may extend behind it; interactive content may not.
+  Absolute full-screen surfaces bypass ordinary safe-top spacers: reserve the
+  inset at their viewport boundary, outside scrolling content, using the larger
+  of native env(safe-area-inset-top) and the preview system inset. Never rely on
+  a keyboard-only rule or a page's replaceable padding. Regression checks must
+  include nonzero safe-area fixtures, not only desktop browsers reporting zero.
 - NAVA is a portrait mobile experience. Verify relevant pages at minimum at
   360x740, 375x812, 390x844, and 430x932 CSS pixels.
 - These are regression samples, not supported-device boundaries or four layout

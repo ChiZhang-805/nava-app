@@ -17,6 +17,8 @@ import {
 } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ComponentType, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import homeSceneBackground from "../assets/figma/home-option2/home-scene-v3.png";
+import homeTodoNotebook from "../assets/figma/home-option2/home-todo-notebook.webp";
+import "./home-scene-props.css";
 import homeMascotStill from "../assets/figma/home-option2/home-mascot-v5.png";
 import pullRefreshMascot from "../assets/mascot/animated/loading-pull-refresh.webp";
 import healthDietIcon from "../assets/figma/option-two-icons/diet.svg";
@@ -585,7 +587,7 @@ export default function OptionTwoHome({
           <Bell size={22} />
           {notifications.some((item) => !item.readAt) && <span className="option-two-menu-unread" aria-hidden="true" />}
         </button>
-        <button className="option-two-side-shortcut" data-home-shortcut="language" type="button" onClick={() => { toggleLocale(); setShortcutsOpen(false); }} tabIndex={shortcutsOpen ? 0 : -1} aria-hidden={!shortcutsOpen} aria-label={locale === "zh" ? "Switch to English" : "切换到中文"} title={locale === "zh" ? "Switch to English" : "切换到中文"}><Languages size={23} /></button>
+        <button className="option-two-side-shortcut" data-home-shortcut="language" type="button" onClick={() => toggleLocale()} tabIndex={shortcutsOpen ? 0 : -1} aria-hidden={!shortcutsOpen} aria-label={locale === "zh" ? "Switch to English" : "切换到中文"} title={locale === "zh" ? "Switch to English" : "切换到中文"}><Languages size={23} /></button>
         {isAdmin && <button className="option-two-side-shortcut option-two-side-admin" data-home-shortcut="admin" type="button" onClick={() => { setShortcutsOpen(false); onViewChange("admin-console"); }} tabIndex={shortcutsOpen ? 0 : -1} aria-hidden={!shortcutsOpen} aria-label={locale === "zh" ? "管理员端" : "Admin console"} title={locale === "zh" ? "管理员端" : "Admin console"}><ShieldCheck size={22} /></button>}
       </div>
 
@@ -651,6 +653,11 @@ export default function OptionTwoHome({
 
       <div className="option-two-life-stage">
         <span className="option-two-aura" aria-hidden="true" />
+        <button className="home-scene-notebook" type="button" aria-label={locale === "zh" ? "打开待办记事册" : "Open to-do notebook"}
+          onClick={() => onViewChange("today-todos")} tabIndex={healthMenuOpen || widgetArrangeMode ? -1 : 0}
+          aria-hidden={healthMenuOpen || widgetArrangeMode}>
+          <img src={homeTodoNotebook} alt="" draggable={false} />
+        </button>
         <InteractiveMascot locale={locale} preferredMotion={homeGuidance?.motion} positiveMood={(snapshot?.mood?.mood_score ?? 0) >= 75} />
       </div>
       <QuickRecordHint open={healthMenuOpen} locale={locale} onToggle={() => setHealthMenuOpen(open => !open)} />

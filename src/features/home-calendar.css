@@ -1,10 +1,22 @@
 /* Calendar and agenda share one surface; dates are text, not nested cards. */
+.phone-frame.phone-frame--option2[data-app-view="calendar"][data-app-skin] {
+  /* Paint once across the system lane and content; never restart the gradient
+     at the safe-area boundary. */
+  background: var(--skin-page-background);
+}
+.phone-frame.phone-frame--option2[data-app-view="calendar"] > .app-content--today {
+  /* Reserve the entire system status-bar lane outside the scrolling calendar.
+     Week/month changes, menus and keyboard dismissal must not remove it. */
+  top: max(var(--nava-system-safe-top, 0px), env(safe-area-inset-top, 0px));
+}
 .phone-frame[data-app-skin] .home-calendar-screen.home-experience[data-calendar-layout] {
   --agenda-paper: #fafbff;
+  background: transparent;
   padding: 4px 0 0;
   height: 100%; overflow-x: hidden; overflow-y: auto; display: flex; flex-direction:column;
   color: var(--skin-ink, #253257); scrollbar-width: none;
 }
+.phone-frame[data-app-skin] .home-calendar-screen.home-experience[data-calendar-layout]::before { content:none; }
 .phone-frame[data-app-skin] .home-calendar-screen.home-experience[data-calendar-layout] .home-experience-header { margin:0 16px 12px; min-height:56px; background:transparent; box-shadow:none; border:0; }
 .phone-frame[data-app-skin] .home-calendar-screen.home-experience[data-calendar-layout] .home-experience-header h1 { color:inherit; }
 .phone-frame[data-app-skin] .home-calendar-screen.home-experience[data-calendar-layout] .home-calendar-card { flex:0 0 auto; padding:0 6px; border:0; border-radius:0; background:transparent; box-shadow:none; backdrop-filter:none; }

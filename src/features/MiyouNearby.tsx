@@ -98,14 +98,15 @@ export default function MiyouNearby({ zh, onInvited }: { zh: boolean; onInvited:
     finally { if (alive.current) setSending(false); }
   }
   return <div className="miyou-nearby miyou-scroll">
+    <div className="miyou-nearby-intro">
     <Smartphone size={64} aria-hidden="true"/>
-    <h2>{zh ? '一起摇一摇' : 'Shake together'}</h2>
-    <p role="status">{scanning ? (zh ? '正在发现附近咪友…' : 'Finding nearby friends…') : (zh ? '双方打开此页，摇一摇' : 'Both open this page and shake')}</p>
-    <button className="miyou-primary" disabled={starting} onClick={() => {
+    <h2 role="status" aria-live="polite">{scanning || starting ? (zh ? '正在发现附近咪友…' : 'Finding nearby friends…') : (zh ? '一起摇一摇' : 'Shake together')}</h2>
+    <button className="miyou-nearby-action" disabled={starting} onClick={() => {
       if (scanning) { retire(); void native.stop().then(() => native.watchShake()).catch(() => {}); }
       else void start();
     }}>{scanning ? (zh ? '停止查找' : 'Stop finding') : (zh ? '开始查找' : 'Find friends')}</button>
     {error && <p role="alert">{error}</p>}
+    </div>
     <div className="miyou-nearby-peers">{peers.map(peer => <div key={peer.token}><img src={animalAvatar(peer.token)} alt=""/><strong>{peer.name}</strong><button className="miyou-primary" disabled={sending} onClick={() => void invite(peer)}>{zh ? '加好友' : 'Add friend'}</button></div>)}</div>
   </div>;
 }

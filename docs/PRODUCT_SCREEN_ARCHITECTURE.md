@@ -4,6 +4,19 @@
 > 适用范围：iPhone 首版、后续 Apple Watch/HealthKit 接入、SwiftUI 原生重写
 > 目标：在生成逐页视觉稿和编写 SwiftUI 页面前，先固定产品信息架构、页面职责、状态和视觉语法。
 
+## 当前补充：安全区与面对面交互合同
+
+- Web 与 iOS 使用同一页面源码、皮肤和小猫素材；平台差异仅限系统安全区及能力适配。正常视觉截图等待 home-idle 动画画布 ready，不再把减少动态效果下的备用图当成 App 正常截图。首页静态 poster 已从同一播放器画布提取，保留原批准小猫的嘴型和尾巴。
+- 场景记事册按小猫舞台 22% 宽缩放，放在其左下方并压低透视；小猫及记事册使用独立透明圆形点击区域，区域之间有间隔，避免与快速记录或底部导航重叠。圆外透明角落不响应，键盘焦点仍可见。
+- 日历日期点只反映待办；睡眠、饮食等已保存健康记录独立显示在当日时间轴，不需要人为转换为待办。
+
+- 所有页面标题及左右角操作必须位于整个 iOS 状态栏/灵动岛横向安全区下方；背景可延伸，文字和点击区域不可侵入。绝对定位的全屏内容要在滚动容器外预留 `max(env(safe-area-inset-top), --nava-system-safe-top)`，不能仅依赖可被覆盖的页内 padding 或键盘出现时的修补。日历周/月/统计、菜单、滚动和键盘切换都要回归。
+- 安全区与正文共用同一张整屏背景，渐变/纹理不能在 inset 交界处重新起算。日历由 phone-frame 绘制皮肤，内层滚动页面透明，避免顶部横向色带接缝。
+- 首页语言切换只改变语言，保持快捷入口列展开，允许连续点击。首页场景记事册位于小猫左下方，明显小于小猫，按场景容器比例定位；无可见按钮框，保留圆形点击范围、无障碍名称和键盘焦点。点击复用今日待办；常规待办图标仍保留。
+- 面对面：手机图标与文案组放在屏幕中心偏上；主状态只占一个文本位置，空闲为“一起摇一摇”，启动及扫描为“正在发现附近咪友…”。停止查找使用无底色、无边框的小字操作，保留至少 44px 点击高度；开始查找保留同样的小字入口，供不便摇动手机的用户使用。
+- 面对面和添加好友页右上角使用共享更多菜单，基础项为语言和界面皮肤。权限管理升级成功后直接更新账号身份和操作，不弹升级确认或成功横幅；错误仍显示，降级仍确认。
+- 原生咪友分享邀请使用单张含邀请码及添加步骤的 PNG 图片卡片；通讯录文字邀请及微信登录配置保持不变。图片输出验证不等于微信真机发送成功。
+
 ## 1. 本文解决什么问题
 
 NAVA 不能继续以“一个圆角矩形接一个圆角矩形”的方式扩展。统一设计系统不等于所有页面采用同一种卡片模板。本文把当前 React/Capacitor 版本、已开始的 SwiftUI 原生骨架、Supabase 数据能力和未来产品方向合并成一套完整页面地图，并为每条业务线指定不同的视觉语言。
@@ -376,3 +389,8 @@ NAVA 采用「接受好友 → 自动共养纳瓦咪 → 聊天与选择照料�
 每页保留语言与界面皮肤。普通菜单控制在 2–5 项，仅保留页面最常用操作，正文已提供的头像、保存、今天等入口不重复。记录回顾按场景保留新增/当日记录与睡眠或运动目标；编辑在当日记录中进行。聊天保留新会话、历史、语音聊天，朗读开关位于语音聊天页面；通知通过多选完成批量已读/删除。皮肤选择共享账号配置，记录页切换不刷新草稿。
 
 积分卡及添加积分卡页的更多菜单仅保留语言、界面皮肤。咪友照料页采用可伸缩的小猫展示区域，优先保证喂食、运动、休息的图标和文字在紧凑屏幕完整显示；极端高度仍允许内容滚动。
+
+### 场景记事册素材来源
+
+- 文件：`src/assets/figma/home-option2/home-todo-notebook.webp`，内置 imagegen 生成透明 PNG，等比例缩为 640×427 WebP（保留 alpha），原图保存在 Codex generated_images，不覆盖首页背景或小猫素材。
+- 生成提示：Use case: stylized-concept. Asset type: transparent-background mobile app scene prop. Generate ONE elegant small physical to-do notebook lying slightly open on a horizontal floor, viewed from a modest elevated three-quarter front angle, with a lavender fabric hardcover, softly rounded corners, warm ivory pages, a pale cyan ribbon bookmark and one short blue pencil resting diagonally across the open pages. A few tiny dark blue checkbox marks and short handwriting-like strokes make it recognizable as a task notebook, but NO legible words or text. Premium soft 3D clay/paper render, realistic paper thickness, subtle fabric texture, beautifully rounded soft edges. Gentle diffuse light from upper left, pastel lavender and icy blue reflected light. Designed to fit in a luminous pale lavender/light-cyan room beside a friendly fluffy white cat (do NOT draw the cat or the room). The notebook rests horizontally with its front bottom edge facing the viewer and recedes slightly toward upper right, shallow perspective, not upright, not an icon. Keep notebook and pencil completely visible, centered, occupying about 80% of the transparent canvas width. Include only a very subtle small soft semi-transparent contact shadow under notebook, no opaque floor, no background, no backdrop, no bounding box, no button outline, no UI. True RGBA transparent background. Single cohesive prop, quiet charming tactile object, readable at 100 CSS pixels wide.

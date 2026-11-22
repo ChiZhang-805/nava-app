@@ -37,7 +37,7 @@ async function prepare(context, skin = "glacier-mist") {
   }
   await expect(page.locator(".option-two-home")).toBeVisible();
   await page.locator(".option-two-menu-toggle").click();
-  await expect(page.locator(".option-two-side-actions > button")).toHaveCount(7);
+  await expect(page.locator(".option-two-side-actions > button")).toHaveCount(9);
   const adminShortcut = page.locator('[data-home-shortcut="admin"]');
   await expect(adminShortcut).toBeVisible();
   await expect(adminShortcut).toHaveAttribute("aria-label", "管理员端");
@@ -125,9 +125,10 @@ try {
     await openFromOverview(page, "管理员权限");
     const roles = await inspect(page, `${viewport.width}x${viewport.height}:roles`);
     await page.getByRole("button", { name: "升级", exact: true }).click();
-    await expect(page.getByRole("dialog")).toBeVisible();
-    await page.getByRole("button", { name: "确认", exact: true }).click();
-    await expect(page.getByText("已升级为管理员", { exact: true })).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByText("已升级为管理员", { exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "升级", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "降级", exact: true })).toBeVisible();
     await page.screenshot({ path: path.join(outputDir, `admin-roles-${viewport.width}x${viewport.height}.png`), fullPage: true });
     report.push({ viewport, overview, products, editor, notifications, recent, roles });
     await context.close();
@@ -159,8 +160,8 @@ try {
         };
       });
       if (paints.horizontalOverflow > 1) throw new Error(`${viewport.width}x${viewport.height}:${skin} admin skin overflow ${paints.horizontalOverflow}`);
-      if (new Set(paints.actions).size !== 3) throw new Error(`${viewport.width}x${viewport.height}:${skin} admin action modules lost their independent colours ${JSON.stringify(paints.actions)}`);
-      if (new Set(paints.icons).size !== 3) throw new Error(`${viewport.width}x${viewport.height}:${skin} admin action icons lost their independent colours ${JSON.stringify(paints.icons)}`);
+      if (new Set(paints.actions).size !== 4) throw new Error(`${viewport.width}x${viewport.height}:${skin} admin action modules lost their independent colours ${JSON.stringify(paints.actions)}`);
+      if (new Set(paints.icons).size !== 4) throw new Error(`${viewport.width}x${viewport.height}:${skin} admin action icons lost their independent colours ${JSON.stringify(paints.icons)}`);
 
       if (viewport.width === 390) {
         await page.screenshot({ path: path.join(outputDir, `admin-${skin}-overview-${viewport.width}x${viewport.height}.png`), fullPage: true });

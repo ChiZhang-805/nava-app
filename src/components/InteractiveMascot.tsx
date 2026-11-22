@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import lifeFigure from "../assets/figma/home-option2/home-mascot-v5.png";
+import lifeFigure from "../assets/figma/home-option2/home-idle-poster.webp";
 import idleMotion from "../assets/mascot/animated/home-idle.webp";
 import { homeMascotActions, preferredHomeMascotAction } from "../services/homeMascotClips";
 import { HomeMascotPlayer } from "../services/homeMascotPlayer";

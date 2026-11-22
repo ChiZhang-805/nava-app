@@ -77,6 +77,7 @@ export default function MiyouSpace({ userId, locale, onBack }: { userId: string;
     finally { busyRef.current=false; setBusy(false); }
   }
   const back = () => {
+    setMenuOpen(false);
     setError('');
     if (sheet) { setSheet(sheet==='nearby'?'invite':null); return; }
     if (petOpen) setPetOpen(false);
@@ -88,7 +89,7 @@ export default function MiyouSpace({ userId, locale, onBack }: { userId: string;
     <header className="miyou-header">
       <button className="miyou-icon" aria-label={!sheet&&!selected ? (zh?'返回首页':'Back home') : (zh?'返回':'Back')} onClick={back}>{!sheet&&!selected ? <Home size={24}/> : <ArrowLeft size={24}/>}</button>
       {friend && !petOpen ? <div className="miyou-chat-title"><Avatar name={friend.name} userId={friend.peerId} source={friend.avatar}/><h1>{friend.name}</h1></div> : <h1>{petOpen ? (friend?.pet?.name || (zh?'纳瓦咪':'Nava Mi')) : (sheet==='nearby' ? (zh?'面对面':'Face to face') : sheet==='invite' ? (zh?'添加好友':'Add friends') : (zh?'咪友空间':'Miyou Space'))}</h1>}
-      {sheet==='invite'||sheet==='nearby' ? <span className="miyou-icon"/> : selected ? <MoreMenu open={menuOpen} onOpenChange={setMenuOpen} label={zh?'更多':'More'} buttonClassName="miyou-icon"><button type="button" onClick={()=>setSheet('menu')}><Settings size={20}/>{zh?'会话设置':'Conversation settings'}</button></MoreMenu> : <button className="miyou-icon" aria-label={zh?'添加好友':'Add friend'} onClick={()=>setSheet('invite')} disabled={!state?.registered}><Plus size={24}/></button>}
+      {sheet==='invite'||sheet==='nearby' ? <MoreMenu open={menuOpen} onOpenChange={setMenuOpen} label={zh?'更多':'More'} buttonClassName="miyou-icon"/> : selected ? <MoreMenu open={menuOpen} onOpenChange={setMenuOpen} label={zh?'更多':'More'} buttonClassName="miyou-icon"><button type="button" onClick={()=>setSheet('menu')}><Settings size={20}/>{zh?'会话设置':'Conversation settings'}</button></MoreMenu> : <button className="miyou-icon" aria-label={zh?'添加好友':'Add friend'} onClick={()=>setSheet('invite')} disabled={!state?.registered}><Plus size={24}/></button>}
     </header>
     {error && <div className="miyou-error" role="alert"><span>{error}</span><button onClick={()=>{setError('');void refresh().catch(e=>setError(miyouError(e,zh)));}}>{zh?'重试':'Retry'}</button></div>}
     {notice && <p className="miyou-notice" role="status">{notice}</p>}

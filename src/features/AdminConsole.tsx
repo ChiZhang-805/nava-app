@@ -210,15 +210,13 @@ export default function AdminConsole({ user, onHome }: { user: User; onHome: () 
     finally { setBusy(null); }
   }
 
-  async function applyRoleChange() {
-    if (!pendingRole) return;
-    const { account, nextRole } = pendingRole;
+  async function applyRoleChange(account: AdminAccount, nextRole: "member" | "admin") {
+    if (busy) return;
     setBusy(`role:${account.userId}`); setError(null); setSuccess(null);
     try {
       if (qa) setAccounts((current) => current.map((item) => item.userId === account.userId ? { ...item, role: nextRole } : item));
       else { await setAdminAccountRole(account.userId, nextRole); setAccounts(await loadAdminAccounts(roleQuery)); }
       setPendingRole(null);
-      setSuccess(nextRole === "admin" ? (zh ? "已升级为管理员" : "Administrator access granted") : (zh ? "已降级为普通用户" : "Administrator access removed"));
     } catch (roleError) { setError(messageFrom(roleError)); } finally { setBusy(null); }
   }
 
@@ -266,7 +264,7 @@ export default function AdminConsole({ user, onHome }: { user: User; onHome: () 
 
     {page === "roles" && <div className="admin-console-content admin-role-layout">
       <form className="admin-account-search" onSubmit={(event) => void searchAccounts(event)}><label><Search size={18} /><input value={roleQuery} onChange={(event) => setRoleQuery(event.target.value)} placeholder={zh ? "邮箱或手机号" : "Email or phone"} aria-label={zh ? "搜索账号" : "Search accounts"} /></label><button type="submit" disabled={busy === "accounts"}>{busy === "accounts" ? <LoaderCircle className="admin-spin" size={17} /> : (zh ? "查找" : "Search")}</button></form>
-      <div className="admin-account-list">{accounts.length === 0 && <div className="admin-empty is-compact"><UsersRound size={28} /><span>{zh ? "没有找到账号" : "No accounts found"}</span></div>}{accounts.map((account) => { const isSelf = account.userId === user.id; const nextRole = account.role === "admin" ? "member" : "admin"; return <article key={account.userId}><span className={account.role === "admin" ? "is-admin" : "is-member"}><UsersRound size={19} /></span><div><strong>{accountIdentity(account, zh)}</strong>{account.email && account.phone && <small>{account.phone}</small>}<em>{account.role === "admin" ? (zh ? "管理员" : "Administrator") : (zh ? "普通用户" : "Member")}</em></div>{isSelf ? <button type="button" disabled>{zh ? "当前账号" : "Current"}</button> : <button type="button" onClick={() => setPendingRole({ account, nextRole })} disabled={busy === `role:${account.userId}`}>{nextRole === "admin" ? (zh ? "升级" : "Promote") : (zh ? "降级" : "Demote")}</button>}</article>; })}</div>
+      <div className="admin-account-list">{accounts.length === 0 && <div className="admin-empty is-compact"><UsersRound size={28} /><span>{zh ? "没有找到账号" : "No accounts found"}</span></div>}{accounts.map((account) => { const isSelf = account.userId === user.id; const nextRole = account.role === "admin" ? "member" : "admin"; return <article key={account.userId}><span className={account.role === "admin" ? "is-admin" : "is-member"}><UsersRound size={19} /></span><div><strong>{accountIdentity(account, zh)}</strong>{account.email && account.phone && <small>{account.phone}</small>}<em>{account.role === "admin" ? (zh ? "管理员" : "Administrator") : (zh ? "普通用户" : "Member")}</em></div>{isSelf ? <button type="button" disabled>{zh ? "当前账号" : "Current"}</button> : <button type="button" onClick={() => { if (nextRole === "admin") void applyRoleChange(account, nextRole); else setPendingRole({ account, nextRole }); }} disabled={!!busy}>{nextRole === "admin" ? (zh ? "升级" : "Promote") : (zh ? "降级" : "Demote")}</button>}</article>; })}</div>
     </div>}
 
     {page === "recent" && <div className="admin-console-content"><div className="admin-batch-list"><h2>{zh ? "最近发布" : "Recent releases"}</h2>{batches.length === 0 && <div className="admin-empty is-compact"><BellRing size={27} /><span>{zh ? "暂无通知" : "No notices"}</span></div>}{batches.map((batch) => <article key={batch.id}><span className={`admin-category-dot is-${batch.category}`} /><div><strong>{batch.title}</strong><small>{new Date(batch.createdAt).toLocaleString(locale === "zh" ? "zh-CN" : "en-US", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })} · {zh ? `${batch.recipientCount} 个账号` : `${batch.recipientCount} accounts`}</small></div><em>{batchStatus(batch, zh)}</em></article>)}</div></div>}
@@ -279,6 +277,6 @@ export default function AdminConsole({ user, onHome }: { user: User; onHome: () 
       <button type="button" disabled={!!busy} onClick={() => { if (pendingDelete) void deleteProduct(); else if (discardTo) { setPage(discardTo); setDiscardTo(null); setError(null); setSuccess(null); } }}>{busy ? <LoaderCircle className="admin-spin" /> : pendingDelete ? (zh ? "删除商品" : "Remove product") : (zh ? "放弃修改" : "Discard")}</button></div>
     </dialog>}
 
-    {pendingRole && <div className="admin-role-confirm-layer" role="presentation" onClick={() => setPendingRole(null)}><div className="admin-role-confirm" role="dialog" aria-modal="true" aria-labelledby="admin-role-confirm-title" onClick={(event) => event.stopPropagation()}><span className={pendingRole.nextRole === "admin" ? "is-admin" : "is-member"}><ShieldCheck size={24} /></span><h2 id="admin-role-confirm-title">{pendingRole.nextRole === "admin" ? (zh ? "升级为管理员？" : "Promote to administrator?") : (zh ? "取消管理员权限？" : "Remove administrator access?")}</h2><p>{accountIdentity(pendingRole.account, zh)}</p><div><button type="button" onClick={() => setPendingRole(null)}>{zh ? "取消" : "Cancel"}</button><button type="button" onClick={() => void applyRoleChange()}>{zh ? "确认" : "Confirm"}</button></div></div></div>}
+    {pendingRole && <div className="admin-role-confirm-layer" role="presentation" onClick={() => setPendingRole(null)}><div className="admin-role-confirm" role="dialog" aria-modal="true" aria-labelledby="admin-role-confirm-title" onClick={(event) => event.stopPropagation()}><span className={pendingRole.nextRole === "admin" ? "is-admin" : "is-member"}><ShieldCheck size={24} /></span><h2 id="admin-role-confirm-title">{pendingRole.nextRole === "admin" ? (zh ? "升级为管理员？" : "Promote to administrator?") : (zh ? "取消管理员权限？" : "Remove administrator access?")}</h2><p>{accountIdentity(pendingRole.account, zh)}</p><div><button type="button" onClick={() => setPendingRole(null)}>{zh ? "取消" : "Cancel"}</button><button type="button" disabled={!!busy} onClick={() => void applyRoleChange(pendingRole.account, pendingRole.nextRole)}>{zh ? "确认" : "Confirm"}</button></div></div></div>}
   </section>;
 }

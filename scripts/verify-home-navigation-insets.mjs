@@ -61,9 +61,31 @@ try {
         await language.click();
         await expect(page.locator('html')).toHaveAttribute('lang','en');
         assert.equal(await page.evaluate(()=>localStorage.getItem('nava.locale')),'en');
-        await page.getByRole('button',{name:'Expand shortcuts',exact:true}).click();
+        await expect(page.locator('.option-two-side-actions')).toHaveClass(/is-open/);
         await page.getByRole('button',{name:'切换到中文',exact:true}).click();
         await expect(page.locator('html')).toHaveAttribute('lang','zh-CN');
+        await expect(page.locator('.option-two-side-actions')).toHaveClass(/is-open/);
+        await page.getByRole('button',{name:'Switch to English',exact:true}).click();
+        await expect(page.locator('html')).toHaveAttribute('lang','en');
+        await expect(page.locator('.option-two-side-actions')).toHaveClass(/is-open/);
+        await page.getByRole('button',{name:'切换到中文',exact:true}).click();
+        const notebook=page.getByRole('button',{name:'打开待办记事册',exact:true});
+        await notebook.locator('img').evaluate(async img=>{await img.decode();});
+        const notebookBox=await notebook.boundingBox();
+        const catBox=await page.locator('.nava-mascot-hit-target').boundingBox();
+        assert(notebookBox.width>=44&&notebookBox.height>=44);
+        assert(notebookBox.x>=0&&notebookBox.x+notebookBox.width<catBox.x+catBox.width);
+        await page.getByRole('button',{name:'收起快捷入口',exact:true}).click();
+        await expect(page.locator('[data-home-shortcut=language]')).toHaveCSS('opacity','0');
+        for(const skin of width===390?['violet-dusk','sky-ripple','glacier-mist']:['violet-dusk']) {
+          await page.locator('.phone-frame').evaluate((el,value)=>el.dataset.appSkin=value,skin);
+          await page.screenshot({path:`${output}/${engine}-${width}-${skin}-notebook.png`});
+        }
+        await notebook.click();
+        await expect(page).toHaveURL(/view=today-todos/);
+        await page.getByRole('button',{name:'返回首页',exact:true}).click();
+        await expect(page.locator('.option-two-home')).toBeVisible();
+
         if(width===390) {
           for (const tab of ['ai','record','trends','profile']) {
             await page.evaluate(value=>{location.hash=`tab=${value}`;},tab);
@@ -75,6 +97,26 @@ try {
           await page.evaluate(()=>{location.hash='tab=profile&view=health';});
           await expect(page.locator('.app-header .lucide-arrow-left')).toBeVisible();
         }
+
+        await page.evaluate(()=>{location.hash='tab=today&view=calendar';});
+        const calendar=page.locator('[data-calendar-layout]');
+        await expect(calendar).toBeVisible();
+        const calendarHeader=calendar.locator('.home-experience-header');
+        const calendarTop=(await calendarHeader.boundingBox()).y;
+        assert(calendarTop>=safe);
+        // Calendar has no text field. Exercise the keyboard CSS contract
+        // explicitly; actual visualViewport/focus transitions are tested above.
+        await page.evaluate(()=>{document.documentElement.dataset.keyboardOpen='true';});
+        assert(Math.abs((await calendarHeader.boundingBox()).y-calendarTop)<1);
+        await page.evaluate(()=>{delete document.documentElement.dataset.keyboardOpen;});
+        assert(Math.abs((await calendarHeader.boundingBox()).y-calendarTop)<1);
+        await page.getByRole('button',{name:'展开整月',exact:true}).click();
+        await calendar.evaluate(el=>{el.scrollTop=1000;});
+        const viewportTop=await page.locator('.app-content--today').evaluate(el=>el.getBoundingClientRect().top);
+        assert(viewportTop>=safe,'Scrolling calendar must remain clipped below system lane');
+        await calendar.evaluate(el=>{el.scrollTop=0;});
+        await page.getByRole('button',{name:'更多月历操作'}).click();
+        assert((await page.getByRole('menu').boundingBox()).y>=safe);
         assert.deepEqual(errors,[]);
         results.push({engine,width,height,safe,headerY:closed.y,keyboardStable:true,languagePersists:true});
         await context.close();

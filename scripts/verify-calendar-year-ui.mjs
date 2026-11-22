@@ -33,6 +33,14 @@ try {for(const [engine,type] of Object.entries({chromium,webkit})) {
   if(await page.locator('.launch-sequence').isVisible())await page.locator('.launch-sequence').click();
   const screen=page.locator('[data-calendar-layout]');
   await expect(screen).toHaveAttribute('data-expanded','false');
+  const safeTop=width>=390?59:44;
+  await page.locator('.phone-frame').evaluate((el,inset)=>el.style.setProperty('--nava-system-safe-top',`${inset}px`),safeTop);
+  const checkSafeArea=async()=>{
+   await screen.evaluate(el=>{el.scrollTop=0;});
+   const boxes=await page.locator('.home-experience-header').first().evaluate(el=>[el,...el.querySelectorAll('button')].map(node=>node.getBoundingClientRect().top));
+   assert(boxes.every(top=>top>=safeTop),`Header overlaps system lane: ${boxes} < ${safeTop}`);
+  };
+  await checkSafeArea();
   await expect(page.locator('.home-calendar-day')).toHaveCount(7);
   await expect(page.locator('.calendar-activities h3').first()).toHaveText('早餐');
   await expect(page.locator('.home-calendar-day.has-todo')).toHaveCount(1);
@@ -48,8 +56,29 @@ try {for(const [engine,type] of Object.entries({chromium,webkit})) {
   await page.screenshot({path:`${outputDir}/${engine}-${width}-week.png`});
   await page.getByRole('button',{name:'展开整月',exact:true}).click();
   await expect(page.locator('.home-calendar-day')).toHaveCount(28);
+  await checkSafeArea();
+  await expect(screen).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  await expect(screen).toHaveCSS('background-image','none');
   const month=await geometry();assert(Math.abs(month.agenda.y-week.agenda.y-162)<2);
   await page.screenshot({path:`${outputDir}/${engine}-${width}-month.png`});
+  if(width===390) {
+   for(const skin of ['glacier-mist','violet-dusk','sky-ripple']) {
+    await page.locator('.phone-frame').evaluate((el,value)=>el.dataset.appSkin=value,skin);
+    const png=await page.screenshot({path:`${outputDir}/${engine}-${width}-${skin}-continuous-background.png`});
+    const seam=await page.evaluate(async({url,y})=>{
+     const image=new Image();image.src=url;await image.decode();
+     const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
+     const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);
+     const rowA=ctx.getImageData(4,y-1,image.width-8,1).data;
+     const rowB=ctx.getImageData(4,y,image.width-8,1).data;
+     let difference=0;for(let i=0;i<rowA.length;i++)if(i%4!==3)difference+=Math.abs(rowA[i]-rowB[i]);
+     return difference/(rowA.length*.75);
+    },{url:`data:image/png;base64,${png.toString('base64')}`,y:safeTop});
+    assert(seam<4,`${engine} ${skin}: discontinuous safe-area background (${seam})`);
+   }
+   await page.locator('.phone-frame').evaluate(el=>el.dataset.appSkin='violet-dusk');
+  }
+
   await page.locator('.home-calendar-day[data-date="2027-02-16"]').click();
   await expect(page.locator('.calendar-agenda')).toHaveAttribute('data-selected-date','2027-02-16');
   await expect(page.locator('.calendar-activities h3').first()).toHaveText('午餐');
@@ -72,6 +101,7 @@ try {for(const [engine,type] of Object.entries({chromium,webkit})) {
   await page.getByRole('button',{name:'上一季度'}).click();
   await expect(quarter).toHaveAttribute('data-year','2026');await expect(quarter).toHaveAttribute('data-quarter','4');
   await expect(page.locator('.home-year-day[data-date^="2026-"]')).toHaveCount(92);
+  await checkSafeArea();
   await page.screenshot({path:`${outputDir}/${engine}-${width}-statistics.png`});
   await page.getByRole('button',{name:'更多月历操作'}).click();
   await page.getByRole('menuitem',{name:'当日综合报告'}).click();
