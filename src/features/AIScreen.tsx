@@ -7,7 +7,7 @@ import { Fragment, FormEvent, useCallback, useEffect, useLayoutEffect, useRef, u
 import { useLocale } from "../i18n";
 import PageSkeleton from "../components/PageSkeleton";
 import ConversationHistoryCalendar from "./ConversationHistoryCalendar";
-import AiVoiceCallPage, { type AiVoiceCallPhase } from "./AiVoiceCallPage";
+import AiVoiceCallPage, { type AiVoiceCallPhase, type VoiceCallTurn } from "./AiVoiceCallPage";
 import CameraCapture from "../components/CameraCapture";
 import ChatStickerPicker from "../components/ChatStickerPicker";
 import { chatStickerLabel, encodeChatSticker, getChatSticker, type ChatSticker } from "../services/chatStickers";
@@ -235,6 +235,7 @@ export default function AIScreen({
   const [voiceCallOpen, setVoiceCallOpen] = useState(false);
   const [voiceCallPhase, setVoiceCallPhase] = useState<AiVoiceCallPhase>("idle");
   const [voiceCallTranscript, setVoiceCallTranscript] = useState("");
+  const [voiceCallTurns, setVoiceCallTurns] = useState<VoiceCallTurn[]>([]);
   const [voiceCallError, setVoiceCallError] = useState<string | null>(null);
   const [voiceCallMuted, setVoiceCallMuted] = useState(false);
   const listRef = useRef<HTMLDivElement | null>(null);
@@ -276,6 +277,7 @@ export default function AIScreen({
   const voiceCallOpenRef = useRef(false);
   const voiceCallMutedRef = useRef(false);
   const voiceCallTranscriptRef = useRef("");
+  const voiceCallAssistantTurnRef = useRef<string | null>(null);
   const voiceCallSilenceTimerRef = useRef<number | null>(null);
   const voiceCallSubmittingRef = useRef(false);
   const beginVoiceCallListeningRef = useRef<() => void>(() => {});
@@ -990,6 +992,8 @@ export default function AIScreen({
       voiceCallSubmittingRef.current = false;
       voiceCallTranscriptRef.current = "";
       setVoiceCallTranscript("");
+      voiceCallAssistantTurnRef.current = null;
+      setVoiceCallTurns([]);
       setVoiceCallError(null);
       setVoiceCallPhase("connecting");
       setVoiceCallOpen(true);
@@ -1097,6 +1101,8 @@ export default function AIScreen({
     setVoiceCallMuted(false);
     setVoiceCallPhase("idle");
     setVoiceCallTranscript("");
+    voiceCallAssistantTurnRef.current = null;
+    setVoiceCallTurns([]);
     setVoiceCallError(null);
     setSending(false);
   }, [clearVoiceCallSilenceTimer]);
@@ -1196,6 +1202,9 @@ export default function AIScreen({
     setSending(true);
     setVoiceCallError(null);
     setVoiceCallPhase("thinking");
+    const assistantTurnId = crypto.randomUUID();
+    voiceCallAssistantTurnRef.current = assistantTurnId;
+    setVoiceCallTurns((current) => [...current, { id: assistantTurnId, role: "assistant", text: "", streaming: true }]);
     const controller = new AbortController();
     streamAbortRef.current?.abort();
     streamAbortRef.current = controller;
@@ -1221,10 +1230,13 @@ export default function AIScreen({
         onDelta: (content) => {
           if (!voiceCallOpenRef.current) return;
           setVoiceCallPhase("speaking");
+          setVoiceCallTurns((current) => current.map((turn) => turn.id === assistantTurnId ? { ...turn, text: content, streaming: true } : turn));
           speaker.update(content);
         },
       });
       speaker.finish(spokenAssistantMessage(result.assistantMessage.content));
+      setVoiceCallTurns((current) => current.map((turn) => turn.id === assistantTurnId ? { ...turn, text: result.assistantMessage.content, streaming: false } : turn));
+      voiceCallAssistantTurnRef.current = null;
       presentMessage(result.assistantMessage);
       setMessages((current) => [...current, result.assistantMessage]);
       const recognizedEntry = parseStructuredEntry(message, locale, {
@@ -1246,6 +1258,8 @@ export default function AIScreen({
       }
     } catch (callError) {
       speaker.cancel();
+      setVoiceCallTurns((current) => current.map((turn) => turn.id === assistantTurnId ? { ...turn, streaming: false } : turn));
+      voiceCallAssistantTurnRef.current = null;
       if (!voiceCallOpenRef.current) return;
       voiceCallSubmittingRef.current = false;
       if (!(callError instanceof DOMException && callError.name === "AbortError")) {
@@ -1269,6 +1283,9 @@ export default function AIScreen({
       return;
     }
     voiceCallSubmittingRef.current = true;
+    setVoiceCallTurns((current) => [...current, { id: crypto.randomUUID(), role: "user", text: message }]);
+    voiceCallTranscriptRef.current = "";
+    setVoiceCallTranscript("");
     const session = voiceCallSessionRef.current;
     voiceCallSessionRef.current = null;
     if (session) await session.stop();
@@ -1498,18 +1515,6 @@ export default function AIScreen({
     voiceSessionRef.current = null;
   }, [clearVoiceCallSilenceTimer]);
 
-  const voiceCallStatus = voiceCallPhase === "listening"
-    ? (locale === "zh" ? "正在听" : "Listening")
-    : voiceCallPhase === "thinking"
-      ? (locale === "zh" ? "想一想…" : "Thinking…")
-      : voiceCallPhase === "speaking"
-        ? (locale === "zh" ? "正在说" : "Speaking")
-        : voiceCallPhase === "paused"
-          ? (locale === "zh" ? "麦克风已关闭" : "Microphone off")
-        : voiceCallPhase === "error"
-          ? (locale === "zh" ? "连接中断" : "Connection interrupted")
-          : (locale === "zh" ? "正在接通…" : "Connecting…");
-
   const structuredConfirmation = pendingEntry ? (
     <section className="structured-confirmation" data-structured-confirmation={pendingEntry.type}>
       {pendingEntry.type !== "nutrition" && <header className="structured-confirmation-title">
@@ -1573,11 +1578,12 @@ export default function AIScreen({
   if (voiceCallOpen) return <AiVoiceCallPage
     locale={locale}
     phase={voiceCallPhase}
-    status={voiceCallStatus}
     transcript={voiceCallTranscript}
+    turns={voiceCallTurns}
     error={voiceCallError}
     muted={voiceCallMuted}
     onToggleMicrophone={toggleVoiceCallMicrophone}
+    onClearTranscript={() => setVoiceCallTurns([])}
     onRetry={() => {
       voiceCallSubmittingRef.current = false;
       setVoiceCallError(null);

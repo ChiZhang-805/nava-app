@@ -14386,9 +14386,39 @@ body::before {
   min-height: 0;
   box-sizing: border-box;
   padding-bottom: 6px;
-  grid-template-rows: 44px 56px minmax(clamp(122px, 16dvh, 160px), 1fr) minmax(min-content, auto);
-  gap: 8px;
+  grid-template-rows: 44px 52px minmax(clamp(152px, 20dvh, 196px), 1fr) minmax(min-content, auto);
+  gap: 6px;
 }
+.weekly-health-report .weekly-period-controls {
+  width: min(100%, 360px);
+  justify-self: center;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+}
+.weekly-health-report .weekly-period-controls > button {
+  position: relative;
+  width: 44px;
+  min-height: 44px;
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
+}
+.weekly-health-report .weekly-period-controls > button:active,
+.weekly-health-report .weekly-period-controls > button:focus-visible {
+  background: color-mix(in srgb, var(--skin-accent, #1785ad) 12%, transparent);
+}
+.weekly-health-report .weekly-period-controls > strong {
+  font-size: 13px;
+  line-height: 1.2;
+}
+.weekly-health-report .weekly-trend-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--skin-accent, #087ca9);
+}
+.weekly-health-report .weekly-trend-title > svg { flex: 0 0 auto; }
+.weekly-health-report .weekly-trend-title > strong { color: var(--skin-ink, #183b4d); }
 .weekly-health-report .weekly-insight-card {
   min-height: min-content;
   padding: 7px 12px 12px;
@@ -14413,14 +14443,14 @@ body::before {
   background: transparent;
 }
 .weekly-health-report .weekly-insight-body {
-  grid-template-columns: minmax(0, 1fr) clamp(106px, 35cqw, 154px);
+  grid-template-columns: minmax(0, 1fr) clamp(84px, 28cqw, 120px);
   align-items: center;
   gap: 6px;
 }
 .weekly-health-report ul:is(.weekly-ai-summary-list, .weekly-insight-measure) {
   grid-column: 1;
   display: grid;
-  gap: 3px;
+  gap: clamp(6px, .8dvh, 10px);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -14461,12 +14491,12 @@ body::before {
 
 @media (max-height: 780px) {
   .record-hub .weekly-health-report {
-    grid-template-rows: 40px 52px minmax(116px, 1fr) minmax(min-content, auto);
-    gap: 7px;
+    grid-template-rows: 44px 48px minmax(136px, 1fr) minmax(min-content, auto);
+    gap: 5px;
   }
-  .weekly-health-report .weekly-period-controls > button { min-height: 40px; }
   .weekly-health-report .weekly-score-card { min-height: 52px; }
   .weekly-health-report .weekly-insight-mascot { height: clamp(78px, 13dvh, 106px); }
+  .weekly-health-report ul.weekly-ai-summary-list { gap: 5px; }
 }
 
 /* Reflow enlarged text as readable cards; preserve space for the mascot and dock. */
@@ -14768,10 +14798,24 @@ body::before {
 .chat-avatar.assistant { width:40px; height:40px; flex-basis:40px; border:0; border-radius:0; background:none; box-shadow:none; overflow:visible; }
 .chat-avatar.assistant svg { display:block; width:100%; height:100%; }
 
-.profile-health-settings { min-height:44px; border:0; background:transparent; color:var(--skin-accent,#34789a); font:inherit; }
-.profile-health-help { width: 100%; text-align: center; font-size: 13px; line-height: 1.6; }
-.profile-health-help summary { min-height: 44px; display: grid; place-items: center; color: var(--skin-accent); cursor: pointer; }
-.profile-health-help p { margin: 0; text-align: start; overflow-wrap: anywhere; }
 .profile-subpage[data-profile-view="health"] { overflow-y: auto; }
 .profile-subpage[data-profile-view="health"] .profile-device-card { flex-shrink: 0; min-height: 100%; height: auto; }
 .profile-subpage[data-profile-view="health"] .profile-device-status { white-space: normal; overflow: visible; text-overflow: clip; max-width: 100%; overflow-wrap: anywhere; }
+.profile-health-title { width:100%; display:flex; align-items:center; }
+.profile-health-title > span { min-width:0; }
+.profile-health-open {
+  width:44px;
+  height:44px;
+  margin-inline-start:auto;
+  border:0;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  color:var(--skin-accent,#34789a);
+  background:transparent;
+}
+.profile-health-open:active { background:color-mix(in srgb,var(--skin-accent,#34789a) 12%,transparent); }
+.profile-health-open:focus-visible { outline:2px solid var(--skin-accent,#34789a); outline-offset:2px; }
+.profile-subpage[data-profile-view="health"] .profile-device-status { font-size:16px; line-height:1.5; }
+.profile-subpage[data-profile-view="health"] .profile-device-facts span { font-size:15px; line-height:1.45; }
+.profile-subpage[data-profile-view="health"] .profile-device-facts strong { overflow:visible; font-size:16px; line-height:1.45; text-overflow:clip; white-space:normal; }

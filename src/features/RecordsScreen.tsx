@@ -1,5 +1,5 @@
 import type { User } from "@supabase/supabase-js";
-import { AlarmClock, Apple, BedDouble, Bot, Brain, Brush, CalendarDays, Camera, Check, ChevronLeft, ChevronRight, Drumstick, Dumbbell, Egg, Hourglass, Loader2, Milk, MoonStar, Play, RefreshCw, ScanFace, Share2, SmilePlus, Soup, Sunset, Timer, Upload, X, type LucideIcon } from "lucide-react";
+import { Activity, AlarmClock, Apple, BedDouble, Bot, Brain, Brush, CalendarDays, Camera, Check, ChevronLeft, ChevronRight, Drumstick, Dumbbell, Egg, Hourglass, Loader2, Milk, MoonStar, Play, RefreshCw, ScanFace, Share2, SmilePlus, Soup, Sunset, Timer, Upload, X, type LucideIcon } from "lucide-react";
 import { FormEvent, lazy, Suspense, useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import ActionButton from "../components/ActionButton";
 import "../styles/detail-sheets.css";
@@ -1258,9 +1258,10 @@ export default function RecordsScreen({
     const weeklyRadarPoints = calculateWeeklyModuleScores(trendBundle, weeklyStart, weeklyEnd)
       .map((point) => ({ ...point, label: radarLabels[point.key] }));
     const weeklySections = weeklyAiReport?.sections ?? [];
-    const visibleInsights = weeklySections.map((section, index) => ({ id: section.id, text: weeklyAiReport?.compactBullets?.[index] ?? section.headline }));
+    const visibleInsights = weeklyAiReport?.compactBullets?.map((text, index) => ({ id: `compact-${index}`, text }))
+      ?? weeklySections.map((section) => ({ id: section.id, text: section.headline }));
     const nextAction = weeklySections.find(section => section.id === 'action')?.action;
-    if (nextAction && !visibleInsights.some(insight => insight.text === nextAction)) visibleInsights.push({ id: 'action', text: nextAction });
+    if (nextAction && visibleInsights.length < 5 && !visibleInsights.some(insight => insight.text === nextAction)) visibleInsights.push({ id: 'action', text: nextAction });
     const weeklyTitle = locale === "zh"
       ? "AI 周节律洞察"
       : "Weekly AI insights";
@@ -1288,7 +1289,7 @@ export default function RecordsScreen({
             </section>
             <section className={["weekly-trend-card", recordedReportPointCount === 0 && weeklyChartMode === "trend" ? "is-sparse" : ""].filter(Boolean).join(" ")}>
               <header>
-                <strong>{weeklyChartMode === "trend" ? (locale === "zh" ? "节律轨迹" : "Rhythm trajectory") : (locale === "zh" ? "六维节律雷达图" : "Weekly rhythm radar")}</strong>
+                <span className="weekly-trend-title"><Activity size={21} aria-hidden="true" /><strong>{weeklyChartMode === "trend" ? (locale === "zh" ? "节律轨迹" : "Rhythm trajectory") : (locale === "zh" ? "六维节律雷达图" : "Weekly rhythm radar")}</strong></span>
                 <button
                   className="weekly-chart-switch"
                   type="button"
@@ -1304,7 +1305,7 @@ export default function RecordsScreen({
               </header>
               {weeklyChartMode === "trend"
                 ? (recordedReportPointCount > 0
-                    ? <LineTrendChart points={reportPoints} tone="rhythm" compact scale="range" verticalEmphasis readableLabels curve="monotone" showAllDates rangeFloorRatio={0.3} showArea showConfidenceBand={false} ariaLabel={locale === "zh" ? "近七天节律单调平滑趋势曲线与下方渐变面积，最低值保留三成基础高度，最高值对应顶部" : "Seven-day monotone rhythm curve with a gradient area, a thirty-percent floor, and proportional scaling"} />
+                    ? <LineTrendChart points={reportPoints} tone="rhythm" compact scale="range" verticalEmphasis readableLabels spreadToEdges curve="monotone" showAllDates rangeFloorRatio={0.3} showArea showConfidenceBand={false} ariaLabel={locale === "zh" ? "近七天节律单调平滑趋势曲线与下方渐变面积，最低值保留三成基础高度，最高值对应顶部" : "Seven-day monotone rhythm curve with a gradient area, a thirty-percent floor, and proportional scaling"} />
                     : <div
                         className="weekly-trajectory-placeholder"
                         role="img"

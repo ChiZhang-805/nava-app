@@ -1,5 +1,5 @@
 import type { User } from "@supabase/supabase-js";
-import { Apple, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, CircleUserRound, Database, Eye, Grid3X3, KeyRound, LayoutGrid, LockKeyhole, LogOut, Mail, MessageCircle, Palette, Phone, RotateCcw, Save, ShieldCheck, UserRound, Watch, X } from "lucide-react";
+import { Apple, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, CircleUserRound, Database, Eye, Grid3X3, KeyRound, LayoutGrid, LockKeyhole, LogOut, Mail, MessageCircle, Palette, Phone, RotateCcw, Save, Settings2, ShieldCheck, UserRound, Watch, X } from "lucide-react";
 import AvatarPicker from "../components/AvatarPicker";
 import AppSkinPicker from "../components/AppSkinPicker";
 import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
@@ -530,7 +530,6 @@ export default function ProfileScreen({ user, refreshKey, onChanged, onOpenOnboa
   }
 
   async function authorizeHealth() {
-    let uploaded = 0;
     setHealthPhase("authorizing");
     const completed = await run("health-auth", null, async () => {
       const authorization = await requestHealthAuthorization();
@@ -540,16 +539,13 @@ export default function ProfileScreen({ user, refreshKey, onChanged, onOpenOnboa
       setHealthAuthorization(await getHealthAuthorizationStatus());
       setHealthPhase("syncing");
       const syncResult = await syncNativeHealthNow(user.id);
-      if (!("skipped" in syncResult && syncResult.skipped) && syncResult.uploaded > 0) {
-        uploaded = syncResult.uploaded;
+      if (!("skipped" in syncResult && syncResult.skipped)) {
         setHealthLastSync(syncResult.lastSyncDate);
       }
     });
-    setHealthPhase(completed ? (uploaded > 0 ? "complete" : "idle") : "error");
+    setHealthPhase(completed ? "complete" : "error");
     if (completed) {
-      setMessage(uploaded > 0
-        ? t("profile.syncSuccess")
-        : (locale === "zh" ? "暂未读到近 14 天的记录。可能尚无数据，或未开启相应读取权限；可以稍后重新同步。" : "No records were read from the past 14 days. There may be no data yet, or read access may be off. You can retry later."));
+      setMessage(locale === "zh" ? "已同步" : "Synced");
       window.setTimeout(() => setHealthPhase("idle"), 1600);
     }
   }
@@ -587,19 +583,19 @@ export default function ProfileScreen({ user, refreshKey, onChanged, onOpenOnboa
           minute: "2-digit",
         })
       : t("profile.waitingSync");
-  const healthConnected = Boolean(healthLastSync);
+  const healthConnected = Boolean(healthAuthorization?.requested && healthLastSync);
   const healthLastSyncTime = Date.parse(healthLastSync ?? "");
   const healthSyncIsRecent = Number.isFinite(healthLastSyncTime) && Date.now() - healthLastSyncTime < 24 * 60 * 60 * 1000;
   const healthStatus = healthConnected
     ? healthAuthorization?.available
-      ? t("profile.healthConnected")
+      ? (locale === "zh" ? "已同步" : "Synced")
       : t("profile.healthCloudSynced")
     : !healthAuthorization?.available
       ? t("profile.healthUnavailable")
       : healthAuthorization.requested
         ? t("profile.healthAuthorizationRequested")
         : t("profile.healthNeedsAuthorization");
-  const healthCanSync = healthConnected;
+  const healthCanSync = healthAuthorization?.requested === true;
   const healthPhaseText = devicesLoading
     ? (locale === "zh" ? "正在读取设备状态" : "Reading device status")
     : healthPhase === "authorizing" ? (locale === "zh" ? "正在请求 Apple 健康授权" : "Requesting Apple Health access")
@@ -607,7 +603,9 @@ export default function ProfileScreen({ user, refreshKey, onChanged, onOpenOnboa
         : healthPhase === "syncing" ? (locale === "zh" ? "正在同步最新健康记录" : "Syncing the latest health records")
           : healthPhase === "complete" ? (locale === "zh" ? "同步完成" : "Sync complete")
             : healthPhase === "error" ? (locale === "zh" ? "本次操作未完成，请查看下方提示" : "Not completed; see the message below")
-              : healthCanSync ? (locale === "zh" ? "轻点同步最新数据" : "Tap to sync the latest data") : (locale === "zh" ? "轻点连接 Apple 健康" : "Tap to connect Apple Health");
+              : healthConnected ? (locale === "zh" ? "已同步" : "Synced")
+                : healthCanSync ? (locale === "zh" ? "轻点同步最新数据" : "Tap to sync the latest data")
+                  : (locale === "zh" ? "轻点连接 Apple 健康" : "Tap to connect Apple Health");
   const watchConnected = Boolean(watchReachable?.paired);
   const watchPhaseText = devicesLoading
     ? (locale === "zh" ? "正在读取手表状态" : "Reading Watch status")
@@ -678,7 +676,7 @@ export default function ProfileScreen({ user, refreshKey, onChanged, onOpenOnboa
 
   if (activeView === "health") return (
     <div className="stack profile-stack profile-subpage profile-device-experience" data-profile-view="health">
-      <SectionCard className="profile-device-card profile-subpage-card profile-one-screen-card" title={<span className="profile-section-title"><Apple size={19} aria-hidden="true" />{t("profile.appleHealth")}</span>}>
+      <SectionCard className="profile-device-card profile-subpage-card profile-one-screen-card" title={<span className="profile-section-title profile-health-title"><Apple size={19} aria-hidden="true" /><span>{t("profile.appleHealth")}</span>{isNativeHealthAvailable() && <button type="button" className="profile-health-open" onClick={() => void openHealthApp().catch(() => setError(locale === "zh" ? "未能打开健康 App，请从主屏幕打开「健康」。" : "Could not open Health. Open it from your Home Screen."))} aria-label={locale === "zh" ? "打开 Apple 健康权限设置" : "Open Apple Health access settings"}><Settings2 size={21} aria-hidden="true" /></button>}</span>}>
         <div className="profile-device-stage" data-phase={devicesLoading ? "checking" : healthPhase} data-connected={healthCanSync ? "true" : "false"}>
           <button className="profile-device-orb" type="button" onClick={() => void authorizeHealth()} disabled={devicesLoading || busy === "health-auth" || busy === "health-sync"} aria-label={healthCanSync ? t("profile.syncNow") : t("profile.requestAuth")}>
             <span className="profile-device-orbit profile-device-orbit-one" aria-hidden="true" />
@@ -686,14 +684,6 @@ export default function ProfileScreen({ user, refreshKey, onChanged, onOpenOnboa
             {healthPhase === "complete" ? <Check size={54} aria-hidden="true" /> : <Apple size={58} aria-hidden="true" />}
           </button>
           <p className="profile-device-status" aria-live="polite" title={error ?? message ?? undefined}>{error ?? message ?? healthPhaseText}</p>
-          {healthAuthorization?.requested && isNativeHealthAvailable() && <div className="profile-health-help">
-            <button className="profile-health-settings" type="button" disabled={busy === "health-auth"} onClick={() => void authorizeHealth()}>{locale === "zh" ? "重新同步" : "Retry sync"}</button>
-            <details>
-              <summary>{locale === "zh" ? "管理健康权限" : "Manage Health access"}</summary>
-              <p>{locale === "zh" ? "健康 App → 右上角头像 → 隐私下的「App」或「App 与服务」→ NAVA，开启希望同步的数据。返回后会自动重试。" : "Health → profile picture → Apps or Apps and Services under Privacy → NAVA. Enable the data you want to sync, then return for an automatic retry."}</p>
-              <button className="profile-health-settings" type="button" onClick={() => void openHealthApp().catch(() => setError(locale === "zh" ? "未能直接打开健康，请从主屏幕打开「健康」，按上方路径管理权限。" : "Could not open Health. Open it from your Home Screen and follow the steps above."))}>{locale === "zh" ? "打开健康 App" : "Open Health"}</button>
-            </details>
-          </div>}
         </div>
         <div className="profile-device-facts">
           <div><span>{locale === "zh" ? "连接状态" : "Connection"}</span><strong>{devicesLoading ? "—" : healthStatus}</strong></div>

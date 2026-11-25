@@ -86,8 +86,11 @@ try {
       };
       await measure("populated-trend");
       const visible = await page.locator(".weekly-ai-summary-list li").count();
-      assert(visible >= 1 && visible <= 5);
-      if (height >= 932) assert.equal(visible, 5, "Large screen should fit five insights");
+      assert.equal(visible, 5, "Populated weekly reports must show five insights");
+      if (width >= 390) {
+        const insightText = await page.locator(".weekly-ai-summary-list li span").allTextContents();
+        assert(insightText.every((text) => /^\p{Script=Han}{14}$/u.test(text)), `${width}: every Chinese insight must be fourteen Han characters`);
+      }
       await expect(page.locator(".weekly-trend-card > header strong")).toHaveCSS("font-size", "16px");
       if (height >= 812) {
         const fits = await page.locator(".weekly-insight-card").evaluate((card) =>

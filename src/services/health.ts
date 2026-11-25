@@ -255,7 +255,11 @@ export async function syncNativeHealthNow(userId: string) {
     console.warn("Health sync succeeded but the background marker could not be acknowledged", error);
   }
   const result = { ...response.data, summary };
-  return result.uploaded > 0 ? rememberHealthSync(userId, result) : result;
+  // A completed HealthKit query with zero samples is still a successful sync.
+  // Apple intentionally does not disclose per-type read denial, so the UI must
+  // distinguish query failure from an empty result without claiming access to
+  // a permission state that HealthKit never exposes.
+  return rememberHealthSync(userId, result);
 }
 
 let returningFromHealthApp = false;

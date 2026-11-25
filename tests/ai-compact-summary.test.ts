@@ -29,6 +29,12 @@ test("Chinese compact AI summaries accept exactly seven Han characters only", ()
   assert.equal(validCompactReportBullet("近周节律较平一", "zh"), true);
 });
 
+test("Chinese weekly insight points accept exactly fourteen Han characters without punctuation", () => {
+  assert.equal(validCompactReportBullet("本周整体节律呈现平稳上行趋势", "zh", true), true);
+  assert.equal(validCompactReportBullet("本周整体节律呈现平稳上行趋", "zh", true), false);
+  assert.equal(validCompactReportBullet("本周整体节律呈现平稳上行趋势。", "zh", true), false);
+});
+
 test("diet report prompt repeats per-item length gates and uses accurately counted conditional examples", () => {
   assert.match(dietFunction, /逐条字数硬性门槛/);
   assert.match(dietFunction, /14 字或 19 字都不合格/);
@@ -50,13 +56,15 @@ test("diet report prompt repeats per-item length gates and uses accurately count
 });
 
 test("both AI functions keep a valid model report when only its compact labels need normalization", () => {
-  for (const source of [healthFunction, dietFunction]) {
-    assert.match(source, /compactBullets/);
-    assert.match(source, /\^\\p\{Script=Han\}\{7\}\$\/u/);
-    assert.match(source, /fallbackHan/);
-    assert.match(source, /slice\(0, 7\)/);
-  }
-  assert.ok(healthFunction.includes("{7,10}"));
+  assert.match(healthFunction, /compactBullets/);
+  assert.match(healthFunction, /targetLength = weekly \? 14 : 7/);
+  assert.match(healthFunction, /fallbackHan/);
+  assert.match(healthFunction, /compactBullets must contain five items/);
+  assert.match(healthFunction, /五条均为十四个汉字/);
+  assert.match(dietFunction, /compactBullets/);
+  assert.match(dietFunction, /\^\\p\{Script=Han\}\{7\}\$\/u/);
+  assert.match(dietFunction, /fallbackHan/);
+  assert.match(dietFunction, /slice\(0, 7\)/);
   assert.match(healthFunction, /不能只是截断 headline/);
   assert.match(dietFunction, /不能仅截断 B 项/);
   assert.match(healthFunction, /bullets: \{ \.\.\.report, sourceFingerprint: fingerprint \}/);

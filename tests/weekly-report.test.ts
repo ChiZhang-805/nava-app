@@ -44,9 +44,9 @@ test("the most recent weekly report advances on local Monday", () => {
   assert.deepEqual(completedWeekDateRange("2026-11-22"), { startDate: "2026-11-09", endDate: "2026-11-15" });
   assert.deepEqual(completedWeekDateRange("2026-11-23"), { startDate: "2026-11-16", endDate: "2026-11-22" });
   assert.deepEqual(completedWeekDateRange("2027-01-04", 1), { startDate: "2026-12-21", endDate: "2026-12-27" });
-  assert.equal(validCompactReportBullet("下周尝试固定起床时刻", "zh", true), true);
-  assert.equal(validCompactReportBullet("近周节律较平稳", "zh", true), true);
-  assert.equal(validCompactReportBullet("下周尝试固定起床时刻", "zh"), false);
+  assert.equal(validCompactReportBullet("下周固定起床时刻并及时做记录", "zh", true), true);
+  assert.equal(validCompactReportBullet("近周节律整体维持相对平稳状态。", "zh", true), false);
+  assert.equal(validCompactReportBullet("下周固定起床时刻并及时做记录", "zh"), false);
 });
 
 test("sleep timing uses adjacent nights and clock distance across midnight", () => {
@@ -80,6 +80,9 @@ test("weekly AI report is persisted and rejects non-model providers", () => {
   assert.doesNotMatch(recordsScreen, /weekly-detail-sheet/);
   assert.match(recordsScreen, /<AdaptiveWeeklyInsights items=/);
   assert.match(adaptiveWeeklyInsights, /className="weekly-ai-summary-list"/);
+  assert.match(recordsScreen, /spreadToEdges/);
+  assert.match(recordsScreen, /weekly-trend-title/);
+  assert.match(reportFunction, /expectedCompactCount = weekly \? 5 : 4/);
   assert.match(reportFunction, /consentAuthorizedCompanionRecords/);
 });
 

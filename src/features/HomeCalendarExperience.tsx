@@ -21,6 +21,7 @@ import {
   shiftMonth,
 } from "../services/homeExperience";
 import { getTrends } from "../services/records";
+import { resolveDietPhotoUrl } from "../services/media";
 import type { TrendBundle } from "../types";
 
 function localDate(date: string) {
@@ -42,6 +43,40 @@ function dateTitle(date: string, locale: "zh" | "en") {
     day: "numeric",
     weekday: "long",
   });
+}
+
+function durationLabel(value: number, locale: "zh" | "en") {
+  if (locale === "en") {
+    const hours = Math.floor(value / 60);
+    const remainder = value % 60;
+    return hours ? `${hours} hr${remainder ? ` ${remainder} min` : ""}` : `${remainder} min`;
+  }
+  const hours = Math.floor(value / 60);
+  const remainder = value % 60;
+  return hours ? `${hours}小时${remainder ? `${remainder}分钟` : ""}` : `${remainder}分钟`;
+}
+
+function CalendarActivityPhoto({ path, alt }: { path: string; alt: string }) {
+  const [source, setSource] = useState<string | null>(null);
+  const [aspect, setAspect] = useState<"portrait" | "landscape" | "square">("square");
+  useEffect(() => {
+    let active = true;
+    setSource(null);
+    resolveDietPhotoUrl(path).then((url) => { if (active) setSource(url); }).catch(() => { if (active) setSource(null); });
+    return () => { active = false; };
+  }, [path]);
+  if (!source) return null;
+  return <img
+    className="calendar-activity-photo"
+    data-photo-aspect={aspect}
+    src={source}
+    alt={alt}
+    loading="lazy"
+    onLoad={(event) => {
+      const { naturalWidth: width, naturalHeight: height } = event.currentTarget;
+      setAspect(width / Math.max(height, 1) > 1.14 ? "landscape" : height / Math.max(width, 1) > 1.14 ? "portrait" : "square");
+    }}
+  />;
 }
 
 function CalendarScreen({
@@ -166,8 +201,8 @@ function CalendarScreen({
         </div>
         <header className="calendar-agenda-heading"><h2>{localDate(selectedDate).toLocaleDateString(locale==='zh'?'zh-CN':'en-US',{month:'long',day:'numeric',weekday:'short'})}</h2><button type="button" onClick={()=>selectDate(deviceDate)}>{locale==='zh'?'今天':'Today'}</button></header>
         {loading ? <p role="status" className="calendar-agenda-empty">{locale==='zh'?'正在读取记录…':'Loading records…'}</p> : error ? <p role="alert" className="calendar-agenda-empty">{error}</p> : activities.length===0 ? <p className="calendar-agenda-empty">{locale==='zh'?'这一天还没有记录':'No records for this day'}</p> : <ol className="calendar-activities">{activities.map(activity=><li key={activity.id}>
-          <time>{activity.start??'—'}</time><i aria-hidden="true"/>
-          <div><h3>{activity.title}</h3><p>{activity.start ? `${activity.start}${activity.end?`–${activity.end}`:''}` : (locale==='zh'?'时间未记录':'Time not recorded')}{activity.minutes ? ` · ${activity.minutes} ${locale==='zh'?'分钟':'min'}`:''}</p>{activity.detail&&<p className="calendar-activity-note">{activity.detail}</p>}</div>
+          <time>{activity.start}</time><i aria-hidden="true"/>
+          <div><h3>{activity.title}</h3><p>{`${activity.start}${activity.end?`–${activity.end}`:''}`}{activity.minutes ? ` · ${durationLabel(activity.minutes, locale)}`:''}</p>{activity.detail&&<p className="calendar-activity-note">{activity.detail}</p>}{activity.photoPath&&<CalendarActivityPhoto path={activity.photoPath} alt={locale === "zh" ? `${activity.title}照片` : `${activity.title} photo`} />}</div>
         </li>)}</ol>}
       </section>
     </section>

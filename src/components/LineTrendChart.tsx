@@ -33,6 +33,7 @@ export default function LineTrendChart({
   presentation = "default",
   showYAxis = true,
   animateReport = false,
+  spreadToEdges = false,
   domain,
   valueFormatter = (value) => Math.round(value).toString(),
 }: {
@@ -53,6 +54,7 @@ export default function LineTrendChart({
   presentation?: "default" | "report";
   showYAxis?: boolean;
   animateReport?: boolean;
+  spreadToEdges?: boolean;
   domain?: readonly [number, number];
   valueFormatter?: (value: number) => string;
 }) {
@@ -63,7 +65,7 @@ export default function LineTrendChart({
   const hasRecords = points.some((point) => !point.missing);
   useLayoutEffect(() => {
     const element = container.current;
-    if (!report || !element || !hasRecords) return;
+    if ((!report && !spreadToEdges) || !element || !hasRecords) return;
     // Use layout pixels, not getBoundingClientRect: device previews and the
     // adjacent carousel cards may be transformed. Their axes must not rescale.
     const observer = new ResizeObserver(([entry]) => {
@@ -74,7 +76,7 @@ export default function LineTrendChart({
     });
     observer.observe(element);
     return () => observer.disconnect();
-  }, [report, hasRecords]);
+  }, [report, spreadToEdges, hasRecords]);
   const recordedPoints = points.filter((point) => !point.missing);
   if (recordedPoints.length === 0) return null;
   const gradientId = `trend-gradient-${rawId.replace(/:/g, "")}`;
@@ -82,14 +84,14 @@ export default function LineTrendChart({
   // Compact dashboard cards are considerably wider than they are tall. Give
   // them a matching internal coordinate system so the browser does not center
   // a narrow 320px plot and leave large unused gutters on both sides.
-  const width = report ? Math.max(120, size.width) : compact ? 600 : 360;
-  const height = report ? Math.max(80, size.height) : compact ? (verticalEmphasis ? 320 : 148) : 184;
-  const horizontalInset = readableLabels ? 36 : compact ? 22 : 20;
+  const width = report || spreadToEdges ? Math.max(120, size.width) : compact ? 600 : 360;
+  const height = report || spreadToEdges ? Math.max(80, size.height) : compact ? (verticalEmphasis ? 320 : 148) : 184;
+  const horizontalInset = spreadToEdges ? 30 : readableLabels ? 36 : compact ? 22 : 20;
   let left = report ? (showYAxis ? 42 : 10) : horizontalInset;
   const right = width - (report ? 10 : horizontalInset);
-  const top = report ? 12 : readableLabels ? 40 : compact ? (verticalEmphasis ? 24 : 18) : 22;
-  const bottom = report ? height - 30 : compact ? (verticalEmphasis ? 258 : 108) : 142;
-  const dateY = report ? height - 7 : readableLabels ? height - 12 : compact ? (verticalEmphasis ? height - 5 : 136) : 169;
+  const top = report ? 12 : spreadToEdges ? 30 : readableLabels ? 40 : compact ? (verticalEmphasis ? 24 : 18) : 22;
+  const bottom = report ? height - 30 : spreadToEdges ? height - 43 : compact ? (verticalEmphasis ? 258 : 108) : 142;
+  const dateY = report ? height - 7 : spreadToEdges ? height - 9 : readableLabels ? height - 12 : compact ? (verticalEmphasis ? height - 5 : 136) : 169;
   const spanY = bottom - top;
   const valueBottom = scale === "range"
     ? bottom - spanY * Math.min(0.6, Math.max(0, rangeFloorRatio))
@@ -184,7 +186,7 @@ export default function LineTrendChart({
 
   return (
     <div ref={container} className={["line-trend-chart", tone, report ? "is-report" : "", report && animateReport ? "is-revealing" : "", verticalEmphasis ? "is-vertically-emphasized" : "", readableLabels ? "has-readable-labels" : ""].filter(Boolean).join(" ")}>
-      <svg key={report ? `report-${animateReport}` : undefined} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio={report ? "none" : verticalEmphasis ? "xMidYMax meet" : undefined} role="img" aria-label={ariaLabel}>
+      <svg key={report ? `report-${animateReport}` : undefined} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio={report || spreadToEdges ? "none" : verticalEmphasis ? "xMidYMax meet" : undefined} role="img" aria-label={ariaLabel}>
         <title>{ariaLabel}</title>
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="0">

@@ -1,7 +1,7 @@
 import { isDemoMode } from "./demo";
 import { supabase } from "./supabaseClient";
 import { shiftDateISO } from "./date";
-import { validCompactReportBullet, type CompactSummary } from "./reportSummaryContract";
+import { validCompactReportBullet, type CompactSummary, type WeeklyCompactSummary } from "./reportSummaryContract";
 import type { UserProfile } from "./profile";
 import type { TrendBundle } from "../types";
 
@@ -19,7 +19,7 @@ export type HealthReportSection = {
 
 export interface HealthAiReport {
   bullets: string[];
-  compactBullets?: CompactSummary;
+  compactBullets?: CompactSummary | WeeklyCompactSummary;
   overview: string;
   sections: HealthReportSection[];
   provider: "deepseek" | "demo";
@@ -51,7 +51,7 @@ async function healthReportError(error: unknown, locale: "zh" | "en") {
     : new Error(locale === "zh" ? "AI 反馈生成失败，请稍后重新生成。" : "AI feedback could not be generated. Please try again.");
 }
 
-const demoCompactByScope: Record<HealthReportScope, { zh: CompactSummary; en: CompactSummary }> = {
+const demoCompactByScope: Record<HealthReportScope, { zh: CompactSummary | WeeklyCompactSummary; en: CompactSummary | WeeklyCompactSummary }> = {
   mood: {
     zh: ["近周情绪较平稳", "压力波动较温和", "睡眠情绪同步变", "继续记录触发源"],
     en: ["Mood stays steady", "Stress shifts mildly", "Sleep tracks mood", "Keep logging triggers"],
@@ -73,8 +73,8 @@ const demoCompactByScope: Record<HealthReportScope, { zh: CompactSummary; en: Co
     en: ["Face state steady", "Capture quality stable", "Face tracks sleep", "Keep lighting consistent"],
   },
   weekly: {
-    zh: ["整周节律整体较平稳", "睡眠中点波动较小", "活动与情绪同步变化", "下周尝试固定起床时刻"],
-    en: ["Rhythm held steady", "Stable sleep midpoint", "Mood tracks activity", "Keep waking consistent"],
+    zh: ["本周整体节律呈现平稳上行趋势", "睡眠中点波动幅度保持相对较小", "每日记录覆盖完整支撑趋势判断", "情绪专注变化暂未发现明确共变", "下周固定起床时刻并及时做记录"],
+    en: ["Rhythm remains broadly steady", "Sleep midpoint stays stable", "Daily coverage supports review", "No clear co-variation yet", "Keep wake time consistent"],
   },
 };
 
@@ -236,8 +236,9 @@ export async function loadHealthAiReport(input: {
     });
     if (response.error) throw await healthReportError(response.error, input.locale);
     const report = response.data;
+    const expectedCompactCount = input.scope === "weekly" ? 5 : 4;
     const compactBulletsValid = report?.compactBullets == null
-      || (report.compactBullets.length === 4 && report.compactBullets.every((bullet) => validCompactReportBullet(bullet, input.locale, input.scope === "weekly")));
+      || (report.compactBullets.length === expectedCompactCount && report.compactBullets.every((bullet) => validCompactReportBullet(bullet, input.locale, input.scope === "weekly")));
     if (!report || report.provider !== "deepseek" || report.bullets.length !== 4 || !report.bullets.every((bullet) => validBullet(bullet, input.locale)) || !compactBulletsValid || !validStructuredReport(report, input.locale)) {
       throw new Error(input.locale === "zh" ? "AI 健康报告格式无效，请稍后重试。" : "The AI health report was invalid. Please retry.");
     }

@@ -300,6 +300,8 @@ export interface FaceAnalysisResult {
 export interface FaceRecord {
   id: string;
   record_date: string;
+  created_at?: string;
+  updated_at?: string;
   image_path: string | null;
   overall_score: number | null;
   skin_age: number | null;
