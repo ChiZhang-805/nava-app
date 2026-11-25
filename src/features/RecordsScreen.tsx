@@ -14,9 +14,7 @@ import LineTrendChart from "../components/LineTrendChart";
 import SectionCard from "../components/SectionCard";
 import WeeklyRadarChart from "../components/WeeklyRadarChart";
 import MascotImage from "../components/MascotImage";
-import weeklyRunMascot from "../assets/mascot/nava-run.webp";
 import faceInsightMascot from "../assets/mascot/nava-face-insight.webp";
-import weeklyCuriousMascot from "../assets/mascot/animated/home-curious.webp";
 import animatedFaceMascot from "../assets/mascot/animated/module-face.webp";
 import { useLocale, type TranslationKey } from "../i18n";
 import {
@@ -1337,7 +1335,6 @@ export default function RecordsScreen({
                         ? visibleInsights.map(insight => insight.text)
                         : (locale === "zh" ? ["本周记录已保留", "AI 洞察暂时不可用", "稍后再来查看更新"] : ["Your weekly logs are saved", "AI insights are unavailable", "Check back for an update"])
                   } />
-                <MascotImage className="weekly-insight-mascot" animatedSrc={weeklyCuriousMascot} staticSrc={weeklyRunMascot} alt="" loading="lazy" />
               </div>
             </section>
           </div>

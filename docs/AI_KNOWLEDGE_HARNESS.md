@@ -1,5 +1,22 @@
 # NAVA AI knowledge harness
 
+## Weekly insight and voice-interruption contracts
+
+- Chinese weekly `compactBullets` contain exactly five items in the fixed order
+  rhythm, sleep timing, record coverage, supported association or insufficiency,
+  and next action. Every item is generated as one complete 14-Han sentence with
+  no punctuation. Invalid items enter a bounded model repair turn; the server
+  never slices a longer sentence to satisfy the display length.
+- The weekly card reserves the full text width for those five one-line items.
+  The decorative mascot is omitted from this compact report card so content is
+  not clipped or wrapped on compact iPhone widths.
+- During a voice reply, iOS keeps play-and-record active with voice processing.
+  Assistant playback is interrupted only after speech recognition has produced
+  meaningful text and the microphone peak reaches a threshold derived from the
+  previous user turn. Quiet noise and recognized speaker echo do not interrupt.
+  Once accepted, the partial user transcript remains live until the normal
+  endpoint detector submits the complete turn.
+
 ## Food-photo dish identity and composition lookup
 
 Both `journal-assistant` (food category) and `diet-extract` inject the same server-owned

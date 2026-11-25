@@ -86,7 +86,7 @@ export default function LineTrendChart({
   // a narrow 320px plot and leave large unused gutters on both sides.
   const width = report || spreadToEdges ? Math.max(120, size.width) : compact ? 600 : 360;
   const height = report || spreadToEdges ? Math.max(80, size.height) : compact ? (verticalEmphasis ? 320 : 148) : 184;
-  const horizontalInset = spreadToEdges ? 30 : readableLabels ? 36 : compact ? 22 : 20;
+  const horizontalInset = spreadToEdges ? 18 : readableLabels ? 36 : compact ? 22 : 20;
   let left = report ? (showYAxis ? 42 : 10) : horizontalInset;
   const right = width - (report ? 10 : horizontalInset);
   const top = report ? 12 : spreadToEdges ? 30 : readableLabels ? 40 : compact ? (verticalEmphasis ? 24 : 18) : 22;
@@ -235,7 +235,13 @@ export default function LineTrendChart({
               </circle>
               {showValues && <text className="trend-value" x={x} y={Math.max(12, y - 9)} textAnchor="middle" style={reportLabelStyle}>{valueFormatter(point.value)}</text>}
               </>}
-              {showDate && <text className="trend-date" x={x} y={dateY} textAnchor={report && index === points.length - 1 ? "end" : report && !showYAxis && index === 0 ? "start" : "middle"} style={reportLabelStyle}>{point.label}</text>}
+              {showDate && <text
+                className="trend-date"
+                x={x}
+                y={dateY}
+                textAnchor={report && index === points.length - 1 ? "end" : report && !showYAxis && index === 0 ? "start" : "middle"}
+                style={reportLabelStyle}
+              >{point.label}</text>}
             </g>
           );
         })}

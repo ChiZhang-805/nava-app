@@ -8955,8 +8955,8 @@ body::before {
 .weekly-health-report .weekly-score-card strong { font-size: 13px; line-height: 1.3; }
 .weekly-health-report .weekly-score-card strong span { font: inherit; }
 .weekly-health-report:lang(en) .weekly-score-card > div > span { font-size: 11px; }
-.weekly-health-report .line-trend-chart.has-readable-labels .trend-date,
-.weekly-health-report .line-trend-chart.has-readable-labels .trend-value { font-size: 26px; font-weight: 700; }
+.weekly-health-report .line-trend-chart.has-readable-labels .trend-date { font-size: 11.5px; font-weight: 650; }
+.weekly-health-report .line-trend-chart.has-readable-labels .trend-value { font-size: 16px; font-weight: 720; }
 .weekly-health-report .weekly-trajectory-placeholder-day b { font-size: 11px; }
 .weekly-health-report .weekly-trajectory-placeholder-bars::after { bottom: 17px; }
 .weekly-health-report .weekly-radar-caption,
@@ -14443,19 +14443,19 @@ body::before {
   background: transparent;
 }
 .weekly-health-report .weekly-insight-body {
-  grid-template-columns: minmax(0, 1fr) clamp(84px, 28cqw, 120px);
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: 6px;
+  gap: 0;
 }
 .weekly-health-report ul:is(.weekly-ai-summary-list, .weekly-insight-measure) {
-  grid-column: 1;
+  grid-column: 1 / -1;
   display: grid;
   gap: clamp(6px, .8dvh, 10px);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.weekly-insight-copy { position: relative; min-width: 0; grid-column: 1; }
+.weekly-insight-copy { position: relative; min-width: 0; grid-column: 1 / -1; }
 .weekly-health-report ul.weekly-insight-measure { position: absolute; top: 0; left: 0; width: 100%; visibility: hidden; pointer-events: none; }
 .weekly-health-report :is(.weekly-ai-summary-list, .weekly-insight-measure) li {
   display: grid;
@@ -14464,10 +14464,9 @@ body::before {
   column-gap: 6px;
   min-width: 0;
   color: var(--skin-ink, #214556);
-  font-size: 14px;
+  font-size: clamp(12.5px, 3.55cqw, 14px);
   line-height: 1.35;
-  white-space: normal;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 .weekly-health-report :is(.weekly-ai-summary-list, .weekly-insight-measure) li::before {
   width: 4px;

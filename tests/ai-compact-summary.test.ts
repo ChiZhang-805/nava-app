@@ -55,12 +55,25 @@ test("diet report prompt repeats per-item length gates and uses accurately count
   }
 });
 
-test("both AI functions keep a valid model report when only its compact labels need normalization", () => {
+test("weekly AI compact points are generated as complete lines rather than display-time slices", () => {
   assert.match(healthFunction, /compactBullets/);
   assert.match(healthFunction, /targetLength = weekly \? 14 : 7/);
   assert.match(healthFunction, /fallbackHan/);
   assert.match(healthFunction, /compactBullets must contain five items/);
   assert.match(healthFunction, /五条均为十四个汉字/);
+  assert.match(healthFunction, /禁止先写长句再截断/);
+  assert.match(healthFunction, /if \(weekly\) return ""/);
+  assert.match(healthFunction, /语义完整的十四个汉字/);
+  for (const example of [
+    "本周节律评分呈现缓慢上升趋势",
+    "睡眠中点与起床时刻仅小幅波动",
+    "本周六类健康记录覆盖比较完整",
+    "营养专注变化方向存在明显差异",
+    "下周每天起床后及时记录满七天",
+  ]) {
+    assert.ok(healthFunction.includes(example));
+    assert.equal(example.match(/\p{Script=Han}/gu)?.length, 14);
+  }
   assert.match(dietFunction, /compactBullets/);
   assert.match(dietFunction, /\^\\p\{Script=Han\}\{7\}\$\/u/);
   assert.match(dietFunction, /fallbackHan/);

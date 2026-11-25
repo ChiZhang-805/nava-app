@@ -27,6 +27,7 @@ import { loadOnboardingStatus } from "../services/onboarding";
 import { loadProfile, type UserProfile } from "../services/profile";
 import { startVoiceInput, type VoiceInputError, type VoiceInputSession } from "../services/voice";
 import { voiceEndpointDelayMs } from "../services/voiceEndpoint";
+import { isRecognizedInterruptionCandidate } from "../services/voiceInterruption";
 import { confirmStructuredEntry, parseStructuredEntry, type StructuredEntry } from "../services/structuredEntry";
 import { applyPhotoNutritionCorrection, updateStructuredEntryField } from "../services/structuredEntryParser";
 import type { ChatMessage, DietExtractResult } from "../types";
@@ -280,7 +281,13 @@ export default function AIScreen({
   const voiceCallAssistantTurnRef = useRef<string | null>(null);
   const voiceCallSilenceTimerRef = useRef<number | null>(null);
   const voiceCallSubmittingRef = useRef(false);
+  const voiceCallSubmitGenerationRef = useRef(0);
+  const voiceCallReferenceDbRef = useRef<number | null>(null);
+  const voiceCallPeakDbRef = useRef<number | null>(null);
+  const voiceCallAssistantTextRef = useRef("");
+  const voiceCallInterruptionActiveRef = useRef(false);
   const beginVoiceCallListeningRef = useRef<() => void>(() => {});
+  const beginVoiceCallInterruptionListeningRef = useRef<() => void>(() => {});
   const submitVoiceCallTurnRef = useRef<(message: string) => void>(() => {});
   const finalizeVoiceCallInputRef = useRef<() => void>(() => {});
   const conversationLoadRequestRef = useRef(0);
@@ -1087,6 +1094,7 @@ export default function AIScreen({
 
   const endVoiceCall = useCallback(() => {
     voiceCallOpenRef.current = false;
+    voiceCallSubmitGenerationRef.current += 1;
     voiceCallAbort.current?.abort(); voiceCallAbort.current = null;
     voiceCallSubmittingRef.current = false;
     clearVoiceCallSilenceTimer();
@@ -1102,6 +1110,9 @@ export default function AIScreen({
     setVoiceCallPhase("idle");
     setVoiceCallTranscript("");
     voiceCallAssistantTurnRef.current = null;
+    voiceCallAssistantTextRef.current = "";
+    voiceCallInterruptionActiveRef.current = false;
+    voiceCallPeakDbRef.current = null;
     setVoiceCallTurns([]);
     setVoiceCallError(null);
     setSending(false);
@@ -1125,6 +1136,8 @@ export default function AIScreen({
     if (!voiceCallSubmittingRef.current) {
       setVoiceCallPhase("connecting");
       window.setTimeout(() => beginVoiceCallListeningRef.current(), 180);
+    } else {
+      window.setTimeout(() => beginVoiceCallInterruptionListeningRef.current(), 180);
     }
   }, [clearVoiceCallSilenceTimer]);
 
@@ -1132,6 +1145,7 @@ export default function AIScreen({
     if (!voiceCallOpenRef.current || voiceCallMutedRef.current || voiceCallSessionRef.current || voiceCallSubmittingRef.current) return;
     clearVoiceCallSilenceTimer();
     voiceCallTranscriptRef.current = "";
+    voiceCallPeakDbRef.current = null;
     setVoiceCallTranscript("");
     setVoiceCallError(null);
     setVoiceCallPhase("listening");
@@ -1143,6 +1157,9 @@ export default function AIScreen({
       const session = await startVoiceInput({
         locale,
         signal: controller.signal,
+        onLevel: (decibels) => {
+          voiceCallPeakDbRef.current = Math.max(voiceCallPeakDbRef.current ?? -80, decibels);
+        },
         onTranscript: (transcript, isFinal) => {
           if (controller.signal.aborted || !voiceCallOpenRef.current || voiceCallSubmittingRef.current) return;
           const normalized = transcript.trim();
@@ -1190,6 +1207,92 @@ export default function AIScreen({
   }, [clearVoiceCallSilenceTimer, locale, voiceErrorText]);
   beginVoiceCallListeningRef.current = () => void beginVoiceCallListening();
 
+  const beginVoiceCallInterruptionListening = useCallback(async () => {
+    if (!voiceCallOpenRef.current || voiceCallMutedRef.current || voiceCallSessionRef.current || !voiceCallSubmittingRef.current) return;
+    voiceCallPeakDbRef.current = null;
+    voiceCallInterruptionActiveRef.current = false;
+    const controller = new AbortController();
+    const previousController = voiceCallAbort.current;
+    voiceCallAbort.current = controller;
+    previousController?.abort();
+    try {
+      const session = await startVoiceInput({
+        locale,
+        signal: controller.signal,
+        onLevel: (decibels) => {
+          voiceCallPeakDbRef.current = Math.max(voiceCallPeakDbRef.current ?? -80, decibels);
+        },
+        onTranscript: (transcript, isFinal) => {
+          if (controller.signal.aborted || !voiceCallOpenRef.current) return;
+          const normalized = transcript.trim();
+          if (!normalized) return;
+          const accepted = voiceCallInterruptionActiveRef.current || isRecognizedInterruptionCandidate({
+            transcript: normalized,
+            locale,
+            peakDb: voiceCallPeakDbRef.current,
+            referenceDb: voiceCallReferenceDbRef.current,
+            assistantText: voiceCallAssistantTextRef.current,
+          });
+          if (!accepted) return;
+          if (!voiceCallInterruptionActiveRef.current) {
+            voiceCallInterruptionActiveRef.current = true;
+            voiceCallSubmitGenerationRef.current += 1;
+            voiceCallSubmittingRef.current = false;
+            streamAbortRef.current?.abort();
+            voiceCallSpeakerRef.current?.cancel();
+            const interruptedTurnId = voiceCallAssistantTurnRef.current;
+            if (interruptedTurnId) {
+              setVoiceCallTurns((current) => current.map((turn) => turn.id === interruptedTurnId ? { ...turn, streaming: false } : turn));
+            }
+            voiceCallAssistantTurnRef.current = null;
+            setSending(false);
+            setVoiceCallPhase("listening");
+          }
+          voiceCallTranscriptRef.current = normalized;
+          setVoiceCallTranscript(normalized);
+          clearVoiceCallSilenceTimer();
+          voiceCallSilenceTimerRef.current = window.setTimeout(
+            () => finalizeVoiceCallInputRef.current(),
+            voiceEndpointDelayMs(normalized, isFinal),
+          );
+        },
+        onEnd: () => {
+          if (controller.signal.aborted) return;
+          voiceCallSessionRef.current = null;
+          clearVoiceCallSilenceTimer();
+          if (!voiceCallOpenRef.current) return;
+          if (voiceCallInterruptionActiveRef.current && voiceCallTranscriptRef.current.trim()) {
+            voiceCallSilenceTimerRef.current = window.setTimeout(
+              () => finalizeVoiceCallInputRef.current(),
+              voiceEndpointDelayMs(voiceCallTranscriptRef.current, true),
+            );
+          } else if (voiceCallSubmittingRef.current && !voiceCallMutedRef.current) {
+            window.setTimeout(() => beginVoiceCallInterruptionListeningRef.current(), 180);
+          }
+        },
+        onError: (voiceError) => {
+          if (controller.signal.aborted || !voiceCallOpenRef.current) return;
+          if (voiceCallInterruptionActiveRef.current) {
+            setVoiceCallError(voiceErrorText(voiceError));
+            setVoiceCallPhase("error");
+          }
+        },
+      });
+      if (controller.signal.aborted || !voiceCallOpenRef.current || (!voiceCallSubmittingRef.current && !voiceCallInterruptionActiveRef.current)) {
+        await session.cancel();
+        return;
+      }
+      voiceCallSessionRef.current = session;
+    } catch (voiceError) {
+      if (controller.signal.aborted || !voiceCallOpenRef.current) return;
+      if (voiceCallInterruptionActiveRef.current) {
+        setVoiceCallError(voiceErrorText(voiceError as VoiceInputError));
+        setVoiceCallPhase("error");
+      }
+    }
+  }, [clearVoiceCallSilenceTimer, locale, voiceErrorText]);
+  beginVoiceCallInterruptionListeningRef.current = () => void beginVoiceCallInterruptionListening();
+
   const submitVoiceCallTurn = useCallback(async (message: string) => {
     if (!voiceCallOpenRef.current || !message.trim()) return;
     if (!isAiSpeechSupported()) {
@@ -1199,6 +1302,10 @@ export default function AIScreen({
       return;
     }
 
+    const submitGeneration = ++voiceCallSubmitGenerationRef.current;
+    voiceCallSubmittingRef.current = true;
+    voiceCallInterruptionActiveRef.current = false;
+    voiceCallAssistantTextRef.current = "";
     setSending(true);
     setVoiceCallError(null);
     setVoiceCallPhase("thinking");
@@ -1212,6 +1319,7 @@ export default function AIScreen({
     voiceCallSpeakerRef.current?.cancel();
     voiceCallSpeakerRef.current = speaker;
     speaker.start();
+    window.setTimeout(() => beginVoiceCallInterruptionListeningRef.current(), 120);
     try {
       const conversation = await prepareConversationForMessage();
       const result = await sendAiMessage({
@@ -1225,15 +1333,17 @@ export default function AIScreen({
         signal: controller.signal,
         onUserMessage: (userMessage) => { presentMessage(userMessage); setMessages((current) => [...(conversation.rolledOver ? [] : current), userMessage]); },
         onStatus: () => {
-          if (voiceCallOpenRef.current) setVoiceCallPhase("thinking");
+          if (voiceCallOpenRef.current && submitGeneration === voiceCallSubmitGenerationRef.current) setVoiceCallPhase("thinking");
         },
         onDelta: (content) => {
-          if (!voiceCallOpenRef.current) return;
+          if (!voiceCallOpenRef.current || submitGeneration !== voiceCallSubmitGenerationRef.current) return;
+          voiceCallAssistantTextRef.current = content;
           setVoiceCallPhase("speaking");
           setVoiceCallTurns((current) => current.map((turn) => turn.id === assistantTurnId ? { ...turn, text: content, streaming: true } : turn));
           speaker.update(content);
         },
       });
+      if (submitGeneration !== voiceCallSubmitGenerationRef.current) throw new DOMException("Voice reply interrupted", "AbortError");
       speaker.finish(spokenAssistantMessage(result.assistantMessage.content));
       setVoiceCallTurns((current) => current.map((turn) => turn.id === assistantTurnId ? { ...turn, text: result.assistantMessage.content, streaming: false } : turn));
       voiceCallAssistantTurnRef.current = null;
@@ -1249,7 +1359,12 @@ export default function AIScreen({
       setEditingEntry(false);
       if (!recognizedEntry) onConversationCompleted?.({ celebrate: false });
       await speaker.whenDone();
-      if (!voiceCallOpenRef.current) return;
+      if (!voiceCallOpenRef.current || submitGeneration !== voiceCallSubmitGenerationRef.current) return;
+      const interruptionSession = voiceCallSessionRef.current;
+      voiceCallSessionRef.current = null;
+      voiceCallAbort.current?.abort();
+      voiceCallAbort.current = null;
+      await interruptionSession?.cancel().catch(() => undefined);
       voiceCallSubmittingRef.current = false;
       if (voiceCallMutedRef.current) setVoiceCallPhase("paused");
       else {
@@ -1261,7 +1376,7 @@ export default function AIScreen({
       setVoiceCallTurns((current) => current.map((turn) => turn.id === assistantTurnId ? { ...turn, streaming: false } : turn));
       voiceCallAssistantTurnRef.current = null;
       if (!voiceCallOpenRef.current) return;
-      voiceCallSubmittingRef.current = false;
+      if (submitGeneration === voiceCallSubmitGenerationRef.current) voiceCallSubmittingRef.current = false;
       if (!(callError instanceof DOMException && callError.name === "AbortError")) {
         setVoiceCallError(callError instanceof Error ? callError.message : String(callError));
         setVoiceCallPhase("error");
@@ -1269,7 +1384,7 @@ export default function AIScreen({
     } finally {
       if (streamAbortRef.current === controller) streamAbortRef.current = null;
       if (voiceCallSpeakerRef.current === speaker) voiceCallSpeakerRef.current = null;
-      setSending(false);
+      if (submitGeneration === voiceCallSubmitGenerationRef.current) setSending(false);
     }
   }, [locale, onConversationCompleted, prepareConversationForMessage, presentMessage, profile, user.id]);
   submitVoiceCallTurnRef.current = (message) => void submitVoiceCallTurn(message);
@@ -1283,6 +1398,8 @@ export default function AIScreen({
       return;
     }
     voiceCallSubmittingRef.current = true;
+    if (voiceCallPeakDbRef.current != null) voiceCallReferenceDbRef.current = voiceCallPeakDbRef.current;
+    voiceCallInterruptionActiveRef.current = false;
     setVoiceCallTurns((current) => [...current, { id: crypto.randomUUID(), role: "user", text: message }]);
     voiceCallTranscriptRef.current = "";
     setVoiceCallTranscript("");

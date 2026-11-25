@@ -1,16 +1,18 @@
 import { Capacitor, registerPlugin, type PluginListenerHandle } from "@capacitor/core";
 
 export type VoiceTranscriptHandler = (transcript: string, isFinal: boolean) => void;
+export type VoiceLevelHandler = (decibels: number) => void;
 
 export interface VoiceInputSession {
   stop: () => Promise<void>;
   cancel: () => Promise<void>;
 }
 
-interface VoiceInputOptions {
+export interface VoiceInputOptions {
   signal?: AbortSignal;
   locale: "zh" | "en";
   onTranscript: VoiceTranscriptHandler;
+  onLevel?: VoiceLevelHandler;
   onEnd: () => void;
   onError: (error: VoiceInputError) => void;
 }
@@ -22,6 +24,10 @@ interface NativeSpeechResult {
 
 interface NativeSpeechState {
   listening: boolean;
+}
+
+interface NativeSpeechLevel {
+  decibels: number;
 }
 
 interface NavaSpeechPlugin {
@@ -39,6 +45,10 @@ interface NavaSpeechPlugin {
   addListener(
     eventName: "speechError",
     listener: (error: { code?: string; message?: string }) => void,
+  ): Promise<PluginListenerHandle>;
+  addListener(
+    eventName: "speechLevel",
+    listener: (level: NativeSpeechLevel) => void,
   ): Promise<PluginListenerHandle>;
 }
 
@@ -124,6 +134,11 @@ async function startNativeVoiceInput(options: VoiceInputOptions): Promise<VoiceI
     listeners.push(await NavaSpeech.addListener("speechState", (state) => {
       if (!state.listening) void finish();
     }));
+    if (options.onLevel) {
+      listeners.push(await NavaSpeech.addListener("speechLevel", (level) => {
+        if (!finished && Number.isFinite(level.decibels)) options.onLevel?.(level.decibels);
+      }));
+    }
 
     options.signal?.addEventListener("abort", abort, { once: true });
     if (options.signal?.aborted) { await finish(); throw new VoiceInputError("Recording cancelled.", "voice_interrupted"); }

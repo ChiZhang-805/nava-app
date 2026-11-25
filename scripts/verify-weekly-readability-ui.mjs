@@ -38,7 +38,7 @@ try {
         await expect(page.locator('[data-health-explorer]')).toHaveAttribute('data-category', 'all');
         await expect(page.locator(".weekly-period-controls strong")).toHaveText("2026-09-21 — 2026-09-27");
         await expect(page.locator(".weekly-period-controls button").last()).toBeDisabled();
-        await expect(page.locator(".weekly-insight-mascot")).toBeVisible();
+        await expect(page.locator(".weekly-insight-mascot")).toHaveCount(0);
       };
       await open();
       await expect(page.locator(".weekly-insight-copy")).toHaveAttribute("data-available-insights", "5");
@@ -57,8 +57,8 @@ try {
             chart: box(chart), svg: svg ? box(svg) : null,
             shadows: [report.querySelector(".weekly-score-card"), chart, card].map(node => getComputedStyle(node).boxShadow),
             posterIconOnly: card.querySelector("header button")?.textContent.trim() === "",
-            chartText: svgText.map((node) => ({ ...box(node), font: font(node) })),
-            card: box(card), mascot: box(card.querySelector(".weekly-insight-mascot")),
+            chartText: svgText.map((node) => ({ ...box(node), font: font(node), kind: node.classList.contains("trend-date") ? "date" : "value" })),
+            card: box(card), mascot: card.querySelector(".weekly-insight-mascot") ? box(card.querySelector(".weekly-insight-mascot")) : null,
             text: text.map((node) => {
               const range = document.createRange();
               range.selectNodeContents(node);
@@ -75,22 +75,22 @@ try {
         assert(data.stats.every(({ label, value, labelBox, valueBox, cell }) => label >= 11 && value >= 13 && labelBox.right + 3 <= valueBox.left && Math.abs((labelBox.top + labelBox.bottom - valueBox.top - valueBox.bottom) / 2) <= 1 && labelBox.left >= cell.left && valueBox.right <= cell.right), `${width}/${state}: stats must stay on one row`);
         assert(data.date >= 13);
         for (const item of data.text) {
-          assert(item.font >= 14 && !item.clipped, `${width}/${state}: text is too small or clipped ${JSON.stringify(item)}`);
-          // Complete actionable sentences may wrap; geometry below must still fit without clipping.
+          assert(item.font >= (item.bullet ? 12.5 : 14) && !item.clipped, `${width}/${state}: text is too small or clipped ${JSON.stringify(item)}`);
+          if (item.bullet && state !== "empty") assert.equal(item.lines, 1, `${width}/${state}: weekly AI point must remain on one line`);
           assert(item.left >= data.card.left - 1 && item.right <= data.card.right + 1 && item.bottom <= data.card.bottom + 1, `${width}/${state}: text outside card ${JSON.stringify({ item, card: data.card, mascot: data.mascot })}`);
-          const overlapsCat = item.right > data.mascot.left + 1 && item.left < data.mascot.right - 1 && item.bottom > data.mascot.top + 1 && item.top < data.mascot.bottom - 1;
-          assert(!overlapsCat, `${width}/${state}: text overlaps mascot`);
         }
         for (const label of data.chartText) assert(label.left >= data.chart.left && label.right <= data.chart.right && label.top >= data.chart.top && label.bottom <= data.chart.bottom, `${width}/${state}: chart label outside card`);
+        const dateLabels = data.chartText.filter((label) => label.kind === "date").sort((left, right) => left.left - right.left);
+        for (let index = 1; index < dateLabels.length; index += 1) {
+          assert(dateLabels[index - 1].right + 1 <= dateLabels[index].left, `${width}/${state}: chart dates overlap`);
+        }
         results.push({ width, height, state, ...data });
       };
       await measure("populated-trend");
       const visible = await page.locator(".weekly-ai-summary-list li").count();
       assert.equal(visible, 5, "Populated weekly reports must show five insights");
-      if (width >= 390) {
-        const insightText = await page.locator(".weekly-ai-summary-list li span").allTextContents();
-        assert(insightText.every((text) => /^\p{Script=Han}{14}$/u.test(text)), `${width}: every Chinese insight must be fourteen Han characters`);
-      }
+      const insightText = await page.locator(".weekly-ai-summary-list li span").allTextContents();
+      assert(insightText.every((text) => /^\p{Script=Han}{14}$/u.test(text)), `${width}: every Chinese insight must be fourteen Han characters`);
       await expect(page.locator(".weekly-trend-card > header strong")).toHaveCSS("font-size", "16px");
       if (height >= 812) {
         const fits = await page.locator(".weekly-insight-card").evaluate((card) =>

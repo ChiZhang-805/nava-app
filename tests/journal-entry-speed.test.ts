@@ -21,7 +21,8 @@ test("every voice surface reaches its real AI boundary after speech recognition"
   assert.match(todoPage, /startVoiceInput\([\s\S]*applyVoiceTranscript/);
   assert.match(todoPage, /applyVoiceTranscript[\s\S]*estimateTodoDuration\(task, locale, \{ userId: user.id \}\)/);
   assert.match(journalApp, /NavaJournal.call\('estimate-duration'/);
-  assert.equal((aiScreen.match(/await startVoiceInput\(/g) ?? []).length, 2, "AI composer and voice call must both start real speech input");
+  assert.equal((aiScreen.match(/await startVoiceInput\(/g) ?? []).length, 3, "AI composer, normal voice-call listening, and barge-in listening must use real speech input");
+  assert.match(aiScreen, /beginVoiceCallInterruptionListening[\s\S]*isRecognizedInterruptionCandidate/);
   assert.match(aiScreen, /async function submit[\s\S]*sendAiMessage/);
   assert.match(aiScreen, /submitVoiceCallTurn[\s\S]*sendAiMessage/);
 });

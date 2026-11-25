@@ -277,7 +277,7 @@ async function generateReport(input: { apiKey: string; userId: string; scope: Re
       ? `【证据必须可核对，优先级高于文采】每个 evidence 只写输入记录中能直接核对的事实。可以原样引用输入中存在的完整日期；日期之外不要写任何阿拉伯数字，不写平均数、百分比、小数、相关系数、步数或分钟数，不推算也不猜测。示范格式："输入中某日有已保存的专注记录"、"输入中的睡眠记录呈现轻微波动"；实际输出应使用输入里存在的日期或明确的记录范围。不要复制示范句充当事实。再次强调：evidence 中除原样复制的输入日期外不得出现阿拉伯数字，避免凭空造数。`
       : `EVIDENCE GROUNDING IS MANDATORY: Every evidence item must be directly checkable against supplied records. You may copy an exact date present in the input; use no other numerals in evidence. Do not invent or calculate averages, percentages, decimals, correlations, steps, or minutes. Replace unsupported numeric claims with verifiable qualitative dated facts. Never present an example as observed data.`;
     const weeklyPolicy = input.scope !== "weekly" ? "" : zh
-      ? "\n周报特别规则：compactBullets 必须改为五条，每条恰好十四个汉字，只能含汉字且不得含数字空格标点或英文字母。第一条概括整体节律，第二条说明睡眠时刻波动，第三条说明记录覆盖，第四条说明有依据的同日共变或明确样本不足，第五条提出下周可执行行动。第二条优先使用 sleepTiming，区分睡眠中点波动、起床时刻波动与睡眠时长；只有至少两组相邻夜间样本时才描述时刻波动。睡眠中点是入睡与醒来两时刻的中间点。第四条必须以 associationHarness 为边界，只有实际同日共变才写关联，否则明确样本不足。不把周末当休息日，不推断社会时差、睡眠规律指数、生物钟相位、睡眠分期或因果。输出前逐字检查五条均为十四个汉字。"
+      ? "\n周报特别规则：compactBullets 必须改为五条，每条恰好十四个汉字，只能含汉字且不得含数字空格标点或英文字母。第一条概括整体节律，第二条说明睡眠时刻波动，第三条说明记录覆盖，第四条说明有依据的同日共变或明确样本不足，第五条提出下周可执行行动。第二条优先使用 sleepTiming，区分睡眠中点波动、起床时刻波动与睡眠时长；只有至少两组相邻夜间样本时才描述时刻波动。睡眠中点是入睡与醒来两时刻的中间点。第四条必须以 associationHarness 为边界，只有实际同日共变才写关联，否则明确样本不足。不把周末当休息日，不推断社会时差、睡眠规律指数、生物钟相位、睡眠分期或因果。每条必须在生成时就是语义完整的十四个汉字，禁止先写长句再截断。以下仅示范长度和句式，不得当作输入事实复用：本周节律评分呈现缓慢上升趋势；睡眠中点与起床时刻仅小幅波动；本周六类健康记录覆盖比较完整；营养专注变化方向存在明显差异；下周每天起床后及时记录满七天。输出前逐字检查五条均为十四个汉字。"
       : "\nWeekly rule: compactBullets must contain five items in this order: overall rhythm, sleep timing, record coverage, supported same-day co-variation or insufficiency, and one next-week action. Keep every item to 2-4 words. Explain sleep midpoint as halfway between sleep onset and waking. Only describe timing variation when sleepTiming includes at least two adjacent-night pairs. Distinguish timing from duration. Do not infer work-free days, social jetlag, SRI, biological phase, sleep stages, or causation.";
     const strictSystem = `${system}\n${evidencePolicy}${weeklyPolicy}`;
     const providerUserId = await anonymizeUserId(input.userId);
@@ -296,7 +296,7 @@ async function generateReport(input: { apiKey: string; userId: string; scope: Re
           {
             role: "user",
             content: zh
-              ? `上一版 JSON 未通过校验。失败项：${previousIssues.join(", ")}。请只修复这些合同问题，同时重新核对全部字段；不要新增输入中不存在的事实或数字。如果失败项含 evidence_grounding，必须删除相关无依据的数值与断言，把那条 evidence 改为输入中可直接核对的定性事实；除原样存在的完整日期外不写阿拉伯数字。严格只返回修复后的完整 JSON。`
+              ? `上一版 JSON 未通过校验。失败项：${previousIssues.join(", ")}。请只修复这些合同问题，同时重新核对全部字段；不要新增输入中不存在的事实或数字。如果失败项含 compactBullets，必须把对应项完整重写为语义完整的十四个汉字，禁止截断长句或用残句补足。如果失败项含 evidence_grounding，必须删除相关无依据的数值与断言，把那条 evidence 改为输入中可直接核对的定性事实；除原样存在的完整日期外不写阿拉伯数字。严格只返回修复后的完整 JSON。`
               : `The previous JSON failed validation. Failed checks: ${previousIssues.join(", ")}. Repair those contract issues and recheck every field. For evidence_grounding, delete the unsupported number and claim, and write a directly verifiable qualitative fact; use no numerals except exact input dates. Return only the complete corrected JSON.`,
           },
         );
@@ -398,6 +398,9 @@ function cleanCompactBullet(value: unknown, lang: Language, fallback: unknown = 
   }
   const targetLength = weekly ? 14 : 7;
   if (new RegExp(`^\\p{Script=Han}{${targetLength}}$`, "u").test(cleaned)) return cleaned;
+  // Weekly cards never display a sliced model sentence. Invalid items return
+  // empty so the bounded repair turn asks the model for a complete 14-Han line.
+  if (weekly) return "";
   const compactHan = (cleaned.match(/\p{Script=Han}/gu) ?? []).slice(0, targetLength);
   if (compactHan.length === targetLength) return compactHan.join("");
   const fallbackHan = (fallbackText.match(/\p{Script=Han}/gu) ?? []).slice(0, targetLength);
@@ -449,10 +452,9 @@ export function validateGeneratedReport(value: unknown, lang: Language, sourceCo
     if (section.id !== expectedIds[index] || !title || !headline || !validLongText(explanation, lang, lang === "zh" ? 30 : 20) || !action || evidence.length === 0 || !confidence) return [];
     return [{ id: expectedIds[index], title, headline, explanation, evidence, action, confidence }];
   });
-  // A useful model report should not be discarded only because its secondary
-  // compact label missed the exact display contract. The
-  // fallback is derived from that same model-authored section headline, so it
-  // cannot introduce facts that were absent from the model result.
+  // Non-weekly compact labels retain the legacy headline fallback. Weekly
+  // labels deliberately reject invalid model text so a repair turn rewrites a
+  // complete 14-Han sentence instead of slicing a longer thought.
   const compactFallbacks = weekly
     ? [sections[0]?.headline, sections[1]?.headline, sections[0]?.explanation, sections[2]?.headline, sections[3]?.action]
     : sections.map((section) => section.headline);

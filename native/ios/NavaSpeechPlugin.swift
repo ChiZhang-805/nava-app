@@ -19,6 +19,8 @@ public class NavaSpeechPlugin: CAPPlugin, CAPBridgedPlugin {
     private var isListening = false
     private var pendingStart = false
     private var installedTap = false
+    private var voiceProcessingEnabled = false
+    private var lastLevelNotificationAt: TimeInterval = 0
     private var generation = 0
 
     public override func load() {
@@ -120,7 +122,7 @@ public class NavaSpeechPlugin: CAPPlugin, CAPBridgedPlugin {
         }
 
         let audioSession = AVAudioSession.sharedInstance()
-        try audioSession.setCategory(.record, mode: .measurement, options: [.duckOthers])
+        try audioSession.setCategory(.playAndRecord, mode: .voiceChat, options: [.defaultToSpeaker, .allowBluetooth, .duckOthers])
         try audioSession.setActive(true, options: .notifyOthersOnDeactivation)
 
         let request = SFSpeechAudioBufferRecognitionRequest()
@@ -128,12 +130,40 @@ public class NavaSpeechPlugin: CAPPlugin, CAPBridgedPlugin {
         recognitionRequest = request
 
         let inputNode = audioEngine.inputNode
+        if !inputNode.isVoiceProcessingEnabled {
+            do {
+                try inputNode.setVoiceProcessingEnabled(true)
+                voiceProcessingEnabled = true
+            } catch {
+                voiceProcessingEnabled = false
+            }
+        } else {
+            voiceProcessingEnabled = true
+        }
         let format = inputNode.outputFormat(forBus: 0)
         guard format.sampleRate > 0 else {
             throw NSError(domain: "NavaSpeech", code: 2, userInfo: [NSLocalizedDescriptionKey: "No microphone input is available."])
         }
-        inputNode.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
+        lastLevelNotificationAt = 0
+        inputNode.installTap(onBus: 0, bufferSize: 1024, format: format) { [weak self] buffer, _ in
             request.append(buffer)
+            guard let self,
+                  let samples = buffer.floatChannelData?[0],
+                  buffer.frameLength > 0 else { return }
+            var sum: Float = 0
+            for index in 0..<Int(buffer.frameLength) {
+                let sample = samples[index]
+                sum += sample * sample
+            }
+            let rms = sqrt(sum / Float(buffer.frameLength))
+            let decibels = max(-80, min(0, 20 * log10(max(rms, 0.0001))))
+            let now = ProcessInfo.processInfo.systemUptime
+            guard now - self.lastLevelNotificationAt >= 0.08 else { return }
+            self.lastLevelNotificationAt = now
+            DispatchQueue.main.async {
+                guard self.generation == requestGeneration, self.isListening else { return }
+                self.notifyListeners("speechLevel", data: ["decibels": decibels])
+            }
         }
         installedTap = true
 
@@ -179,6 +209,10 @@ public class NavaSpeechPlugin: CAPPlugin, CAPBridgedPlugin {
         if installedTap {
             audioEngine.inputNode.removeTap(onBus: 0)
             installedTap = false
+        }
+        if voiceProcessingEnabled {
+            try? audioEngine.inputNode.setVoiceProcessingEnabled(false)
+            voiceProcessingEnabled = false
         }
         recognitionRequest?.endAudio()
         if cancel {
