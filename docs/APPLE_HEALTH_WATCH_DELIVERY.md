@@ -5,7 +5,7 @@
 
 ## 0AA. 当前上传候选（2026-11-26）
 
-本轮候选包含语音聊天有效文字＋动态音量门限插话、iOS `voiceChat` 录音会话，以及周节律图日期防重叠和五条单行洞察布局。完整发布门禁与生产鉴权合同已通过，用户已明确要求上传 TestFlight。最终构建号、Actions 运行和 Apple Delivery UUID 在上传完成后补记。服务端 `ai-health-report` 的十四汉字生成合同只有源码修改，未经单独授权尚未部署，不应把客户端上传等同于生产 Edge Function 已更新。
+本轮候选包含语音聊天有效文字＋动态音量门限插话、iOS `voiceChat` 录音会话，以及周节律图日期防重叠和五条单行洞察布局。完整发布门禁与生产鉴权合同已通过。TestFlight 1.0.0（58）使用源码 `d5040f2e1f650a3011bcf117414a2abb791023c3`；原生 Actions `45704307258` 的 iPhone SE（第 3 代）和 iPhone 15 Pro Max 均通过。上传 Actions `45709550201` 成功，Apple 于北京时间 2026-11-26 06:14:39 返回 `UPLOAD SUCCEEDED with no errors, 1 warning`，Delivery UUID `3e07b874-0987-4f1c-9828-f2d825734fb6`；签名 artifact `15068255854` / `nava-ios-1.0.0-58`。服务端 `ai-health-report` 的十四汉字生成合同只有源码修改，未经单独授权尚未部署，不应把客户端上传等同于生产 Edge Function 已更新。
 
 ## 0A. 当前 TestFlight 发布
 

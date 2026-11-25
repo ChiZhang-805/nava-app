@@ -6,7 +6,8 @@
 - iOS 录音会话改为 `playAndRecord`／`voiceChat` 并启用系统语音处理；原生层向前端节流发送分贝值，用于动态音量门限。浏览器无电平能力时仍要求先识别到文字。
 - 周节律图在 320、360、375、390、430 宽度把七个日期沿整幅图均匀展开，缩小日期字号并保留点值层级；视觉门禁会直接检查相邻日期不重叠。
 - AI 周节律洞察移除小猫占位，五条各占一行。客户端不再截断长句伪装合规；服务端源码要求模型生成五条语义完整、每条十四个汉字的文本，并在失败时完整重写。该 Edge Function 代码尚未部署，需用户单独明确授权后才能让生产生成端立即采用新合同。
-- 完整 `npm run verify`、生产鉴权合同、`build:native`、iOS release check/test、周报专项与语音插话专项均已通过。用户已授权上传 TestFlight；签名发布结果将在本段补记。
+- 完整 `npm run verify`、生产鉴权合同、`build:native`、iOS release check/test、周报专项与语音插话专项均已通过。原生 Actions `45704307258` 的 iPhone SE（第 3 代）和 iPhone 15 Pro Max 最终均通过；小屏首次尝试是托管模拟器冷启动超时，重跑后通过，未把失败尝试记为成功。
+- TestFlight 1.0.0（58）使用源码 `d5040f2e1f650a3011bcf117414a2abb791023c3`。上传 Actions `45709550201` 成功，Apple 于北京时间 2026-11-26 06:14:39 返回 `UPLOAD SUCCEEDED with no errors, 1 warning`；Delivery UUID 为 `3e07b874-0987-4f1c-9828-f2d825734fb6`。签名 artifact `15068255854` / `nava-ios-1.0.0-58`，SHA-256 为 `870186c113a7c2df48d81ca1a98156d8c698ad61a0c3aac83333c40e80f1c2ac`。Apple 处理完成及测试组可安装状态仍需在 App Store Connect 核实。
 
 ## 当前追加：稳定文件名与发布候选复核
 
