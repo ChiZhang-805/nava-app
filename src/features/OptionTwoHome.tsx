@@ -44,7 +44,7 @@ import {
 import { loadGrowthTotalPoints, type TodoItem } from "../services/productivity";
 import { getTodaySnapshot, getTrends } from "../services/records";
 import { buildHealthModuleProgress, healthModuleEntryView, healthModuleProgressLabel } from "../services/healthReportPresentation";
-import { buildHomeGuidance, homeDayPhase, isVerticalHomeSwipe } from "../services/homeExperience";
+import { buildHomeGuidance, homeDayPhase, homeGuidanceBubbleLines, isVerticalHomeSwipe } from "../services/homeExperience";
 import {
   HOME_WIDGET_SLOT_COUNT,
   buildHomeWidgetPresentation,
@@ -306,6 +306,7 @@ export default function OptionTwoHome({
   const points = totalPoints ?? "--";
   const moduleProgress = buildHealthModuleProgress(snapshot);
   const homeGuidance = snapshot ? buildHomeGuidance(snapshot, localHour, locale, guidanceVariantSeed) : null;
+  const homeGuidanceLines = homeGuidance ? homeGuidanceBubbleLines(homeGuidance, locale) : [];
   const phase = homeGuidance?.phase ?? homeDayPhase(localHour);
 
   if (view === "calendar") {
@@ -647,10 +648,18 @@ export default function OptionTwoHome({
           if (homeGuidance.reason === "rhythm_signal") onOpenRecord();
           else if (homeGuidance.actions[0]) onOpenNotificationTarget(homeGuidance.actions[0].target);
         }}>
-          <svg className="option-two-guidance-tail" viewBox="0 0 58 44" aria-hidden="true" focusable="false">
-            <path d="M3 3c13 0 25 5 35 15 8 7 13 15 17 23-10-7-20-11-32-12C12 28 6 20 5 12Z" />
+          <svg className="option-two-guidance-shape" viewBox="0 0 1000 820" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="home-guidance-surface" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="rgba(250, 254, 255, .98)" />
+                <stop offset="1" stopColor="rgba(229, 245, 251, .96)" />
+              </linearGradient>
+            </defs>
+            <path d="M104 8H896Q992 8 992 108V568Q992 680 884 680H860C878 724 916 770 970 812C900 780 820 742 740 680H116Q8 680 8 568V108Q8 8 104 8Z" />
           </svg>
-          <p>{homeGuidance.message}</p>
+          <p aria-label={homeGuidance.message}>
+            {homeGuidanceLines.map((line, index) => <span key={`${line}-${index}`}>{line}</span>)}
+          </p>
         </button>
       )}
 

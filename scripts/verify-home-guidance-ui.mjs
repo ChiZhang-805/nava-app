@@ -88,14 +88,18 @@ try {
         documentOverflow: document.documentElement.scrollWidth - window.innerWidth,
         frameOverflow: frame ? frame.scrollWidth - frame.clientWidth : null,
         guidance: rect(".option-two-guidance"),
-        guidanceTail: rect(".option-two-guidance-tail"),
+        guidanceShape: rect(".option-two-guidance-shape"),
         mascotStage: rect(".option-two-life-stage"),
         guidanceCopy: (() => {
           const element = document.querySelector(".option-two-guidance > p");
           if (!element) return null;
           const style = getComputedStyle(element);
           const box = element.getBoundingClientRect();
-          return { left: box.left, top: box.top, right: box.right, bottom: box.bottom, clientHeight: element.clientHeight, scrollHeight: element.scrollHeight, fontFamily: style.fontFamily, fontSize: Number.parseFloat(style.fontSize), fontWeight: Number.parseInt(style.fontWeight, 10), lineHeight: Number.parseFloat(style.lineHeight), textAlign: style.textAlign, text: element.textContent ?? "", overflow: style.overflow, lineClamp: style.webkitLineClamp };
+          const lines = [...element.querySelectorAll("span")].map((line) => {
+            const lineBox = line.getBoundingClientRect();
+            return { text: line.textContent ?? "", width: lineBox.width, height: lineBox.height };
+          });
+          return { left: box.left, top: box.top, right: box.right, bottom: box.bottom, clientHeight: element.clientHeight, scrollHeight: element.scrollHeight, fontFamily: style.fontFamily, fontSize: Number.parseFloat(style.fontSize), fontWeight: Number.parseInt(style.fontWeight, 10), lineHeight: Number.parseFloat(style.lineHeight), textAlign: style.textAlign, text: element.textContent ?? "", overflow: style.overflow, lineClamp: style.webkitLineClamp, lines };
         })(),
         menuToggle: rect(".option-two-menu-toggle"),
         scores: rect(".option-two-scores"),
@@ -107,12 +111,20 @@ try {
     if (!geometry.guidanceCopy || geometry.guidanceCopy.fontSize < 15.4 || geometry.guidanceCopy.fontWeight < 600 || !/rounded|pingfang|yahei/i.test(geometry.guidanceCopy.fontFamily)) throw new Error(`${viewport.name}: guidance typography is not legible and rounded enough ${JSON.stringify(geometry.guidanceCopy)}`);
     if (geometry.guidanceCopy.textAlign !== "left") throw new Error(`${viewport.name}: guidance copy is not naturally aligned ${JSON.stringify(geometry.guidanceCopy)}`);
     if (geometry.guidanceCopy.scrollHeight > geometry.guidanceCopy.clientHeight + 1 || geometry.guidanceCopy.lineClamp !== "none") throw new Error(`${viewport.name}: guidance copy is clipped ${JSON.stringify(geometry.guidanceCopy)}`);
-    const guidanceCenterY = (geometry.guidance.top + geometry.guidance.bottom) / 2;
+    const guidanceCenterY = geometry.guidance.top + geometry.guidance.height * .39;
     const guidanceCopyCenterY = (geometry.guidanceCopy.top + geometry.guidanceCopy.bottom) / 2;
     if (Math.abs(guidanceCenterY - guidanceCopyCenterY) > 3) throw new Error(`${viewport.name}: guidance copy is not vertically centered ${JSON.stringify({ guidanceCenterY, guidanceCopyCenterY })}`);
     if (!geometry.guidanceCopy.text.trim()) throw new Error(`${viewport.name}: guidance copy is empty`);
-    if (!geometry.guidanceTail || geometry.guidanceTail.left < geometry.guidance.left + geometry.guidance.width * .45 || geometry.guidanceTail.left > geometry.guidance.right - 20 || geometry.guidanceTail.bottom < geometry.guidance.bottom + 12) throw new Error(`${viewport.name}: guidance tail is not organically connected ${JSON.stringify(geometry)}`);
-    if (!geometry.mascotStage || Math.abs(geometry.guidanceTail.right - (geometry.mascotStage.left + geometry.mascotStage.width / 2)) > geometry.mascotStage.width * .24) throw new Error(`${viewport.name}: guidance tail does not point toward the mascot ${JSON.stringify(geometry)}`);
+    if (geometry.guidanceCopy.lines.length > 2) throw new Error(`${viewport.name}: guidance uses more than two lines ${JSON.stringify(geometry.guidanceCopy.lines)}`);
+    if (geometry.guidanceCopy.lines.length === 2) {
+      const [firstLine, secondLine] = geometry.guidanceCopy.lines;
+      const firstLength = [...firstLine.text.replace(/\s/gu, "")].length;
+      const secondLength = [...secondLine.text.replace(/\s/gu, "")].length;
+      if (Math.abs(firstLength - secondLength) > 2) throw new Error(`${viewport.name}: guidance lines are not balanced by character count ${JSON.stringify(geometry.guidanceCopy.lines)}`);
+      if (Math.abs(firstLine.width - secondLine.width) > geometry.guidanceCopy.fontSize * 2.1) throw new Error(`${viewport.name}: guidance lines leave excessive blank space ${JSON.stringify(geometry.guidanceCopy.lines)}`);
+    }
+    if (!geometry.guidanceShape || Math.abs(geometry.guidanceShape.left - geometry.guidance.left) > 1 || Math.abs(geometry.guidanceShape.right - geometry.guidance.right) > 1 || Math.abs(geometry.guidanceShape.bottom - geometry.guidance.bottom) > 1) throw new Error(`${viewport.name}: guidance is not rendered as one integrated silhouette ${JSON.stringify(geometry)}`);
+    if (!geometry.mascotStage || Math.abs((geometry.guidance.right - geometry.guidance.width * .03) - (geometry.mascotStage.left + geometry.mascotStage.width / 2)) > geometry.mascotStage.width * .28) throw new Error(`${viewport.name}: integrated guidance tail does not point toward the mascot ${JSON.stringify(geometry)}`);
     if (geometry.scores && geometry.guidance.top < geometry.scores.bottom + 8) throw new Error(`${viewport.name}: guidance overlaps the score row ${JSON.stringify(geometry)}`);
     if (geometry.scores && geometry.menuToggle) {
       const scoreCenter = (geometry.scores.top + geometry.scores.bottom) / 2;
@@ -121,8 +133,8 @@ try {
     }
     if (geometry.navTop != null && geometry.guidance.bottom > geometry.navTop - 8) throw new Error(`${viewport.name}: guidance collides with navigation ${JSON.stringify(geometry)}`);
     if (viewport.name === "430x932") {
-      assertNear(geometry.guidance.left, 18, 2, "430x932 guidance left");
-      if (geometry.guidance.width < 172 || geometry.guidance.width > 252 || geometry.guidance.height < 54 || geometry.guidance.height > 132) throw new Error(`430x932 guidance does not size to its copy: ${JSON.stringify(geometry.guidance)}`);
+      if (geometry.guidance.width < 142 || geometry.guidance.width > 224 || geometry.guidance.height < 54 || geometry.guidance.height > 112) throw new Error(`430x932 guidance does not size compactly to its copy: ${JSON.stringify(geometry.guidance)}`);
+      assertNear(geometry.guidance.right, viewport.width / 2 + 4, 2, "430x932 guidance tail anchor");
       assertNear(geometry.scores.left, 18, 2, "430x932 score row left");
       assertNear(geometry.scores.top, 8, 2, "430x932 score row top");
       assertNear(geometry.scores.height, 44, 2, "430x932 score row height");

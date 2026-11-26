@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildHomeGuidance, homeDayPhase } from "../src/services/homeExperience.ts";
+import { buildHomeGuidance, homeDayPhase, homeGuidanceBubbleLines } from "../src/services/homeExperience.ts";
 import type { TodaySnapshot } from "../src/types.ts";
 
 function snapshot(): TodaySnapshot {
@@ -80,6 +80,13 @@ test("focus guidance rotates through time-classified copy without losing the rea
   }
 
   assert.equal(messages.size, 12);
+});
+
+test("Chinese companion copy is split into two balanced intentional lines", () => {
+  const current = snapshot();
+  current.focusMinutes = 95;
+  const guidance = buildHomeGuidance(current, 22, "zh", 1);
+  assert.deepEqual(homeGuidanceBubbleLines(guidance, "zh"), ["95 分钟完成，", "让眼睛歇一会儿。"]);
 });
 
 test("night-time incomplete focus yields a wind-down prompt instead of another work block", () => {

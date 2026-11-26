@@ -105,8 +105,27 @@ export function homeGuidanceBubbleLines(guidance: HomeGuidance, locale: "zh" | "
   if (guidance.reason === "rhythm_signal") {
     return locale === "zh" ? ["节律有些变化，", "去报告看看吧。"] : ["Your rhythm shifted.", "See your report."];
   }
-  const clauses = guidance.message.match(locale === "zh" ? /^(.+?，)(.+)$/u : /^(.+?[.!?])\s+(.+)$/u);
-  return clauses ? [clauses[1], clauses[2].trim()] : [guidance.message];
+  const message = guidance.message.trim();
+  if (locale === "en") {
+    const clauses = message.match(/^(.+?[.!?])\s+(.+)$/u);
+    return clauses ? [clauses[1], clauses[2].trim()] : [message];
+  }
+
+  const glyphs = Array.from(message);
+  if (glyphs.length <= 9) return [message];
+
+  const midpoint = Math.ceil(glyphs.length / 2);
+  const punctuationBreaks = glyphs
+    .map((glyph, index) => /[，。！？；：]/u.test(glyph) ? index + 1 : -1)
+    .filter((index) => index >= 4 && index <= glyphs.length - 4);
+  const splitAt = punctuationBreaks.length
+    ? punctuationBreaks.reduce((best, candidate) => Math.abs(candidate - midpoint) < Math.abs(best - midpoint) ? candidate : best)
+    : midpoint;
+
+  return [
+    glyphs.slice(0, splitAt).join("").trimEnd(),
+    glyphs.slice(splitAt).join("").trimStart(),
+  ];
 }
 
 function completedFocusMessage(phase: HomeDayPhase, minutes: number, locale: "zh" | "en", variantSeed: number) {
