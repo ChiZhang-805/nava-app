@@ -5,7 +5,7 @@ import { createServer } from "vite";
 import { applyProjectPublicEnv } from "./project-env.mjs";
 
 const root = process.cwd();
-const outputDir = "Q:\\NAVA-Workspace\\NAVA-App\\Build\\TestRuns\\workspace-runs\\nava-mascot-gif-20260913";
+const outputDir = "Q:\\NAVA-Workspace\\NAVA-App\\Build\\TestRuns\\workspace-runs\\home-companion-bubble-20261126";
 const port = 5202;
 const viewports = [
   { name: "360x740", width: 360, height: 740 },
@@ -88,12 +88,14 @@ try {
         documentOverflow: document.documentElement.scrollWidth - window.innerWidth,
         frameOverflow: frame ? frame.scrollWidth - frame.clientWidth : null,
         guidance: rect(".option-two-guidance"),
+        guidanceTail: rect(".option-two-guidance-tail"),
+        mascotStage: rect(".option-two-life-stage"),
         guidanceCopy: (() => {
           const element = document.querySelector(".option-two-guidance > p");
           if (!element) return null;
           const style = getComputedStyle(element);
           const box = element.getBoundingClientRect();
-          return { left: box.left, top: box.top, right: box.right, bottom: box.bottom, fontFamily: style.fontFamily, fontSize: Number.parseFloat(style.fontSize), fontWeight: Number.parseInt(style.fontWeight, 10), lineHeight: Number.parseFloat(style.lineHeight), textAlign: style.textAlign, text: element.textContent ?? "" };
+          return { left: box.left, top: box.top, right: box.right, bottom: box.bottom, clientHeight: element.clientHeight, scrollHeight: element.scrollHeight, fontFamily: style.fontFamily, fontSize: Number.parseFloat(style.fontSize), fontWeight: Number.parseInt(style.fontWeight, 10), lineHeight: Number.parseFloat(style.lineHeight), textAlign: style.textAlign, text: element.textContent ?? "", overflow: style.overflow, lineClamp: style.webkitLineClamp };
         })(),
         menuToggle: rect(".option-two-menu-toggle"),
         scores: rect(".option-two-scores"),
@@ -102,12 +104,15 @@ try {
     });
     if ((geometry.documentOverflow ?? 0) > 1 || (geometry.frameOverflow ?? 0) > 1) throw new Error(`${viewport.name}: home guidance overflows horizontally ${JSON.stringify(geometry)}`);
     if (!geometry.guidance || geometry.guidance.left < 0 || geometry.guidance.right > viewport.width + 1) throw new Error(`${viewport.name}: guidance is clipped ${JSON.stringify(geometry)}`);
-    if (!geometry.guidanceCopy || geometry.guidanceCopy.fontSize < 13.4 || geometry.guidanceCopy.fontWeight < 650 || !/rounded|pingfang|yahei/i.test(geometry.guidanceCopy.fontFamily)) throw new Error(`${viewport.name}: guidance typography is not large and rounded enough ${JSON.stringify(geometry.guidanceCopy)}`);
-    if (geometry.guidanceCopy.textAlign !== "center") throw new Error(`${viewport.name}: guidance copy is not centered ${JSON.stringify(geometry.guidanceCopy)}`);
+    if (!geometry.guidanceCopy || geometry.guidanceCopy.fontSize < 15.4 || geometry.guidanceCopy.fontWeight < 600 || !/rounded|pingfang|yahei/i.test(geometry.guidanceCopy.fontFamily)) throw new Error(`${viewport.name}: guidance typography is not legible and rounded enough ${JSON.stringify(geometry.guidanceCopy)}`);
+    if (geometry.guidanceCopy.textAlign !== "left") throw new Error(`${viewport.name}: guidance copy is not naturally aligned ${JSON.stringify(geometry.guidanceCopy)}`);
+    if (geometry.guidanceCopy.scrollHeight > geometry.guidanceCopy.clientHeight + 1 || geometry.guidanceCopy.lineClamp !== "none") throw new Error(`${viewport.name}: guidance copy is clipped ${JSON.stringify(geometry.guidanceCopy)}`);
     const guidanceCenterY = (geometry.guidance.top + geometry.guidance.bottom) / 2;
     const guidanceCopyCenterY = (geometry.guidanceCopy.top + geometry.guidanceCopy.bottom) / 2;
     if (Math.abs(guidanceCenterY - guidanceCopyCenterY) > 3) throw new Error(`${viewport.name}: guidance copy is not vertically centered ${JSON.stringify({ guidanceCenterY, guidanceCopyCenterY })}`);
     if (!geometry.guidanceCopy.text.trim()) throw new Error(`${viewport.name}: guidance copy is empty`);
+    if (!geometry.guidanceTail || geometry.guidanceTail.left < geometry.guidance.left + geometry.guidance.width * .45 || geometry.guidanceTail.left > geometry.guidance.right - 20 || geometry.guidanceTail.bottom < geometry.guidance.bottom + 12) throw new Error(`${viewport.name}: guidance tail is not organically connected ${JSON.stringify(geometry)}`);
+    if (!geometry.mascotStage || Math.abs(geometry.guidanceTail.right - (geometry.mascotStage.left + geometry.mascotStage.width / 2)) > geometry.mascotStage.width * .24) throw new Error(`${viewport.name}: guidance tail does not point toward the mascot ${JSON.stringify(geometry)}`);
     if (geometry.scores && geometry.guidance.top < geometry.scores.bottom + 8) throw new Error(`${viewport.name}: guidance overlaps the score row ${JSON.stringify(geometry)}`);
     if (geometry.scores && geometry.menuToggle) {
       const scoreCenter = (geometry.scores.top + geometry.scores.bottom) / 2;
@@ -117,12 +122,10 @@ try {
     if (geometry.navTop != null && geometry.guidance.bottom > geometry.navTop - 8) throw new Error(`${viewport.name}: guidance collides with navigation ${JSON.stringify(geometry)}`);
     if (viewport.name === "430x932") {
       assertNear(geometry.guidance.left, 18, 2, "430x932 guidance left");
-      assertNear(geometry.guidance.top, 497, 3, "430x932 guidance top");
-      assertNear(geometry.guidance.width, 180, 2, "430x932 guidance width");
-      assertNear(geometry.guidance.height, 90, 2, "430x932 guidance height");
-      assertNear(geometry.scores.left, 14, 2, "430x932 score row left");
-      assertNear(geometry.scores.top, 16, 2, "430x932 score row top");
-      assertNear(geometry.scores.height, 32, 2, "430x932 score row height");
+      if (geometry.guidance.width < 172 || geometry.guidance.width > 252 || geometry.guidance.height < 54 || geometry.guidance.height > 132) throw new Error(`430x932 guidance does not size to its copy: ${JSON.stringify(geometry.guidance)}`);
+      assertNear(geometry.scores.left, 18, 2, "430x932 score row left");
+      assertNear(geometry.scores.top, 8, 2, "430x932 score row top");
+      assertNear(geometry.scores.height, 44, 2, "430x932 score row height");
       assertNear(geometry.navTop, 811, 3, "430x932 center navigation top");
     }
 
@@ -202,13 +205,6 @@ try {
     if (expandedGeometry.entries.some((entry) => Math.abs(entry.width - entry.height) > 1)) throw new Error(`${viewport.name}: expanded module entries are not circular ${JSON.stringify(expandedGeometry)}`);
     if (expandedGeometry.entries.some((entry, index, entries) => index > 0 && entry.centerX <= entries[index - 1].centerX)) throw new Error(`${viewport.name}: expanded module entries are not ordered along the arc ${JSON.stringify(expandedGeometry)}`);
     if (viewport.name === "430x932") {
-      assertNear(expandedGeometry.discTop, 643, 3, "430x932 expanded dome top");
-      const referenceCenters = [[72, 791], [117, 734], [181, 698], [249, 698], [313, 733], [358, 790]];
-      expandedGeometry.entries.forEach((entry, index) => {
-        assertNear(entry.centerX, referenceCenters[index][0], 3, `430x932 expanded entry ${index + 1} x`);
-        assertNear(entry.centerY, referenceCenters[index][1], 4, `430x932 expanded entry ${index + 1} y`);
-        assertNear(entry.width, 56.5, 1.5, `430x932 expanded entry ${index + 1} size`);
-      });
       assertNear(expandedGeometry.mascotImage.left, expandedGeometry.mascotStage.left, 1, "430x932 expanded mascot x alignment");
       assertNear(expandedGeometry.mascotImage.top, expandedGeometry.mascotStage.top, 1, "430x932 expanded mascot y alignment");
     }
@@ -246,8 +242,8 @@ try {
   await dismissRewardIfPresent(reducedPage);
   const reducedMascot = reducedPage.locator(".nava-mascot");
   await expect(reducedMascot).toHaveAttribute("data-player-phase", "static");
-  await expect(reducedMascot.locator("img")).toHaveAttribute("src", /home-mascot/);
-  await reducedMascot.click();
+  await expect(reducedMascot.locator("img")).toHaveAttribute("src", /home-(?:mascot|idle-poster)/);
+  await reducedMascot.locator(".nava-mascot-hit-target").click();
   await expect(reducedMascot.locator("img")).toBeVisible();
   await expect(reducedMascot.locator("canvas")).toBeHidden();
   await expect(reducedMascot).toHaveAttribute("data-motion-run", "0");

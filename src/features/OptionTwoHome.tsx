@@ -44,7 +44,7 @@ import {
 import { loadGrowthTotalPoints, type TodoItem } from "../services/productivity";
 import { getTodaySnapshot, getTrends } from "../services/records";
 import { buildHealthModuleProgress, healthModuleEntryView, healthModuleProgressLabel } from "../services/healthReportPresentation";
-import { buildHomeGuidance, homeDayPhase, homeGuidanceBubbleLines, isVerticalHomeSwipe } from "../services/homeExperience";
+import { buildHomeGuidance, homeDayPhase, isVerticalHomeSwipe } from "../services/homeExperience";
 import {
   HOME_WIDGET_SLOT_COUNT,
   buildHomeWidgetPresentation,
@@ -643,11 +643,14 @@ export default function OptionTwoHome({
       </section>
 
       {homeGuidance && guidanceEligible && !guidanceDismissed && (
-        <button className="option-two-guidance" type="button" aria-live="polite" data-guidance-reason={homeGuidance.reason} data-guidance-phase={homeGuidance.phase} onClick={() => {
+        <button className="option-two-guidance" type="button" aria-live="polite" data-home-guidance-bubble="companion" data-guidance-reason={homeGuidance.reason} data-guidance-phase={homeGuidance.phase} onClick={() => {
           if (homeGuidance.reason === "rhythm_signal") onOpenRecord();
           else if (homeGuidance.actions[0]) onOpenNotificationTarget(homeGuidance.actions[0].target);
         }}>
-          <p>{homeGuidanceBubbleLines(homeGuidance, locale).map((line, index) => <span key={index}>{line}</span>)}</p>
+          <svg className="option-two-guidance-tail" viewBox="0 0 58 44" aria-hidden="true" focusable="false">
+            <path d="M3 3c13 0 25 5 35 15 8 7 13 15 17 23-10-7-20-11-32-12C12 28 6 20 5 12Z" />
+          </svg>
+          <p>{homeGuidance.message}</p>
         </button>
       )}
 

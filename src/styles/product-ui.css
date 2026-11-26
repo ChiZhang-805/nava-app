@@ -12436,41 +12436,87 @@ body::before {
   bottom: clamp(286px, 35cqh, 326px);
   left: 18px;
   z-index: 5;
-  width: clamp(172px, 42cqw, 180px);
-  min-height: 90px;
-  border: 1px solid rgba(255, 255, 255, .9);
-  border-radius: 44px 44px 5px 44px;
-  display: grid;
-  place-items: center;
-  padding: 20px 17px 15px;
+  width: fit-content;
+  min-width: min(172px, 54cqw);
+  max-width: min(64cqw, 252px);
+  min-height: 0;
+  border: 1px solid rgba(255, 255, 255, .94);
+  border-radius: 29px 31px 27px 19px;
+  display: block;
+  padding: 14px 19px 15px;
   color: #102d42;
-  background: rgba(232, 247, 252, .76);
-  box-shadow: 0 8px 18px rgba(31, 81, 104, .16), inset 0 1px 0 rgba(255, 255, 255, .92);
-  backdrop-filter: blur(20px) saturate(1.06);
-  text-align: center;
+  background: linear-gradient(145deg, rgba(250, 254, 255, .94), rgba(228, 244, 250, .9));
+  box-shadow: 0 10px 24px rgba(25, 75, 100, .15), inset 0 1px 0 rgba(255, 255, 255, .98);
+  -webkit-backdrop-filter: blur(18px) saturate(1.06);
+  backdrop-filter: blur(18px) saturate(1.06);
+  text-align: left;
+  overflow: visible;
+  isolation: isolate;
+  transform-origin: 78% 100%;
 }
 
-.option-two-guidance::after {
+.option-two-guidance::before {
   content: "";
   position: absolute;
-  right: -1px;
-  bottom: -18px;
-  width: 24px;
-  height: 23px;
-  background: linear-gradient(145deg, transparent 0 48%, rgba(232, 247, 252, .86) 49% 100%);
-  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  inset: 1px 2px auto;
+  height: 48%;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .38), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+.option-two-guidance::after { content: none; }
+.option-two-guidance-tail {
+  position: absolute;
+  right: auto;
+  bottom: -22px;
+  left: 60%;
+  z-index: -1;
+  width: 58px;
+  height: 44px;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(4px 8px 6px rgba(25, 75, 100, .08));
+}
+.option-two-guidance-tail path {
+  fill: rgba(231, 245, 250, .96);
+  stroke: rgba(255, 255, 255, .94);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
 }
 .option-two-guidance > p {
+  position: relative;
+  z-index: 1;
   min-width: 0;
   margin: 0;
   font-family: ui-rounded, "SF Pro Rounded", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
-  font-size: clamp(13.5px, 3.4cqw, 15px);
-  font-weight: 700;
-  line-height: 1.44;
-  letter-spacing: .006em;
+  font-size: clamp(15.5px, 3.85cqw, 17px);
+  font-weight: 620;
+  line-height: 1.5;
+  letter-spacing: .003em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
 }
-.option-two-guidance > p > span { display: block; overflow-wrap: anywhere; }
-.option-two-guidance:lang(en) { width: min(218px, 65cqw); padding-inline: 14px; }
+.option-two-guidance:lang(en) { max-width: min(70cqw, 276px); padding-inline: 18px; }
+.option-two-guidance:active {
+  transform: translateY(1px) scale(.985);
+  box-shadow: 0 6px 15px rgba(25, 75, 100, .13), inset 0 1px 0 rgba(255, 255, 255, .98);
+}
+.option-two-guidance:focus-visible {
+  outline: 3px solid rgba(20, 126, 171, .58);
+  outline-offset: 4px;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .option-two-guidance {
+    background: #edf8fc;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .option-two-guidance-tail path { fill: #edf8fc; }
+}
+@media (prefers-contrast: more) {
+  .option-two-guidance { color: #071f30; border-color: #fff; }
+  .option-two-guidance-tail path { stroke: #fff; stroke-width: 1.8; }
+}
 
 .option-two-life-stage {
   top: auto;
@@ -12955,8 +13001,8 @@ body::before {
   .home-widget-value { gap: 4px; margin-top: 7px; }
   .home-widget-value > strong { font-size: 22px; }
   .home-widget-value > small { font-size: 8px; line-height: 1.25; }
-  .option-two-guidance { bottom: clamp(255px, 34.5cqh, 290px); left: 16px; width: 168px; min-height: 82px; padding: 12px 15px; }
-  .option-two-guidance > p { font-size: 13.5px; }
+  .option-two-guidance { bottom: clamp(255px, 34.5cqh, 290px); left: 16px; min-width: min(164px, 57cqw); max-width: min(64cqw, 238px); padding: 12px 16px 13px; }
+  .option-two-guidance > p { font-size: 15.5px; }
   .option-two-life-stage { bottom: 34px; width: min(93cqw, 365px); }
   .option-two-home.is-health-menu-open .option-two-life-stage { bottom: 66px; }
 }

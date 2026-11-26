@@ -239,7 +239,7 @@ export function buildHomeGuidance(snapshot: TodaySnapshot, hour: number, locale:
     const stepLabel = steps == null ? null : steps.toLocaleString();
     const message = steps == null
       ? pickGuidanceVariant({
-        zh: ["步数还没同步，有空走十分钟。", "活动还没记录，起来舒展一下。", "动一动肩颈，再走一小段吧。"],
+        zh: ["步数还没同步，有空走十分钟。", "今天还没活动呢，一起伸个懒腰吧。", "动一动肩颈，再走一小段吧。"],
         en: ["Steps haven’t synced. Walk for 10 min.", "No activity logged. Stand up and stretch.", "Roll your shoulders. Take a short walk."],
       }, locale, variantSeed)
       : pickGuidanceVariant({
