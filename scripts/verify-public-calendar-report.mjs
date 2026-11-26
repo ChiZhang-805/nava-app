@@ -276,9 +276,10 @@ try {
         await page.getByRole('button', { name: '返回首页', exact: true }).click();
         await page.locator('[data-tab="record"]').click();
         await page.locator('[data-health-category="all"]').click();
-        await expect(page.locator(".weekly-score-card")).toBeVisible();
-        const weekly = await checkRows(".weekly-score-card > div");
-        assert(weekly.every((row) => row.centerDelta <= 1 && row.gap >= 3 && row.contained));
+        await expect(page.locator(".weekly-score-card")).toHaveCount(0);
+        await expect(page.locator(".weekly-trend-card")).toBeVisible();
+        const weekly = await page.locator(".weekly-trend-card").evaluate((card) => ({ height: card.getBoundingClientRect().height }));
+        assert(weekly.height >= 175);
         await expect(page.locator(".weekly-trend-card > header strong")).toHaveCSS("font-size", "16px");
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
         await page.screenshot({ path: `${output}/${new URL(base).hostname}-${width}-weekly.png` });

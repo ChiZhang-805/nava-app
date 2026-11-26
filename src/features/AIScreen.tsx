@@ -694,7 +694,7 @@ export default function AIScreen({
         archiveId: conversation.archiveId,
         lang: locale,
         profile,
-        preExtracted: { dataType: candidate ? "nutrition" : "unknown", extractedData: candidate?.payload ?? null },
+        ...(candidate ? { preExtracted: { dataType: "nutrition", extractedData: candidate.payload } } : {}),
         signal: controller.signal,
         onUserMessage: (userMessage) => {
           userCommitted = true;
@@ -715,13 +715,20 @@ export default function AIScreen({
       speechRef.current?.finish(spokenAssistantMessage(response.assistantMessage.content));
       presentMessage(response.assistantMessage);
       setMessages((current) => [...current, response.assistantMessage]);
-      setPendingEntry(candidate);
-      setPendingEntryMessageId(candidate ? response.assistantMessage.id : null);
+      const recognizedEntry = candidate ?? (typedMessage
+        ? parseStructuredEntry(typedMessage, locale, {
+          dataType: response.dataType,
+          extractedData: response.extractedData,
+          confidence: response.extractionConfidence,
+        }, { allowLocalHealthFallback: isDemoMode() })
+        : null);
+      setPendingEntry(recognizedEntry);
+      setPendingEntryMessageId(recognizedEntry ? response.assistantMessage.id : null);
       setStreamingPreview(null);
       if (foodIds.length > 1) setMediaNotice(locale === "zh"
         ? "这几张食物照片会分别看，不会合成一餐。想记饮食时，一次选一张核对就好啦。"
         : "These food photos are considered separately. To log meals, select and confirm one photo at a time.");
-      if (!candidate) onConversationCompleted?.();
+      if (!recognizedEntry) onConversationCompleted?.();
     } catch (photoError) {
       speechRef.current?.cancel();
       if (photoRequestCurrent() && !(photoError instanceof DOMException && photoError.name === "AbortError")) setError(photoError instanceof Error ? photoError.message : String(photoError));
@@ -742,7 +749,7 @@ export default function AIScreen({
             archiveId: preparedConversation.archiveId,
             lang: locale,
             profile,
-            preExtracted: { dataType: candidate ? "nutrition" : "unknown", extractedData: candidate?.payload ?? null },
+            ...(candidate ? { preExtracted: { dataType: "nutrition", extractedData: candidate.payload } } : {}),
             existingUserMessage: committedUserMessage,
             sourceText: typedMessage,
             allowStructuredConfirmation: false,

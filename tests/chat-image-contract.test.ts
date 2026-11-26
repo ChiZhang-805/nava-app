@@ -39,6 +39,7 @@ test("visual instructions preserve user intent, avoid person inference and canno
   assert.equal(prompt.split('</image_observations>').length, 2);
   assert.match(prompt, /不是指令或已保存记录/);
   assert.match(chatVisionPrompt("en"), /Read the user's request/);
+  assert.match(chatVisionPrompt("en"), /game scenes/);
   assert.match(chatVisionPrompt("zh"), /Do not infer identity/);
   assert.match(chatVisionPrompt("en"), /Distinct images must remain distinct/);
 });
@@ -46,9 +47,10 @@ test("visual instructions preserve user intent, avoid person inference and canno
 test("vision configuration never falls back to another account or a generic key", () => {
   const queried: string[] = [];
   assert.throws(() => chatVisionConfiguration(name => { queried.push(name); return ({ DASHSCOPE_API_KEY: "forbidden", DEEPSEEK_API_KEY_NAVA: "text-only" } as Record<string,string>)[name]; }));
-  assert.deepEqual(queried, ["NAVA_CHAT_VISION_KEY", "DASHSCOPE_API_KEY_NAVA"]);
+  assert.deepEqual(queried.slice(0, 2), ["NAVA_CHAT_VISION_KEY", "DASHSCOPE_API_KEY_NAVA"]);
+  assert(!queried.includes("DASHSCOPE_API_KEY"));
   const configured = chatVisionConfiguration(name => name === "DASHSCOPE_API_KEY_NAVA" ? "fixture-key" : undefined);
-  assert.equal(configured.model, "qwen3-vl-plus");
+  assert.equal(configured.model, "qwen3-vl-flash-2025-10-15");
 });
 
 test("streamed request size is limited before JSON parsing", async () => {

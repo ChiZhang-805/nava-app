@@ -303,7 +303,6 @@ async function assertStaticLayout(page, label) {
       '.health-explorer-card[aria-hidden="false"]',
       ".figma-module-card",
       ".section-card",
-      ".weekly-score-card",
       ".weekly-trend-card",
       ".weekly-insight-card",
       ".growth-summary-card",
@@ -1453,32 +1452,18 @@ async function verifyNavigationAndMotion(page, results) {
   await expect(page.locator(".weekly-insight-card .weekly-share-button")).toBeVisible();
   const weeklyInsightItems = page.locator(".weekly-insight-body li");
   if (await weeklyInsightItems.count() > 0) {
-    await expect(weeklyInsightItems).toHaveCount(3);
+    await expect(weeklyInsightItems).toHaveCount(5);
     await expect(weeklyInsightItems.locator("button, svg")).toHaveCount(0);
   } else {
     await expect(page.locator(".weekly-insight-body")).toContainText(/需要至少 5 天|require at least 5 recorded days/i);
   }
-  await expect(page.locator(".weekly-insight-mascot")).toBeVisible();
+  await expect(page.locator(".weekly-insight-mascot")).toHaveCount(0);
+  await expect(page.locator(".weekly-score-card")).toHaveCount(0);
   await expect(page.locator(".weekly-module-status")).toHaveCount(0);
   await expect(page.locator(".weekly-fdnb-contributors, .weekly-fdnb-disclaimer")).toHaveCount(0);
   await expect(page.locator(".weekly-trend-card .trend-date")).toHaveCount(hasWeeklyPlaceholder ? 0 : 7);
   await expect(page.locator(".weekly-trend-card .trend-area")).toHaveCount(hasWeeklyTrendLine ? 1 : 0);
   await expect(page.locator(".weekly-trend-card .trend-confidence-band")).toHaveCount(0);
-  const scoreLayout = await page.locator(".weekly-score-card > div").evaluateAll((cells) => cells.map((cell) => {
-    const label = cell.querySelector("span");
-    const value = cell.querySelector("strong");
-    const labelRect = label?.getBoundingClientRect();
-    const valueRect = value?.getBoundingClientRect();
-    return {
-      labelSize: label ? parseFloat(getComputedStyle(label).fontSize) : 0,
-      valueSize: value ? parseFloat(getComputedStyle(value).fontSize) : 0,
-      gap: labelRect && valueRect ? valueRect.left - labelRect.right : -1,
-      centerDelta: labelRect && valueRect ? Math.abs((labelRect.top + labelRect.bottom - valueRect.top - valueRect.bottom) / 2) : 99,
-    };
-  }));
-  if (scoreLayout.some(({ labelSize, valueSize, gap, centerDelta }) => labelSize < 11 || valueSize < 13 || gap < 3 || centerDelta > 1)) {
-    throw new Error(`Weekly score labels and values must remain on one readable row: ${JSON.stringify(scoreLayout)}`);
-  }
   const weeklyChartLayout = await page.locator(".weekly-trend-card").evaluate((card) => {
     const dates = [...card.querySelectorAll(".trend-date")];
     const points = [...card.querySelectorAll(".trend-point")];

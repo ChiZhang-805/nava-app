@@ -90,6 +90,11 @@ try{
    await addPhotos(filesPage, imagePath, 'Choose file');
    await addPhotos(filesPage, imagePath);
    await expect(filesPage.locator('.chat-pending-photos img')).toHaveCount(2);
+   const closeGeometry=await filesPage.getByRole('button',{name:'Remove photo 1'}).evaluate(button=>{
+    const buttonRect=button.getBoundingClientRect(),trayRect=button.closest('.chat-pending-photos').getBoundingClientRect();
+    return{fullyVisible:buttonRect.top>=trayRect.top&&buttonRect.right<=trayRect.right&&buttonRect.bottom<=trayRect.bottom};
+   });
+   assert(closeGeometry.fullyVisible,`Photo remove control must remain fully visible above its thumbnail: ${JSON.stringify(closeGeometry)}`);
    await filesPage.getByRole('button', { name: 'Remove photo 1' }).click();
    await expect(filesPage.locator('.chat-pending-photos img')).toHaveCount(1);
    await filesPage.locator('.chat-send-button').click();

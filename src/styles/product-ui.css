@@ -4782,10 +4782,10 @@ body::before {
 }
 .chat-pending-document > span { overflow: hidden; font-size: 11px; font-weight: 680; text-overflow: ellipsis; white-space: nowrap; }
 .chat-pending-document > button { width: 28px; height: 28px; border: 0; border-radius: 50%; display: grid; place-items: center; padding: 0; color: #47717f; background: rgba(255,255,255,.62); }
-.chat-pending-photos { grid-column: 1 / -1; display: flex; gap: 7px; overflow-x: auto; padding: 1px 2px 4px; }
-.chat-pending-photos > span { position: relative; width: 54px; height: 54px; flex: 0 0 54px; }
+.chat-pending-photos { position: relative; z-index: 9; grid-column: 1 / -1; display: flex; gap: 7px; overflow-x: auto; padding: 9px 9px 4px 2px; }
+.chat-pending-photos > span { position: relative; z-index: 0; width: 54px; height: 54px; flex: 0 0 54px; }
 .chat-pending-photos img { width: 100%; height: 100%; border-radius: 12px; display: block; object-fit: cover; border: 1px solid rgba(255,255,255,.9); }
-.chat-pending-photos button { position: absolute; top: -4px; right: -4px; width: 22px; height: 22px; border: 0; border-radius: 50%; display: grid; place-items: center; padding: 0; color: #fff; background: #315f72; box-shadow: 0 2px 8px rgba(8,49,67,.22); }
+.chat-pending-photos button { position: absolute; z-index: 2; top: -7px; right: -7px; width: 28px; height: 28px; border: 0; border-radius: 50%; display: grid; place-items: center; padding: 0; color: #fff; background: #315f72; box-shadow: 0 2px 8px rgba(8,49,67,.22); }
 .chat-voice-control { position: relative; width: 42px; height: 42px; display: grid; place-items: center; z-index: 8; }
 .chat-voice-button { width: 42px; height: 42px; border: 0; border-radius: 50%; display: grid; place-items: center; color: #157ca6; background: #e0f3fa; transition: transform 160ms ease, color 160ms ease, background 160ms ease; }
 .chat-voice-button.active { color: white; background: #1b91be; animation: voice-listening-pulse 1.2s ease-in-out infinite; }
@@ -14386,7 +14386,7 @@ body::before {
   min-height: 0;
   box-sizing: border-box;
   padding-bottom: 6px;
-  grid-template-rows: 44px 52px minmax(clamp(152px, 20dvh, 196px), 1fr) minmax(min-content, auto);
+  grid-template-rows: 44px minmax(clamp(214px, 29dvh, 280px), 1fr) minmax(min-content, auto);
   gap: 6px;
 }
 .weekly-health-report .weekly-period-controls {
@@ -14490,10 +14490,9 @@ body::before {
 
 @media (max-height: 780px) {
   .record-hub .weekly-health-report {
-    grid-template-rows: 44px 48px minmax(136px, 1fr) minmax(min-content, auto);
+    grid-template-rows: 44px minmax(184px, 1fr) minmax(min-content, auto);
     gap: 5px;
   }
-  .weekly-health-report .weekly-score-card { min-height: 52px; }
   .weekly-health-report .weekly-insight-mascot { height: clamp(78px, 13dvh, 106px); }
   .weekly-health-report ul.weekly-ai-summary-list { gap: 5px; }
 }

@@ -244,7 +244,7 @@ export async function sendAiMessage(input: {
   }, input.archiveId);
   if (!input.existingUserMessage) input.onUserMessage?.(userMessage);
 
-  const extraction = parseChatSticker(input.message) || documentContext ? null : input.preExtracted ?? (input.imageAnalysis || !shouldExtractHealthData(input.message) ? null : await (async () => {
+  const extraction = parseChatSticker(input.message) || documentContext ? null : input.preExtracted ?? (!shouldExtractHealthData(input.message) ? null : await (async () => {
     try {
       const extract = await supabase.functions.invoke("ai-extract-data", {
         headers: await authenticatedFunctionHeaders(),

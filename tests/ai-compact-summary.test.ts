@@ -31,8 +31,22 @@ test("Chinese compact AI summaries accept exactly seven Han characters only", ()
 
 test("Chinese weekly insight points accept exactly fourteen Han characters without punctuation", () => {
   assert.equal(validCompactReportBullet("本周整体节律呈现平稳上行趋势", "zh", true), true);
+  for (const fragment of [
+    "本周节律评分缓慢上行且记录较",
+    "睡眠中点与起床时刻仅有小幅移",
+    "从周初到周末节律评分呈小幅上",
+    "营养与专注呈反向共同变化但不",
+    "下周每天起床后立刻记下时刻连",
+  ]) assert.equal(validCompactReportBullet(fragment, "zh", true), false);
   assert.equal(validCompactReportBullet("本周整体节律呈现平稳上行趋", "zh", true), false);
   assert.equal(validCompactReportBullet("本周整体节律呈现平稳上行趋势。", "zh", true), false);
+});
+
+test("image conversations retain typed health extraction instead of forcing unknown", () => {
+  assert.doesNotMatch(aiService, /input\.imageAnalysis \|\| !shouldExtractHealthData/);
+  assert.match(aiScreen, /candidate \? \{ preExtracted: \{ dataType: "nutrition"/);
+  assert.doesNotMatch(aiScreen, /dataType: candidate \? "nutrition" : "unknown"/);
+  assert.match(aiScreen, /const recognizedEntry = candidate \?\? \(typedMessage/);
 });
 
 test("diet report prompt repeats per-item length gates and uses accurately counted conditional examples", () => {

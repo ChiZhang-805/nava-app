@@ -4,10 +4,9 @@ import { FormEvent, lazy, Suspense, useCallback, useEffect, useRef, useState, ty
 import ActionButton from "../components/ActionButton";
 import "../styles/detail-sheets.css";
 import { usePreviewActivity } from "../hooks/usePreviewActivity";
-import AnimatedNumber from "../components/AnimatedNumber";
 import AdaptiveWeeklyInsights from "../components/AdaptiveWeeklyInsights";
 import HealthReportExplorer from "../components/HealthReportExplorer";
-import PageSkeleton, { SkeletonBlock } from "../components/PageSkeleton";
+import PageSkeleton from "../components/PageSkeleton";
 import CameraCapture from "../components/CameraCapture";
 import PhotoInput from "../components/PhotoInput";
 import LineTrendChart from "../components/LineTrendChart";
@@ -42,7 +41,7 @@ import { loadProfile, type UserProfile } from "../services/profile";
 import { loadDietAiReport } from "../services/dietReport";
 import { healthReportSourceRevision, loadHealthAiReport, type HealthAiReport } from "../services/healthReport";
 import { calculateWeeklyModuleScores, type WeeklyModuleKey } from "../services/weeklyModuleScores";
-import { buildHealthModulePresentations, compareRecordedPeriodAverages, healthModuleEntryView, isCompleteExerciseRecord, isCompleteFaceRecord, isCompleteNutritionRecord, isCompleteSleepRecord } from "../services/healthReportPresentation";
+import { buildHealthModulePresentations, healthModuleEntryView } from "../services/healthReportPresentation";
 import { clearSecureFaceDraft, loadSecureFaceDraft, saveSecureFaceDraft } from "../services/secureFaceDraft";
 import { loadSingleKey, type SingleRequestSlot } from "../services/singleRequestCache";
 import { estimatedFoodLabel, formatDetectedDishList } from "../services/dietEntryPresentation";
@@ -1230,26 +1229,6 @@ export default function RecordsScreen({
     });
     const reportPoints = rhythmPoints;
     const recordedReportPointCount = reportPoints.filter((point) => !point.missing).length;
-    const latestReportPoint = [...reportPoints].reverse().find((point) => !point.missing);
-    const previousPeriodStart = shiftDateISO(weeklyStart, -7);
-    const previousPeriodEnd = shiftDateISO(weeklyEnd, -7);
-    const periodComparison = compareRecordedPeriodAverages(
-      reportPoints.filter((point) => !point.missing).map((point) => point.value),
-      (trendBundle?.rhythms ?? [])
-      .filter((item) => item.record_date >= previousPeriodStart && item.record_date <= previousPeriodEnd)
-      .map((item) => item.score),
-    );
-    const overallScore = dnbReport?.status === "ready"
-      ? Math.round(dnbReport.stabilityScore ?? dnbReport.score ?? periodComparison.currentAverage ?? latestReportPoint?.value ?? 0)
-      : periodComparison.currentAverage;
-    const completedModules = [
-      (trendBundle?.moods ?? []).some((item) => inSelectedWeek(item.record_date)) || (trendBundle?.journal ?? []).some(item => item.category === 'mood' && inSelectedWeek(item.recordDate)),
-      (trendBundle?.sleeps ?? []).some((item) => inSelectedWeek(item.record_date) && isCompleteSleepRecord(item)) || (trendBundle?.journal ?? []).some(item => item.category === 'sleep' && inSelectedWeek(item.recordDate)),
-      (trendBundle?.exercises ?? []).some((item) => inSelectedWeek(item.record_date) && isCompleteExerciseRecord(item)) || (trendBundle?.journal ?? []).some(item => item.category === 'sport' && inSelectedWeek(item.recordDate)),
-      (trendBundle?.nutritions ?? []).some((item) => inSelectedWeek(item.record_date) && isCompleteNutritionRecord(item)) || (trendBundle?.journal ?? []).some(item => item.category === 'food' && inSelectedWeek(item.recordDate)),
-      (trendBundle?.focus ?? []).some((item) => inSelectedWeek(item.record_date) && Number(item.total_minutes) > 0 && Number(item.completed_sessions) > 0) || (trendBundle?.journal ?? []).some(item => item.category === 'focus' && inSelectedWeek(item.recordDate)),
-      (trendBundle?.faces ?? []).some((item) => inSelectedWeek(item.record_date) && isCompleteFaceRecord(item)) || (trendBundle?.journal ?? []).some(item => item.category === 'face' && inSelectedWeek(item.recordDate)),
-    ].filter(Boolean).length;
     const radarLabels: Record<WeeklyModuleKey, string> = locale === "zh"
       ? { sleep: "睡眠", exercise: "运动", nutrition: "饮食", focus: "专注", face: "面部", mood: "情绪" }
       : { sleep: "Sleep", exercise: "Activity", nutrition: "Diet", focus: "Focus", face: "Face", mood: "Mood" };
@@ -1280,11 +1259,6 @@ export default function RecordsScreen({
               <strong>{weeklyStart} — {weeklyEnd}</strong>
               <button type="button" disabled={weekOffset === 0} onClick={() => setWeekOffset((value) => Math.max(0, value - 1))} aria-label={locale === "zh" ? "下一周" : "Next week"}><ChevronRight size={18} /></button>
             </div>
-            <section className="weekly-score-card">
-              <div><span>{dnbReport?.status === "ready" ? (locale === "zh" ? "DNB 稳定度" : "DNB stability") : (locale === "zh" ? "日节律均值" : "Avg. rhythm")}</span><strong>{dnbReport === null ? <SkeletonBlock className="weekly-score-skeleton" /> : overallScore == null ? "--" : <AnimatedNumber value={overallScore} />}</strong></div>
-              <div><span>{locale === "zh" ? "数据完整度" : "Complete"}</span><strong><AnimatedNumber value={completedModules} duration={520} />/6</strong></div>
-              <div><span>{locale === "zh" ? "较上周" : "vs last wk"}</span><strong>{periodComparison.change == null ? (periodComparison.currentAverage == null ? "--" : (locale === "zh" ? "首次记录" : "New")) : <>{periodComparison.change >= 0 ? "+" : ""}<AnimatedNumber value={periodComparison.change} duration={640} /></>}</strong></div>
-            </section>
             <section className={["weekly-trend-card", recordedReportPointCount === 0 && weeklyChartMode === "trend" ? "is-sparse" : ""].filter(Boolean).join(" ")}>
               <header>
                 <span className="weekly-trend-title"><Activity size={21} aria-hidden="true" /><strong>{weeklyChartMode === "trend" ? (locale === "zh" ? "节律轨迹" : "Rhythm trajectory") : (locale === "zh" ? "六维节律雷达图" : "Weekly rhythm radar")}</strong></span>

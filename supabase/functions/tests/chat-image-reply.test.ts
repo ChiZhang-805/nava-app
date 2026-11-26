@@ -26,7 +26,7 @@ Deno.test("chat vision is authenticated, consent-gated, per-image and separate f
     if (url.includes('/rest/v1/ai_conversations?')) return json([]);
     if (url.startsWith('https://dashscope.aliyuncs.com/')) {
       assert(new Headers(init?.headers).get('authorization') === 'Bearer fixture-nava-vision', 'used generic key');
-      return json({ model: 'qwen3-vl-plus', choices: [{ finish_reason: finishReason, message: { content: JSON.stringify({ images: output }) } }] });
+      return json({ model: 'qwen3-vl-flash-2025-10-15', choices: [{ finish_reason: finishReason, message: { content: JSON.stringify({ images: output }) } }] });
     }
     if (url.startsWith('https://api.deepseek.com/')) return json({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify({ segments: [{ type: 'text', text: '图片中是猫咪，未保存记录。' }] }) } }] });
     throw new Error(`Unexpected data access: ${url}`);
@@ -44,7 +44,7 @@ Deno.test("chat vision is authenticated, consent-gated, per-image and separate f
     const result = await run();
     assert(result.status === 200 && result.data.images.length === 4 && result.data.canAutoSave === false, 'mixed images did not remain separate');
     const visual = requests.find(item => item.url.startsWith('https://dashscope'))!;
-    assert(visual.body.model === 'qwen3-vl-plus', 'configured model omitted');
+    assert(visual.body.model === 'qwen3-vl-flash-2025-10-15', 'configured model omitted');
     const content = (visual.body.messages as Array<{ content: unknown }>)[1].content;
     assert(JSON.stringify(content).includes('不是都在记录午餐'), 'typed user text was dropped');
     assert(!requests.some(item => /diet-extract|face-analyze|storage|ai_conversations|nutrition_records/.test(item.url)), 'general image analysis saved or meal-routed content');

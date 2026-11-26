@@ -36,8 +36,8 @@ test("weekly insight UI loads the authenticated cloud AI report", () => {
   assert.match(recordsScreen, /loadHealthAiReport\(\{ scope: "weekly"/);
   assert.equal(recordsScreen.match(/loadHealthAiReport\(\{ scope: "weekly"/g)?.length, 1);
   assert.doesNotMatch(recordsScreen, /buildWeeklyInsights/);
-  assert.match(recordsScreen, /日节律均值/);
-  assert.doesNotMatch(recordsScreen, /有记录日节律均值/);
+  assert.doesNotMatch(recordsScreen, /weekly-score-card/);
+  assert.doesNotMatch(recordsScreen, /日节律均值|数据完整度|较上周/);
 });
 
 test("the most recent weekly report advances on local Monday", () => {
@@ -74,7 +74,7 @@ test("one real weekly rhythm point replaces the no-data placeholder", () => {
 test("weekly AI report is persisted and rejects non-model providers", () => {
   assert.match(reportFunction, /from\("ai_health_reports"\)\.upsert/);
   assert.match(reportFunction, /row\.provider !== "deepseek"/);
-  assert.match(reportFunction, /deepseek-flash-health-report-journal-evidence/);
+  assert.match(reportFunction, /deepseek-flash-health-report-weekly-complete-v2/);
   assert.match(reportFunction, /expectedIds = \["trend", "variation", "association", "action"\]/);
   assert.match(reportFunction, /bullets: report/);
   assert.doesNotMatch(recordsScreen, /weekly-detail-sheet/);
@@ -83,6 +83,7 @@ test("weekly AI report is persisted and rejects non-model providers", () => {
   assert.match(recordsScreen, /spreadToEdges/);
   assert.match(recordsScreen, /weekly-trend-title/);
   assert.match(reportFunction, /expectedCompactCount = weekly \? 5 : 4/);
+  assert.match(reportFunction, /weeklyDanglingEnding/);
   assert.match(reportFunction, /consentAuthorizedCompanionRecords/);
 });
 

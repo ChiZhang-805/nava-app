@@ -55,7 +55,8 @@ try {
             overflow: document.documentElement.scrollWidth - innerWidth,
             reportOverflow: report.scrollWidth - report.clientWidth,
             chart: box(chart), svg: svg ? box(svg) : null,
-            shadows: [report.querySelector(".weekly-score-card"), chart, card].map(node => getComputedStyle(node).boxShadow),
+            scoreCards: report.querySelectorAll(".weekly-score-card").length,
+            shadows: [chart, card].map(node => getComputedStyle(node).boxShadow),
             posterIconOnly: card.querySelector("header button")?.textContent.trim() === "",
             chartText: svgText.map((node) => ({ ...box(node), font: font(node), kind: node.classList.contains("trend-date") ? "date" : "value" })),
             card: box(card), mascot: card.querySelector(".weekly-insight-mascot") ? box(card.querySelector(".weekly-insight-mascot")) : null,
@@ -64,15 +65,15 @@ try {
               range.selectNodeContents(node);
               return { ...box(node), font: font(node), bullet: Boolean(node.closest("li")), lines: range.getClientRects().length, clipped: node.scrollHeight > node.clientHeight + 1 || node.scrollWidth > node.clientWidth + 1 };
             }),
-            stats: [...report.querySelectorAll(".weekly-score-card > div")].map((node) => ({ label: font(node.querySelector(":scope > span")), value: font(node.querySelector("strong")), labelBox: box(node.querySelector(":scope > span")), valueBox: box(node.querySelector("strong")), cell: box(node) })),
             date: font(report.querySelector(".weekly-period-controls strong")),
             heading: font(chart.querySelector("header strong")),
           };
         });
         assert(data.overflow <= 1 && data.reportOverflow <= 1, `${width}/${state}: horizontal overflow`);
-        assert.deepEqual(data.shadows, ["none", "none", "none"]);
+        assert.equal(data.scoreCards, 0, `${width}/${state}: obsolete weekly stats card must be absent`);
+        assert.deepEqual(data.shadows, ["none", "none"]);
         assert(data.posterIconOnly);
-        assert(data.stats.every(({ label, value, labelBox, valueBox, cell }) => label >= 11 && value >= 13 && labelBox.right + 3 <= valueBox.left && Math.abs((labelBox.top + labelBox.bottom - valueBox.top - valueBox.bottom) / 2) <= 1 && labelBox.left >= cell.left && valueBox.right <= cell.right), `${width}/${state}: stats must stay on one row`);
+        assert(data.chart.height >= 175, `${width}/${state}: chart did not reclaim the removed stats height`);
         assert(data.date >= 13);
         for (const item of data.text) {
           assert(item.font >= (item.bullet ? 12.5 : 14) && !item.clipped, `${width}/${state}: text is too small or clipped ${JSON.stringify(item)}`);
