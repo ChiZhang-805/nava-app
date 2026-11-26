@@ -26,8 +26,13 @@ for DEVICE in "${DEVICES[@]}"; do
 import subprocess
 import sys
 
-subprocess.run(["xcrun", "simctl", "io", sys.argv[1], "screenshot", sys.argv[2]],
-               check=True, timeout=90)
+try:
+    subprocess.run(["xcrun", "simctl", "io", sys.argv[1], "screenshot", sys.argv[2]],
+                   check=True, timeout=45)
+except (subprocess.TimeoutExpired, subprocess.CalledProcessError) as error:
+    # The hosted iOS 26 capture service can remain busy after boot migrations.
+    # This image is diagnostic only; XCTest below remains the release gate.
+    print(f"warning: preflight simulator screenshot unavailable: {error}", file=sys.stderr)
 PY
   # A brand-new iOS 26 simulator can finish bootstatus before SpringBoard and
   # WebKit's first app launch settle. Prime that cold-start boundary outside
@@ -40,15 +45,21 @@ import time
 device = sys.argv[1]
 app = "artifacts/ios/DerivedData/Build/Products/Release-iphonesimulator/App.app"
 bundle = subprocess.check_output(["/usr/libexec/PlistBuddy", "-c", "Print :CFBundleIdentifier", app + "/Info.plist"], text=True).strip()
-subprocess.run(["xcrun", "simctl", "install", device, app], check=True, timeout=60)
+subprocess.run(["xcrun", "simctl", "install", device, app], check=True, timeout=90)
 try:
     # Hosted runners can spend several minutes migrating the new simulator.
-    # Bound its first launch separately from the unchanged XCTest UI waits.
-    subprocess.run(["xcrun", "simctl", "launch", device, bundle], check=True, timeout=180)
-    time.sleep(10)
+    # This is only a warm-up; the real launch and assertions happen in XCTest.
+    try:
+        subprocess.run(["xcrun", "simctl", "launch", device, bundle], check=True, timeout=120)
+        time.sleep(10)
+    except (subprocess.TimeoutExpired, subprocess.CalledProcessError) as error:
+        print(f"warning: simulator warm-up launch unavailable: {error}", file=sys.stderr)
 finally:
-    subprocess.run(["xcrun", "simctl", "io", device, "screenshot", f"artifacts/ios-auth-keyboard/preflight-app-{device}.png"], check=True, timeout=90)
-subprocess.run(["xcrun", "simctl", "terminate", device, bundle], check=True, timeout=30)
+    try:
+        subprocess.run(["xcrun", "simctl", "io", device, "screenshot", f"artifacts/ios-auth-keyboard/preflight-app-{device}.png"], check=True, timeout=45)
+    except (subprocess.TimeoutExpired, subprocess.CalledProcessError) as error:
+        print(f"warning: warmed-app screenshot unavailable: {error}", file=sys.stderr)
+subprocess.run(["xcrun", "simctl", "terminate", device, bundle], check=False, timeout=30)
 PY
   RESULT="artifacts/ios-auth-keyboard/${ID}.xcresult"
   STATUS=0
