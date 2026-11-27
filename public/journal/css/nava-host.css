@@ -25,13 +25,13 @@ body:has(.screen[data-scene="record"]) .stage{overflow:hidden}
 .phone:has(.screen[data-scene="focus"]){position:relative;width:100%;height:100%;min-height:inherit;transform:none}
 .screen[data-scene="focus"]{width:100%;height:100%;min-height:inherit}
 .screen[data-scene="focus"]>#actor-canvas{display:none}
+.screen[data-scene="focus"] #entry-bubble,.screen[data-scene="focus"] #page-cat-notice{display:none!important}
 #screen[data-scene="focus"]>.back{top:calc(var(--journal-safe-top,0px) + 12px);left:max(20px,calc((100% - 480px)/2 + 20px));width:44px;height:44px;min-width:44px;min-height:44px}
 .provider-toolbar,.api-popover,.system-bar,.home-indicator,.bottom-nav,.home-scene,.home-cat-hotspot{display:none!important}
 .screen[data-scene="entry"] .back{width:44px;height:44px}
 .journal-awake{display:flex;align-items:center;gap:6px;min-height:44px;padding:8px 10px;border:1px solid #ffffffaa;border-radius:14px;background:#ffffff70;color:#43667a;font-size:12px;touch-action:manipulation}
 .journal-awake .icon{width:18px;height:18px}
 .journal-awake[aria-pressed="true"]{background:#245c72;border-color:#245c72;color:#fff}
-.journal-awake:disabled{opacity:.5}
 /* Compensate scaled form controls: a short SE or open keyboard must not shrink typing or touch areas. */
 #screen .field input,#screen .field textarea,#screen .review-text-input{font-size:max(16px,calc(16px / var(--design-scale)));min-height:calc(44px / var(--design-scale))}
 #screen .field{font-size:max(13px,calc(13px / var(--design-scale)))}

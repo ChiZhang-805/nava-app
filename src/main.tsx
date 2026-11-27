@@ -6,6 +6,7 @@ import "./styles/global.css";
 import "./styles/product-ui.css";
 import "./styles/shared-overlays.css";
 import "./styles/app-skins.css";
+import "./styles/apple-motion.css";
 import "./styles/mobile-viewport.css";
 import { installMobileViewport } from "./services/mobileViewport";
 

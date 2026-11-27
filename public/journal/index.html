@@ -105,10 +105,15 @@
   <div class="focus-main">
     <div class="focus-heading">
       <h2 class="focus-task" id="focus-task"></h2>
-      <p class="focus-state" id="focus-state" role="status">正在专注</p>
+      <p class="focus-state sr-only" id="focus-state" role="status"></p>
     </div>
     <div class="timer-ring">
       <svg aria-hidden="true" viewBox="0 0 300 300"><circle class="ring-track" cx="150" cy="150" r="141"></circle><circle class="ring-progress" cx="150" cy="150" id="ring-progress" r="141" stroke-dasharray="885.929"></circle></svg>
+      <div class="timer-flow" aria-hidden="true">
+        <span class="timer-flow-chamber timer-flow-upper"><i></i></span>
+        <span class="timer-flow-stream"></span>
+        <span class="timer-flow-chamber timer-flow-lower"><i></i></span>
+      </div>
       <div class="timer-readout">
         <span class="timer-caption" id="timer-caption">剩余专注时间</span>
         <time aria-live="off" class="timer-time" id="timer-time" role="timer">25:00</time>

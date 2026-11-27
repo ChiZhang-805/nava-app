@@ -9,7 +9,7 @@ import { startVoiceInput, type VoiceInputSession } from '../services/voice';
 import { requestScreenWakeLock, type ScreenWakeLockSentinel } from '../services/focusImmersion';
 import type { RecordModule } from './RecordsScreen';
 import './journal-experience.css';
-import { claimJournalDailyCompletion } from '../services/journalDailyCompletion';
+import { claimJournalDailyCompletion, journalCompletionSceneForDay } from '../services/journalDailyCompletion';
 import { uploadConfirmedFoodPhoto } from '../services/journalFoodPhoto';
 import { getNativeAppViewport } from '../services/mobileViewport';
 import { estimateTodoDuration } from '../services/todoDurationEstimate';
@@ -99,7 +99,9 @@ export default function JournalExperience({user,module,locale,forceGuide=false,g
               // deterministic photo paths make the same confirmation retryable.
               const saved=await saveJournal({...payload.record,mediaPath:photoPath??prior?.mediaPath??null},payload.expectedVersion??null);
               // This receipt is transient bridge metadata, never a stored field.
-              result={...saved,showDailyCompletion:alive&&!controller.signal.aborted&&claimJournalDailyCompletion(user.id,saved,initial.records)};
+              const completionNow=new Date();
+              const showDailyCompletion=alive&&!controller.signal.aborted&&claimJournalDailyCompletion(user.id,saved,initial.records,completionNow);
+              result={...saved,showDailyCompletion,dailyCompletionScene:showDailyCompletion?journalCompletionSceneForDay(user.id,completionNow):undefined};
               if(!initial.records.some(r=>r.category===categoryMap[module]))firstSaved=saved;
               const existing=initial.records.findIndex(r=>r.id===saved.id);
               if(existing<0)initial.records.push(saved);else initial.records[existing]=saved;

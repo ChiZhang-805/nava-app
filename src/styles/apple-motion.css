@@ -1,0 +1,59 @@
+/* Purposeful, cancellable motion shared by the custom WebView controls. */
+::view-transition-group(nava-calendar-selected-day) {
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(.2,.82,.2,1);
+}
+::view-transition-old(nava-calendar-selected-day),
+::view-transition-new(nava-calendar-selected-day) { mix-blend-mode: normal; }
+
+html[data-view-transition="home-widget-drop"]::view-transition-group(*),
+html[data-view-transition="home-widget-editor-drop"]::view-transition-group(*) {
+  animation-duration: 220ms;
+  animation-timing-function: cubic-bezier(.18,.9,.24,1);
+}
+
+html[data-view-transition="shop-product"]::view-transition-group(*),
+html[data-view-transition="wardrobe-item"]::view-transition-group(*) {
+  animation-duration: 260ms;
+  animation-timing-function: cubic-bezier(.2,.8,.2,1);
+}
+
+/* A single soft scroll edge belongs to the floating app bar, never to content cards. */
+.phone-frame > .figma-app-header { position: relative; z-index: 36; overflow: visible; }
+.phone-frame > .figma-app-header::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: -18px;
+  left: 0;
+  height: 34px;
+  background: linear-gradient(to bottom, rgba(229,244,250,.7), rgba(229,244,250,0));
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0 35%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0 35%, transparent 100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+.phone-frame.is-content-scrolled > .figma-app-header::after { opacity: 1; }
+
+/* Stream chunks update text in place; only the bubble's arrival transitions. */
+.ai-streaming-row > .chat-bubble.streaming {
+  animation: nava-stream-bubble-arrive 150ms ease-out both;
+  overflow-anchor: none;
+}
+.ai-streaming-content { text-wrap: pretty; }
+.chat-list > .chat-message-row { content-visibility: auto; contain-intrinsic-size: auto 74px; }
+@keyframes nava-stream-bubble-arrive { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .phone-frame > .figma-app-header::after { background: linear-gradient(to bottom, #e8f5fa 0 42%, rgba(232,245,250,0)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0s !important; }
+  .phone-frame > .figma-app-header::after, .ai-streaming-row > .chat-bubble.streaming { animation: none; transition: none; }
+  .option-two-pull-refresh.is-refreshing { animation: none; }
+}

@@ -14,14 +14,24 @@
 .phone-frame .nava-more-menu > .nava-more-trigger {
   width: 44px; height: 44px; min-width: 44px; padding: 0; border: 0; border-radius: 50%;
   display: grid; place-items: center; color: #0b7199; background: transparent; box-shadow: none;
+  transition: background 140ms ease, transform 180ms cubic-bezier(.2,.82,.2,1), opacity 120ms ease;
+}
+.phone-frame .nava-more-menu[data-open="true"] > .nava-more-trigger {
+  background: rgba(232,247,252,.8);
+  transform: scale(.92);
+  opacity: .28;
 }
 .phone-frame .nava-more-menu > .app-utility-popover {
   top: calc(100% + 8px); right: 0; width: max-content; min-width: 144px; max-width: min(320px, calc(100vw - 36px));
   max-height: min(560px, calc(100dvh - 180px)); overflow-y: auto; overscroll-behavior: contain;
   display: flex; flex-direction: column; gap: 1px; padding: 6px;
   border: 1px solid rgba(255,255,255,.94); border-radius: 16px;
-  background: rgba(245,252,255,.98); color: #173f53;
+  background: rgba(245,252,255,.9); color: #173f53;
+  -webkit-backdrop-filter: blur(28px) saturate(1.35);
+  backdrop-filter: blur(28px) saturate(1.35);
   box-shadow: 0 12px 30px rgba(24,84,110,.18); text-align: left;
+  transform-origin: calc(100% - 22px) -30px;
+  animation: nava-more-source-morph 190ms cubic-bezier(.2,.86,.2,1) both;
 }
 .phone-frame .nava-more-menu .app-utility-popover > button {
   flex: 0 0 auto; width: 100%; min-height: 44px; height: auto; padding: 8px 9px; margin: 0;
@@ -42,6 +52,19 @@
 .nava-more-menu .more-menu-check { margin-left: auto; color: #0b809f; }
 .nava-more-menu .more-menu-choice { padding-left: 25px; }
 .nava-more-menu button:focus-visible { outline: 2px solid #167da4; outline-offset: -2px; }
+@keyframes nava-more-source-morph {
+  from { opacity: 0; transform: translateY(-7px) scale(.22); border-radius: 999px; clip-path: inset(0 0 calc(100% - 44px) calc(100% - 44px) round 22px); }
+  72% { opacity: 1; }
+  to { opacity: 1; transform: translateY(0) scale(1); border-radius: 16px; clip-path: inset(0 round 16px); }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .phone-frame .nava-more-menu > .app-utility-popover { background: #f4fbfe; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .phone-frame .nava-more-menu > .app-utility-popover { animation: none; }
+  .phone-frame .nava-more-menu > .nava-more-trigger { transition: none; }
+}
 
 /* Portal at the phone root: a scrolled/animated page can never crop the picker. */
 .phone-frame > .avatar-picker-overlay {

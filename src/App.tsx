@@ -1,4 +1,4 @@
-import { Activity, ArrowLeft, Download, History, Home, MessageSquarePlus, PhoneCall, ScanFace, Volume2, VolumeX } from "lucide-react";
+import { Activity, ArrowLeft, Download, History, Home, MessageSquarePlus, PhoneCall, ScanFace } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import navChatIcon from "./assets/figma/option-two-icons/chat.svg";
 import navHomeIcon from "./assets/figma/option-two-icons/home-glyph.svg";
@@ -208,6 +208,7 @@ function MobileShell({
   const [cloudBootstrapReady, setCloudBootstrapReady] = useState(() => isDemoMode());
   const [profileExportRequestId, setProfileExportRequestId] = useState(0);
   const contentRef = useRef<HTMLElement | null>(null);
+  const [contentScrolled, setContentScrolled] = useState(false);
   const shellRef = useRef<HTMLDivElement | null>(null);
   const bottomNavRef = useRef<HTMLElement | null>(null);
   const aiLongPressTimerRef = useRef<number | null>(null);
@@ -982,7 +983,7 @@ function MobileShell({
       data-shell-integrated={integratedPage ? "true" : undefined}
       data-shell-page={integratedPage ?? undefined}
       data-has-bottom-nav={!hideBottomNavigation ? "true" : undefined}
-      className={["phone-frame", journalOpen ? "phone-frame--journal" : "", activeTab === "today" ? "phone-frame--option2" : "", focusImmersive ? "phone-frame--focus-immersive" : "", profileDetailsSubpage || profileSubpage ? "phone-frame--subpage-no-nav" : "", edgeBackActive ? "is-edge-back-dragging" : "", edgeBackCommitting ? "is-edge-back-committing" : ""].filter(Boolean).join(" ")}
+      className={["phone-frame", journalOpen ? "phone-frame--journal" : "", activeTab === "today" ? "phone-frame--option2" : "", focusImmersive ? "phone-frame--focus-immersive" : "", profileDetailsSubpage || profileSubpage ? "phone-frame--subpage-no-nav" : "", contentScrolled ? "is-content-scrolled" : "", edgeBackActive ? "is-edge-back-dragging" : "", edgeBackCommitting ? "is-edge-back-committing" : ""].filter(Boolean).join(" ")}
       ref={shellRef}
     >
       {hasPreviousShellRoute(window.history.state) && !utilityOpen && <div
@@ -1021,7 +1022,6 @@ function MobileShell({
                 <button type="button" onClick={() => runAiCommand("new")}><MessageSquarePlus size={17} />{locale === "zh" ? "新会话" : "New chat"}</button>
                 <button type="button" onClick={() => runAiCommand("history")}><History size={17} />{locale === "zh" ? "历史" : "History"}</button>
                 <button type="button" onClick={() => runAiCommand("voice-call")}><PhoneCall size={17} />{locale === "zh" ? "语音聊天" : "Voice chat"}</button>
-                {aiSpeechSupported && <button type="button" onClick={toggleAiSpeech}>{aiSpeechEnabled ? <VolumeX size={17} /> : <Volume2 size={17} />}{locale === "zh" ? (aiSpeechEnabled ? "关闭朗读" : "开启朗读") : (aiSpeechEnabled ? "Turn off read aloud" : "Turn on read aloud")}</button>}
               </>)}
               {activeTab === "record" && recordModule && <>
                 <button type="button" onClick={() => { navigate("record", recordModule, "history"); setUtilityOpen(false); }}><History size={17} />{locale === "zh" ? "历史记录" : "History"}</button>
@@ -1044,6 +1044,10 @@ function MobileShell({
           activeTab === "profile" && recordView === "wardrobe" ? "app-content--wardrobe" : "",
         ].filter(Boolean).join(" ")}
         ref={contentRef}
+        onScroll={(event) => {
+          const next = event.currentTarget.scrollTop > 3;
+          setContentScrolled((current) => current === next ? current : next);
+        }}
       >
         <div className="screen-panel">
           {forcePageSkeleton
@@ -1112,6 +1116,7 @@ function MobileShell({
                   command={aiCommand}
                   profileRefreshKey={refreshKey}
                   speechEnabled={aiSpeechEnabled}
+                  onToggleSpeech={aiSpeechSupported ? toggleAiSpeech : undefined}
                   active={activeTab === "ai"}
                   initialPromptRequest={aiPromptRequest}
                   onDataSaved={markChanged}

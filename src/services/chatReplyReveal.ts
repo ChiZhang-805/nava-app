@@ -2,9 +2,9 @@ import type { ChatReplySegment } from "../../supabase/functions/_shared/chat-rep
 
 /** Presentation only: the complete reply must already be saved before starting. */
 export function replyRevealOffsets(parts: readonly ChatReplySegment[]): number[] {
-  const gaps = parts.slice(0, -1).map(part => Math.min(650, 250 + (part.type === "text" ? Array.from(part.text).length * 12 : 80)));
+  const gaps = parts.slice(0, -1).map(part => Math.min(340, 120 + (part.type === "text" ? Array.from(part.text).length * 5 : 45)));
   const total = gaps.reduce((sum, gap) => sum + gap, 0);
-  const scale = total > 3000 ? 3000 / total : 1;
+  const scale = total > 1100 ? 1100 / total : 1;
   let elapsed = 0;
   return [0, ...gaps.map(gap => (elapsed += gap * scale)).map(Math.round)];
 }

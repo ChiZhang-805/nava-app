@@ -157,6 +157,7 @@ export default function AIScreen({
   command = null,
   profileRefreshKey = 0,
   speechEnabled = true,
+  onToggleSpeech,
   active = true,
   initialPromptRequest = null,
   onDataSaved,
@@ -172,6 +173,7 @@ export default function AIScreen({
   command?: AiCommand | null;
   profileRefreshKey?: number;
   speechEnabled?: boolean;
+  onToggleSpeech?: () => void;
   active?: boolean;
   initialPromptRequest?: { id: number; text: string } | null;
   onDataSaved?: () => void;
@@ -1706,6 +1708,8 @@ export default function AIScreen({
     turns={voiceCallTurns}
     error={voiceCallError}
     muted={voiceCallMuted}
+    speechEnabled={speechEnabled}
+    onToggleSpeech={onToggleSpeech}
     onToggleMicrophone={toggleVoiceCallMicrophone}
     onClearTranscript={() => setVoiceCallTurns([])}
     onRetry={() => {
@@ -1716,7 +1720,7 @@ export default function AIScreen({
     onEnd={endVoiceCall}
   />;
   return (
-    <div className="chat-layout" ref={layoutRef}>
+    <div className="chat-layout" ref={layoutRef} onPointerDownCapture={() => { if (revealPending) finishReveal(); }}>
       {cameraOpen && <CameraCapture locale={locale} facing="environment" onClose={() => setCameraOpen(false)} onFallback={() => { setCameraOpen(false); cameraInputRef.current?.click(); }} onCapture={(file) => { setCameraOpen(false); void handleComposerPhoto(file); }} />}
       {mediaNotice && <p className="chat-media-notice" role="status">{mediaNotice}<button type="button" onClick={() => setMediaNotice(null)} aria-label={locale === "zh" ? "关闭中断提示" : "Dismiss interruption notice"}><X size={16} /></button></p>}
       <div className="chat-list" ref={listRef} onScroll={() => {
@@ -1767,7 +1771,6 @@ export default function AIScreen({
             </Fragment>
           );
         })}
-        {revealPending && <button className="chat-reveal-all" type="button" onClick={finishReveal}>{locale === "zh" ? "点一下，看完整回复" : "Show the complete reply"}</button>}
         {pendingPhotoPreview && (
           <Fragment>
           {startsChatTimeGroupAfter(messages, streamingPreview?.startedAt ?? new Date().toISOString()) && <p className="chat-time-divider"><time dateTime={streamingPreview?.startedAt}>{formatChatTimeMarker(streamingPreview?.startedAt ?? new Date().toISOString(), locale)}</time></p>}

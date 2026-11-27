@@ -5,7 +5,7 @@ import vm from "node:vm";
 import { completionSceneForReward } from "../src/services/rewardPresentation.ts";
 import { journalGrowthTargets, isMissingGrowthRpc } from "../src/services/growthRewardContract.ts";
 
-test("all category actors remain reachable, with only reviewed non-green backgrounds", () => {
+test("all category actors remain reachable across eight installed completion backgrounds", () => {
   const window: { NavaCompletionScenes?: { choose: (record: object, hour: number) => string; assetSources: (scene: string) => string[]; scenes: Record<string, { cat?: string; inkDuration?: number; actorMotion?: string; zh?: string }> } } = {};
   vm.runInNewContext(readFileSync("public/journal/js/completion-scene.js", "utf8"), { window });
   const api = window.NavaCompletionScenes!;
@@ -19,9 +19,11 @@ test("all category actors remain reachable, with only reviewed non-green backgro
   for (const suffix of ["01", "02", "03", "04", "05", "06", "07", "08", "09"]) assert.ok(api.scenes[suffix]);
   for (const suffix of ["01", "02", "03", "04", "05", "06", "07", "08", "09"]) {
     const [background, actor] = api.assetSources(suffix);
-    assert.match(background, /^assets\/completion\/scene-(04|09)\.webp$/);
+    assert.equal(background, `assets/completion/scene-${suffix === "01" ? "09" : suffix}.webp`);
     assert.match(actor, /\.webp$|\.png$/);
   }
+  assert.equal(api.choose({ dailyCompletionScene: "06", category: "mood" }, 12), "06");
+  assert.equal(api.choose({ dailyCompletionScene: "01", category: "mood" }, 12), "08");
   assert.deepEqual(
     { cat: api.scenes["03"].cat, inkDuration: api.scenes["03"].inkDuration, actorMotion: api.scenes["03"].actorMotion },
     { cat: "scene-03-cat-laptop.png", inkDuration: 3.2, actorMotion: "typing" },

@@ -45,6 +45,7 @@ import { loadGrowthTotalPoints, type TodoItem } from "../services/productivity";
 import { getTodaySnapshot, getTrends } from "../services/records";
 import { buildHealthModuleProgress, healthModuleEntryView, healthModuleProgressLabel } from "../services/healthReportPresentation";
 import { buildHomeGuidance, homeDayPhase, homeGuidanceBubbleLines, isVerticalHomeSwipe } from "../services/homeExperience";
+import { HOME_PULL_THRESHOLD, motionName, pullVisualDistance, runViewTransition, selectionHaptic } from "../services/appleMotion";
 import {
   HOME_WIDGET_SLOT_COUNT,
   buildHomeWidgetPresentation,
@@ -179,11 +180,14 @@ export default function OptionTwoHome({
   const [totalPoints, setTotalPoints] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [pullRefreshing, setPullRefreshing] = useState(false);
+  const [pullVisible, setPullVisible] = useState(false);
+  const [pullArmed, setPullArmed] = useState(false);
   const [localHour, setLocalHour] = useState(() => new Date().getHours());
   const [guidanceVariantSeed] = useState(() => Math.floor(Math.random() * 1_000_000));
   const [guidanceDismissed, setGuidanceDismissed] = useState(false);
   const [guidanceEligible] = useState(showInitialGuidance);
-  const gestureRef = useRef<{ pointerId: number; startX: number; startY: number; lastX: number; lastY: number } | null>(null);
+  const homeRootRef = useRef<HTMLElement | null>(null);
+  const gestureRef = useRef<{ pointerId: number; startX: number; startY: number; lastX: number; lastY: number; pullActive: boolean; pullArmed: boolean } | null>(null);
   const ignoreClickUntilRef = useRef(0);
   const widgetPressRef = useRef<HomeWidgetPress | null>(null);
   const widgetLongPressTimerRef = useRef<number | null>(null);
@@ -362,7 +366,16 @@ export default function OptionTwoHome({
       gestureRef.current = null;
       return;
     }
-    gestureRef.current = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, lastX: event.clientX, lastY: event.clientY };
+    const scrollHost = event.currentTarget.closest<HTMLElement>(".app-content");
+    gestureRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      lastX: event.clientX,
+      lastY: event.clientY,
+      pullActive: !healthMenuOpen && !widgetArrangeMode && event.clientY < Math.max(150, window.innerHeight * .26) && (scrollHost?.scrollTop ?? 0) <= 1,
+      pullArmed: false,
+    };
   };
 
   const clearWidgetLongPress = () => {
@@ -431,7 +444,10 @@ export default function OptionTwoHome({
     event.preventDefault();
     event.stopPropagation();
     const targetSlot = nearestWidgetSlot(event.clientX, event.clientY);
-    if (targetSlot >= 0) press.targetSlot = targetSlot;
+    if (targetSlot >= 0 && targetSlot !== press.targetSlot) {
+      press.targetSlot = targetSlot;
+      selectionHaptic();
+    }
     setWidgetDrag({ id: press.id, deltaX, deltaY, targetSlot: press.targetSlot });
   };
 
@@ -449,8 +465,8 @@ export default function OptionTwoHome({
       setWidgetAnnouncement(locale === "zh" ? "已取消本次移动" : "Move cancelled");
       return;
     }
-    const next = placeHomeWidgetInSlot(widgetLayout, press.id, press.targetSlot);
-    setWidgetLayout(saveHomeWidgetLayout(user.id, next));
+    const next = saveHomeWidgetLayout(user.id, placeHomeWidgetInSlot(widgetLayout, press.id, press.targetSlot));
+    runViewTransition(() => setWidgetLayout(next), "home-widget-drop");
     const label = homeWidgetLabels[press.id][locale];
     setWidgetAnnouncement(locale === "zh" ? `${label}已放到第 ${press.targetSlot + 1} 个位置` : `${label} moved to position ${press.targetSlot + 1}`);
   };
@@ -492,6 +508,24 @@ export default function OptionTwoHome({
     if (!gesture || gesture.pointerId !== event.pointerId) return;
     gesture.lastX = event.clientX;
     gesture.lastY = event.clientY;
+    const deltaX = event.clientX - gesture.startX;
+    const deltaY = event.clientY - gesture.startY;
+    if (!gesture.pullActive || deltaY <= 0 || Math.abs(deltaX) > deltaY * .72) return;
+    event.preventDefault();
+    homeRootRef.current?.style.setProperty("--home-pull-distance", `${pullVisualDistance(deltaY)}px`);
+    if (!pullVisible) setPullVisible(true);
+    const armed = deltaY >= HOME_PULL_THRESHOLD;
+    if (armed !== gesture.pullArmed) {
+      gesture.pullArmed = armed;
+      setPullArmed(armed);
+      selectionHaptic(armed ? "medium" : "light");
+    }
+  };
+
+  const resetHomePull = () => {
+    homeRootRef.current?.style.setProperty("--home-pull-distance", "0px");
+    setPullVisible(false);
+    setPullArmed(false);
   };
 
   const endHomeGesture = (event: ReactPointerEvent<HTMLElement>) => {
@@ -500,6 +534,16 @@ export default function OptionTwoHome({
     gestureRef.current = null;
     const endX = event.clientX || gesture.lastX;
     const endY = event.clientY || gesture.lastY;
+    const pulled = gesture.pullActive && endY - gesture.startY > 0 && Math.abs(endX - gesture.startX) < (endY - gesture.startY) * .72;
+    if (pulled) {
+      const shouldRefresh = gesture.pullArmed;
+      resetHomePull();
+      if (shouldRefresh) {
+        ignoreClickUntilRef.current = Date.now() + 450;
+        void refreshFromPull();
+      }
+      return;
+    }
     if (isVerticalHomeSwipe(gesture.startX, gesture.startY, endX, endY, window.innerHeight, "up")) {
       ignoreClickUntilRef.current = Date.now() + 450;
       setHealthMenuOpen(true);
@@ -507,10 +551,7 @@ export default function OptionTwoHome({
     }
     if (isVerticalHomeSwipe(gesture.startX, gesture.startY, endX, endY, window.innerHeight, "down")) {
       if (healthMenuOpen) setHealthMenuOpen(false);
-      else if (!widgetArrangeMode && gesture.startY < Math.max(140, window.innerHeight * .25)) {
-        ignoreClickUntilRef.current = Date.now() + 450;
-        void refreshFromPull();
-      }
+      else resetHomePull();
     }
   };
 
@@ -548,15 +589,17 @@ export default function OptionTwoHome({
   return (
     <section
       className={["option-two-home", `home-phase-${phase}`, healthMenuOpen ? "is-health-menu-open" : "", widgetArrangeMode ? "is-widget-arranging" : "", shortcutsOpen ? "shortcuts-open" : "shortcuts-collapsed", snapshot ? "is-loaded" : ""].filter(Boolean).join(" ")}
+      ref={homeRootRef}
       onPointerDown={beginHomeGesture}
       onPointerMove={moveHomeGesture}
       onPointerUp={endHomeGesture}
-      onPointerCancel={() => { gestureRef.current = null; }}
+      onPointerCancel={() => { gestureRef.current = null; resetHomePull(); }}
       onClickCapture={handleHomeClickCapture}
       data-health-menu-open={healthMenuOpen}
       data-home-phase={phase}
       data-home-guidance={homeGuidance?.reason ?? "loading"}
       data-home-widget-arranging={widgetArrangeMode}
+      data-home-pull-armed={pullArmed || undefined}
     >
       <img
         className="option-two-scene-background"
@@ -566,7 +609,7 @@ export default function OptionTwoHome({
         draggable={false}
         decoding="async"
       />
-      {pullRefreshing && <div className="option-two-pull-refresh" role="status" aria-label={locale === "zh" ? "正在刷新今日状态" : "Refreshing today's status"}>
+      {(pullVisible || pullRefreshing) && <div className={["option-two-pull-refresh", pullArmed ? "is-armed" : "", pullRefreshing ? "is-refreshing" : ""].filter(Boolean).join(" ")} role="status" aria-label={pullRefreshing ? (locale === "zh" ? "正在刷新今日状态" : "Refreshing today's status") : pullArmed ? (locale === "zh" ? "松开刷新" : "Release to refresh") : (locale === "zh" ? "继续下拉刷新" : "Pull to refresh")}>
         <MascotImage animatedSrc={pullRefreshMascot} staticSrc={homeMascotStill} alt="" aria-hidden="true" />
       </div>}
       <div className="option-two-header">
@@ -611,7 +654,7 @@ export default function OptionTwoHome({
               const target = homeWidgetTargets[id];
               return <button
                   key={id}
-                  className={["home-health-widget", `home-health-widget--${id}`, `home-health-widget--position-${slot + 1}`, presentation ? `is-${presentation.state}` : "is-missing", widgetDrag?.id === id ? "is-dragging" : ""].filter(Boolean).join(" ")}
+                  className={["home-health-widget", `home-health-widget--${id}`, `home-health-widget--position-${slot + 1}`, presentation ? `is-${presentation.state}` : "is-missing", widgetDrag?.id === id ? "is-dragging" : "", widgetDrag && widgetDrag.id !== id && widgetDrag.targetSlot === slot ? "is-making-room" : ""].filter(Boolean).join(" ")}
                   type="button"
                   data-home-widget={id}
                   data-home-widget-position={slot + 1}
@@ -632,7 +675,10 @@ export default function OptionTwoHome({
                   }}
                   aria-keyshortcuts="Shift+Enter"
                   aria-label={`${label}${locale === "zh" ? "，" : ", "}${presentation?.core ?? "--"}${locale === "zh" ? "，" : ", "}${presentation?.support ?? (locale === "zh" ? "加载中" : "Loading")}${widgetArrangeMode ? (locale === "zh" ? "，可移动" : ", movable") : (locale === "zh" ? "，长按可调整位置" : ", touch and hold to arrange")}`}
-                  style={widgetDrag?.id === id ? { "--home-widget-drag-x": `${widgetDrag.deltaX}px`, "--home-widget-drag-y": `${widgetDrag.deltaY}px` } as CSSProperties : undefined}
+                  style={{
+                    viewTransitionName: motionName("home-widget", id),
+                    ...(widgetDrag?.id === id ? { "--home-widget-drag-x": `${widgetDrag.deltaX}px`, "--home-widget-drag-y": `${widgetDrag.deltaY}px` } : {}),
+                  } as CSSProperties}
                 >
                   <span><Icon size={26} /><b>{label}</b></span>
                   <div className="home-widget-value" data-value-kind={presentation?.valueKind}><strong>{presentation?.core ?? "--"}</strong><small>{presentation?.support ?? (locale === "zh" ? "加载中" : "Loading")}</small></div>

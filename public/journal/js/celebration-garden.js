@@ -39,6 +39,6 @@ window.NavaGardenCelebration = class {
                 this.primary.removeAttribute('aria-label');this.scene.hide();
             }
         }
-        if(active&&this.label.textContent!=='Continue')this.label.textContent='Continue';
+        if(active){const label=__fluffyModules['entry-i18n.js'].t('完成');if(this.label.textContent!==label)this.label.textContent=label;}
     }
 };

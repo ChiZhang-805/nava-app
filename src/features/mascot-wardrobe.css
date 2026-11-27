@@ -346,6 +346,19 @@
   gap: 12px;
   padding-right: 0;
 }
+.mascot-wardrobe-sheet-art {
+  width: 54px;
+  height: 54px;
+  flex: 0 0 54px;
+  border-radius: 17px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #eef7ff;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.9);
+}
+.mascot-wardrobe-sheet-art > img,
+.mascot-wardrobe-sheet-art .mascot-wardrobe-scene-swatch { width: 100%; height: 100%; object-fit: contain; }
 .mascot-wardrobe-sheet-heading > svg { color: #6871ef; }
 .mascot-wardrobe-sheet :is(h2,p) { margin: 0; }
 .mascot-wardrobe-sheet h2 { font-size: 21px; line-height: 1.25; }

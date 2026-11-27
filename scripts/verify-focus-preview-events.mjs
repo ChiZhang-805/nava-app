@@ -91,17 +91,25 @@ try {
       const rect = selector => { const r = document.querySelector(selector).getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height,bottom:r.bottom,right:r.right}; };
       const canvas = document.querySelector("#focus-companion");
       const pixels = canvas.getContext("2d").getImageData(0,0,canvas.width,canvas.height).data;
-      let opaquePixels = 0; for(let i=3;i<pixels.length;i+=4) if(pixels[i]>128) opaquePixels++;
-      return { back:rect("#back"),awake:rect(".journal-awake"),heading:rect(".focus-heading"),ring:rect(".timer-ring"),companion:rect(".focus-companion"),primary:rect("#timer-pause"),secondary:rect(".timer-secondary"),
+      let opaquePixels = 0, firstOpaqueRow = canvas.height; for(let i=3;i<pixels.length;i+=4) if(pixels[i]>128) { opaquePixels++; firstOpaqueRow=Math.min(firstOpaqueRow,Math.floor((i-3)/4/canvas.width)); }
+      const progressStyle=getComputedStyle(document.querySelector(".ring-progress"));
+      return { back:rect("#back"),awake:rect(".journal-awake"),heading:rect(".focus-heading"),ring:rect(".timer-ring"),flow:rect(".timer-flow"),companion:rect(".focus-companion"),canvas:rect("#focus-companion"),footer:rect(".focus-footer"),primary:rect("#timer-pause"),secondary:rect(".timer-secondary"),
         buttons:[...root.querySelectorAll("button")].map(b=>({text:b.textContent,...(()=>{const r=b.getBoundingClientRect();return {w:r.width,h:r.height};})()})),
         timeFits:document.querySelector(".timer-time").getBoundingClientRect().width < document.querySelector(".timer-ring").getBoundingClientRect().width - 32,
-        opaquePixels,stageScroll:document.querySelector(".stage").scrollHeight-document.querySelector(".stage").clientHeight };
+        opaquePixels,firstOpaqueRow,progressStroke:progressStyle.stroke,progressWidth:Number.parseFloat(progressStyle.strokeWidth),
+        focusStateRect:rect("#focus-state"),entryBubbleDisplay:getComputedStyle(document.querySelector("#entry-bubble")).display,
+        stageScroll:document.querySelector(".stage").scrollHeight-document.querySelector(".stage").clientHeight };
     });
     assert.ok(Math.abs(geometry.back.y+geometry.back.h/2-geometry.awake.y-geometry.awake.h/2)<1, `${viewport.name}: toolbar alignment`);
     assert.ok(geometry.back.y >= (viewport.top || 0), `${viewport.name}: safe top`);
     assert.ok(geometry.heading.bottom+10<=geometry.ring.y && geometry.ring.bottom+10<=geometry.companion.y && geometry.companion.bottom+10<=geometry.primary.y, `${viewport.name}: content overlaps ${JSON.stringify(geometry)}`);
     assert.ok(geometry.buttons.every(b=>b.w>=44&&b.h>=44),`${viewport.name}: touch targets`);
     assert.ok(geometry.timeFits && geometry.opaquePixels>2000,`${viewport.name}: timer or companion clipped`);
+    assert.ok(geometry.progressWidth>=8 && /45, 146, 113/.test(geometry.progressStroke),`${viewport.name}: progress is not the thicker green treatment ${JSON.stringify(geometry)}`);
+    assert.ok(geometry.flow.w>0&&geometry.flow.h>0&&geometry.flow.x>=geometry.ring.x&&geometry.flow.right<=geometry.ring.right,`${viewport.name}: flowing timer treatment is outside the ring`);
+    assert.ok(geometry.canvas.y>=geometry.companion.y&&geometry.canvas.bottom<=geometry.companion.bottom+1&&geometry.firstOpaqueRow>0,`${viewport.name}: companion ears are clipped ${JSON.stringify(geometry)}`);
+    assert.ok(geometry.footer.h>=20&&geometry.focusStateRect.w<=1.5&&geometry.focusStateRect.h<=1.5,`${viewport.name}: companion copy or hidden focus state regressed`);
+    assert.equal(geometry.entryBubbleDisplay,"none",`${viewport.name}: entry recovery bubble leaked into focus`);
     if (viewport.height>=667 && viewport.name!=="desktop") {
       assert.ok(geometry.stageScroll<=1,`${viewport.name}: unnecessary page scrolling`);
       assert.ok(geometry.secondary.bottom<=viewport.height-viewport.bottom-16,`${viewport.name}: safe bottom ${JSON.stringify(geometry)}`);

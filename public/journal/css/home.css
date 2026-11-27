@@ -1033,8 +1033,8 @@ body {
     flex-direction:column;
     align-items:center;
     justify-content:flex-start;
-    gap:22px;
-    padding:28px 0 24px
+    gap:clamp(12px,2dvh,20px);
+    padding:clamp(14px,2.2dvh,24px) 0 clamp(12px,1.8dvh,20px)
 }
 
 .focus-heading {
@@ -1053,36 +1053,17 @@ body {
     overflow:auto
 }
 
-.focus-state {
-    font-size:13px;
-    color:#53758a;
-    margin:10px 0 0;
-    line-height:1.5
-}
-
-.focus-state::before {
-    content:"";
-    display:inline-block;
-    width:6px;
-    height:6px;
-    margin:0 7px 2px 0;
-    border-radius:50%;
-    background:#398f91
-}
-
-.focus-page[data-state="paused"] .focus-state::before,
-.focus-page[data-state="resting"] .focus-state::before {
-    background:#ad7b40
-}
-
 .timer-ring {
+    --focus-remaining:1;
+    --focus-elapsed:0;
     position:relative;
     flex:none;
-    width:min(100%,clamp(232px,calc(var(--journal-visible-height, 100dvh) - var(--journal-safe-top, 0px) - var(--journal-safe-bottom, 0px) - 460px),300px));
+    width:min(100%,clamp(236px,calc(var(--journal-visible-height, 100dvh) - var(--journal-safe-top, 0px) - var(--journal-safe-bottom, 0px) - 430px),320px));
     aspect-ratio:1;
     margin-top:auto;
     border-radius:50%;
-    background:radial-gradient(circle,#ffffff70 0%,#ffffff28 62%,transparent 70%)
+    background:radial-gradient(circle,#ffffff8a 0%,#f2fbf7aa 54%,#ffffff35 67%,transparent 70%);
+    filter:drop-shadow(0 12px 25px #235f5830)
 }
 
 .timer-ring svg {
@@ -1095,22 +1076,93 @@ body {
 
 .timer-ring circle {
     fill:none;
-    stroke-width:4
+    stroke-width:10
 }
 
 .ring-track {
-    stroke:#c2dfe7
+    stroke:#c4e2d9
 }
 
 .ring-progress {
-    stroke:#438b9c;
+    stroke:#2d9271;
     stroke-linecap:round;
     transition:stroke-dashoffset .3s linear
+}
+
+.timer-flow {
+    position:absolute;
+    inset:18%;
+    z-index:0;
+    opacity:.72;
+    pointer-events:none
+}
+
+.timer-flow::before {
+    content:"";
+    position:absolute;
+    inset:0;
+    clip-path:polygon(18% 0,82% 0,82% 8%,61% 45%,61% 55%,82% 92%,82% 100%,18% 100%,18% 92%,39% 55%,39% 45%,18% 8%);
+    background:linear-gradient(180deg,#ffffffbf,#dff3ecaa);
+    filter:drop-shadow(0 1px 0 #7cb9a7) drop-shadow(0 5px 12px #397d6a21)
+}
+
+.timer-flow-chamber {
+    position:absolute;
+    left:28%;
+    width:44%;
+    height:34%;
+    overflow:hidden
+}
+
+.timer-flow-chamber i {
+    position:absolute;
+    right:0;
+    bottom:0;
+    left:0;
+    display:block;
+    background:linear-gradient(180deg,#89d4b9,#47aa88);
+    transition:height .3s linear
+}
+
+.timer-flow-upper {
+    top:9%;
+    clip-path:polygon(0 0,100% 0,61% 100%,39% 100%)
+}
+
+.timer-flow-upper i { height:calc(var(--focus-remaining) * 100%) }
+
+.timer-flow-lower {
+    bottom:9%;
+    clip-path:polygon(39% 0,61% 0,100% 100%,0 100%)
+}
+
+.timer-flow-lower i { height:calc(var(--focus-elapsed) * 100%) }
+
+.timer-flow-stream {
+    position:absolute;
+    z-index:2;
+    top:43%;
+    left:calc(50% - 2px);
+    width:4px;
+    height:15%;
+    border-radius:999px;
+    background:#43aa84;
+    opacity:.9;
+    transform-origin:50% 0;
+    animation:focus-flow 1.1s ease-in-out infinite
+}
+
+.focus-page:not([data-state="running"]) .timer-flow-stream { opacity:0;animation:none }
+
+@keyframes focus-flow {
+    0%,100% { transform:scaleY(.72);opacity:.55 }
+    50% { transform:scaleY(1);opacity:.95 }
 }
 
 .timer-readout {
     position:absolute;
     inset:0;
+    z-index:1;
     display:flex;
     flex-direction:column;
     justify-content:center;
@@ -1120,7 +1172,8 @@ body {
 .timer-time {
     font:400 70px/1.15 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
     letter-spacing:-3px;
-    color:#204b63;
+    color:#174c52;
+    text-shadow:0 1px 0 #fff,0 0 14px #ffffffcc;
     font-variant-numeric:tabular-nums
 }
 
@@ -1143,15 +1196,15 @@ body {
     display:flex;
     align-items:center;
     justify-content:center;
-    gap:12px;
-    min-height:72px;
+    gap:14px;
+    min-height:96px;
     margin-bottom:auto
 }
 
 #focus-companion {
     flex:none;
-    width:96px;
-    height:72px
+    width:128px;
+    height:96px
 }
 
 .timer-controls {
@@ -1214,26 +1267,29 @@ body {
 }
 
 .focus-footer {
-    max-width:185px;
+    max-width:205px;
     margin:0;
-    color:#53758a;
-    font-size:13px;
-    line-height:1.65;
+    color:#365f67;
+    font-size:16px;
+    font-weight:600;
+    line-height:1.55;
     text-align:left
 }
 
 @media (max-height:760px) {
-    .focus-main { gap:14px;padding:18px 0 }
+    .focus-main { gap:11px;padding:12px 0 }
     .focus-task { font-size:22px }
-    .timer-ring { max-width:248px }
+    .timer-ring { max-width:246px }
     .timer-time { font-size:62px }
     .timer-time[data-hours="true"] { font-size:44px }
-    .focus-companion { min-height:58px;gap:8px }
-    #focus-companion { width:80px;height:60px }
+    .focus-companion { min-height:82px;gap:9px }
+    #focus-companion { width:106px;height:80px }
+    .focus-footer { max-width:170px;font-size:14px }
 }
 
 @media (prefers-reduced-motion:reduce) {
-    .ring-progress,.timer-control { transition:none }
+    .ring-progress,.timer-flow-chamber i,.timer-control { transition:none }
+    .timer-flow-stream { animation:none }
 }
 
 /* 手机内操作面板：由明确交互触发，不在外面增加演示控件。 */

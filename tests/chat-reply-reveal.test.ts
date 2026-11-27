@@ -11,17 +11,17 @@ function fixture() {
 }
 const parts: ChatReplySegment[] = [...Array.from({ length: 6 }, (_, index) => ({ type: "text" as const, text: `第${index+1}条，慢慢聊呀。` })), { type: "sticker", id: "hug" }];
 
-test("one through seven parts keep 250–650ms gaps, with at most three seconds total", () => {
+test("one through seven parts keep brief readable gaps, with at most 1.1 seconds total", () => {
   for (let count = 1; count <= 7; count++) for (const text of ["好呀", "长".repeat(1000)]) {
     const offsets = replyRevealOffsets(parts.slice(0, count).map(part => part.type === "text" ? { ...part, text } : part));
-    assert.equal(offsets[0], 0); assert.equal(offsets.length, count); assert.ok(offsets.at(-1)! <= 3000);
-    offsets.slice(1).forEach((offset, index) => assert.ok(offset-offsets[index] >= 250 && offset-offsets[index] <= 650));
+    assert.equal(offsets[0], 0); assert.equal(offsets.length, count); assert.ok(offsets.at(-1)! <= 1100);
+    offsets.slice(1).forEach((offset, index) => assert.ok(offset-offsets[index] >= 100 && offset-offsets[index] <= 340));
   }
 });
 test("first bubble is immediate; full saved response is presented in original order", () => {
   const { scheduler, advance } = fixture(), counts: number[] = [];
   scheduler.start(parts, false, count => counts.push(count)); assert.deepEqual(counts, [1]);
-  advance(249); assert.deepEqual(counts, [1]); advance(3000); assert.deepEqual(counts, [1,2,3,4,5,6,7]);
+  advance(99); assert.deepEqual(counts, [1]); advance(1200); assert.deepEqual(counts, [1,2,3,4,5,6,7]);
 });
 test("cancel on scope change/unmount ignores already queued callbacks; new reply replaces old schedule", () => {
   const { scheduler, jobs, advance } = fixture(), old: number[] = [], next: number[] = [];

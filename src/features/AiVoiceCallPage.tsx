@@ -1,4 +1,4 @@
-import { Captions, Mic, Pause, PhoneOff, RotateCcw, Trash2 } from "lucide-react";
+import { Captions, Mic, Pause, PhoneOff, RotateCcw, Trash2, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import MoreMenu from "../components/MoreMenu";
 import companionAvatar from "../assets/figma/home-option2/home-mascot.png";
@@ -14,6 +14,8 @@ export default function AiVoiceCallPage({
   turns,
   error,
   muted,
+  speechEnabled,
+  onToggleSpeech,
   onToggleMicrophone,
   onClearTranscript,
   onRetry,
@@ -25,6 +27,8 @@ export default function AiVoiceCallPage({
   turns: VoiceCallTurn[];
   error: string | null;
   muted: boolean;
+  speechEnabled: boolean;
+  onToggleSpeech?: () => void;
   onToggleMicrophone: () => void;
   onClearTranscript: () => void;
   onRetry: () => void;
@@ -53,6 +57,7 @@ export default function AiVoiceCallPage({
       <strong>{locale === "zh" ? "瓦咪儿" : "Wamier"}</strong>
       <MoreMenu open={menuOpen} onOpenChange={setMenuOpen} label={locale === "zh" ? "语音聊天设置" : "Voice chat settings"} buttonClassName="voice-call-more">
         <button type="button" onClick={() => setLargeCaptions((value) => !value)}><Captions aria-hidden="true" /><span>{locale === "zh" ? "字幕大小" : "Caption size"}</span><small>{largeCaptions ? (locale === "zh" ? "较大" : "Large") : (locale === "zh" ? "标准" : "Standard")}</small></button>
+        {onToggleSpeech && <button type="button" onClick={onToggleSpeech}>{speechEnabled ? <VolumeX aria-hidden="true" /> : <Volume2 aria-hidden="true" />}<span>{locale === "zh" ? (speechEnabled ? "关闭朗读" : "开启朗读") : (speechEnabled ? "Turn off read aloud" : "Turn on read aloud")}</span></button>}
         <button type="button" disabled={turns.length === 0 && !transcript} onClick={onClearTranscript}><Trash2 aria-hidden="true" /><span>{locale === "zh" ? "清空本次字幕" : "Clear call captions"}</span></button>
       </MoreMenu>
     </header>

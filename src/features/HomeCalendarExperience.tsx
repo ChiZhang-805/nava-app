@@ -22,6 +22,7 @@ import {
 } from "../services/homeExperience";
 import { getTrends } from "../services/records";
 import { resolveDietPhotoUrl } from "../services/media";
+import { runViewTransition } from "../services/appleMotion";
 import type { TrendBundle } from "../types";
 
 function localDate(date: string) {
@@ -111,6 +112,7 @@ function CalendarScreen({
   };
   const cells = useMemo(() => buildMonthCells(displayMonth), [displayMonth]);
   const monthWeekCount = cells.length / 7;
+  const toggleExpanded = () => runViewTransition(() => setExpanded((value) => !value), "calendar-density");
   useEffect(() => {
     let active = true;
     let revision = 0;
@@ -177,7 +179,7 @@ function CalendarScreen({
                 data-date={cell.date}
                 data-record-count={count}
                 aria-label={`${dateTitle(cell.date, locale)} · ${count > 0 ? `${count}${locale === "zh" ? " 项记录" : " records"}` : (locale === "zh" ? "暂无记录" : "No records")}${todoDates.has(cell.date) ? (locale === "zh" ? " · 有待办事项" : " · Pending tasks") : ""}`}
-                style={{ "--calendar-day-score": `${score ?? count / 6 * 100}%` } as CSSProperties}
+                style={{ "--calendar-day-score": `${score ?? count / 6 * 100}%`, viewTransitionName: cell.date === selectedDate ? "nava-calendar-selected-day" : "none" } as CSSProperties}
               >
                 <b>{cell.day}</b>
                 <i aria-hidden="true" />
@@ -197,7 +199,7 @@ function CalendarScreen({
             </mask></defs>
             <rect x="0" y="6" width="400" height="100" rx="22" mask={`url(#${notchMask})`}/>
           </svg>
-          <button type="button" className="calendar-expand" aria-label={locale==='zh'?(expanded?'收起整月':'展开整月'):(expanded?'Collapse month':'Expand month')} aria-expanded={expanded} aria-controls="calendar-date-grid" onClick={()=>setExpanded(v=>!v)}>{expanded?<ChevronUp size={20} aria-hidden="true"/>:<ChevronDown size={20} aria-hidden="true"/>}</button>
+          <button type="button" className="calendar-expand" aria-label={locale==='zh'?(expanded?'收起整月':'展开整月'):(expanded?'Collapse month':'Expand month')} aria-expanded={expanded} aria-controls="calendar-date-grid" onClick={toggleExpanded}>{expanded?<ChevronUp size={20} aria-hidden="true"/>:<ChevronDown size={20} aria-hidden="true"/>}</button>
         </div>
         <header className="calendar-agenda-heading"><h2>{localDate(selectedDate).toLocaleDateString(locale==='zh'?'zh-CN':'en-US',{month:'long',day:'numeric',weekday:'short'})}</h2><button type="button" onClick={()=>selectDate(deviceDate)}>{locale==='zh'?'今天':'Today'}</button></header>
         {loading ? <p role="status" className="calendar-agenda-empty">{locale==='zh'?'正在读取记录…':'Loading records…'}</p> : error ? <p role="alert" className="calendar-agenda-empty">{error}</p> : activities.length===0 ? <p className="calendar-agenda-empty">{locale==='zh'?'这一天还没有记录':'No records for this day'}</p> : <ol className="calendar-activities">{activities.map(activity=><li key={activity.id}>

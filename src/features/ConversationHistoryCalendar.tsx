@@ -1,9 +1,10 @@
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, LoaderCircle, MessageCircleMore, Trash2 } from "lucide-react";
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useState, type CSSProperties } from "react";
 import type { ConversationSnapshot } from "../services/aiConversationSessions";
 import { conversationLastMessageAt } from "../services/aiConversationSessions";
 import { calendarWeek } from "../services/calendarTimeline";
 import { buildMonthCells, monthEndISO, shiftMonth } from "../services/homeExperience";
+import { runViewTransition } from "../services/appleMotion";
 import "./home-calendar.css";
 import "./conversation-history-calendar.css";
 
@@ -101,6 +102,7 @@ export default function ConversationHistoryCalendar({
               aria-pressed={cell.date === selectedDate}
               data-date={cell.date}
               data-conversation-count={count}
+              style={{ viewTransitionName: cell.date === selectedDate ? "nava-calendar-selected-day" : "none" } as CSSProperties}
               aria-label={`${dateTitle(cell.date, locale)} · ${count > 0 ? `${count}${locale === "zh" ? " 段历史对话" : " conversations"}` : (locale === "zh" ? "没有历史对话" : "No conversations")}`}
             >
               <b>{cell.day}</b>
@@ -119,7 +121,7 @@ export default function ConversationHistoryCalendar({
             </mask></defs>
             <rect x="0" y="6" width="400" height="100" rx="22" mask={`url(#${notchMask})`} />
           </svg>
-          <button type="button" className="calendar-expand" aria-label={locale === "zh" ? (expanded ? "收起整月" : "展开整月") : (expanded ? "Collapse month" : "Expand month")} aria-expanded={expanded} aria-controls="conversation-history-date-grid" onClick={() => setExpanded((value) => !value)}>{expanded ? <ChevronUp size={20} aria-hidden="true" /> : <ChevronDown size={20} aria-hidden="true" />}</button>
+          <button type="button" className="calendar-expand" aria-label={locale === "zh" ? (expanded ? "收起整月" : "展开整月") : (expanded ? "Collapse month" : "Expand month")} aria-expanded={expanded} aria-controls="conversation-history-date-grid" onClick={() => runViewTransition(() => setExpanded((value) => !value), "calendar-density")}>{expanded ? <ChevronUp size={20} aria-hidden="true" /> : <ChevronDown size={20} aria-hidden="true" />}</button>
         </div>
         <header className="calendar-agenda-heading">
           <h2>{localDate(selectedDate).toLocaleDateString(locale === "zh" ? "zh-CN" : "en-US", { month: "long", day: "numeric", weekday: "short" })}</h2>

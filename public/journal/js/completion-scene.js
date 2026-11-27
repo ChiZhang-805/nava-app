@@ -15,9 +15,9 @@
   const preloadCache=new Map();
   function assetSources(scene='01'){
     if(!Object.hasOwn(scenes,scene))scene='01';
-    // Keep category-specific actors, but never rotate into a green completion
-    // background. These reviewed compositions are lavender and blue starlight.
-    const backdrop=scene==='04'?'04':'09';
+    // Eight distinct reviewed completion backdrops are installed. Scene 01 is
+    // retained only as a legacy fallback and shares the night-garden artwork.
+    const backdrop=/^0[2-9]$/.test(scene)?scene:'09';
     return [`assets/completion/scene-${backdrop}.webp`,`assets/completion/${scenes[scene].cat}`];
   }
   function preload(scene='01'){
@@ -84,6 +84,7 @@
     return svg;
   }
   function choose(record={},hour=new Date().getHours()){
+    if(/^0[2-9]$/.test(String(record.dailyCompletionScene||'')))return String(record.dailyCompletionScene);
     const kind=record.category||record.eventKey?.split(':').pop();
     const mapped={mood:'08',food:'05',nutrition:'05',diet:'05',sport:'06',exercise:'06',face:'04','bare-face-bonus':'04',sleep:'07',ai:'03',task:'03'};
     if(mapped[kind])return mapped[kind];
@@ -121,7 +122,9 @@
       if(matchMedia('(prefers-reduced-motion: reduce)').matches){this.root.dataset.ink='finished';this.root.style.setProperty('--scene-copy-delay','0s');}
       this.root.querySelector('.garden-message').textContent=spec[locale==='en'?'en':'zh'];
       this.root.querySelector('.garden-action').append(this.button);this.button.classList.add('scene-continue');
-      this.button.setAttribute('aria-label',locale==='en'?'Continue':'继续');
+      const actionLabel=locale==='en'?'Done':'完成',label=this.button.querySelector('#primary-label');
+      if(label)label.textContent=actionLabel;else this.button.textContent=actionLabel;
+      this.button.setAttribute('aria-label',actionLabel);
       // Preloading bytes does not guarantee newly created DOM images have
       // decoded. Reveal the complete composition together, not a blank actor.
       await Promise.all([...this.root.querySelectorAll('img')].map(image=>image.decode()));

@@ -462,7 +462,7 @@ __fluffyModules["animation.js"] = (() => {
             $("confirm-entry").hidden = !entry;
             $("primary").classList.toggle("white", hero);
             $("primary").disabled = hero ? this.time < 5.8 / HERO_SPEED : record ? this.time < 2 : false;
-            $("primary-label").textContent = hero ? "Continue" : this.saved ? "再记一条" : this.time >= this.writeEnd + 8.4 ? "完成" : "保存记录";
+            $("primary-label").textContent = hero ? "完成" : this.saved ? "再记一条" : this.time >= this.writeEnd + 8.4 ? "完成" : "保存记录";
             $("hero-quote").style.opacity = M.range(this.time, 1.5, 2.5);
             $("hero-subtitle").style.opacity = M.range(this.time, .8, 1.5);
             $("pet").hidden = entry;
@@ -518,8 +518,10 @@ __fluffyModules["animation.js"] = (() => {
                 ctx.clearRect(0, 0, 96, 72);
                 const rest = this.focusRest || 0;
                 ctx.save();
-                ctx.translate(-6, -60);
-                ctx.scale(.28, .28);
+                // Keep the full ear silhouette inside the logical canvas. CSS may
+                // enlarge this canvas, so clipping here would otherwise scale up.
+                ctx.translate(5, -33);
+                ctx.scale(.23, .23);
                 this.actor.record(ctx, {
                     t: 0, idle: this.reducedMotion ? 0 : this.idle * .65, sleep: .8 * rest, headSleep: .8 * rest, tailSleep: .9,
                     pen: null, grip: [177, 405], release: 1, lookOverride: 0

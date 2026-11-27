@@ -153,19 +153,19 @@ try {
     if (!referenceLayout) throw new Error(`${viewport.name}: home cards do not follow the two-by-three layout ${JSON.stringify(initialGeometry)}`);
     if (viewport.name === "430x932") {
       const referenceCards = [
-        { left: 18, top: 153, width: 126, height: 141 },
-        { left: 18, top: 309, width: 126, height: 141 },
-        { left: 152, top: 309, width: 126, height: 141 },
-        { left: 286, top: 309, width: 126, height: 141 },
-        { left: 152, top: 153, width: 126, height: 141 },
-        { left: 286, top: 153, width: 126, height: 141 },
+        { left: 18, top: 68, width: 126, height: 136 },
+        { left: 18, top: 214, width: 126, height: 136 },
+        { left: 152, top: 214, width: 126, height: 136 },
+        { left: 286, top: 214, width: 126, height: 136 },
+        { left: 152, top: 68, width: 126, height: 136 },
+        { left: 286, top: 68, width: 126, height: 136 },
       ];
       initialGeometry.cards.forEach((card, index) => {
         const expected = referenceCards[index];
         for (const key of ["left", "top", "width", "height"]) assertNear(card[key], expected[key], 3, `430x932 card ${index + 1} ${key}`);
       });
-      assertNear(initialGeometry.sideButtons[0].top, 70, 2, "430x932 menu top");
-      assertNear(initialGeometry.sideButtons[0].height, 48, 2, "430x932 menu size");
+      assertNear(initialGeometry.sideButtons[0].top, 9, 2, "430x932 menu top");
+      assertNear(initialGeometry.sideButtons[0].height, 44, 2, "430x932 menu size");
     }
     await page.screenshot({ path: path.join(outputDir, `${viewport.name}-home-default.png`) });
 
@@ -227,13 +227,13 @@ try {
     if ((await menuToggle.getAttribute("aria-expanded")) !== "true") await menuToggle.click();
     await expect(menuToggle).toHaveAttribute("aria-expanded", "true");
     const sideButtons = page.locator(".option-two-side-actions > button");
-    await expect(sideButtons).toHaveCount(6);
+    await expect(sideButtons).toHaveCount(8);
     await expect(sideButtons.nth(0)).toHaveClass(/option-two-menu-toggle/);
-    await sideButtons.nth(5).waitFor({ state: "visible" });
+    await sideButtons.nth(7).waitFor({ state: "visible" });
     await page.waitForTimeout(380);
     const sideTops = await sideButtons.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().top));
     if (sideTops.some((top, index) => index > 0 && top <= sideTops[index - 1])) throw new Error(`${viewport.name}: side actions are not visually ordered ${JSON.stringify(sideTops)}`);
-    await sideButtons.nth(5).click();
+    await sideButtons.nth(6).click();
     await expect(page.locator(".notification-center")).toBeVisible();
     await openRoute(page, "tab=today");
     await expect(menuToggle).toHaveAttribute("aria-expanded", "false");
@@ -242,7 +242,7 @@ try {
     await expect(sideButtons.nth(1)).toBeVisible();
     await expect(page.locator('[data-home-shortcut="shop"]')).toHaveCount(1);
     await expect(page.locator('[data-home-shortcut="today-todos"]')).toHaveCount(1);
-    await sideButtons.nth(4).click();
+    await sideButtons.nth(5).click();
     await expect(page.locator("[data-today-todo-page]")).toBeVisible();
     await page.locator(".nava-more-trigger").click();
     await expect(page.getByRole("button", { name: /功能导航|Utilities/ })).toHaveCount(0);

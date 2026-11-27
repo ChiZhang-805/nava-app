@@ -1,6 +1,7 @@
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, Footprints, GripVertical, MoonStar, ScanFace, SmilePlus, TimerReset, Utensils, type LucideIcon } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { homeWidgetIds, moveHomeWidget, shiftHomeWidget, type HomeWidgetId } from "../services/homeWidgets";
+import { motionName, runViewTransition, selectionHaptic } from "../services/appleMotion";
 
 const widgetMeta: Record<HomeWidgetId, { icon: LucideIcon; zh: string; en: string }> = {
   mood: { icon: SmilePlus, zh: "情绪", en: "Mood" },
@@ -31,6 +32,8 @@ export default function HomeWidgetEditor({
     ...homeWidgetIds.filter((id) => !initialIds.includes(id)),
   ].slice(0, homeWidgetIds.length));
   const dragIdRef = useRef<HomeWidgetId | null>(null);
+  const lastTargetRef = useRef<HomeWidgetId | null>(null);
+  const [draggingId, setDraggingId] = useState<HomeWidgetId | null>(null);
   const dirty = useMemo(() => !sameIds(ids, initialIds), [ids, initialIds]);
   const zh = locale === "zh";
 
@@ -53,7 +56,11 @@ export default function HomeWidgetEditor({
     const source = dragIdRef.current;
     if (!source) return;
     const target = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>("[data-sort-widget]")?.dataset.sortWidget as HomeWidgetId | undefined;
-    if (target && target !== source) setIds((current) => moveHomeWidget(current, source, target));
+    if (target && target !== source && target !== lastTargetRef.current) {
+      lastTargetRef.current = target;
+      selectionHaptic();
+      runViewTransition(() => setIds((current) => moveHomeWidget(current, source, target)), "home-widget-editor-drop");
+    }
   };
 
   return (
@@ -73,10 +80,12 @@ export default function HomeWidgetEditor({
             role="listitem"
             data-sort-widget={id}
             data-sort-index={index + 1}
-            onPointerDown={(event) => { dragIdRef.current = id; event.currentTarget.setPointerCapture(event.pointerId); }}
+            data-dragging={draggingId === id ? "true" : undefined}
+            style={{ viewTransitionName: motionName("widget-editor", id) } as CSSProperties}
+            onPointerDown={(event) => { dragIdRef.current = id; lastTargetRef.current = id; setDraggingId(id); event.currentTarget.setPointerCapture(event.pointerId); }}
             onPointerMove={movePointer}
-            onPointerUp={() => { dragIdRef.current = null; }}
-            onPointerCancel={() => { dragIdRef.current = null; }}
+            onPointerUp={() => { dragIdRef.current = null; lastTargetRef.current = null; setDraggingId(null); }}
+            onPointerCancel={() => { dragIdRef.current = null; lastTargetRef.current = null; setDraggingId(null); }}
           >
             <GripVertical className="home-widget-drag" size={19} aria-hidden="true" />
             <span><Icon size={20} /></span><strong>{zh ? meta.zh : meta.en}</strong>

@@ -1471,7 +1471,6 @@ function FocusDashboard(props: Pick<Props, "userId" | "focusTitle" | "focusMinut
     if (!immersive || view === "interruption" || !keepAwakeEnabled || document.visibilityState !== "visible" || wakeLockRef.current || wakeRequestPendingRef.current) return;
     if (!wakeLockAvailable) {
       setWakeLockFailed(true);
-      setCapabilityMessage(locale === "zh" ? "当前浏览器不支持系统级屏幕常亮；计时仍会继续。" : "This browser does not support system wake lock; the timer will keep running.");
       return;
     }
     const requestId = ++wakeRequestIdRef.current;
@@ -1486,7 +1485,6 @@ function FocusDashboard(props: Pick<Props, "userId" | "focusTitle" | "focusMinut
       }
       if (!sentinel) {
         setWakeLockFailed(true);
-        setCapabilityMessage(locale === "zh" ? "系统没有授予屏幕常亮；请检查浏览器权限。" : "Screen wake lock was not granted. Check browser permissions.");
         return;
       }
       wakeLockRef.current = sentinel;
@@ -1498,14 +1496,12 @@ function FocusDashboard(props: Pick<Props, "userId" | "focusTitle" | "focusMinut
           wakeLockRef.current = null;
           setWakeLockActive(false);
           setWakeLockFailed(true);
-          setCapabilityMessage(locale === "zh" ? "屏幕常亮已中断，请点按重试。" : "Screen wake lock was interrupted. Tap to retry.");
         }
       }, { once: true });
     } catch {
       if (requestId === wakeRequestIdRef.current) {
         setWakeLockActive(false);
         setWakeLockFailed(true);
-        setCapabilityMessage(locale === "zh" ? "屏幕常亮申请失败；请保持页面在前台或检查省电设置。" : "Wake lock failed. Keep this page visible or check battery-saving settings.");
       }
     } finally {
       if (requestId === wakeRequestIdRef.current) {
@@ -1513,7 +1509,7 @@ function FocusDashboard(props: Pick<Props, "userId" | "focusTitle" | "focusMinut
         setWakeLockPending(false);
       }
     }
-  }, [immersive, view, keepAwakeEnabled, locale, wakeLockAvailable]);
+  }, [immersive, view, keepAwakeEnabled, wakeLockAvailable]);
   const stopFocusNoise = useCallback(async () => {
     noiseRequestRef.current += 1;
     const activeNoise = noiseSessionRef.current;
@@ -2261,16 +2257,9 @@ function FocusDashboard(props: Pick<Props, "userId" | "focusTitle" | "focusMinut
             type="button"
             className={keepAwakeEnabled ? "active" : ""}
             aria-pressed={keepAwakeEnabled}
-            aria-label={wakeLockFailed && keepAwakeEnabled ? (locale === "zh" ? "重试屏幕常亮" : "Retry screen wake lock") : (locale === "zh" ? "切换屏幕常亮" : "Toggle screen wake lock")}
-            onClick={() => {
-              if (!wakeLockAvailable) {
-                setCapabilityMessage(locale === "zh" ? "当前浏览器不支持系统级屏幕常亮；计时仍会继续。" : "System wake lock is unavailable; the timer will keep running.");
-                return;
-              }
-              if (wakeLockFailed && keepAwakeEnabled) void acquireWakeLock();
-              else setKeepAwakeEnabled((value) => !value);
-            }}
-          ><Lightbulb size={15} /><span>{locale === "zh" ? (wakeLockActive ? "已常亮" : wakeLockFailed ? "重试常亮" : "常亮") : (wakeLockActive ? "Awake" : wakeLockFailed ? "Retry" : "Stay awake")}</span></button>
+            aria-label={locale === "zh" ? "切换屏幕常亮" : "Toggle screen wake lock"}
+            onClick={() => setKeepAwakeEnabled((value) => !value)}
+          ><Lightbulb size={15} /><span>{locale === "zh" ? "常亮" : "Stay awake"}</span></button>
           <button
             type="button"
             className={fullscreenActive ? "active" : ""}

@@ -1,6 +1,6 @@
 import type { User } from "@supabase/supabase-js";
 import { ArrowLeft, Cat, Check, ChevronRight, Coins, CreditCard, CupSoda, Gift, Home, Image, LoaderCircle, Minus, NotebookPen, PackageOpen, Plus, Search, ShoppingCart, Trash2, X } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useLocale } from "../i18n";
 import MascotImage from "../components/MascotImage";
 import ShopCheckoutExperience from "../components/ShopCheckoutExperience";
@@ -9,6 +9,7 @@ import MoreMenu from "../components/MoreMenu";
 import shopCat from "../assets/mascot/animated/home-drowsy.webp";
 import shopCatStill from "../assets/figma/home-option2/home-mascot.png";
 import { filterShopProducts, SHOP_CATEGORIES, shopCategory } from "../services/rewardShopCatalog";
+import { motionName, runViewTransition } from "../services/appleMotion";
 import {
   defaultRewardCardState,
   EXTRA_POINTS_CARD_COST,
@@ -175,6 +176,10 @@ export default function PointsShopExperience({
   function openItem(nextView: string) {
     if (nextView.startsWith("points-shop-product-")) {
       productParentRef.current = activeRoute === "category" ? view! : "points-shop";
+    }
+    if (nextView.startsWith("points-shop-product-") || activeRoute === "product") {
+      runViewTransition(() => onViewChange(nextView, true), "shop-product");
+      return;
     }
     onViewChange(nextView, true);
   }
@@ -385,7 +390,7 @@ export default function PointsShopExperience({
           {visibleProducts.map((item) => {
             return <article className={["points-shop-product-row", item.soldOut ? "is-sold-out" : "", item.placeholder ? "is-placeholder" : ""].filter(Boolean).join(" ")} key={item.id}>
               <button className="points-shop-product-open" type="button" onClick={() => openItem(`points-shop-product-${item.id}`)}>
-                <span className="points-shop-product-image">
+                <span className="points-shop-product-image" style={{ viewTransitionName: motionName("shop-product", item.id) } as CSSProperties}>
                   {item.imageUrls[0] ? <img src={item.imageUrls[0]} alt="" loading="lazy" decoding="async" /> : <span className="points-shop-image-pending"><Gift size={36} strokeWidth={1.3} /><small>{item.placeholder ? (locale === "zh" ? "敬请期待" : "Coming soon") : (locale === "zh" ? "图片待更新" : "Photo coming soon")}</small></span>}
                   {item.listingStatus === "upcoming" ? <b>{locale === "zh" ? "待上架" : "Coming soon"}</b> : item.soldOut && <b>{locale === "zh" ? "已售罄" : "Sold out"}</b>}
                 </span>
@@ -398,7 +403,7 @@ export default function PointsShopExperience({
       ) : activeRoute === "product" ? (
         product ? <article className={["points-shop-detail", product.soldOut ? "is-sold-out" : ""].filter(Boolean).join(" ")}>
           <div className="points-shop-carousel" ref={carouselRef} onScroll={(event) => setSlide(Math.round(event.currentTarget.scrollLeft / Math.max(1, event.currentTarget.clientWidth)))}>
-            {(product.imageUrls.length > 0 ? product.imageUrls : [""]).map((url, index) => <div className="points-shop-slide" key={`${url}-${index}`}>
+            {(product.imageUrls.length > 0 ? product.imageUrls : [""]).map((url, index) => <div className="points-shop-slide" key={`${url}-${index}`} style={{ viewTransitionName: index === 0 ? motionName("shop-product", product.id) : "none" } as CSSProperties}>
               {url ? <img src={url} alt={`${product.name} ${index + 1}`} /> : <span><PackageOpen size={42} /><small>{locale === "zh" ? "商品图片待上架" : "Image coming soon"}</small></span>}
               {product.listingStatus === "upcoming" ? <b>{locale === "zh" ? "待上架" : "Coming soon"}</b> : product.soldOut && <b>{locale === "zh" ? "已售罄" : "Sold out"}</b>}
             </div>)}

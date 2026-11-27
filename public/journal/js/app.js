@@ -1099,11 +1099,11 @@ __fluffyModules["app.js"] = (() => {
                 if(state.record!==record || animation.scene!=='record')return;
                 state.drafts[state.category]={}; delete state.draftDates[state.category]; state.editingId=null;
                 photo.clear(); animation.saved=true; animation.actor.companionPet=0;
-                // 阶段三：首条日记录进入完成页，其余直接回顾；演出不重复保存。
+                // 阶段三：当天六类记录全部完成时进入每日完成页；演出不重复保存。
                 finishSavedRecord(state.record);
             } catch (_) { continueGate.unlock(); toast("save-failed"); }
         } else if (animation.scene === "celebrate") {
-            if (state.record) openReview(state.record); else navigate("home");
+            navigate("home");
         }
     }
 
@@ -1113,7 +1113,7 @@ __fluffyModules["app.js"] = (() => {
      * 功能：仅用保存成功的每日资格进入完成页，其余打开只读回顾。
      */
     async function finishSavedRecord(record) {
-        // Only an acknowledged, first-of-day parent receipt may open the scene.
+        // Only an acknowledged all-six-categories parent receipt may open it.
         // Do not retain the receipt on the record for another edit or replay.
         const celebrate = record.showDailyCompletion === true;
         delete record.showDailyCompletion;
@@ -1127,7 +1127,7 @@ __fluffyModules["app.js"] = (() => {
             ]);
             if (state.record === record && animation.scene === fromScene) navigate("celebrate");
         } catch {
-            if (state.record === record && animation.scene === fromScene) openReview(record);
+            if (state.record === record && animation.scene === fromScene) navigate("home");
         } finally { clearTimeout(timer); }
     }
     function openReview(record) {
@@ -1744,7 +1744,7 @@ __fluffyModules["app.js"] = (() => {
         const taskLabel = Display.text(state.focusRecord?.data.task || "留一点时间给自己");
         if ($("focus-task").textContent !== taskLabel) $("focus-task").textContent = taskLabel;
         const stateLabel = Locale.t(({
-            running: "正在专注", paused: "已暂停", resting: "休息中", completed: "这一段时间，认真度过了", stopped: "这一段专注已结束"
+            running: "计时进行中", paused: "已暂停", resting: "休息中", completed: "这一段时间，认真度过了", stopped: "这一段专注已结束"
         })[s.state] || "准备开始");
         if ($("focus-state").textContent !== stateLabel) $("focus-state").textContent = stateLabel;
         if ($("focus-page").dataset.state !== s.state) $("focus-page").dataset.state = s.state;
@@ -1753,7 +1753,11 @@ __fluffyModules["app.js"] = (() => {
         if ($("timer-plan").textContent !== planLabel) $("timer-plan").textContent = planLabel;
         const caption = s.state === "resting" ? Locale.t(`休息 ${formatTimer(s.restMs + Math.max(0, Date.now() - s.restStarted))}`) : Locale.t("剩余专注时间");
         if ($("timer-caption").textContent !== caption) $("timer-caption").textContent = caption;
-        $("ring-progress").style.strokeDashoffset = String(885.929 * (1 - s.remainingMs / Math.max(1, s.totalMs)));
+        const remainingRatio = Math.max(0, Math.min(1, s.remainingMs / Math.max(1, s.totalMs)));
+        $("ring-progress").style.strokeDashoffset = String(885.929 * (1 - remainingRatio));
+        const timerRing = $("timer-time").closest(".timer-ring");
+        timerRing.style.setProperty("--focus-remaining", String(remainingRatio));
+        timerRing.style.setProperty("--focus-elapsed", String(1 - remainingRatio));
         const paused = s.state !== "running";
         const previewState = s.state === "running" ? "running" : "paused";
         if (previewState !== lastPreviewActivityState) {
@@ -2310,7 +2314,7 @@ __fluffyModules["app.js"] = (() => {
         }
         $("primary").disabled = !a.ready || (hero ? a.time < 4.93 : false);
         $("primary").setAttribute("aria-disabled", String(!a.ready || (record ? !continueGate.ready() : hero && a.time < 4.93)));
-        const primaryLabel = hero ? "Continue" : Locale.t("继续");
+        const primaryLabel = hero ? Locale.t("完成") : Locale.t("继续");
         if ($("primary-label").textContent !== primaryLabel) $("primary-label").textContent = primaryLabel;
         synchronizeEntryAction(a);
         entryMenu?.sync();
@@ -2655,7 +2659,7 @@ __fluffyModules["app.js"] = (() => {
         awake.innerHTML=icon('sun');
         awake.append(el('span','',Locale.t('屏幕常亮','Keep awake')));
         awake.type='button';awake.setAttribute('aria-pressed','false');
-        awake.onclick=async()=>{if(awake.disabled)return;awake.disabled=true;try{const enabled=await window.NavaJournal.call('wake',{enabled:awake.getAttribute('aria-pressed')!=='true'});awake.setAttribute('aria-pressed',String(Boolean(enabled)));if(!enabled)toast(Locale.t('常亮已关闭或当前设备不支持。','Keep-awake is off or unavailable.'));}catch{toast(Locale.t('无法开启屏幕常亮。','Keep-awake is unavailable.'));}finally{awake.disabled=false;}};
+        awake.onclick=()=>{const enabled=awake.getAttribute('aria-pressed')!=='true';awake.setAttribute('aria-pressed',String(enabled));window.NavaJournal.call('wake',{enabled}).catch(()=>{});};
         $('focus-toolbar').append(awake);
         // 阶段四：离开页面释放音视频，保存专注截止时间，不保存密钥。
         window.addEventListener("resize", resizePhone);

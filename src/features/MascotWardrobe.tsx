@@ -1,9 +1,10 @@
-import { Check, Coins, Shirt, Sparkles, TriangleAlert, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Check, Coins, Shirt, TriangleAlert, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import BottomSheet from "../components/BottomSheet";
 import WardrobeArtwork from "../components/WardrobeArtwork";
 import SuccessMark from "../components/SuccessMark";
 import { toggleWardrobeAccessory } from "../services/wardrobeAccessorySlots";
+import { motionName, runViewTransition } from "../services/appleMotion";
 import { useLocale } from "../i18n";
 import {
   equipMascotWardrobeLook,
@@ -150,8 +151,10 @@ export default function MascotWardrobe() {
 
   const beginUnlock = () => {
     if (!actionItem || state?.unlockedItemIds.includes(actionItem.id) || !state) return;
-    setSheetItemId(actionItem.id);
-    setSheet(state.balance < actionItem.price ? "insufficient" : "confirm");
+    runViewTransition(() => {
+      setSheetItemId(actionItem.id);
+      setSheet(state.balance < actionItem.price ? "insufficient" : "confirm");
+    }, "wardrobe-item");
   };
 
   const confirmUnlock = async () => {
@@ -237,7 +240,7 @@ export default function MascotWardrobe() {
             ? preview.accessoryIds.includes(item.id as WardrobeSelection["accessoryIds"][number])
             : preview[selectionKey(item.category)] === item.id;
           return <button className="mascot-wardrobe-item" data-selected={itemSelected ? "true" : undefined} type="button" key={item.id} onClick={() => chooseItem(item)}>
-            <span className="mascot-wardrobe-item-art"><ItemArtwork item={item} /></span>
+            <span className="mascot-wardrobe-item-art" style={{ viewTransitionName: !sheet && item.id === actionItem.id ? motionName("wardrobe-item", item.id) : "none" } as CSSProperties}><ItemArtwork item={item} /></span>
             <span className="mascot-wardrobe-item-copy">
               <strong><DisplayName item={item} locale={locale} /></strong>
               <small>{itemEquipped ? (locale === "zh" ? "穿戴中" : "Wearing") : itemOwned ? (locale === "zh" ? "已拥有" : "Owned") : <><Coins size={12} aria-hidden="true" />{item.price}</>}</small>
@@ -269,7 +272,7 @@ export default function MascotWardrobe() {
 
       {sheet && <BottomSheet className="mascot-wardrobe-sheet" label={locale === "zh" ? "小猫衣橱操作" : "Wardrobe action"} closeLabel={locale === "zh" ? "关闭弹窗，也可以向下拖动" : "Close sheet, or drag down"} busy={busy !== null} onClose={() => setSheet(null)}>
           {sheet === "confirm" && <>
-            <div className="mascot-wardrobe-sheet-heading"><Sparkles size={28} aria-hidden="true" /><div><h2>{locale === "zh" ? `确认兑换${sheetItem.zh}？` : `Unlock ${sheetItem.en}?`}</h2><p>{locale === "zh" ? sheetItem.rarityZh : sheetItem.rarityEn}</p></div></div>
+            <div className="mascot-wardrobe-sheet-heading"><span className="mascot-wardrobe-sheet-art" style={{ viewTransitionName: motionName("wardrobe-item", sheetItem.id) } as CSSProperties}><ItemArtwork item={sheetItem} /></span><div><h2>{locale === "zh" ? `确认兑换${sheetItem.zh}？` : `Unlock ${sheetItem.en}?`}</h2><p>{locale === "zh" ? sheetItem.rarityZh : sheetItem.rarityEn}</p></div></div>
             <dl className="mascot-wardrobe-receipt">
               <div><dt>{locale === "zh" ? "本次兑换" : "Cost"}</dt><dd>{sheetItem.price}</dd></div>
               <div><dt>{locale === "zh" ? "当前余额" : "Current balance"}</dt><dd>{state.balance}</dd></div>

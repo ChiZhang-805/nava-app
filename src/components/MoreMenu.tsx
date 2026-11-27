@@ -15,14 +15,14 @@ function menuItems(children: ReactNode): ReactNode {
 }
 
 /** Every page-level ellipsis shares geometry, language settings and keyboard behavior. */
-export default function MoreMenu({ open, onOpenChange, label, className = "", buttonClassName = "", skin: skinProp, onSkinChange: onSkinChangeProp, children }: {
+export default function MoreMenu({ open, onOpenChange, label, className = "", buttonClassName = "", appearance = true, skin: skinProp, onSkinChange: onSkinChangeProp, children }: {
   open: boolean; onOpenChange: (open: boolean) => void; label: string;
-  className?: string; buttonClassName?: string; skin?: AppSkin; onSkinChange?: (skin: AppSkin) => void; children?: ReactNode;
+  className?: string; buttonClassName?: string; appearance?: boolean; skin?: AppSkin; onSkinChange?: (skin: AppSkin) => void; children?: ReactNode;
 }) {
   const { locale, preference, setPreference } = useLocale();
   const appSkin = useContext(AppSkinContext);
-  const skin = skinProp ?? appSkin?.skin;
-  const onSkinChange = onSkinChangeProp ?? appSkin?.changeSkin;
+  const skin = appearance ? (skinProp ?? appSkin?.skin) : undefined;
+  const onSkinChange = appearance ? (onSkinChangeProp ?? appSkin?.changeSkin) : undefined;
   const [view, setView] = useState<"main" | "language" | "skin">("main");
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -48,7 +48,7 @@ export default function MoreMenu({ open, onOpenChange, label, className = "", bu
   ];
   const hasPageItems = Children.count(children) > 0;
 
-  return <div ref={root} className={`nava-more-menu ${className}`} onBlur={(event) => {
+  return <div ref={root} className={`nava-more-menu ${className}`} data-open={open ? "true" : undefined} data-menu-view={view} onBlur={(event) => {
     // Safari can blur to no focused element when pressing a menu button.
     // Closing on that blur removes the button before its click is delivered.
     // Outside pointer presses are handled above; Tab still has a real target.

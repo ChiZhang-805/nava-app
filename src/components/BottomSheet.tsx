@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { reducedMotionPreferred, resistedSheetOffset, selectionHaptic, sheetDismissProgress, shouldDismissSheet } from "../services/appleMotion";
 import "./bottom-sheet.css";
 
 type BottomSheetProps = {
@@ -18,20 +19,20 @@ export default function BottomSheet({ children, label, closeLabel, onClose, busy
   const anchorRef = useRef<HTMLSpanElement>(null);
   const previousFocusRef = useRef(document.activeElement instanceof HTMLElement ? document.activeElement : null);
   const dialogRef = useRef<HTMLElement>(null);
+  const layerRef = useRef<HTMLDivElement>(null);
   const grabberRef = useRef<HTMLButtonElement>(null);
   const callbacks = useRef({ onClose, busy });
   callbacks.current = { onClose, busy };
   const [host, setHost] = useState<HTMLElement | null>(null);
   const [closing, setClosing] = useState(false);
-  const [dragY, setDragY] = useState(0);
-  const drag = useRef<{ id: number; y: number; distance: number } | null>(null);
+  const drag = useRef<{ id: number; y: number; distance: number; lastY: number; lastTime: number; velocityY: number; armed: boolean } | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const ignoreClick = useRef(false);
 
   const dismiss = () => {
     if (callbacks.current.busy || closeTimer.current) return;
     setClosing(true);
-    const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 180;
+    const duration = reducedMotionPreferred() ? 0 : 210;
     closeTimer.current = setTimeout(() => {
       closeTimer.current = null;
       if (!callbacks.current.busy) callbacks.current.onClose();
@@ -85,29 +86,55 @@ export default function BottomSheet({ children, label, closeLabel, onClose, busy
     if (!current || current.id !== event.pointerId) return;
     drag.current = null;
     ignoreClick.current = current.distance > 6;
-    setDragY(0);
+    dialogRef.current?.removeAttribute("data-dragging");
+    dialogRef.current?.removeAttribute("data-dismiss-armed");
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
-    if (!cancelled && current.distance >= 56) dismiss();
+    const viewportHeight = layerRef.current?.clientHeight || window.innerHeight;
+    if (!cancelled && shouldDismissSheet(current.distance, current.velocityY, viewportHeight)) {
+      dismiss();
+      return;
+    }
+    dialogRef.current?.style.setProperty("--sheet-drag-y", "0px");
+    layerRef.current?.style.setProperty("--sheet-drag-progress", "0");
   };
 
   return <>
     <span ref={anchorRef} hidden />
     {host && createPortal(
-      <div className={`nava-bottom-sheet-layer${host === document.body ? " is-viewport" : ""}`} onClick={(event) => { if (event.target === event.currentTarget) dismiss(); }}>
+      <div ref={layerRef} className={`nava-bottom-sheet-layer${host === document.body ? " is-viewport" : ""}`} onClick={(event) => { if (event.target === event.currentTarget) dismiss(); }}>
         <section ref={dialogRef} className={`nava-bottom-sheet ${className}`} role="dialog" aria-modal="true" aria-label={label} aria-busy={busy || undefined} tabIndex={-1}
-          data-closing={closing || undefined} data-dragging={drag.current ? "true" : undefined} style={{ translate: dragY ? `0 ${dragY}px` : undefined }}>
+          data-closing={closing || undefined}>
           <button ref={grabberRef} type="button" className="nava-bottom-sheet-grabber" aria-label={closeLabel} aria-disabled={busy || undefined}
             onClick={() => { if (ignoreClick.current) { ignoreClick.current = false; return; } dismiss(); }}
             onPointerDown={(event) => {
               if (busy || !event.isPrimary || event.button !== 0) return;
               ignoreClick.current = false;
-              drag.current = { id: event.pointerId, y: event.clientY, distance: 0 };
+              const now = performance.now();
+              drag.current = { id: event.pointerId, y: event.clientY, distance: 0, lastY: event.clientY, lastTime: now, velocityY: 0, armed: false };
+              dialogRef.current?.setAttribute("data-dragging", "true");
               event.currentTarget.setPointerCapture(event.pointerId);
             }}
             onPointerMove={(event) => {
-              if (!drag.current || drag.current.id !== event.pointerId) return;
-              drag.current.distance = Math.max(0, event.clientY - drag.current.y);
-              setDragY(drag.current.distance);
+              const current = drag.current;
+              if (!current || current.id !== event.pointerId) return;
+              const now = performance.now();
+              const elapsed = Math.max(1, now - current.lastTime);
+              const instantaneousVelocity = (event.clientY - current.lastY) / elapsed;
+              current.velocityY = current.velocityY * .58 + instantaneousVelocity * .42;
+              current.lastY = event.clientY;
+              current.lastTime = now;
+              current.distance = Math.max(0, event.clientY - current.y);
+              const viewportHeight = layerRef.current?.clientHeight || window.innerHeight;
+              const offset = resistedSheetOffset(event.clientY - current.y, viewportHeight);
+              const progress = sheetDismissProgress(current.distance, viewportHeight);
+              const armed = shouldDismissSheet(current.distance, current.velocityY, viewportHeight);
+              dialogRef.current?.style.setProperty("--sheet-drag-y", `${offset}px`);
+              layerRef.current?.style.setProperty("--sheet-drag-progress", String(progress));
+              if (armed !== current.armed) {
+                current.armed = armed;
+                dialogRef.current?.toggleAttribute("data-dismiss-armed", armed);
+                selectionHaptic(armed ? "medium" : "light");
+              }
             }}
             onPointerUp={(event) => endDrag(event)} onPointerCancel={(event) => endDrag(event, true)}>
             <span aria-hidden="true" />
