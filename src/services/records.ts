@@ -4,6 +4,7 @@ import { getFoodRenderJobs } from './foodRenderJobs';
 import { shiftDateISO, todayISO } from "./date";
 import { isCompleteMoodRecord } from "./mood";
 import { emitReminderRecordSaved } from "./independentReminders";
+import { emitWeeklyReportSourceChanged } from "./weeklyReportSourceEvents";
 import type {
   ExerciseRecord,
   DailyRhythmScore,
@@ -253,6 +254,7 @@ export async function saveMoodRecord(input: {
 
   assertNoError(error);
   emitReminderRecordSaved(input.userId, data.record_date, "mood");
+  emitWeeklyReportSourceChanged({ userId: input.userId, recordDate: data.record_date, source: "record" });
   return data as MoodRecord;
 }
 
@@ -316,6 +318,7 @@ export async function saveSleepRecord(input: {
     .single();
 
   assertNoError(error);
+  emitWeeklyReportSourceChanged({ userId: input.userId, recordDate: data.record_date, source: "record" });
   return data as SleepRecord;
 }
 
@@ -345,6 +348,7 @@ export async function saveSleepSummaryRecord(input: {
     .single();
 
   assertNoError(error);
+  emitWeeklyReportSourceChanged({ userId: input.userId, recordDate: data.record_date, source: "record" });
   return data as SleepRecord;
 }
 
@@ -457,6 +461,7 @@ export async function saveExerciseRecord(input: {
   assertNoError(response.error);
   if (response.data?.id) await dedupeExerciseRecords(input.userId, recordDate, response.data.id);
   emitReminderRecordSaved(input.userId, recordDate, "exercise");
+  emitWeeklyReportSourceChanged({ userId: input.userId, recordDate, source: "record" });
   return response.data as ExerciseRecord;
 }
 
@@ -492,6 +497,7 @@ export async function saveNutritionRecord(input: {
     summary,
   });
   if (input.meal !== "pantry") emitReminderRecordSaved(input.userId, saved.record_date, input.meal);
+  emitWeeklyReportSourceChanged({ userId: input.userId, recordDate: saved.record_date, source: "record" });
   return saved;
 }
 
@@ -518,6 +524,7 @@ export async function saveNutritionItems(input: {
     summary: nutritionInputSummary(input),
   });
   if (input.meal !== "pantry") emitReminderRecordSaved(input.userId, saved.record_date, input.meal);
+  emitWeeklyReportSourceChanged({ userId: input.userId, recordDate: saved.record_date, source: "record" });
   return saved;
 }
 
@@ -672,6 +679,7 @@ export async function saveFaceAnalysisRecord(input: {
 
   assertNoError(error);
   emitReminderRecordSaved(input.userId, normalizeRecordDate(input.date), "face");
+  emitWeeklyReportSourceChanged({ userId: input.userId, recordDate: normalizeRecordDate(input.date), source: "record" });
   return { ...(data as FaceRecord), persisted: true } as FaceRecord & { persisted: true };
 }
 
@@ -765,6 +773,7 @@ export async function saveFocusSession(input: {
   const result = response.data as { applied?: boolean; record?: FocusRecord } | null;
   if (!result?.record) throw new Error("专注会话没有返回可用的保存结果，请刷新后重试。");
   emitReminderRecordSaved(input.userId, recordDate, "focus");
+  emitWeeklyReportSourceChanged({ userId: input.userId, recordDate, source: "record" });
   return result.record;
 }
 

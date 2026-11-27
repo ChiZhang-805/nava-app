@@ -536,6 +536,21 @@ final prompt without becoming instructions.
   records, run the bounded same-date association harness, and require real
   primary evidence. Weekly generation requires at least five distinct recorded
   days.
+- The authenticated app shell quietly pre-generates only weekly reports whose
+  natural Monday-to-Sunday window contains at least five real record days. A
+  confirmed journal or module save queues that record's exact natural week;
+  successful HealthKit ingestion rechecks a bounded recent window; app launch
+  catches up the current and five preceding natural weeks. The ongoing week can
+  be prepared after its fifth recorded day, but the report UI still exposes it
+  only after that natural week has ended. The prefetch is best-effort while the
+  app is running; an exited app makes no claim of continuous JavaScript work.
+- Prefetch requests use the normal `refresh: false` report path. The Edge
+  Function checks the stored source fingerprint before any model call, so
+  duplicate save/sync signals reuse the persisted row and a real record or
+  profile change invalidates it. In-memory resolved reports are keyed and
+  cleared by authenticated user; the weekly screen synchronously adopts an
+  exact-revision resolved report before starting an asynchronous cache check.
+  Eligibility failures and generation errors never write default conclusions.
 - AI chat and health reports also read the authenticated user's meaningful
   `health_metric_snapshots` rows: heart rate, resting heart rate, HRV, blood
   oxygen, activity bins/coverage, sleep stages/times and sleep efficiency.
@@ -560,7 +575,8 @@ final prompt without becoming instructions.
   authenticated user, scope, period and language only while the caller's local
   revision of the relevant report records and authorized profile is unchanged.
   HealthKit, Watch, Realtime or another refresh that changes those inputs changes
-  the revision; confirmed record saves also use the explicit refresh path.
+  the revision; confirmed record saves and successful health ingestion enqueue
+  the affected weekly fingerprint without forcing an unconditional refresh.
   Across reloads and devices, the Edge Function remains
   authoritative: it reuses the Supabase row only when the SHA-256 source
   fingerprint and model version still match, and calls the model only after the

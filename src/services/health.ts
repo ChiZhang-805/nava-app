@@ -1,5 +1,6 @@
 import { Capacitor, registerPlugin, type PluginListenerHandle } from "@capacitor/core";
 import { isDemoMode } from "./demo";
+import { emitWeeklyReportSourceChanged } from "./weeklyReportSourceEvents";
 import { supabase } from "./supabaseClient";
 import { onboardingAnswers, resolveConsentFlag } from "./consent.ts";
 
@@ -259,7 +260,9 @@ export async function syncNativeHealthNow(userId: string) {
   // Apple intentionally does not disclose per-type read denial, so the UI must
   // distinguish query failure from an empty result without claiming access to
   // a permission state that HealthKit never exposes.
-  return rememberHealthSync(userId, result);
+  const saved = rememberHealthSync(userId, result);
+  if (saved.uploaded > 0) emitWeeklyReportSourceChanged({ userId, source: "health" });
+  return saved;
 }
 
 let returningFromHealthApp = false;

@@ -3,6 +3,7 @@ import { appConfig } from '../config';
 import { emitReminderRecordSaved } from './independentReminders';
 import { growthRewardRpc } from './growthRewardRpc';
 import { isDemoMode } from './demo';
+import { emitWeeklyReportSourceChanged } from './weeklyReportSourceEvents';
 
 export type JournalCategory = 'mood' | 'food' | 'focus' | 'sport' | 'sleep' | 'face';
 export type JournalRecord = { id: string; category: JournalCategory; recordDate: string; data: Record<string, unknown>; createdAt: string; updatedAt?: string; version?: number; expectedUpdatedAt?: string; source?: string; estimated?: boolean; focus?: Record<string, unknown> | null; mediaPath?: string | null };
@@ -77,7 +78,9 @@ export async function saveJournal(record: JournalRecord, expectedVersion: number
   const saved=fromRow(data as Row);
   const meal=saved.category==='food'?({早餐:'breakfast',午餐:'lunch',晚餐:'dinner'} as const)[String(saved.data.meal) as '早餐'|'午餐'|'晚餐']:null;
   const kind=saved.category==='sport'?'exercise':saved.category==='food'?meal:saved.category;
-  if(kind)emitReminderRecordSaved((data as Row & {user_id:string}).user_id,saved.recordDate,kind);
+  const userId=(data as Row & {user_id:string}).user_id;
+  if(kind)emitReminderRecordSaved(userId,saved.recordDate,kind);
+  emitWeeklyReportSourceChanged({userId,recordDate:saved.recordDate,source:'journal'});
   return saved;
 }
 export async function deleteJournal(userId:string,id:string) {

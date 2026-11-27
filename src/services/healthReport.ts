@@ -32,6 +32,27 @@ export interface HealthAiReport {
 
 const pending = new Map<string, Promise<HealthAiReport>>();
 const resolved = new Map<string, { sourceRevision: string; report: HealthAiReport }>();
+const cacheEpoch = new Map<string, number>();
+
+/** Prevents a signed-out account's in-memory report from surviving account changes. */
+export function clearHealthReportCache(userId?: string) {
+  const prefix = userId ? `${userId}:` : "";
+  for (const key of resolved.keys()) if (!userId || key.startsWith(prefix)) resolved.delete(key);
+  for (const key of pending.keys()) if (!userId || key.startsWith(prefix)) pending.delete(key);
+  if (userId) cacheEpoch.set(userId, (cacheEpoch.get(userId) ?? 0) + 1);
+  else cacheEpoch.clear();
+}
+
+export function peekHealthAiReport(input: {
+  userId: string;
+  scope: HealthReportScope;
+  endDate: string;
+  locale: "zh" | "en";
+  sourceRevision?: string;
+}) {
+  const cached = resolved.get(`${input.userId}:${input.scope}:${input.endDate}:${input.locale}`);
+  return cached && (!input.sourceRevision || cached.sourceRevision === input.sourceRevision) ? cached.report : null;
+}
 
 async function healthReportError(error: unknown, locale: "zh" | "en") {
   const context = error && typeof error === "object" && "context" in error ? (error as { context?: unknown }).context : null;
@@ -220,6 +241,7 @@ export async function loadHealthAiReport(input: {
   const accessToken = sessionData.session?.access_token;
   if (!accessToken) throw new Error(input.locale === "zh" ? "登录会话不可用，请重新登录后生成 AI 报告。" : "Your session is unavailable. Sign in again to generate an AI report.");
   const userKey = sessionData.session?.user.id ?? "anonymous";
+  const requestEpoch = cacheEpoch.get(userKey) ?? 0;
   const baseKey = `${userKey}:${input.scope}:${input.endDate}:${input.locale}`;
   if (input.refresh) resolved.delete(baseKey);
   else if (input.sourceRevision) {
@@ -242,13 +264,13 @@ export async function loadHealthAiReport(input: {
     if (!report || report.provider !== "deepseek" || report.bullets.length !== 4 || !report.bullets.every((bullet) => validBullet(bullet, input.locale)) || !compactBulletsValid || !validStructuredReport(report, input.locale)) {
       throw new Error(input.locale === "zh" ? "AI 健康报告格式无效，请稍后重试。" : "The AI health report was invalid. Please retry.");
     }
-    if (input.sourceRevision) resolved.set(baseKey, { sourceRevision: input.sourceRevision, report });
+    if (input.sourceRevision && (cacheEpoch.get(userKey) ?? 0) === requestEpoch) resolved.set(baseKey, { sourceRevision: input.sourceRevision, report });
     return report;
   })();
   pending.set(key, request);
   try {
     return await request;
   } finally {
-    pending.delete(key);
+    if (pending.get(key) === request) pending.delete(key);
   }
 }

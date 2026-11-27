@@ -39,7 +39,7 @@ import type { GrowthActivityKind } from "../services/productivity";
 import { clearMealRecordDraft, clearRecordDraft, loadRecordDraft, saveMealRecordDraft, saveRecordDraft, type RecordDraftModule } from "../services/drafts";
 import { loadProfile, type UserProfile } from "../services/profile";
 import { loadDietAiReport } from "../services/dietReport";
-import { healthReportSourceRevision, loadHealthAiReport, type HealthAiReport } from "../services/healthReport";
+import { healthReportSourceRevision, loadHealthAiReport, peekHealthAiReport, type HealthAiReport } from "../services/healthReport";
 import { calculateWeeklyModuleScores, type WeeklyModuleKey } from "../services/weeklyModuleScores";
 import { buildHealthModulePresentations, healthModuleEntryView } from "../services/healthReportPresentation";
 import { clearSecureFaceDraft, loadSecureFaceDraft, saveSecureFaceDraft } from "../services/secureFaceDraft";
@@ -716,15 +716,17 @@ export default function RecordsScreen({
   useEffect(() => {
     if (reportMode !== "weekly" || activeModule) return;
     let active = true;
-    setWeeklyAiReport(null);
     if (!forceWeeklyAiFixture && recordedDateCount(trendBundle, weeklyStart, weeklyEnd) < 5) {
+      setWeeklyAiReport(null);
       setWeeklyAiLoading(false);
       setWeeklyAiUnavailable(false);
       return () => { active = false; };
     }
-    setWeeklyAiLoading(true);
-    setWeeklyAiUnavailable(false);
     const sourceRevision = healthReportSourceRevision({ scope: "weekly", endDate: weeklyEnd, trendBundle, profile });
+    const cached = peekHealthAiReport({ userId: user.id, scope: "weekly", endDate: weeklyEnd, locale, sourceRevision });
+    setWeeklyAiReport(cached);
+    setWeeklyAiLoading(!cached);
+    setWeeklyAiUnavailable(false);
     void loadHealthAiReport({ scope: "weekly", endDate: weeklyEnd, locale, sourceRevision })
       .then((report) => {
         if (active) setWeeklyAiReport(report);
