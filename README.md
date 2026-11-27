@@ -15,9 +15,9 @@ The repository layout and ownership contract are documented in
 | `apps/web-mobile` | React/Vite mobile Web application, browser assets, Web tests, and Web build configuration |
 | `apps/ios` | iOS project with Capacitor-required `App/` workspace nesting and partial SwiftUI |
 | `apps/watchos` | watchOS companion source and resources |
-| `apps/android` | Generic Android integration boundary and current Capacitor/Android material |
-| `apps/huawei` | Explicit ArkTS/HarmonyOS implementation boundary; no buildable client yet |
-| `apps/xiaomi` | Explicit Xiaomi implementation boundary; no independent client yet |
+| `apps/android` | Existing Capacitor Android app, plus independent opt-in Compose candidate under `native/` |
+| `apps/huawei` | Independent HarmonyOS Stage/ArkUI candidate with Auth and manual journal flows |
+| `apps/xiaomi` | Independent Android/HyperOS Compose candidate with Auth and manual journal flows |
 | `backend/supabase` | Supabase migrations, Edge Functions, configuration, and backend tests |
 | `contracts` | Cross-platform API, event, and data contracts |
 | `brand` | Approved cross-platform identity and mascot source assets |
@@ -95,6 +95,33 @@ The native workspace is `apps/ios/App/App.xcworkspace`; watchOS sources are owne
 `apps/watchos`. iOS/Watch signing, HealthKit, WatchConnectivity, background
 behavior, and TestFlight still require macOS/Xcode plus real-device acceptance.
 Windows or a passing Web build cannot prove those boundaries.
+
+## Android, Xiaomi and Huawei candidates
+
+The candidates have platform-owned UI, networking, resources and tests. They
+currently cover a bounded subset of the shipping product; they are not full
+ports. The detailed [feature and visual matrix](docs/multi-platform-parity.md)
+separates the shipping iOS WebView from partial SwiftUI and the new candidates.
+Approved artwork and contract semantics are reused; native screenshot parity
+and SDK build results must be recorded separately from source checks.
+
+```bash
+npm run platforms:verify
+npm run platforms:doctor
+npm run android:native:build
+npm run android:native:test
+npm run xiaomi:build
+npm run xiaomi:test
+npm run huawei:build
+npm run huawei:test
+```
+
+Android/Xiaomi compilation needs JDK 17 and Android SDK 35. Huawei compilation
+needs DevEco/Hvigor and the declared HarmonyOS SDK. Platform READMEs document
+exact prerequisites and references. The manual `Native Platform Candidates`
+workflow compiles debug Compose candidates and runs JVM tests; it does not
+publish them or establish visual/device acceptance. The existing Capacitor
+Android build remains `npm run android:build` after native Web preparation.
 
 ## Backend and contracts
 

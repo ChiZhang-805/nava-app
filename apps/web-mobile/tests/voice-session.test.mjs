@@ -5,6 +5,7 @@ import { registerHooks, stripTypeScriptTypes } from "node:module";
 
 const listeners = new Map();
 let cancelled = 0;
+globalThis.nativeSpeechAvailable = true;
 globalThis.nativeSpeechTestPlugin = {
   async addListener(event, callback) { listeners.set(event, callback); return { remove: async () => { listeners.delete(event); } }; },
   async startListening() { return { listening: true }; },
@@ -12,7 +13,7 @@ globalThis.nativeSpeechTestPlugin = {
   async cancelListening() { cancelled++; },
 };
 registerHooks({ resolve(specifier, context, next) {
-  if (specifier === "@capacitor/core") return { url: `data:text/javascript,${encodeURIComponent('export const Capacitor = {isNativePlatform:()=>true,isPluginAvailable:()=>true}; export const registerPlugin=()=>globalThis.nativeSpeechTestPlugin;')}`, shortCircuit: true };
+  if (specifier === "@capacitor/core") return { url: `data:text/javascript,${encodeURIComponent('export const Capacitor = {isNativePlatform:()=>true,isPluginAvailable:()=>globalThis.nativeSpeechAvailable}; export const registerPlugin=()=>globalThis.nativeSpeechTestPlugin;')}`, shortCircuit: true };
   return next(specifier, context);
 } });
 const source = stripTypeScriptTypes(await readFile(new URL("../src/services/voice.ts", import.meta.url), "utf8"), { mode: "transform" });
@@ -32,4 +33,26 @@ test("native speech error stops the microphone and removes listeners without wai
   assert.equal(listeners.size, 0);
   await session.cancel();
   assert.equal(cancelled, 1);
+});
+
+test("native platforms without the speech bridge use browser recognition only when available", async () => {
+  globalThis.nativeSpeechAvailable = false;
+  let started = 0, stopped = 0, ended = 0;
+  const previousWindow = globalThis.window;
+  const nativeCancelled = cancelled;
+  globalThis.window = { SpeechRecognition: class {
+    start() { started++; }
+    abort() { stopped++; }
+  } };
+  try {
+    const session = await startVoiceInput({ locale: "zh", onTranscript() {}, onError() {}, onEnd() { ended++; } });
+    await session.cancel();
+    assert.equal(started, 1);
+    assert.equal(stopped, 1);
+    assert.equal(ended, 1);
+    assert.equal(cancelled, nativeCancelled);
+    assert.equal(listeners.size, 0);
+    globalThis.window = {};
+    await assert.rejects(startVoiceInput({ locale: "zh", onTranscript() {}, onError() {}, onEnd() {} }), { code: "voice_unavailable" });
+  } finally { globalThis.window = previousWindow; globalThis.nativeSpeechAvailable = true; }
 });

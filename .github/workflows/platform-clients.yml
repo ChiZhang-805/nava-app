@@ -1,0 +1,83 @@
+name: Native Platform Candidates
+
+# Candidate compilation is explicit. These jobs do not publish an APK/HAP,
+# request signing secrets, or replace the shipping Capacitor iOS/Android apps.
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Independently owned Compose candidate to compile
+        required: true
+        default: all
+        type: choice
+        options: [all, android, xiaomi]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-platform-candidates-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: android
+            build: android:native:build
+            test: android:native:test
+            output: apps/android/native/app/build
+          - platform: xiaomi
+            build: xiaomi:build
+            test: xiaomi:test
+            output: apps/xiaomi/app/build
+    steps:
+      - name: Check out source
+        if: inputs.platform == 'all' || inputs.platform == matrix.platform
+        uses: actions/checkout@v4
+
+      - name: Use Node
+        if: inputs.platform == 'all' || inputs.platform == matrix.platform
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.18.0
+          cache: npm
+
+      - name: Use JDK 17
+        if: inputs.platform == 'all' || inputs.platform == matrix.platform
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install npm tooling and verify shared contracts
+        if: inputs.platform == 'all' || inputs.platform == matrix.platform
+        run: |
+          npm ci
+          npm run platforms:verify
+          node tools/verify-native-assets.mjs
+          npm run huawei:test
+
+      - name: Compile the independent candidate
+        if: inputs.platform == 'all' || inputs.platform == matrix.platform
+        run: npm run ${{ matrix.build }}
+
+      - name: Run the candidate JVM contract tests
+        if: inputs.platform == 'all' || inputs.platform == matrix.platform
+        run: npm run ${{ matrix.test }}
+
+      - name: Preserve debug APK and verification results
+        if: always() && (inputs.platform == 'all' || inputs.platform == matrix.platform)
+        uses: actions/upload-artifact@v4
+        with:
+          name: nava-${{ matrix.platform }}-candidate-${{ github.sha }}
+          path: |
+            ${{ matrix.output }}/outputs/apk/debug/*.apk
+            ${{ matrix.output }}/reports/tests/**
+            ${{ matrix.output }}/test-results/**
+          if-no-files-found: warn
+          retention-days: 14

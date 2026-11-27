@@ -1,5 +1,49 @@
 # NAVA 当前完整交接（新任务唯一入口）
 
+## 当前追加：简化目录与独立原生候选（2026-11-27）
+
+- 三目录现统一为 `apps/android`、`apps/xiaomi`、`apps/huawei`；重命名提交
+  `f7c1b76`，61 个文件移动前后哈希与字节一致，旧名称全仓引用已清除。
+  原有 Web、iOS/Watch、Supabase 和 Capacitor Android 功能与工作分支保留，未改 main。
+- Huawei 工程已合入 `2922264`：真实 Stage/UIAbility/Hvigor/ArkUI 源码，密码登录、
+  内存会话刷新、账号隔离、六类基础手工记录、确认保存、分页/详情/设置。
+  `88ce88d` 增加 Android 独立 Compose 候选 `apps/android/native` 和 Xiaomi 独立
+  `apps/xiaomi` Gradle 工程；各自拥有 UI、API、模型、资源、测试，包名使用独立 preview，
+  不替换已有 Capacitor App。`112bbe6` 修复刷新成功后业务请求失败丢失新 token 的问题。
+- 已修复实际数据问题：两端专注都保存后端汇总使用的 `focus.elapsedMs`；睡眠保留起止
+  日期、时间和真实用户填报区间。保存经现有时区版 RPC，只有 PGRST202 才兼容旧 RPC；
+  成功依赖 owner/id/category/date/version 回执校验，失败保留草稿与 UUID。
+  没有写生产记录、发模型请求、改数据库、部署函数或更换密钥。
+- 详细合同在 `docs/multi-platform-parity.md` 与两份 feature/visual JSON：27 项功能、
+  8 个实现边界、27 组 API、18 组视觉组件。iOS 默认 WKWebView 与部分 SwiftUI 明确拆开；
+  不复制 SwiftUI 占位页面、空闭包、固定积分或未确认的标签。原生候选目前仅覆盖部分功能，
+  AI/语音/报告/成长渲染、媒体、完整六类编辑、编辑删除、健康/通知/厂商服务等仍待实现，
+  不能称为完整多端交付。各平台 README 列明官方文档、参考示例、版本、许可和借鉴范围。
+- 视觉沿用原图及冰蓝 tokens，平台字体与渲染差异不能凭源码推定一致。导航普通入口
+  等宽高、两字标签、5px 图文间距；320–430 宽预算保留中央圆盘至少4px避让。
+  Android/Xiaomi 30份品牌源/转换资源与 Huawei 16份原图核验通过。完整登录/首页/记录/
+  详情/设置/异常态的原生截图、键盘、200%字体和动效尚未验收；当前只是组件映射和
+  可重复验收入口，不是伪造的原生截图证据。现有 Web/iOS CSS/组件样式没有重设计。
+- 旧 Android hybrid 的 iOS 专用桥缺失已加运行时能力检查：NavaSpeech 不存在时仅在
+  浏览器确有 SpeechRecognition 时使用它，否则 voice_unavailable；Apple/外部社交桥
+  缺失时返回现有 SOCIAL_PROVIDER_UNAVAILABLE，不调用不存在插件。3个实际行为测试通过。
+- canonical 复验：npm ci、Web build、lint、生产认证边界、iOS release合同21项、
+  跨平台17项、Huawei18项均通过；portable OpenJDK17/Kotlin2.0.21 编译实际 API、记录、
+  导航几何与会话操作，Android/Xiaomi各16个JUnit通过。源码/资源扫描1500文件通过。
+  证据在 `NAVA-App/Build/TestRuns/platform-layout/platform-clients-*`、`huawei-*`、
+  `native-jvm.log` 与 `NAVA-App/Build/TestRuns/native-jvm/evidence.json`。
+- 全量37步发布门禁和530项历史测试本轮未重跑；上一节5项既有失败并未在这里宣称修好。
+  Compose/ViewModel 未做 Android SDK 编译；Huawei ArkUI 未做 DevEco/Hvigor 编译。
+  实际构建入口在缺 SDK 时退出2且不产出假APK/HAP。JDK和测试jar仅在项目
+  `Caches/AndroidValidation`，通过进程级 `JAVA_HOME`/`NAVA_JVM_TOOLCHAIN_DIR` 使用，未改全局环境。
+- 根入口新增 `android:native:build/test/visual`、`xiaomi:build/test/visual`、
+  `huawei:build/test`、`platforms:jvm:test`、`platforms:assets:check`。
+  `.github/workflows/platform-clients.yml` 是手动候选编译/测试，不签名发布；未绕过现有
+  GitHub Billing 阻塞触发运行。下一步需安装 Android SDK35 或 DevEco/API12 后运行对应
+  build，完成真实设备截图对照，再补齐矩阵中的缺口。
+- 本轮没有新 TestFlight / 双站发布：最近确认 Apple 接收仍为61，62被GitHub账单阻塞；
+  Sites写入凭据404及双站同步问题未解决。preview仓库保持原样，没有删除或覆盖历史。
+
 ## 当前追加：多平台 canonical 仓库迁移已落地（2026-11-27）
 
 - 实现提交 `afcdb76`，已从隔离 worktree 快进合回本目录；原来的导航等宽等高、周报提前

@@ -226,6 +226,6 @@ function startBrowserVoiceInput(options: VoiceInputOptions): VoiceInputSession {
 }
 
 export async function startVoiceInput(options: VoiceInputOptions): Promise<VoiceInputSession> {
-  if (Capacitor.isNativePlatform()) return startNativeVoiceInput(options);
+  if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable("NavaSpeech")) return startNativeVoiceInput(options);
   return startBrowserVoiceInput(options);
 }

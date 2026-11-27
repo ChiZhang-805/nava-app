@@ -1101,7 +1101,7 @@
             "apps/android/app/src/main/java/health/nava/mobile/MainActivity.java"
           ],
           "limitations": [
-            "Native Apple/external OAuth paths invoke iOS-only NavaAppleSignIn/NavaExternalAuth bridges; Android bridge is not implemented."
+            "Android Apple/external OAuth bridges are not implemented; runtime availability guards now return SOCIAL_PROVIDER_UNAVAILABLE before invoking a missing plugin."
           ],
           "verification": {
             "static": "not-run-for-this-contract",
@@ -3609,7 +3609,7 @@
             "apps/web-mobile/src/services/voice.ts"
           ],
           "limitations": [
-            "startVoiceInput branches all native Capacitor platforms to NavaSpeech, but Android has no NavaSpeech plugin. Browser fallback is not taken in the Android shell."
+            "Android has no NavaSpeech plugin; startVoiceInput checks plugin availability and uses browser recognition only when present, otherwise returns voice_unavailable. Android device speech remains unverified."
           ],
           "verification": {
             "static": "not-run-for-this-contract",

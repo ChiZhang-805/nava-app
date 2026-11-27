@@ -13,9 +13,10 @@ They complement the workspace rules in the parent environment.
   `apps/web-mobile`, iOS in `apps/ios`, watchOS in `apps/watchos`, and the generic
   Android boundary in `apps/android`. Share contracts and brand assets;
   do not force platform UI implementations into a common component layer.
-- `apps/huawei` and `apps/xiaomi` are explicit implementation
-  boundaries with diagnostic build failures, not completed clients. Keep their
-  status honest in `contracts/feature-specs/platform-matrix.json`.
+- `apps/android/native`, `apps/huawei`, and `apps/xiaomi` own independent
+  native candidates. Candidate source is not full feature parity, an approved
+  visual implementation, or a verified store build. Track implemented subsets
+  and missing gates in `contracts/feature-specs/platform-feature-parity.json`.
 - Canonical backend source is `backend/supabase`, cross-platform schemas and
   events are in `contracts`, approved identity assets are in `brand`, and build,
   test, migration, preview, and release tooling is in `tools`.
@@ -24,6 +25,10 @@ They complement the workspace rules in the parent environment.
 - `apps/android` does not imply Huawei or Xiaomi vendor support. Do not
   claim those SDKs, credentials, console configuration, or device acceptance are
   complete until their concrete implementation and evidence exist.
+- Preserve the approved shipping Web visual baseline during native ports. Do not
+  copy incomplete SwiftUI placeholder actions, fixed example scores, or its
+  unapproved tab labels into another platform. Native candidate package IDs are
+  separate from the existing Capacitor app until device acceptance is complete.
 - Read `docs/INDEX.md`, `docs/CODEX_HANDOFF_CURRENT.md`, and the relevant current
   feature documentation before changing code.
 - Keep source modules, assets, styles and ordinary implementation identifiers on

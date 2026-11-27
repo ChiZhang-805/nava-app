@@ -49,7 +49,7 @@
     "apps/web-mobile/src/types.ts",
     "apps/web-mobile/src/services/shellHistory.ts",
     "apps/web-mobile/src/services/integratedShell.ts",
-    "tests/navigation-gestures.test.ts",
-    "tests/shell-history.test.ts"
+    "apps/web-mobile/tests/navigation-gestures.test.ts",
+    "apps/web-mobile/tests/shell-history.test.ts"
   ]
 }

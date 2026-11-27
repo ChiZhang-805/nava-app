@@ -48,13 +48,17 @@ test('canonical source roots and platform entries are unambiguous', () => {
   assert.ok(read('tools/supabase.mjs').includes('--workdir'));
 });
 
-test('vendor boundaries remain explicit and cannot claim an empty app is built', () => {
+test('vendor candidates own real build inputs without claiming device or SDK acceptance', () => {
   const matrix = JSON.parse(read('contracts/feature-specs/platform-matrix.json'));
   for (const id of ['huawei', 'xiaomi']) {
     const state = matrix.platforms.find(p => p.id === id);
-    assert.equal(state.status, 'not-independently-implemented');
-    assert.equal(state.currentPath, null);
-    assert.ok(read(`apps/${id}/package.json`).includes('--build'));
+    assert.equal(state.status, 'native-candidate-unverified');
+    assert.equal(state.currentPath, `apps/${id}`);
+    assert.equal(state.acceptance.nativeVisual, false);
+    assert.equal(state.acceptance.vendorServices, false);
+    assert.ok(state.evidence.length >= 2);
+    for (const evidence of state.evidence) assert.ok(existsSync(path.join(root, evidence)), evidence);
+    assert.ok(!JSON.parse(read(`apps/${id}/package.json`)).scripts.build.includes('platform-doctor'), 'Build must invoke the real toolchain, not the doctor placeholder');
   }
   assert.ok(read('tools/platform-doctor.mjs').includes('process.exitCode = 2'));
 });

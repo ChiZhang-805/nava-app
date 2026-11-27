@@ -42,27 +42,30 @@
       "id": "android",
       "targetPath": "apps/android",
       "currentPath": "apps/android",
-      "status": "capacitor-shell",
-      "runtime": "Generic Android Capacitor shell without independent native feature parity",
+      "status": "capacitor-plus-native-candidate",
+      "runtime": "Shipping Capacitor shell retained; native/ owns a separate partial Compose candidate",
       "evidence": [
-        "apps/android/app/src/main/java"
+        "apps/android/app/src/main/java",
+        "apps/android/native/app/src/main/java"
       ]
     },
     {
       "id": "huawei",
       "targetPath": "apps/huawei",
-      "currentPath": null,
-      "status": "not-independently-implemented",
-      "runtime": null,
-      "evidence": []
+      "currentPath": "apps/huawei",
+      "status": "native-candidate-unverified",
+      "runtime": "Independent Stage/ArkUI candidate; Auth, manual journal and basic navigation subset",
+      "evidence": ["apps/huawei/entry/src/main/ets", "apps/huawei/build-profile.json5"],
+      "acceptance": {"sdkBuild": false, "nativeVisual": false, "vendorServices": false}
     },
     {
       "id": "xiaomi",
       "targetPath": "apps/xiaomi",
-      "currentPath": null,
-      "status": "not-independently-implemented",
-      "runtime": null,
-      "evidence": []
+      "currentPath": "apps/xiaomi",
+      "status": "native-candidate-unverified",
+      "runtime": "Independent Android/HyperOS Compose candidate; Auth, manual journal and basic navigation subset",
+      "evidence": ["apps/xiaomi/app/src/main", "apps/xiaomi/app/build.gradle.kts"],
+      "acceptance": {"sdkBuild": false, "nativeVisual": false, "vendorServices": false}
     }
   ],
   "backend": {
@@ -87,9 +90,9 @@
       "web": "implemented",
       "ios": "webview",
       "watchos": "quick-mood-and-focus-only",
-      "android": "webview",
-      "huawei": "not-implemented",
-      "xiaomi": "not-implemented"
+      "android": "webview-plus-native-manual-candidate",
+      "huawei": "native-manual-candidate",
+      "xiaomi": "native-manual-candidate"
     },
     {
       "id": "health-sync",
@@ -106,9 +109,9 @@
       "web": "implemented",
       "ios": "webview-plus-native-opt-in",
       "watchos": "independent",
-      "android": "webview",
-      "huawei": "not-implemented",
-      "xiaomi": "not-implemented"
+      "android": "webview-plus-native-basic-navigation",
+      "huawei": "basic-navigation-only-gestures-pending",
+      "xiaomi": "basic-navigation-only-gestures-pending"
     },
     {
       "id": "native-food-scan",

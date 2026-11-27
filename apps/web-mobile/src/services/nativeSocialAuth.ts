@@ -1,4 +1,4 @@
-import { registerPlugin } from "@capacitor/core";
+import { Capacitor, registerPlugin } from "@capacitor/core";
 
 export type NativeAppleCredential = {
   identityToken: string;
@@ -20,11 +20,19 @@ type NavaExternalAuthPlugin = {
 const applePlugin = registerPlugin<NavaAppleSignInPlugin>("NavaAppleSignIn");
 const externalAuthPlugin = registerPlugin<NavaExternalAuthPlugin>("NavaExternalAuth");
 
-export function requestNativeAppleCredential() {
+function requireBridge(name: string) {
+  if (!Capacitor.isPluginAvailable(name)) {
+    throw Object.assign(new Error("This sign-in method is unavailable on this device."), { code: "SOCIAL_PROVIDER_UNAVAILABLE" });
+  }
+}
+
+export async function requestNativeAppleCredential() {
+  requireBridge("NavaAppleSignIn");
   return applePlugin.signIn();
 }
 
 export async function openNativeSocialAuth(url: string) {
+  requireBridge("NavaExternalAuth");
   const result = await externalAuthPlugin.start({ url, callbackScheme: "nava" });
   return result.callbackUrl;
 }

@@ -144,9 +144,9 @@ test("platform matrix distinguishes current evidence from future target paths", 
   }
   assert.equal(matrix.platforms.find((platform) => platform.id === "ios").status, "webview-primary-native-partial-opt-in");
   assert.equal(matrix.platforms.find((platform) => platform.id === "watchos").status, "iphone-companion");
-  assert.equal(matrix.platforms.find((platform) => platform.id === "android").status, "capacitor-shell");
-  assert.equal(matrix.platforms.find((platform) => platform.id === "huawei").currentPath, null);
-  assert.equal(matrix.platforms.find((platform) => platform.id === "xiaomi").currentPath, null);
+  assert.equal(matrix.platforms.find((platform) => platform.id === "android").status, "capacitor-plus-native-candidate");
+  assert.equal(matrix.platforms.find((platform) => platform.id === "huawei").currentPath, "apps/huawei");
+  assert.equal(matrix.platforms.find((platform) => platform.id === "xiaomi").currentPath, "apps/xiaomi");
   assert.equal(existsSync(at("backend/supabase")), true);
 
   const plist = text("apps/ios/App", "App", "Info.plist");

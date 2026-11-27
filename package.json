@@ -169,7 +169,17 @@
     "web:build": "npm run build",
     "ios:build": "npm --workspace @nava/ios run build",
     "watchos:build": "npm --workspace @nava/watchos run build",
-    "android:build": "npm --workspace @nava/android run build"
+    "android:build": "npm --workspace @nava/android run build",
+    "android:native:build": "npm --workspace @nava/android run native:build",
+    "android:native:test": "npm --workspace @nava/android run native:test",
+    "android:native:visual": "npm --workspace @nava/android run native:visual",
+    "xiaomi:build": "npm --workspace @nava/xiaomi run build",
+    "xiaomi:test": "npm --workspace @nava/xiaomi run test",
+    "xiaomi:visual": "npm --workspace @nava/xiaomi run visual",
+    "huawei:build": "npm --workspace @nava/huawei run build",
+    "huawei:test": "npm --workspace @nava/huawei run test",
+    "platforms:jvm:test": "node tools/verify-native-jvm.mjs",
+    "platforms:assets:check": "node tools/verify-native-assets.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.6.10",

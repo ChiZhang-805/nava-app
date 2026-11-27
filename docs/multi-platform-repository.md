@@ -19,9 +19,9 @@ apps/
   web-mobile/       React/Vite application and Web-owned tests
   ios/              native iOS workspace under App/ (required by Capacitor)
   watchos/          watchOS companion application
-  android/  generic Android/Capacitor integration boundary
-  huawei/ explicit unimplemented ArkTS/HarmonyOS boundary
-  xiaomi/   explicit unimplemented Xiaomi application boundary
+  android/          existing Capacitor app; native/ owns opt-in Compose candidate
+  huawei/           independent HarmonyOS Stage/ArkUI candidate
+  xiaomi/           independent Android/HyperOS Compose candidate
 backend/
   supabase/         configuration, migrations, Edge Functions, backend tests
 contracts/          cross-platform API, data, events, capability schemas
@@ -155,21 +155,42 @@ checks so the canonical Web artifact is staged before native consumption.
 Signing, TestFlight upload, HealthKit, WatchConnectivity, notifications, and
 background behavior remain device/toolchain boundaries rather than CI inference.
 
-## Android vendor status
+## Independent native candidates and vendor status
 
-`apps/android` records the generic Android boundary only.
+`apps/android` preserves the existing Capacitor application. Its `native/`
+project is an independently compiled, opt-in Compose candidate; `apps/xiaomi`
+owns its own Gradle app and Kotlin UI/API sources. `apps/huawei` owns a Stage
+UIAbility, ArkUI pages, HTTP transport and Hvigor project. These are real source
+implementations, but a source tree and portable tests do not establish a working
+APK/HAP or pixel-equivalent native UI.
+
+The [detailed parity contract](multi-platform-parity.md) traces Auth, journal,
+navigation, AI, permissions, error states and approved visuals to actual sources.
+The shipping WebView is the product baseline; partial SwiftUI placeholder pages
+are explicitly not a feature/visual reference for native ports.
 
 | Capability | Current status |
 | --- | --- |
-| Generic Android/Capacitor project boundary | Repository path defined |
+| Generic Android/Capacitor application | Existing shell and packaged Web product preserved |
+| Independent Compose applications | Android/native and Xiaomi candidates; Auth, manual records, details and basic navigation |
+| Independent HarmonyOS application | Stage/ArkUI candidate; Auth, manual records, details and basic navigation |
+| Native pixel parity and device acceptance | Pending; component contracts are not screenshots |
 | Huawei Mobile Services adapter | Not implemented |
 | Huawei push/account/health credentials and device suite | Not configured or verified |
-| Xiaomi vendor adapter | Not implemented |
+| Xiaomi proprietary services | Not implemented |
 | Xiaomi push/account/health credentials and device suite | Not configured or verified |
 
 Do not label a generic Android build as Huawei/Xiaomi support. Vendor support is
 complete only when source, isolated credentials, vendor-console configuration,
 automated contracts, and real-device acceptance evidence all exist.
+
+`npm run android:native:build` and `npm run xiaomi:build` compile their own Gradle
+projects; corresponding `:test` commands run JVM contracts. `npm run huawei:test`
+runs portable domain/HTTP contract checks; `npm run huawei:build` requires the
+actual DevEco toolchain and does not substitute TypeScript checking for ArkTS
+compilation. The manual `.github/workflows/platform-clients.yml` is a repeatable
+Compose build/test entry, not a release workflow. It has not been silently run
+around the existing GitHub billing block.
 
 ## Verification after a layout change
 

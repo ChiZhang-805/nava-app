@@ -10,6 +10,7 @@
 | --- | --- |
 | [`CODEX_HANDOFF_CURRENT.md`](./CODEX_HANDOFF_CURRENT.md) | 产品、架构、线上版本、视觉规则、未完成项和接手流程的唯一总交接 |
 | [`multi-platform-repository.md`](./multi-platform-repository.md) | 多平台目录、独立 UI 所有权、共享合同、根命令、Canonical Web CI、发布溯源与华为/小米真实边界 |
+| [`multi-platform-parity.md`](./multi-platform-parity.md) | 逐功能 API/状态/权限对照、已确认视觉合同、各原生候选的完成子集和设备验收门槛 |
 | [`PRODUCT_REQUIREMENTS_CHECKLIST.md`](./PRODUCT_REQUIREMENTS_CHECKLIST.md) | 新纵向模块与首页策划案对当前实现的持续可勾选映射 |
 | [`PRODUCT_SCREEN_ARCHITECTURE.md`](./PRODUCT_SCREEN_ARCHITECTURE.md) | SwiftUI 重写前的完整页面地图、独特视觉语法、滚动策略与逐页视觉稿清单 |
 | [`PHASE2_VISUAL_BASELINE.md`](./PHASE2_VISUAL_BASELINE.md) | 第一版继承合同、26 页逐页审计、滚动/底栏/多机型规则与第二阶段视觉基准 |
