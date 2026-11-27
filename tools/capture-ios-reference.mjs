@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium, expect } from "@playwright/test";
-import { preview } from "vite";
+import { preview } from "./web-server.mjs";
 
 const root = process.cwd();
 const outputDir = "Q:\\NAVA-Workspace\\NAVA-App\\Build\\TestRuns\\nava-ios-reference";

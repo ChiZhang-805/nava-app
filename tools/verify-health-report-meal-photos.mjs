@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { webkit, expect } from "@playwright/test";
-import { createServer } from "vite";
+import { createServer } from "./web-server.mjs";
 
 process.env.VITE_SUPABASE_URL = "https://nava-media-test.invalid";
 process.env.VITE_SUPABASE_PUBLISHABLE_KEY = "fixture-public-key";

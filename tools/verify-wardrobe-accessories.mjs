@@ -1,5 +1,5 @@
 import { chromium } from '@playwright/test';
-import { createServer } from 'vite';
+import { createServer } from './web-server.mjs';
 import { applyProjectPublicEnv } from './project-env.mjs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';

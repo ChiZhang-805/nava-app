@@ -1,5 +1,5 @@
 import {chromium,webkit} from '@playwright/test';
-import {createServer} from 'vite';
+import {createServer} from './web-server.mjs';
 import {mkdir,writeFile} from 'node:fs/promises';
 const server=await createServer({server:{host:'127.0.0.1',port:5284,strictPort:true},logLevel:'silent'});await server.listen();
 const results=[];

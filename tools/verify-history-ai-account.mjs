@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { createClient } from "@supabase/supabase-js";
 import { chromium, expect } from "@playwright/test";
-import { createServer } from "vite";
+import { createServer } from "./web-server.mjs";
 import { applyProjectPublicEnv } from "./project-env.mjs";
 import { openCalendarHistoryDay, expectCurrentHealthWindow } from './calendar-history-navigation.mjs';
 applyProjectPublicEnv(process.cwd());

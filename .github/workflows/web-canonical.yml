@@ -14,6 +14,9 @@ on:
       - "tools/prepare-github-pages.mjs"
       - "tools/verify-production-auth.mjs"
       - "tools/verify-sites-artifact.mjs"
+      - "tools/web-server.mjs"
+      - "tests/cross-platform/**"
+      - "apps/ios/App/App/Assets.xcassets/**"
       - "package.json"
       - "package-lock.json"
       - "wrangler.toml"
@@ -35,6 +38,9 @@ on:
       - "tools/prepare-github-pages.mjs"
       - "tools/verify-production-auth.mjs"
       - "tools/verify-sites-artifact.mjs"
+      - "tools/web-server.mjs"
+      - "tests/cross-platform/**"
+      - "apps/ios/App/App/Assets.xcassets/**"
       - "package.json"
       - "package-lock.json"
       - "wrangler.toml"
@@ -73,6 +79,9 @@ jobs:
 
       - name: Install the root workspace exactly
         run: npm ci
+
+      - name: Verify cross-platform contracts and real tool resolution
+        run: npm run platforms:verify
 
       - name: Build the ChatGPT Sites artifact through the root orchestrator
         run: npm run build:hosting

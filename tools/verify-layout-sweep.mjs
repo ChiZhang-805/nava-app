@@ -1,7 +1,7 @@
 // Layout rules, not a list of phone model names. Intermediate widths catch
 // breakpoints that a fixed device preset matrix cannot expose.
 import { chromium } from '@playwright/test';
-import { createServer } from 'vite';
+import { createServer } from './web-server.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { applyProjectPublicEnv } from './project-env.mjs';
 applyProjectPublicEnv(process.cwd());

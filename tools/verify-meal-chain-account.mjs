@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { access, mkdir, open, unlink, writeFile } from "node:fs/promises";
 import { createClient } from "@supabase/supabase-js";
 import { chromium, expect } from "@playwright/test";
-import { createServer } from "vite";
+import { createServer } from "./web-server.mjs";
 import { applyProjectPublicEnv } from "./project-env.mjs";
 import { readProtectedTestState, writeProtectedTestState } from "./protected-test-state.mjs";
 applyProjectPublicEnv(process.cwd());

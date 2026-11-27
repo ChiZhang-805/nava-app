@@ -3,7 +3,7 @@
 // never allows journal writes or AI requests to reach production.
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { createServer } from "vite";
+import { createServer } from "./web-server.mjs";
 import { applyProjectPublicEnv } from "./project-env.mjs";
 
 applyProjectPublicEnv(process.cwd());

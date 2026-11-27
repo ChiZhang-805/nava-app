@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { chromium, webkit } from '@playwright/test';
-import { createServer } from 'vite';
+import { createServer } from './web-server.mjs';
 import assert from 'node:assert/strict';
 import { applyProjectPublicEnv } from './project-env.mjs';
 

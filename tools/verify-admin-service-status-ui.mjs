@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { createServer } from 'vite';
+import { createServer } from './web-server.mjs';
 import { webkit, expect } from '@playwright/test';
 import { configuredServices, applyFoodObservations } from '../backend/supabase/functions/_shared/admin-service-status.ts';
 

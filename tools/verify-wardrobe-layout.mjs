@@ -1,5 +1,5 @@
 import { chromium, expect } from '@playwright/test';
-import { createServer } from 'vite';
+import { createServer } from './web-server.mjs';
 import { applyProjectPublicEnv } from './project-env.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';

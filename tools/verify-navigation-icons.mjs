@@ -1,7 +1,7 @@
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { chromium, webkit, expect } from "@playwright/test";
-import { createServer } from "vite";
+import { createServer } from "./web-server.mjs";
 
 const root = process.cwd();
 const outputDir = process.env.NAVA_TEST_OUTPUT ?? path.join(root, "artifacts", "navigation-icons");

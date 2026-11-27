@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium, expect } from "@playwright/test";
-import { createServer } from "vite";
+import { createServer } from "./web-server.mjs";
 import { applyProjectPublicEnv } from "./project-env.mjs";
 
 const root = process.cwd(), output = "Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/App-Checks/mascot-continuity";

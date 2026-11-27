@@ -1,7 +1,7 @@
 // Read-only health acceptance. Real APP login; no health records or preferences are changed.
 import { createClient } from "@supabase/supabase-js";
 import { chromium, expect } from "@playwright/test";
-import { createServer } from "vite";
+import { createServer } from "./web-server.mjs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { applyProjectPublicEnv } from "./project-env.mjs";
 import { monthlyWellbeing } from "../apps/web-mobile/src/services/monthlyWellbeing.ts";

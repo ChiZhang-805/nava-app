@@ -1,5 +1,5 @@
 import {chromium,webkit,expect} from '@playwright/test';
-import {createServer} from 'vite';
+import {createServer} from './web-server.mjs';
 import {mkdir,writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 

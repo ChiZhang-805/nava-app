@@ -1,5 +1,5 @@
 import { mkdir, writeFile } from 'node:fs/promises';
-import { createServer } from 'vite';
+import { createServer } from './web-server.mjs';
 import { chromium, webkit, expect } from '@playwright/test';
 import { applyProjectPublicEnv } from './project-env.mjs';
 

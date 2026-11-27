@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
-import {createServer} from 'vite';
+import {createServer} from './web-server.mjs';
 import {chromium,webkit,expect} from '@playwright/test';
 
 const output='Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/App-Checks/journal-daily-completion';

@@ -4,9 +4,22 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { loadConfig } from '@capacitor/cli/dist/config.js';
+import { createServer } from '../../tools/web-server.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const read = name => readFileSync(path.join(root, name), 'utf8');
+
+test('browser review tools serve the Web document from default and legacy repository roots', async () => {
+  for (const options of [{}, { root }]) {
+    const server = await createServer({ ...options, server: { middlewareMode: true }, logLevel: 'silent' });
+    try {
+      assert.equal(path.resolve(server.config.root), path.join(root, 'apps/web-mobile'));
+      assert.ok(existsSync(path.join(server.config.root, 'index.html')));
+      const entry = await server.transformRequest('/src/main.tsx');
+      assert.ok(entry?.code.includes('AppBootstrap'), 'The served entry must be the real NAVA application');
+    } finally { await server.close(); }
+  }
+});
 
 test('Capacitor resolves the real migrated projects and packaged resource location', async () => {
   assert.equal(path.resolve(process.cwd()), path.resolve(root), 'Run platform checks from the canonical repository root');

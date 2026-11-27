@@ -2,7 +2,7 @@
 // This is browser-hosted native-mode evidence, not an iPhone screenshot.
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
-import {createServer} from 'vite';
+import {createServer} from './web-server.mjs';
 import {webkit,expect} from '@playwright/test';
 import {applyProjectPublicEnv} from './project-env.mjs';
 applyProjectPublicEnv();

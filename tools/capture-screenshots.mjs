@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "@playwright/test";
-import { createServer } from "vite";
+import { createServer } from "./web-server.mjs";
 
 const root = process.cwd();
 const outputDir = process.env.SCREENSHOT_DIR || path.join(root, "artifacts", "screenshots");
