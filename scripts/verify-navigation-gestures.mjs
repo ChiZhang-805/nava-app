@@ -28,6 +28,7 @@ async function assertSelector(page, tab) {
       dx: Math.abs(b.x + b.width / 2 - i.x - i.width / 2),
       dy: Math.abs(b.y + b.height / 2 - i.y - i.height / 2),
       opacity: Number(getComputedStyle(indicator).opacity),
+      selectorAspectError: Math.abs(i.width - i.height),
       halo: getComputedStyle(button, "::after").content,
       border: Number.parseFloat(style.borderTopWidth),
       background: style.backgroundColor,
@@ -53,6 +54,8 @@ async function assertSelector(page, tab) {
   assert.equal(geometry.border, 0, "the button must not duplicate the selector border");
   assert.equal(geometry.background, "rgba(0, 0, 0, 0)");
   assert.ok(geometry.width >= 44 && geometry.height >= 44);
+  assert.ok(Math.abs(geometry.width - geometry.height) <= 1, "ordinary navigation targets must stay square");
+  assert.ok(geometry.selectorAspectError <= 1, "the settled selected surface must be circular, not a tall oval");
   assert.equal(geometry.buttonsOverlap, false, "all five hit targets stay disjoint");
   assert.ok(geometry.orb >= 76 && geometry.orb > geometry.width * 1.4, "preserve a proportionate AI entrance");
   assert.ok(geometry.visibleGap >= 3.9, `the visible selector must clear the central orb: ${JSON.stringify(geometry)}`);

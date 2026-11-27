@@ -968,7 +968,8 @@
   touch-action: none;
 }
 .phone-frame[data-app-skin][data-shell-integrated="true"] > .bottom-nav.has-liquid-indicator {
-  padding-inline: clamp(16px, calc(10cqw - 16px), 27px);
+  --nav-secondary-size: clamp(50px, 13cqw, 54px);
+  padding-inline: clamp(12px, calc(10cqw - 20px), 23px);
 }
 .phone-frame[data-app-skin][data-shell-integrated="true"] > .bottom-nav.has-liquid-indicator::before {
   left: 12px;
@@ -1021,9 +1022,9 @@
 /* A single floating capsule and a single selector replace the stacked button
    plates/halos. Only the inner glyph responds to pressure, never its geometry. */
 .phone-frame[data-app-skin] > .bottom-nav.has-liquid-indicator .nav-button:not(.ai-nav-button) {
-  width: var(--home-secondary-button-size);
-  flex: 0 0 var(--home-secondary-button-size);
-  height: 54px;
+  width: var(--nav-secondary-size, 50px);
+  flex: 0 0 var(--nav-secondary-size, 50px);
+  height: var(--nav-secondary-size, 50px);
   min-height: 44px;
   display: flex;
   flex-direction: column;

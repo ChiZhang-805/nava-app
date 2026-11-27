@@ -229,7 +229,6 @@ function MobileShell({
   } | null>(null);
   const navScrubTargetRef = useRef<AppTab | null>(null);
   const suppressNavClickRef = useRef(false);
-  const liquidPointerXRef = useRef<number | null>(null);
   const edgeBackCleanupRef = useRef<(() => void) | null>(null);
   const edgeBackTimerRef = useRef<number | null>(null);
   const edgeBackGestureRef = useRef<{
@@ -701,19 +700,17 @@ function MobileShell({
     const resolvedCenterX = pointerX === undefined
       ? centerX
       : Math.min(Math.max((pointerX - navRect.left) / scaleX - nav.clientLeft, minX), maxX);
-    const previousX = liquidPointerXRef.current ?? resolvedCenterX;
-    const stretch = pointerX === undefined ? 0 : Math.min(Math.abs(resolvedCenterX - previousX) * 0.18, 6);
-    liquidPointerXRef.current = resolvedCenterX;
-    const width = button.offsetWidth + 2 + stretch;
-    const height = button.offsetHeight + 4;
+    const diameter = Math.max(button.offsetWidth, button.offsetHeight);
+    const width = diameter;
+    const height = diameter;
     const aiButton = nav.querySelector<HTMLButtonElement>('.nav-button[data-tab="ai"]');
     // Leave real visual clearance around the centre orb, even while scrubbing.
     const paintedCenterX = !aiButton || tab === "ai" ? resolvedCenterX
       : button.offsetLeft < aiButton.offsetLeft
-        ? Math.min(resolvedCenterX, aiButton.offsetLeft - 6 - width / 2)
-        : Math.max(resolvedCenterX, aiButton.offsetLeft + aiButton.offsetWidth + 6 + width / 2);
+        ? Math.min(resolvedCenterX, aiButton.offsetLeft - 4 - width / 2)
+        : Math.max(resolvedCenterX, aiButton.offsetLeft + aiButton.offsetWidth + 4 + width / 2);
     nav.style.setProperty("--nav-liquid-x", `${paintedCenterX - width / 2}px`);
-    nav.style.setProperty("--nav-liquid-y", `${button.offsetTop - 2}px`);
+    nav.style.setProperty("--nav-liquid-y", `${button.offsetTop + (button.offsetHeight - height) / 2}px`);
     nav.style.setProperty("--nav-liquid-width", `${width}px`);
     nav.style.setProperty("--nav-liquid-height", `${height}px`);
     nav.dataset.liquidReady = "true";
@@ -740,7 +737,6 @@ function MobileShell({
     setNavScrubbing(false);
     setNavScrubTarget(null);
     navScrubTargetRef.current = null;
-    liquidPointerXRef.current = null;
     paintLiquidIndicator(target);
     if (!cancelled && target !== activeTab) navigate(target);
   }, [activeTab, navigate, paintLiquidIndicator]);
@@ -756,7 +752,6 @@ function MobileShell({
       target: tab,
     };
     navScrubTargetRef.current = tab;
-    liquidPointerXRef.current = null;
 
     const pointerId = event.pointerId;
     const onPointerMove = (pointerEvent: PointerEvent) => {
