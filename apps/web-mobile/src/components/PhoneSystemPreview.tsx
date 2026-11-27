@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useReducer, useRef, useState, type CSSPrope
 import { AlarmClock, Camera, ContactRound, Flashlight, Grid3X3, LockKeyhole, MessageCircle, MicOff, Phone, Plus, Search, Volume2 } from "lucide-react";
 import { initialPhoneState, phoneCommandEvent, phoneNotificationEvent, phoneNotificationOpenEvent, phonePreviewMedia, phoneTransition, type PhoneAction, type PhoneNotice } from "../services/previewPhoneSystem";
 import { simulatePreviewInterruption } from "../services/previewEnvironment";
-import navaIcon from "../../../../apps/ios/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png";
+import navaIcon from "../../../../apps/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png";
 import cameraIcon from "../assets/preview-system/camera.png";
 import messagesIcon from "../assets/preview-system/messages.png";
 import clockIcon from "../assets/preview-system/clock.png";

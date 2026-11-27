@@ -410,7 +410,7 @@ npm run cap:open:ios
 
 然后在 Xcode 中：
 
-1. 打开 `apps/ios/App.xcworkspace`，不要只打开 `.xcodeproj`。
+1. 打开 `apps/ios/App/App.xcworkspace`，不要只打开 `.xcodeproj`。
 2. 选择唯一正式 Apple Developer Team 和 bundle ID。
 3. 检查 iPhone target 的 HealthKit 与 Background Delivery capability。
 4. 连接 iPhone，选择真机作为 Run Destination，Build & Run。

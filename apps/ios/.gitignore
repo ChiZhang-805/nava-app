@@ -1,13 +1,8 @@
-build
-Pods
-output
-App/public
+App/build
+App/Pods
+App/App/public
+App/App/capacitor.config.json
+App/App/config.xml
+App/App.xcworkspace/xcuserdata
+App/App.xcodeproj/xcuserdata
 DerivedData
-xcuserdata
-
-# Cordova plugins for Capacitor
-capacitor-cordova-ios-plugins
-
-# Generated Config files
-App/capacitor.config.json
-App/config.xml

@@ -33,7 +33,7 @@ test("notification authorization is explicit, denied never re-prompts, and grant
 });
 
 test("native permission bridge uses Apple's real authorization and settings APIs", () => {
-  const source = readFileSync(new URL("../../../apps/ios/App/NavaBridgeViewController.swift", import.meta.url), "utf8");
+  const source = readFileSync(new URL("../../../apps/ios/App/App/NavaBridgeViewController.swift", import.meta.url), "utf8");
   for (const contract of ["NavaNotificationPermissionPlugin()", "getNotificationSettings", "case .authorized:", "case .notDetermined:", "requestAuthorization(options: [.alert, .sound, .badge])", "UIAlertController", "openNotificationSettingsURLString", "openSettingsURLString", "UIApplication.shared.open"])
     assert.ok(source.includes(contract), `missing ${contract}`);
 });

@@ -62,7 +62,7 @@ for (const file of files) {
     try { text = decoder.decode(buffer); }
     catch (error) { fail(file, "utf8", error instanceof Error ? error.message : String(error)); }
     if (text != null) {
-      if (/^(src|public|native|ios)\//.test(file) && !file.includes('/assets/')) sourceTexts.push({file,text});
+      if (/^apps\/(?:web-mobile\/(?:src|public)|ios|watchos|android-generic)\//.test(normalized) && !normalized.includes('/assets/')) sourceTexts.push({file,text});
       if (/^(<<<<<<< |=======\s*$|>>>>>>> )/m.test(text)) fail(file, "merge-marker", "unresolved merge conflict marker");
       if (extension === ".json") {
         jsonFiles += 1;
@@ -85,7 +85,7 @@ for (const file of files) {
 
 // Approved retirement is not permission to leave a dangling runtime reference.
 for (const item of approvedRetirements) {
-  const suffix = item.path.replace(/^(src|public)\//, '');
+  const suffix = item.path.replace(/^apps\/web-mobile\/(src|public)\//, '');
   const names = [suffix, item.path];
   if (!item.path.includes('/reference/')) names.push(path.basename(item.path));
   for (const source of sourceTexts) if (names.some(name => source.text.includes(name))) {

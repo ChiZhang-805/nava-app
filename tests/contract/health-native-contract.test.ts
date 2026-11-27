@@ -42,8 +42,8 @@ test("missing HealthKit samples are omitted instead of becoming fabricated zeros
 
 test("HealthKit background changes are durable and wired into the app lifecycle", () => {
   const observer = read("apps/ios/bridges/NavaHealthBackgroundObserver.swift");
-  const appDelegate = read("apps/ios/App/AppDelegate.swift");
-  const entitlement = read("apps/ios/App/App.entitlements");
+  const appDelegate = read("apps/ios/App/App/AppDelegate.swift");
+  const entitlement = read("apps/ios/App/App/App.entitlements");
   const hook = read("apps/web-mobile/src/hooks/useNativeHealthAutoSync.ts");
   assert.match(observer, /HKObserverQuery/);
   assert.match(observer, /enableBackgroundDelivery/);
@@ -71,7 +71,7 @@ test("web clients refresh from account-scoped successful sync jobs", () => {
 test("Watch actions survive inactive web runtime and the watchOS target is embedded", () => {
   const bridge = read("apps/ios/bridges/NavaWatchBridgePlugin.swift");
   const watchService = read("apps/web-mobile/src/services/watch.ts");
-  const project = read("apps/ios/App.xcodeproj/project.pbxproj");
+  const project = read("apps/ios/App/App.xcodeproj/project.pbxproj");
   assert.match(bridge, /pending-watch-actions\.json/);
   assert.match(bridge, /completeFileProtectionUntilFirstUserAuthentication/);
   assert.match(bridge, /drainPendingActions/);
@@ -86,7 +86,7 @@ test("Watch actions survive inactive web runtime and the watchOS target is embed
   assert.doesNotMatch(project, /com\.apple\.product-type\.application\.watchapp2/);
   assert.equal((project.match(/productType = "com\.apple\.product-type\.application";/g) ?? []).length, 2);
   assert.match(project, /PRODUCT_BUNDLE_IDENTIFIER = "\$\(NAVA_APP_BUNDLE_ID\)\.watchkitapp"/);
-  assert.match(project, /INFOPLIST_FILE = \.\.\/\.\.\/native\/watch\/Info\.plist/);
+  assert.match(project, /INFOPLIST_FILE = \.\.\/\.\.\/watchos\/Info\.plist/);
   const watchInfo = readFileSync(path.join(root, "apps/watchos/Info.plist"), "utf8");
   assert.match(watchInfo, /<key>WKCompanionAppBundleIdentifier<\/key>\s*<string>\$\(NAVA_APP_BUNDLE_ID\)<\/string>/);
 });

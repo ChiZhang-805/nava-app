@@ -56,13 +56,13 @@ test("Watch version mismatch and detached companion identity fail", () => {
   }
 });
 test("UserDefaults declaration and account-linked data are required", () => {
-  const source = plist.parse(readFileSync(path.join(root, "apps/ios/App/PrivacyInfo.xcprivacy"), "utf8"));
+  const source = plist.parse(readFileSync(path.join(root, "apps/ios/App/App/PrivacyInfo.xcprivacy"), "utf8"));
   checkManifest(source);
   source.NSPrivacyAccessedAPITypes = [];
   assert.throws(() => checkManifest(source), /UserDefaults/);
 });
 test("iPhone archive declares that it does not contain non-exempt encryption", () => {
-  const info = plist.parse(readFileSync(path.join(root, "apps/ios/App/Info.plist"), "utf8"));
+  const info = plist.parse(readFileSync(path.join(root, "apps/ios/App/App/Info.plist"), "utf8"));
   assert.equal(info.ITSAppUsesNonExemptEncryption, false);
 });
 test("native configuration rejects live reload, HTTP, navigation overrides and debug WebViews", () => {
@@ -109,6 +109,7 @@ test("native builder overrides hostile ambient demo and project settings before 
   mkdirSync(parent, { recursive: true });
   const directory = mkdtempSync(path.join(parent, "ios-env-"));
   try {
+    mkdirSync(path.join(directory, "apps/web-mobile"), { recursive: true });
     writeFileSync(path.join(directory, "apps/web-mobile/.env.native"), readFileSync(path.join(root, "apps/web-mobile/.env.native")));
     const cli = path.join(directory, "node_modules", "vite", "bin");
     mkdirSync(cli, { recursive: true });
@@ -145,9 +146,9 @@ test("actual archive metadata rejects simulator SDKs and mismatched embedded Wat
 
 test("signed cloud builds allow only a first-run Podfile lock and preserve it as evidence", () => {
   const script = readFileSync(path.join(root, "tools/prepare-ios-release.sh"), "utf8");
-  assert.match(script, /grep -vE '\^\\\?\\\? ios\/App\/Podfile\\\.lock\$'/);
+  assert.ok(script.includes("grep -vE '^\\?\\? apps/ios/App/Podfile\\.lock$'"));
   assert.match(script, /UNEXPECTED_SYNC_STATUS/);
-  assert.match(script, /cp ios\/App\/Podfile\.lock "\$\{RELEASE_DIR\}\/Podfile\.lock"/);
+  assert.match(script, /cp apps\/ios\/App\/Podfile\.lock "\$\{RELEASE_DIR\}\/Podfile\.lock"/);
   assert.match(script, /changed files other than a first-run Podfile\.lock/);
 });
 

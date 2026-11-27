@@ -13,19 +13,19 @@ function check(name, condition, detail) {
   if (!condition) failures.push(`${name}: ${detail}`);
 }
 
-const project = read("apps/ios/App.xcodeproj/project.pbxproj");
-const plist = read("apps/ios/App/Info.plist");
-const bridge = read("apps/ios/App/NavaBridgeViewController.swift");
-const model = read("apps/ios/App/NativeUI/NavaNativeAppModel.swift");
-const scanModels = read("apps/ios/App/NativeUI/FoodScan/NavaFoodScanModels.swift");
-const scanView = read("apps/ios/App/NativeUI/FoodScan/NavaFoodScanView.swift");
-const dietDashboard = read("apps/ios/App/NativeUI/FoodScan/NavaDietDashboardView.swift");
-const dietVisualTests = read("apps/ios/AppUITests/NavaDietDashboardVisualTests.swift");
+const project = read("apps/ios/App/App.xcodeproj/project.pbxproj");
+const plist = read("apps/ios/App/App/Info.plist");
+const bridge = read("apps/ios/App/App/NavaBridgeViewController.swift");
+const model = read("apps/ios/App/App/NativeUI/NavaNativeAppModel.swift");
+const scanModels = read("apps/ios/App/App/NativeUI/FoodScan/NavaFoodScanModels.swift");
+const scanView = read("apps/ios/App/App/NativeUI/FoodScan/NavaFoodScanView.swift");
+const dietDashboard = read("apps/ios/App/App/NativeUI/FoodScan/NavaDietDashboardView.swift");
+const dietVisualTests = read("apps/ios/App/AppUITests/NavaDietDashboardVisualTests.swift");
 const dietVisualWorkflow = read(".github/workflows/ios-diet-dashboard-visual.yml");
 const dietVisualDiff = read("tools/ios-visual-diff.swift");
-const visualization = read("apps/ios/App/NativeUI/FoodScan/NavaFoodVisualizationService.swift");
-const visualizer = read("apps/ios/App/NativeUI/FoodScan/NavaSupabaseDishVisualizer.swift");
-const recognizer = read("apps/ios/App/NativeUI/FoodScan/NavaSupabaseDietRecognizer.swift");
+const visualization = read("apps/ios/App/App/NativeUI/FoodScan/NavaFoodVisualizationService.swift");
+const visualizer = read("apps/ios/App/App/NativeUI/FoodScan/NavaSupabaseDishVisualizer.swift");
+const recognizer = read("apps/ios/App/App/NativeUI/FoodScan/NavaSupabaseDietRecognizer.swift");
 const visualFunction = read("backend/supabase/functions/food-visualize/index.ts");
 const visualPrompt = read("backend/supabase/functions/_shared/food-visual-prompt.ts");
 const dietFunction = read("backend/supabase/functions/diet-extract/index.ts");
@@ -172,7 +172,7 @@ check(
 check(
   "No iOS 17-only UI surface in the 16.4 shell",
   !scanView.includes("ContentUnavailableView") &&
-    !read("apps/ios/App/NativeUI/NavaNativeRootView.swift").includes("@Observable"),
+    !read("apps/ios/App/App/NativeUI/NavaNativeRootView.swift").includes("@Observable"),
   "the deployment target remains iOS 16.4",
 );
 
@@ -233,7 +233,7 @@ for (const asset of [
 ]) {
   check(
     `Native asset exists: ${asset}`,
-    exists(`apps/ios/App/Assets.xcassets/${asset}.imageset/Contents.json`),
+    exists(`apps/ios/App/App/Assets.xcassets/${asset}.imageset/Contents.json`),
     "missing asset catalog entry",
   );
 }

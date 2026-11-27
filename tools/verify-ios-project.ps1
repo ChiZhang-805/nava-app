@@ -2,17 +2,17 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $PSScriptRoot
-$appRoot = Join-Path $root "apps\ios\App"
+$appRoot = Join-Path $root "apps\ios\App\App"
 $requiredFiles = @(
-  "apps\ios\App.xcodeproj\project.pbxproj",
-  "apps\ios\App\App.entitlements",
-  "apps\ios\App\Assets.xcassets\AppIcon.appiconset\AppIcon-512@2x.png",
-  "apps\ios\App\Assets.xcassets\Splash.imageset\splash-2732x2732.png",
-  "apps\ios\App\Base.lproj\Main.storyboard",
-  "apps\ios\App\en.lproj\InfoPlist.strings",
-  "apps\ios\App\Info.plist",
-  "apps\ios\App\NavaBridgeViewController.swift",
-  "apps\ios\App\zh-Hans.lproj\InfoPlist.strings",
+  "apps\ios\App\App.xcodeproj\project.pbxproj",
+  "apps\ios\App\App\App.entitlements",
+  "apps\ios\App\App\Assets.xcassets\AppIcon.appiconset\AppIcon-512@2x.png",
+  "apps\ios\App\App\Assets.xcassets\Splash.imageset\splash-2732x2732.png",
+  "apps\ios\App\App\Base.lproj\Main.storyboard",
+  "apps\ios\App\App\en.lproj\InfoPlist.strings",
+  "apps\ios\App\App\Info.plist",
+  "apps\ios\App\App\NavaBridgeViewController.swift",
+  "apps\ios\App\App\zh-Hans.lproj\InfoPlist.strings",
   "apps\ios\bridges\NavaHealthPlugin.swift",
   "apps\ios\bridges\NavaHealthBackgroundObserver.swift",
   "apps\ios\bridges\NavaSecureStoragePlugin.swift",
@@ -46,8 +46,8 @@ function Get-PngDimensions {
 }
 
 foreach ($asset in @(
-  @{ Path = "apps\ios\App\Assets.xcassets\AppIcon.appiconset\AppIcon-512@2x.png"; Size = 1024 },
-  @{ Path = "apps\ios\App\Assets.xcassets\Splash.imageset\splash-2732x2732.png"; Size = 2732 },
+  @{ Path = "apps\ios\App\App\Assets.xcassets\AppIcon.appiconset\AppIcon-512@2x.png"; Size = 1024 },
+  @{ Path = "apps\ios\App\App\Assets.xcassets\Splash.imageset\splash-2732x2732.png"; Size = 2732 },
   @{ Path = "apps\watchos\Assets.xcassets\AppIcon.appiconset\AppIcon-1024.png"; Size = 1024 }
 )) {
   $dimensions = Get-PngDimensions -Path (Join-Path $root $asset.Path)
@@ -126,7 +126,7 @@ foreach ($expected in @("kSecClassGenericPassword", "kSecAttrAccessibleAfterFirs
   if (!$secureStorage.Contains($expected)) { throw "Secure storage plugin is missing: $expected" }
 }
 
-$project = Get-Content -LiteralPath (Join-Path $root "apps\ios\App.xcodeproj\project.pbxproj") -Raw -Encoding UTF8
+$project = Get-Content -LiteralPath (Join-Path $root "apps\ios\App\App.xcodeproj\project.pbxproj") -Raw -Encoding UTF8
 foreach ($expected in @(
   "NavaHealthPlugin.swift in Sources",
   "NavaHealthBackgroundObserver.swift in Sources",
@@ -139,7 +139,7 @@ foreach ($expected in @(
   "NAVA Watch.app in Embed Watch Content",
   'productType = "com.apple.product-type.application";',
   'PRODUCT_BUNDLE_IDENTIFIER = "$(NAVA_APP_BUNDLE_ID).watchkitapp";',
-  "INFOPLIST_FILE = ../watchos/Info.plist;",
+  "INFOPLIST_FILE = ../../watchos/Info.plist;",
   "NavaBridgeViewController.swift in Sources",
   "CODE_SIGN_ENTITLEMENTS = App/App.entitlements;",
   "TARGETED_DEVICE_FAMILY = 1;"
@@ -150,11 +150,11 @@ if ($project.Contains('productType = "com.apple.product-type.application.watchap
   throw "The single-target Watch app cannot use the legacy WatchKit wrapper product type."
 }
 
-foreach ($relativeSource in @("..\..\..\apps\ios\bridges\NavaHealthPlugin.swift", "..\..\..\apps\ios\bridges\NavaHealthBackgroundObserver.swift", "..\..\..\apps\ios\bridges\NavaSecureStoragePlugin.swift", "..\..\..\apps\ios\bridges\NavaSpeechPlugin.swift", "..\..\..\apps\ios\bridges\NavaWatchBridgePlugin.swift")) {
+foreach ($relativeSource in @("..\..\bridges\NavaHealthPlugin.swift", "..\..\bridges\NavaHealthBackgroundObserver.swift", "..\..\bridges\NavaSecureStoragePlugin.swift", "..\..\bridges\NavaSpeechPlugin.swift", "..\..\bridges\NavaWatchBridgePlugin.swift")) {
   if (!(Test-Path -LiteralPath (Join-Path $appRoot $relativeSource))) { throw "Broken Xcode source reference: $relativeSource" }
 }
 
-$xcodeProjectRoot = Join-Path $root "ios\App"
+$xcodeProjectRoot = Join-Path $root "apps\ios\App"
 $podfile = Get-Content -LiteralPath (Join-Path $xcodeProjectRoot "Podfile") -Raw -Encoding UTF8
 if (!$podfile.Contains("CapacitorLocalNotifications")) { throw "iOS Podfile is missing CapacitorLocalNotifications." }
 if (!$podfile.Contains("CapacitorPushNotifications")) { throw "iOS Podfile is missing CapacitorPushNotifications." }

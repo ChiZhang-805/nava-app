@@ -65,7 +65,7 @@ PY
   STATUS=0
   # Both devices use the same release test products, without recompiling the
   # application or creating a second simulator clone.
-  xcodebuild -workspace apps/ios/App.xcworkspace -scheme App -configuration Release \
+  xcodebuild -workspace apps/ios/App/App.xcworkspace -scheme App -configuration Release \
     -destination "platform=iOS Simulator,id=$ID" \
     -derivedDataPath artifacts/ios/DerivedData \
     -resultBundlePath "$RESULT" \

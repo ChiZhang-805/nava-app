@@ -17,7 +17,7 @@ or native rewrite is complete.
 ```text
 apps/
   web-mobile/       React/Vite application and Web-owned tests
-  ios/              native iOS workspace (former ios/App, flattened)
+  ios/              native iOS workspace under App/ (required by Capacitor)
   watchos/          watchOS companion application
   android-generic/  generic Android/Capacitor integration boundary
 backend/
@@ -39,8 +39,8 @@ The exact high-value Web source paths are:
 - `apps/web-mobile/tsconfig.json` and `tsconfig.node.json`
 - `apps/web-mobile/package.json`
 
-The iOS workspace is `apps/ios/App.xcworkspace`; its application sources remain
-under `apps/ios/App`, tests under `apps/ios/AppUITests`, and visual baselines under
+The iOS workspace is `apps/ios/App/App.xcworkspace`; its application sources remain
+under `apps/ios/App/App`, tests under `apps/ios/App/AppUITests`, and visual baselines under
 `apps/ios/VisualRegression`. watchOS source is owned by `apps/watchos`, not hidden
 inside the Web package.
 
@@ -139,10 +139,10 @@ workflow as passed.
 
 Native workflows and tools use the final paths directly:
 
-- `apps/ios/App.xcworkspace`
-- `apps/ios/App.xcodeproj`
-- `apps/ios/App/NativeUI`
-- `apps/ios/AppUITests`
+- `apps/ios/App/App.xcworkspace`
+- `apps/ios/App/App.xcodeproj`
+- `apps/ios/App/App/NativeUI`
+- `apps/ios/App/AppUITests`
 - `apps/ios/VisualRegression`
 - `apps/watchos`
 - `tools/test-ios-auth-keyboard.sh`

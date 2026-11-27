@@ -89,7 +89,7 @@ jobs:
         run: npm run sites:artifact:test
 
       - name: Build the GitHub Pages artifact from the same source SHA
-        run: npm run build:pages
+        run: npm run build:review
 
       - name: Attach immutable source provenance to the Pages artifact
         env:

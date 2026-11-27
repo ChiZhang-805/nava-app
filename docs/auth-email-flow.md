@@ -109,7 +109,7 @@ XCTest 截图中，字段遮挡仍以实际键盘及工具栏 frame 断言核对
 | iOS Bundle ID | `health.nava.mobile` |
 | Apple Team ID | `P9N6YYZ7Y9` |
 | Apple App ID | `6829876477`；这是 Apple 的应用记录编号，不是微信／QQ 的 AppID，也不证明已公开上架 |
-| 应用图标 | `apps/ios/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png` |
+| 应用图标 | `apps/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png` |
 | 主体类型 | 公司／组织；真实单位名称、证件与管理员资料由用户在平台提交 |
 
 申请入口：[微信开放平台](https://open.weixin.qq.com/)；

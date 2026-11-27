@@ -16,17 +16,17 @@ on:
       - "visual/diet-dashboard-*"
     paths:
       - ".github/workflows/ios-diet-dashboard-visual.yml"
-      - "apps/ios/App/NativeUI/**"
-      - "apps/ios/AppUITests/**"
-      - "apps/ios/App.xcodeproj/**"
+      - "apps/ios/App/App/NativeUI/**"
+      - "apps/ios/App/AppUITests/**"
+      - "apps/ios/App/App.xcodeproj/**"
       - "apps/ios/VisualRegression/**"
       - "tools/ios-visual-diff.swift"
   pull_request:
     paths:
       - ".github/workflows/ios-diet-dashboard-visual.yml"
-      - "apps/ios/App/NativeUI/**"
-      - "apps/ios/AppUITests/**"
-      - "apps/ios/App.xcodeproj/**"
+      - "apps/ios/App/App/NativeUI/**"
+      - "apps/ios/App/AppUITests/**"
+      - "apps/ios/App/App.xcodeproj/**"
       - "apps/ios/VisualRegression/**"
       - "tools/ios-visual-diff.swift"
 
@@ -231,7 +231,7 @@ jobs:
           RESULT_ROOT="${RUNNER_TEMP}/NAVA-${NAVA_VISUAL_SCENARIO}.xcresult"
           DERIVED_DATA="${RUNNER_TEMP}/DerivedData-${NAVA_VISUAL_SCENARIO}"
           xcodebuild \
-            -workspace apps/ios/App.xcworkspace \
+            -workspace apps/ios/App/App.xcworkspace \
             -scheme App \
             -configuration Debug \
             -destination "platform=iOS Simulator,id=${SIMULATOR_UDID}" \

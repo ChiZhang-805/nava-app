@@ -4,8 +4,8 @@ import { chromium } from "@playwright/test";
 
 const root = process.cwd();
 const baseUrl = process.env.NAVA_ASSET_BASE_URL ?? "http://127.0.0.1:5173";
-const iconPath = path.join(root, "apps/ios", "App", "Assets.xcassets", "AppIcon.appiconset", "AppIcon-512@2x.png");
-const splashDirectory = path.join(root, "apps/ios", "App", "Assets.xcassets", "Splash.imageset");
+const iconPath = path.join(root, "apps/ios/App", "App", "Assets.xcassets", "AppIcon.appiconset", "AppIcon-512@2x.png");
+const splashDirectory = path.join(root, "apps/ios/App", "App", "Assets.xcassets", "Splash.imageset");
 const splashPath = path.join(splashDirectory, "splash-2732x2732.png");
 
 function pngDimensions(buffer) {

@@ -54,7 +54,7 @@ Actions44703199201在iPhone 15 Pro Max与iPhone SE的iOS模拟器中通过系统
 
 ## SwiftUI 原生重写入口与运动规则（2026-11-06）
 
-- 原生入口位于 `apps/ios/App/NativeUI`，由 `NavaBridgeViewController` 在
+- 原生入口位于 `apps/ios/App/App/NativeUI`，由 `NavaBridgeViewController` 在
   `NavaNativeUIEnabled`、`-NavaNativeUI` 或 `NAVA_NATIVE_UI=1` 明确开启时覆盖当前
   Capacitor 页面；Info.plist 默认关闭，未完成前不得意外进入 TestFlight。
 - 页面转场优先使用 NavigationStack、sheet、系统 TabView 和原生键盘避让。动效服务于
@@ -757,7 +757,7 @@ Windows 负责实现和源码/浏览器验证；Mac 负责 Xcode 编译、签名
 2. `npm run ios:prepare:release`：安装依赖、跨平台源码检查/专项测试、原生构建、
    cap sync、模拟层排除、plist检查、未签名模拟器编译。已移除该脚本对PowerShell和
    Q盘截图输出的依赖。它并不代替源码工作区的完整`npm run verify`发布门槛。
-3. Xcode打开`apps/ios/App.xcworkspace`；选开发者Team，确认iPhone与Watch Bundle ID、
+3. Xcode打开`apps/ios/App/App.xcworkspace`；选开发者Team，确认iPhone与Watch Bundle ID、
    HealthKit/Push能力及profile。设置`NAVA_ARCHIVE=1`、`NAVA_APPLE_TEAM_ID`、
    `NAVA_IOS_BUNDLE_ID`、`NAVA_IOS_VERSION`、`NAVA_IOS_BUILD_NUMBER`可生成archive；
    `NAVA_EXPORT=1`可导出IPA，不会自动上传App Store或替用户签协议。
@@ -808,7 +808,7 @@ Windows 负责实现和源码/浏览器验证；Mac 负责 Xcode 编译、签名
 
 > NAVA 使用设备动作数据，让动态背景轻微响应您的手机移动。数据仅在设备本地用于视觉效果。
 
-在 Mac 上执行以下任一命令，会自动向 `apps/ios/App/Info.plist` 写入
+在 Mac 上执行以下任一命令，会自动向 `apps/ios/App/App/Info.plist` 写入
 `NSMotionUsageDescription`：
 
 ```bash

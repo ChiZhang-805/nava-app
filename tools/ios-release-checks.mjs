@@ -10,7 +10,7 @@ export const root = fileURLToPath(new URL("../", import.meta.url));
 const read = (file) => readFileSync(path.join(root, file), "utf8");
 const unquote = (value) => String(value ?? "").replace(/^"|"$/g, "");
 export function loadProject() {
-  const project = xcode.project(path.join(root, "apps/ios/App.xcodeproj/project.pbxproj"));
+  const project = xcode.project(path.join(root, "apps/ios/App/App.xcodeproj/project.pbxproj"));
   project.parseSync();
   return project.hash.project.objects;
 }
@@ -68,13 +68,13 @@ export function checkProject(objects) {
         assert.ok(Number(settings.IPHONEOS_DEPLOYMENT_TARGET) >= 16.4, "NAVA requires iOS 16.4 WebKit layout support");
         assert.equal(Number(settings.TARGETED_DEVICE_FAMILY), 1);
         const entitlementPath = unquote(settings.CODE_SIGN_ENTITLEMENTS);
-        const entitlements = plist.parse(read(`apps/ios/${entitlementPath}`));
+        const entitlements = plist.parse(read(`apps/ios/App/${entitlementPath}`));
         assert.equal(entitlements["aps-environment"], unquote(config.name) === "Release" ? "production" : "development");
         assert.equal(entitlements["com.apple.developer.healthkit"], true);
         assert.equal(entitlements["com.apple.developer.healthkit.background-delivery"], true);
       } else {
         assert.equal(settings.GENERATE_INFOPLIST_FILE, "NO", "Watch must use its reviewed explicit Info.plist");
-        assert.equal(unquote(settings.INFOPLIST_FILE), "../watchos/Info.plist");
+        assert.equal(unquote(settings.INFOPLIST_FILE), "../../watchos/Info.plist");
       }
     }
     const resources = target.buildPhases.flatMap((ref) => objects.PBXResourcesBuildPhase[ref.value]?.files ?? []);
@@ -99,7 +99,7 @@ export function checkNativeConfig(config) {
 }
 
 export function checkCopiedAssets() {
-  checkNativeConfig(JSON.parse(read("apps/ios/App/capacitor.config.json")));
+  checkNativeConfig(JSON.parse(read("apps/ios/App/App/capacitor.config.json")));
   let checked = 0;
   function walk(relative = "") {
     for (const entry of readdirSync(path.join(root, "dist", relative), { withFileTypes: true })) {
@@ -107,7 +107,7 @@ export function checkCopiedAssets() {
       if (entry.isDirectory()) walk(file);
       else {
         const source = readFileSync(path.join(root, "dist", file));
-        const destination = readFileSync(path.join(root, "apps/ios/App/public", file));
+        const destination = readFileSync(path.join(root, "apps/ios/App/App/public", file));
         assert.ok(source.equals(destination), `Stale native resource: ${file}`);
         checked++;
       }
@@ -156,15 +156,15 @@ function checkArchive(archivePath) {
   assert.ok(readFileSync(path.join(watchPath, "Assets.car")).length > 0, "Archive is missing the compiled Watch asset catalog");
   for (const folder of [appPath, watchPath]) checkManifest(readBuiltPlist(path.join(folder, "PrivacyInfo.xcprivacy")));
   checkNativeConfig(JSON.parse(readFileSync(path.join(appPath, "capacitor.config.json"), "utf8")));
-  assert.ok(readFileSync(path.join(appPath, "apps/web-mobile/public/index.html")).equals(readFileSync(path.join(root, "dist/index.html"))), "Archive contains a stale web entry");
+  assert.ok(readFileSync(path.join(appPath, "public/index.html")).equals(readFileSync(path.join(root, "dist/index.html"))), "Archive contains a stale web entry");
   execFileSync("/usr/bin/codesign", ["--verify", "--deep", "--strict", appPath], { stdio: "pipe" });
   console.log("Archive identity, versions, SDKs, privacy resources and code signature verified. Organizer validation, distribution profile and device acceptance remain required.");
 }
 
 export function verifySource() {
   checkProject(loadProject());
-  for (const file of ["apps/ios/App/PrivacyInfo.xcprivacy", "apps/watchos/PrivacyInfo.xcprivacy"]) checkManifest(plist.parse(read(file)));
-  const info = plist.parse(read("apps/ios/App/Info.plist"));
+  for (const file of ["apps/ios/App/App/PrivacyInfo.xcprivacy", "apps/watchos/PrivacyInfo.xcprivacy"]) checkManifest(plist.parse(read(file)));
+  const info = plist.parse(read("apps/ios/App/App/Info.plist"));
   assert.deepEqual(info.UIRequiredDeviceCapabilities, ["arm64"]);
   assert.ok(!info.NSAppTransportSecurity?.NSAllowsArbitraryLoads);
   assert.ok(info.NSHealthUpdateUsageDescription?.trim(), "HealthKit write access requires NSHealthUpdateUsageDescription");
@@ -174,9 +174,9 @@ export function verifySource() {
   assert.equal(watchInfo.WKCompanionAppBundleIdentifier, "$(NAVA_APP_BUNDLE_ID)");
   const watchIcon = JSON.parse(read("apps/watchos/Assets.xcassets/AppIcon.appiconset/Contents.json"));
   assert.deepEqual(watchIcon.images, [{ filename: "AppIcon-1024.png", idiom: "universal", platform: "watchos", size: "1024x1024" }], "Watch icon must use Xcode's lowercase watchos platform slot");
-  assert.match(read("apps/ios/App.xcodeproj/xcshareddata/xcschemes/App.xcscheme"), /BlueprintIdentifier="504EC3031FED79650016851F"/);
-  assert.match(read("apps/ios/App.xcworkspace/contents.xcworkspacedata"), /group:Pods\/Pods.xcodeproj/);
-  for (const file of ["apps/ios/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png", "apps/watchos/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png"]) {
+  assert.match(read("apps/ios/App/App.xcodeproj/xcshareddata/xcschemes/App.xcscheme"), /BlueprintIdentifier="504EC3031FED79650016851F"/);
+  assert.match(read("apps/ios/App/App.xcworkspace/contents.xcworkspacedata"), /group:Pods\/Pods.xcodeproj/);
+  for (const file of ["apps/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png", "apps/watchos/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png"]) {
     const png = readFileSync(path.join(root, file));
     assert.equal(png.readUInt32BE(16), 1024);
     assert.equal(png.readUInt32BE(20), 1024);

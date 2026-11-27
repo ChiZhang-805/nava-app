@@ -11,9 +11,9 @@ capacitor.config.d.ts
 .env.local
 .env.*.local
 .DS_Store
-apps/ios/App/public
-apps/ios/App.xcworkspace/xcuserdata
-apps/ios/Pods
+apps/ios/App/App/public
+apps/ios/App/App.xcworkspace/xcuserdata
+apps/ios/App/Pods
 *.xcuserstate
 .codex-dev.log
 .codex-dev.err.log

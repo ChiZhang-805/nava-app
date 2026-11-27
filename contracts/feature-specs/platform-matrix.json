@@ -22,9 +22,9 @@
       "status": "webview-primary-native-partial-opt-in",
       "runtime": "Capacitor WKWebView is the default; SwiftUI is opt-in and partial",
       "evidence": [
-        "apps/ios/App/NavaBridgeViewController.swift",
-        "apps/ios/App/Info.plist",
-        "apps/ios/App/NativeUI"
+        "apps/ios/App/App/NavaBridgeViewController.swift",
+        "apps/ios/App/App/Info.plist",
+        "apps/ios/App/App/NativeUI"
       ]
     },
     {

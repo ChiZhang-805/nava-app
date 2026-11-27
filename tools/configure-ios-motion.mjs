@@ -2,7 +2,7 @@ import { access, readFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 
-const plistPath = path.resolve(process.env.NAVA_IOS_PLIST || "apps/ios/App/Info.plist");
+const plistPath = path.resolve(process.env.NAVA_IOS_PLIST || "apps/ios/App/App/Info.plist");
 const usageDescription =
   "NAVA 使用设备动作数据，让动态背景轻微响应您的手机移动。数据仅在设备本地用于视觉效果。";
 

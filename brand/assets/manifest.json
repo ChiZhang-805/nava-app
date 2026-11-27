@@ -35,7 +35,7 @@
     {
       "id": "ios-app-icon",
       "role": "platform-output",
-      "path": "apps/ios/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png",
+      "path": "apps/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png",
       "bytes": 1850345,
       "sha256": "26ca87d7ea47c1b054965c961225b4a8e41ee4439fe0fcaa77e5dd59c3f2d500"
     },

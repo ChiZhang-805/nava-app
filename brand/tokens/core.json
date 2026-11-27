@@ -4,7 +4,7 @@
   "sources": [
     "apps/web-mobile/src/styles/global.css",
     "apps/web-mobile/src/styles/app-skins.css",
-    "apps/ios/App/NativeUI/NavaNativeDesignSystem.swift"
+    "apps/ios/App/App/NativeUI/NavaNativeDesignSystem.swift"
   ],
   "web": {
     "color": {
@@ -51,6 +51,6 @@
       "minimumTap": 44,
       "sectionSpacing": 16
     },
-    "colorSource": "apps/ios/App/NativeUI/NavaNativeDesignSystem.swift"
+    "colorSource": "apps/ios/App/App/NativeUI/NavaNativeDesignSystem.swift"
   }
 }

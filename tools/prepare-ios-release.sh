@@ -73,11 +73,11 @@ npm run cap:sync:ios
 npm run ios:release:check
 node tools/verify-native-preview-exclusion.mjs
 node tools/ios-release-checks.mjs --copied
-plutil -lint apps/ios/App/Info.plist apps/ios/App/App.entitlements apps/ios/App/App.Release.entitlements apps/ios/App/PrivacyInfo.xcprivacy apps/watchos/PrivacyInfo.xcprivacy
+plutil -lint apps/ios/App/App/Info.plist apps/ios/App/App/App.entitlements apps/ios/App/App/App.Release.entitlements apps/ios/App/App/PrivacyInfo.xcprivacy apps/watchos/PrivacyInfo.xcprivacy
 SYNC_STATUS="$(git status --porcelain --untracked-files=all)"
 GENERATED_POD_LOCK=0
 if [[ "${NAVA_ARCHIVE:-0}" == "1" && -n "${SYNC_STATUS}" ]]; then
-  UNEXPECTED_SYNC_STATUS="$(printf '%s\n' "${SYNC_STATUS}" | grep -vE '^\?\? apps/ios/Podfile\.lock$' || true)"
+  UNEXPECTED_SYNC_STATUS="$(printf '%s\n' "${SYNC_STATUS}" | grep -vE '^\?\? apps/ios/App/Podfile\.lock$' || true)"
   if [[ -n "${UNEXPECTED_SYNC_STATUS}" ]]; then
     echo "Dependency sync changed files other than a first-run Podfile.lock:" >&2
     printf '%s\n' "${SYNC_STATUS}" >&2
@@ -85,7 +85,7 @@ if [[ "${NAVA_ARCHIVE:-0}" == "1" && -n "${SYNC_STATUS}" ]]; then
     exit 1
   fi
   GENERATED_POD_LOCK=1
-  echo "CocoaPods generated the first apps/ios/Podfile.lock; it will be preserved with the signed build evidence."
+  echo "CocoaPods generated the first apps/ios/App/Podfile.lock; it will be preserved with the signed build evidence."
 fi
 
 DERIVED_DATA="${REPO_ROOT}/artifacts/ios/DerivedData"
@@ -105,7 +105,7 @@ if [[ "${NAVA_BUILD_FOR_TESTING:-0}" == "1" ]]; then
     PROVISIONING_PROFILE_SPECIFIER= PROVISIONING_PROFILE=)
 fi
 xcodebuild \
-  -workspace apps/ios/App.xcworkspace \
+  -workspace apps/ios/App/App.xcworkspace \
   -scheme App \
   -configuration Release \
   -destination 'generic/platform=iOS Simulator' \
@@ -165,17 +165,17 @@ if [[ -e "${RELEASE_DIR}" ]]; then
   exit 1
 fi
 mkdir -p "${RELEASE_DIR}"
-if [[ -f apps/ios/Podfile.lock ]]; then
-  cp apps/ios/Podfile.lock "${RELEASE_DIR}/Podfile.lock"
+if [[ -f apps/ios/App/Podfile.lock ]]; then
+  cp apps/ios/App/Podfile.lock "${RELEASE_DIR}/Podfile.lock"
 fi
-xcodebuild -workspace apps/ios/App.xcworkspace -scheme App -configuration Release \
+xcodebuild -workspace apps/ios/App/App.xcworkspace -scheme App -configuration Release \
   -destination 'generic/platform=iOS' "${SIGNING_SETTINGS[@]}" \
   -showBuildSettings -json > "${RELEASE_DIR}/build-settings.json"
 node tools/ios-release-checks.mjs --build-settings "${RELEASE_DIR}/build-settings.json"
 git rev-parse HEAD > "${RELEASE_DIR}/source-commit.txt"
 ARCHIVE_PATH="${RELEASE_DIR}/NAVA.xcarchive"
 xcodebuild \
-  -workspace apps/ios/App.xcworkspace \
+  -workspace apps/ios/App/App.xcworkspace \
   -scheme App \
   -configuration Release \
   -destination 'generic/platform=iOS' \

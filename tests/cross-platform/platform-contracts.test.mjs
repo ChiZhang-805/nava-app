@@ -149,8 +149,8 @@ test("platform matrix distinguishes current evidence from future target paths", 
   assert.equal(matrix.platforms.find((platform) => platform.id === "xiaomi-hyperos").currentPath, null);
   assert.equal(existsSync(at("backend/supabase")), true);
 
-  const plist = text("apps/ios", "App", "Info.plist");
-  const bridge = text("apps/ios", "App", "NavaBridgeViewController.swift");
+  const plist = text("apps/ios/App", "App", "Info.plist");
+  const bridge = text("apps/ios/App", "App", "NavaBridgeViewController.swift");
   const androidCandidates = [
     at("apps/android-generic", "app", "src", "main", "java", "health", "nava", "mobile", "MainActivity.java"),
     at("apps/android-generic", "app", "src", "main", "java", "com", "nava", "app", "MainActivity.java"),
@@ -180,7 +180,7 @@ test("shared token references remain tied to real Web and native values", () => 
   const tokens = json("brand", "tokens", "core.json");
   const globalCss = compact(text("apps/web-mobile/src", "styles", "global.css"));
   const skinCss = compact(text("apps/web-mobile/src", "styles", "app-skins.css"));
-  const swift = compact(text("apps/ios", "App", "NativeUI", "NavaNativeDesignSystem.swift"));
+  const swift = compact(text("apps/ios/App", "App", "NativeUI", "NavaNativeDesignSystem.swift"));
 
   for (const value of Object.values(tokens.web.color)) assert.equal(globalCss.includes(compact(value)), true, `global CSS is missing ${value}`);
   assert.equal(globalCss.includes(compact(tokens.web.shadow.elevated)), true);

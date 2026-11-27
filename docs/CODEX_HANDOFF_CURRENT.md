@@ -639,7 +639,7 @@ Apple Team ID 与应用图标，整理到 `auth-email-flow.md` 的移动应用�
 和新的高品质健康应用参考，逐页重建 SwiftUI 原生前端。当前不是完成状态，也不是把 React/
 CSS 自动转换成 Swift；现有 Capacitor 版本继续作为功能合同和迁移期间的可回退实现。
 
-已新增 `apps/ios/App/NativeUI`：原生设计令牌、TabView/NavigationStack、隔离的标签页返回栈、
+已新增 `apps/ios/App/App/NativeUI`：原生设计令牌、TabView/NavigationStack、隔离的标签页返回栈、
 登录与欢迎骨架、今日六模块、固定六模块换位、记录入口、AI 空态、回顾空态、个人中心入口，
 以及饮食扫描相机/阶段动画/生成式盘装图接口/核对表。`NavaBridgeViewController` 仅在
 `NavaNativeUIEnabled`、启动参数或进程变量显式启用时展示原生层；Info.plist 默认 `false`，
@@ -3994,7 +3994,7 @@ GitHub Pages 镜像的 `source.json` 已记录 v247、上述功能源码commit�
   原生插件实现。
 - `native/watch` 包含真正的 SwiftUI Watch app、WatchConnectivity、节律首页、
   情绪快捷记录与专注计时。
-- `apps/ios/App.xcodeproj/project.pbxproj` 已嵌入 `NAVA Watch` target，bundle ID 使用
+- `apps/ios/App/App.xcodeproj/project.pbxproj` 已嵌入 `NAVA Watch` target，bundle ID 使用
   `$(NAVA_APP_BUNDLE_ID).watchkitapp`。
 
 ### 3.2 页面和组件
@@ -7502,7 +7502,7 @@ healthWrites:0、aiTested:false；线上图标均成功解码且自然宽度≥1
 - 首轮 TestFlight 截图暴露了原生安全区与网页安全区重复计算：`capacitor.config.ts`
   已从 `contentInset: automatic` 改为 `never`。网页继续通过 `viewport-fit=cover` 和
   `env(safe-area-inset-*)` 独占安全区，修复登录页、主页等全屏背景底部白条；
-  `cap:sync:ios` 后生成的 `apps/ios/App/capacitor.config.json` 已确认同步为 `never`。
+  `cap:sync:ios` 后生成的 `apps/ios/App/App/capacitor.config.json` 已确认同步为 `never`。
 - 浮动底部导航不再只依靠超大滚动内距。记录、成长、个人页以及 Today 子页的实际
   滚动视口会在导航上方结束；无底部导航的子页和键盘态会恢复全高。聊天输入栏保留
   额外 WebKit 舍入安全距离，待办键盘态隐藏会遮住提交按钮的分页点。

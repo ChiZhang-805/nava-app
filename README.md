@@ -13,7 +13,7 @@ The repository layout and ownership contract are documented in
 | Path | Ownership |
 | --- | --- |
 | `apps/web-mobile` | React/Vite mobile Web application, browser assets, Web tests, and Web build configuration |
-| `apps/ios` | Native iOS Xcode workspace (the former `ios/App` contents, flattened one level) |
+| `apps/ios` | iOS project with Capacitor-required `App/` workspace nesting and partial SwiftUI |
 | `apps/watchos` | watchOS companion source and resources |
 | `apps/android-generic` | Generic Android integration boundary and current Capacitor/Android material |
 | `backend/supabase` | Supabase migrations, Edge Functions, configuration, and backend tests |
@@ -89,7 +89,7 @@ npm run ios:verify
 npm run ios:prepare:release
 ```
 
-The native workspace is `apps/ios/App.xcworkspace`; watchOS sources are owned by
+The native workspace is `apps/ios/App/App.xcworkspace`; watchOS sources are owned by
 `apps/watchos`. iOS/Watch signing, HealthKit, WatchConnectivity, background
 behavior, and TestFlight still require macOS/Xcode plus real-device acceptance.
 Windows or a passing Web build cannot prove those boundaries.
