@@ -1,0 +1,55 @@
+{
+  "$schema": "https://nava.app/contracts/meta/contract-v1.json",
+  "id": "weekly-report-eligibility.v1",
+  "version": 1,
+  "period": {
+    "days": 7,
+    "endDateInclusive": true,
+    "minimumDistinctRecordedDays": 5,
+    "apiSemantics": "rolling-seven-day-period",
+    "uiSemantics": "completed-natural-week"
+  },
+  "recordedDaySources": [
+    "daily_rhythm_scores",
+    "mood_records",
+    "sleep_records",
+    "exercise_records",
+    "nutrition_records",
+    "focus_records",
+    "face_records",
+    "health_metric_snapshots"
+  ],
+  "journalProjection": {
+    "mood": "mood_records",
+    "sleep": "sleep_records",
+    "sport": "exercise_records",
+    "food": "nutrition_records",
+    "focus": "focus_records"
+  },
+  "journalCategoriesNotProjected": ["face"],
+  "healthMetricEvidence": {
+    "nonEmptyScalars": [
+      "latest_heart_rate",
+      "resting_heart_rate",
+      "heart_rate_variability_sdnn",
+      "blood_oxygen",
+      "sleep_start_at",
+      "sleep_end_at",
+      "sleep_efficiency"
+    ],
+    "positiveScalars": ["activity_coverage_hours"],
+    "nonEmptyCollections": ["activity_bins"],
+    "positiveCollectionValues": ["sleep_stage_minutes"]
+  },
+  "rules": [
+    "Count the union of valid YYYY-MM-DD record_date values, never the sum of rows.",
+    "Journal entries project only mood, sleep, sport, food, and focus; face requires face_records.",
+    "Journal-projected rows take precedence over legacy rows for the same category and date.",
+    "A health metric snapshot counts only when it contains meaningful evidence.",
+    "The API period is a generic inclusive seven-day range; the current report UI chooses completed natural weeks."
+  ],
+  "implementationEvidence": [
+    "supabase/functions/ai-health-report/index.ts",
+    "supabase/functions/_shared/journal-daily-inputs.ts"
+  ]
+}

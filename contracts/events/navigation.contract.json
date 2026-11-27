@@ -1,0 +1,55 @@
+{
+  "$schema": "https://nava.app/contracts/meta/contract-v1.json",
+  "id": "navigation.v1",
+  "version": 1,
+  "tabs": ["today", "record", "ai", "trends", "profile"],
+  "recordModules": ["mood", "sleep", "exercise", "diet", "focus", "face"],
+  "rootPages": {
+    "today": "home",
+    "record": "records",
+    "ai": "chat",
+    "trends": "growth",
+    "profile": "profile"
+  },
+  "route": {
+    "fields": ["tab", "module", "view"],
+    "invalidTabFallback": "today",
+    "moduleAllowedOnlyForTab": "record",
+    "recordOverviewNormalizesTo": null,
+    "legacyTodayDayLinkNormalizesTo": "calendar"
+  },
+  "historyState": {
+    "marker": { "navaShell": true },
+    "depth": "non-negative-integer",
+    "replacePreservesDepth": true,
+    "pushIncrementsDepth": true
+  },
+  "fallbackOrder": [
+    "notification-detail-to-notifications",
+    "reminder-settings-to-notifications",
+    "today-subview-to-today-root",
+    "profile-subview-to-profile-root",
+    "record-module-subview-to-module-root",
+    "record-module-to-record-root",
+    "otherwise-to-today-root"
+  ],
+  "gestureAcceptance": {
+    "intentStates": ["pending", "horizontal", "vertical"],
+    "edgeProgressIsBounded": true,
+    "completesOn": ["deliberate-distance", "fast-horizontal-flick"],
+    "rejectsVerticalIntent": true
+  },
+  "integratedPages": [
+    "home", "records", "chat", "growth", "profile",
+    "profile-personal", "profile-skin", "profile-wardrobe", "profile-account", "profile-health", "profile-watch", "profile-privacy",
+    "calendar", "daily-record", "body-profile", "notifications", "reminder-settings", "home-widgets", "today-todos", "admin-console",
+    "points-shop", "points-shop-category", "points-shop-product", "points-shop-cart", "points-shop-cards", "points-shop-add-card"
+  ],
+  "implementationEvidence": [
+    "src/types.ts",
+    "src/services/shellHistory.ts",
+    "src/services/integratedShell.ts",
+    "tests/navigation-gestures.test.ts",
+    "tests/shell-history.test.ts"
+  ]
+}

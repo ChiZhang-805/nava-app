@@ -1,0 +1,56 @@
+{
+  "$schema": "https://nava.app/contracts/meta/design-tokens-v1.json",
+  "id": "nava-core-tokens.v1",
+  "sources": [
+    "src/styles/global.css",
+    "src/styles/app-skins.css",
+    "ios/App/App/NativeUI/NavaNativeDesignSystem.swift"
+  ],
+  "web": {
+    "color": {
+      "ink": "#071827",
+      "muted": "rgba(18, 52, 78, 0.62)",
+      "blue": "#0f5f96",
+      "blue2": "#4fa6d5",
+      "deep": "#102a38",
+      "line": "rgba(219, 242, 255, 0.48)",
+      "glass": "rgba(185, 221, 239, 0.56)",
+      "white": "rgba(248, 253, 255, 0.76)"
+    },
+    "shadow": { "elevated": "0 28px 70px rgba(13, 54, 83, 0.2)" },
+    "motion": {
+      "instant": "140ms",
+      "fast": "200ms",
+      "ui": "320ms",
+      "enter": "520ms",
+      "emphasis": "760ms",
+      "easeOut": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+      "easeSpring": "cubic-bezier(0.18, 0.88, 0.22, 1.16)"
+    },
+    "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif"
+  },
+  "defaultSkin": {
+    "id": "glacier",
+    "ink": "#071827",
+    "muted": "#5e7e8d",
+    "accent": "#0b809f",
+    "accent2": "#2aa9a0",
+    "surface": "rgba(248,253,255,.76)",
+    "surfaceAlt": "rgba(236,248,252,.78)",
+    "surfaceStrong": "rgba(248,253,255,.94)",
+    "calendarBackground": "#dceff7",
+    "paper": "#f8fbfd"
+  },
+  "iosNative": {
+    "generatedFromWebTokens": false,
+    "metrics": {
+      "pageInset": 20,
+      "compactInset": 14,
+      "cardRadius": 28,
+      "controlRadius": 18,
+      "minimumTap": 44,
+      "sectionSpacing": 16
+    },
+    "colorSource": "ios/App/App/NativeUI/NavaNativeDesignSystem.swift"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "$schema": "https://nava.app/contracts/meta/contract-v1.json",
+  "id": "health-record-semantics.v1",
+  "version": 1,
+  "fields": {
+    "record_date": {
+      "format": "YYYY-MM-DD",
+      "meaning": "Local calendar-day key used for daily grouping; it is not an instant."
+    },
+    "created_at": {
+      "format": "RFC3339 timestamp",
+      "meaning": "Persistence audit time; it is not the measured event time."
+    },
+    "updated_at": {
+      "format": "RFC3339 timestamp",
+      "meaning": "Persistence audit time; it is not the measured event time."
+    },
+    "sleep_start_at": {
+      "format": "RFC3339 timestamp",
+      "meaning": "Absolute sleep start instant when supplied by the source."
+    },
+    "sleep_end_at": {
+      "format": "RFC3339 timestamp",
+      "meaning": "Absolute sleep end instant when supplied by the source."
+    },
+    "sleepStartLocal": {
+      "format": "local clock value",
+      "meaning": "Local wall-clock display value; never treat it as a timezone-free absolute instant."
+    },
+    "sleepEndLocal": {
+      "format": "local clock value",
+      "meaning": "Local wall-clock display value; never treat it as a timezone-free absolute instant."
+    },
+    "source": {
+      "meaning": "Provenance identifier. Health sync defaults to apple_health when omitted."
+    }
+  },
+  "identity": {
+    "isolationKey": "authenticated user_id",
+    "healthMetricUniqueness": ["user_id", "record_date", "source"]
+  },
+  "ingest": {
+    "maximumSummariesPerRequest": 31,
+    "defaultSource": "apple_health",
+    "missingValueRule": "Missing or null source values remain missing and are not measured zeroes.",
+    "sleepClockRule": "Prefer explicit local sleep clocks; otherwise derive display clocks from absolute instants and timezone offset.",
+    "inferenceRule": "Do not invent event time, duration, or metric values beyond the implemented ingest derivations."
+  },
+  "implementationEvidence": [
+    "src/types.ts",
+    "supabase/functions/health-sync-ingest/index.ts",
+    "supabase/migrations/202607180001_nava_rhythm_v2.sql",
+    "supabase/migrations/202607180003_nava_chronostate_v4.sql"
+  ]
+}

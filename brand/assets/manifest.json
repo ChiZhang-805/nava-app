@@ -1,0 +1,57 @@
+{
+  "$schema": "https://nava.app/contracts/meta/asset-manifest-v1.json",
+  "id": "nava-brand-assets.v1",
+  "hashAlgorithm": "sha256",
+  "copyPolicy": "Reference authoritative assets in place; do not duplicate large runtime art into brand/.",
+  "assets": [
+    {
+      "id": "mascot-canonical-model",
+      "role": "canonical-reference",
+      "path": "src/assets/mascot/models/canonical-cat.jpg",
+      "bytes": 979073,
+      "sha256": "929f35e7652230270d75d75b44f7e7d2e493976fb982926cd7dffb35eddc3046"
+    },
+    {
+      "id": "mascot-turnaround",
+      "role": "canonical-reference",
+      "path": "src/assets/mascot/reference/nava-character-turnaround.png",
+      "bytes": 1183194,
+      "sha256": "4c7e9ea9611eb21338c9c604d96935f6e13afb74b7e08d34b37b0f1b5881e338"
+    },
+    {
+      "id": "home-scene-option2",
+      "role": "runtime-derivative",
+      "path": "src/assets/figma/home-option2/home-scene.png",
+      "bytes": 1619336,
+      "sha256": "3c93211a1c73e909f31db1e3d08ee81a872a2e420f4eae206727f84c87e2e9ee"
+    },
+    {
+      "id": "home-mascot-option2",
+      "role": "runtime-derivative",
+      "path": "src/assets/figma/home-option2/home-mascot.png",
+      "bytes": 673308,
+      "sha256": "2913876d34ff2b38d266ed5925e63e8cb8f506a7daf0b3c8478e1f2e11298968"
+    },
+    {
+      "id": "ios-app-icon",
+      "role": "platform-output",
+      "path": "ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png",
+      "bytes": 1850345,
+      "sha256": "26ca87d7ea47c1b054965c961225b4a8e41ee4439fe0fcaa77e5dd59c3f2d500"
+    },
+    {
+      "id": "watchos-app-icon",
+      "role": "platform-output",
+      "path": "native/watch/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
+      "bytes": 1028973,
+      "sha256": "efcc2ccb6f3539645d94640a175871a83ae4ca88fc1042c2d2ed5dc739e7d1fd"
+    },
+    {
+      "id": "android-launcher",
+      "role": "platform-output",
+      "path": "android/app/src/main/res/drawable-nodpi/nava_launcher.png",
+      "bytes": 1028973,
+      "sha256": "efcc2ccb6f3539645d94640a175871a83ae4ca88fc1042c2d2ed5dc739e7d1fd"
+    }
+  ]
+}

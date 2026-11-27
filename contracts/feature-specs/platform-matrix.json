@@ -1,0 +1,62 @@
+{
+  "$schema": "https://nava.app/contracts/meta/contract-v1.json",
+  "id": "platform-matrix.v1",
+  "version": 1,
+  "canonicalRepository": true,
+  "platforms": [
+    {
+      "id": "web-mobile",
+      "targetPath": "apps/web-mobile",
+      "currentPath": "src",
+      "status": "implemented-primary-product",
+      "runtime": "React/Vite web application; also packaged through Capacitor",
+      "evidence": ["src/App.tsx", "vite.config.ts"]
+    },
+    {
+      "id": "ios",
+      "targetPath": "apps/ios",
+      "currentPath": "ios",
+      "status": "webview-primary-native-partial-opt-in",
+      "runtime": "Capacitor WKWebView is the default; SwiftUI is opt-in and partial",
+      "evidence": ["ios/App/App/NavaBridgeViewController.swift", "ios/App/App/Info.plist", "ios/App/App/NativeUI"]
+    },
+    {
+      "id": "watchos",
+      "targetPath": "apps/watchos",
+      "currentPath": "native/watch",
+      "status": "iphone-companion",
+      "runtime": "WatchConnectivity companion for snapshot, quick mood, and focus flows; not standalone",
+      "evidence": ["native/watch", "docs/watch-architecture.md"]
+    },
+    {
+      "id": "android-generic",
+      "targetPath": "apps/android-generic",
+      "currentPath": "android",
+      "status": "capacitor-shell",
+      "runtime": "Generic Android Capacitor shell without independent native feature parity",
+      "evidence": ["android/app/src/main/java"]
+    },
+    {
+      "id": "huawei-harmonyos",
+      "targetPath": "apps/huawei-harmonyos",
+      "currentPath": null,
+      "status": "not-independently-implemented",
+      "runtime": null,
+      "evidence": []
+    },
+    {
+      "id": "xiaomi-hyperos",
+      "targetPath": "apps/xiaomi-hyperos",
+      "currentPath": null,
+      "status": "not-independently-implemented",
+      "runtime": null,
+      "evidence": []
+    }
+  ],
+  "backend": {
+    "targetPath": "backend/supabase",
+    "currentPath": "supabase",
+    "status": "implemented"
+  },
+  "migrationRule": "Target paths describe the intended canonical layout and are not assertions that migration has already occurred."
+}

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nava.app/contracts/api/ai-health-report.request.schema.json",
+  "title": "AI health report request",
+  "type": "object",
+  "required": ["scope"],
+  "properties": {
+    "scope": {
+      "type": "string",
+      "enum": ["mood", "sleep", "exercise", "focus", "face", "weekly"]
+    },
+    "endDate": {
+      "type": "string",
+      "format": "date",
+      "description": "Inclusive end date for the seven-day report period."
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Legacy alias for endDate."
+    },
+    "lang": {
+      "type": "string",
+      "enum": ["zh", "en"],
+      "default": "zh"
+    },
+    "refresh": {
+      "type": "boolean",
+      "default": false
+    }
+  }
+}
