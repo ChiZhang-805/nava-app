@@ -89,15 +89,15 @@
 		504EC3111FED79650016851F /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		504EC3131FED79650016851F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
-		A1B2C3D40000000000000011 /* NavaHealthPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NavaHealthPlugin.swift; path = ../../../native/ios/NavaHealthPlugin.swift; sourceTree = "<group>"; };
-		A1B2C3D40000000000000012 /* NavaWatchBridgePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NavaWatchBridgePlugin.swift; path = ../../../native/ios/NavaWatchBridgePlugin.swift; sourceTree = "<group>"; };
+		A1B2C3D40000000000000011 /* NavaHealthPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NavaHealthPlugin.swift; path = ../bridges/NavaHealthPlugin.swift; sourceTree = "<group>"; };
+		A1B2C3D40000000000000012 /* NavaWatchBridgePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NavaWatchBridgePlugin.swift; path = ../bridges/NavaWatchBridgePlugin.swift; sourceTree = "<group>"; };
 		A1B2C3D40000000000000013 /* NavaBridgeViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavaBridgeViewController.swift; sourceTree = "<group>"; };
 		A1B2C3D40000000000000014 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		A1B2C3D40000000000000015 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		A1B2C3D40000000000000016 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
-		A1B2C3D40000000000000018 /* NavaSpeechPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NavaSpeechPlugin.swift; path = ../../../native/ios/NavaSpeechPlugin.swift; sourceTree = "<group>"; };
-		A1B2C3D40000000000000019 /* NavaSecureStoragePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NavaSecureStoragePlugin.swift; path = ../../../native/ios/NavaSecureStoragePlugin.swift; sourceTree = "<group>"; };
-		A1B2C3D40000000000000020 /* NavaHealthBackgroundObserver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NavaHealthBackgroundObserver.swift; path = ../../../native/ios/NavaHealthBackgroundObserver.swift; sourceTree = "<group>"; };
+		A1B2C3D40000000000000018 /* NavaSpeechPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NavaSpeechPlugin.swift; path = ../bridges/NavaSpeechPlugin.swift; sourceTree = "<group>"; };
+		A1B2C3D40000000000000019 /* NavaSecureStoragePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NavaSecureStoragePlugin.swift; path = ../bridges/NavaSecureStoragePlugin.swift; sourceTree = "<group>"; };
+		A1B2C3D40000000000000020 /* NavaHealthBackgroundObserver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NavaHealthBackgroundObserver.swift; path = ../bridges/NavaHealthBackgroundObserver.swift; sourceTree = "<group>"; };
 		D4E5F6010000000000000011 /* NavaNativeDesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavaNativeDesignSystem.swift; sourceTree = "<group>"; };
 		D4E5F6010000000000000012 /* NavaNativeAppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavaNativeAppModel.swift; sourceTree = "<group>"; };
 		D4E5F6010000000000000013 /* NavaNativeRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavaNativeRootView.swift; sourceTree = "<group>"; };
@@ -252,7 +252,7 @@
 				B2C3D4E50000000000000018 /* Localizable.strings */,
 			);
 			name = "NAVA Watch";
-			path = ../../native/watch;
+			path = ../watchos;
 			sourceTree = "<group>";
 		};
 		7F8756D8B27F46E3366F6CEA /* Pods */ = {
@@ -699,7 +699,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = ../../native/watch/Info.plist;
+				INFOPLIST_FILE = ../watchos/Info.plist;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(NAVA_APP_BUNDLE_ID).watchkitapp";
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -721,7 +721,7 @@
 				CODE_SIGN_STYLE = Manual;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = ../../native/watch/Info.plist;
+				INFOPLIST_FILE = ../watchos/Info.plist;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(NAVA_APP_BUNDLE_ID).watchkitapp";
 				PRODUCT_NAME = "$(TARGET_NAME)";

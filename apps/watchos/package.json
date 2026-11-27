@@ -1,0 +1,9 @@
+{
+  "name": "@nava/watchos",
+  "private": true,
+  "scripts": {
+    "prepare:native": "cd ../.. && npm run build:native && npx cap sync ios",
+    "build": "npm run build:simulator",
+    "build:simulator": "xcodebuild -project ../ios/App.xcodeproj -target \"NAVA Watch\" -configuration Debug -sdk watchsimulator CODE_SIGNING_ALLOWED=NO build"
+  }
+}

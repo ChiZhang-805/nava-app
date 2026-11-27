@@ -1,0 +1,14 @@
+{
+  "name": "@nava/android-generic",
+  "private": true,
+  "scripts": {
+    "prepare:native": "cd ../.. && npm run build:native && npx cap sync android",
+    "open": "cd ../.. && npx cap open android",
+    "build": "node ./run-gradle.mjs assembleDebug",
+    "test": "node ./run-gradle.mjs test",
+    "build:debug:windows": "gradlew.bat assembleDebug",
+    "build:debug:unix": "./gradlew assembleDebug",
+    "test:windows": "gradlew.bat test",
+    "test:unix": "./gradlew test"
+  }
+}
