@@ -4,7 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { createServer } from 'vite';
 import { webkit, expect } from '@playwright/test';
-import { configuredServices, applyFoodObservations } from '../supabase/functions/_shared/admin-service-status.ts';
+import { configuredServices, applyFoodObservations } from '../backend/supabase/functions/_shared/admin-service-status.ts';
 
 process.env.VITE_SUPABASE_URL = 'https://nava-admin-fixture.invalid';
 process.env.VITE_SUPABASE_PUBLISHABLE_KEY = 'fixture-public-key';

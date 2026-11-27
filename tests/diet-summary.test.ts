@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cleanCompactBullet } from "../supabase/functions/_shared/diet-summary.ts";
+import { cleanCompactBullet } from "../backend/supabase/functions/_shared/diet-summary.ts";
 
 test("diet summaries preserve complete valid text and never truncate a longer thought", () => {
   assert.equal(cleanCompactBullet("饮食记录尚不足", "zh"), "饮食记录尚不足");

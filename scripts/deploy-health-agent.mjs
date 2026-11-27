@@ -4,10 +4,10 @@ import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 const project='wxteapvwagvhhtrjrbim',version='202611220006',name='health_agent_notifications';
 const out='Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/App-Checks/health-agent';
-const sql=(await readFile(`supabase/migrations/${version}_${name}.sql`,'utf8')).replace(/\r\n/g,'\n');
+const sql=(await readFile(`backend/supabase/migrations/${version}_${name}.sql`,'utf8')).replace(/\r\n/g,'\n');
 const checksum=createHash('md5').update(sql).digest('hex');
-assert.equal((await readFile('supabase/.temp/project-ref','utf8')).trim(),project);
-function cli(args){const r=spawnSync(process.execPath,['node_modules/supabase/dist/supabase.js',...args],{encoding:'utf8',windowsHide:true,timeout:180000,maxBuffer:4*1024*1024});if(r.status!==0)throw Error(r.stderr.slice(0,1200));return JSON.parse(r.stdout);}
+assert.equal((await readFile('backend/supabase/.temp/project-ref','utf8')).trim(),project);
+function cli(args){const r=spawnSync(process.execPath,['tools/supabase.mjs',...args],{encoding:'utf8',windowsHide:true,timeout:180000,maxBuffer:4*1024*1024});if(r.status!==0)throw Error(r.stderr.slice(0,1200));return JSON.parse(r.stdout);}
 const query=text=>cli(['db','query','--linked',text]).rows;
 const receipts=()=>query(`select md5(replace(array_to_string(statements,E'\n'),E'\r\n',E'\n')) as checksum from supabase_migrations.schema_migrations where version='${version}'`);
 let existing=receipts();if(existing.length)assert.equal(existing[0].checksum,checksum,'Applied migration changed');

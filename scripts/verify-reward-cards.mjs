@@ -39,7 +39,7 @@ await db.exec(`
   select set_config('request.jwt.claim.sub', '${userId}', false);
 `);
 
-const migration = readFileSync(new URL("../supabase/migrations/202609280001_reward_card_skins.sql", import.meta.url), "utf8");
+const migration = readFileSync(new URL("../backend/supabase/migrations/202609280001_reward_card_skins.sql", import.meta.url), "utf8");
 await db.exec(migration);
 
 function stateValue(result) {

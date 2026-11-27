@@ -17,7 +17,7 @@ create table push_device_tokens(user_id uuid,installation_id uuid,provider text,
 insert into push_device_tokens values('${a}','${device}','apns',true,null);
 create table notification_preferences(user_id uuid,notification_type text constraint notification_preferences_notification_type_check check(notification_type in ('sleep')),enabled boolean,timing_mode text);
 insert into notification_preferences values('${a}','sleep',true,'smart');`);
-await db.exec(await readFile('supabase/migrations/202611220006_health_agent_notifications.sql','utf8'));
+await db.exec(await readFile('backend/supabase/migrations/202611220006_health_agent_notifications.sql','utf8'));
 const plan=()=>db.query(`select public.sync_health_agent_plan('${device}',jsonb_build_array(jsonb_build_object('kind','sleep','date',current_date::text,'at',now()+interval '10 minutes'))) as ok`);
 try {
 await check('unauthenticated rejected',()=>assert.rejects(plan,/not_authenticated/));

@@ -17,9 +17,9 @@ export async function createMiyouTestDb() {
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
     grant usage on schema auth to authenticated,anon;
     insert into auth.users(id) values ${testUsers.map(id=>`('${id}')`).join(',')};`);
-  await db.exec(await readFile(new URL('../supabase/migrations/202611220001_miyou_space.sql',import.meta.url),'utf8'));
-  await db.exec(await readFile(new URL('../supabase/migrations/202611220003_miyou_direct_entry.sql',import.meta.url),'utf8'));
-  const nearbySql=await readFile(new URL('../supabase/migrations/202611220004_miyou_nearby.sql',import.meta.url),'utf8');
+  await db.exec(await readFile(new URL('../backend/supabase/migrations/202611220001_miyou_space.sql',import.meta.url),'utf8'));
+  await db.exec(await readFile(new URL('../backend/supabase/migrations/202611220003_miyou_direct_entry.sql',import.meta.url),'utf8'));
+  const nearbySql=await readFile(new URL('../backend/supabase/migrations/202611220004_miyou_nearby.sql',import.meta.url),'utf8');
   await db.exec(nearbySql.replace(/select cron.schedule\([\s\S]*?\$job\$\);/,''));
   async function call(user,action,payload={},nearby=false) {
     return db.transaction(async tx=>{

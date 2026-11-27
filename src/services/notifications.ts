@@ -5,7 +5,7 @@ import { supabase } from "./supabaseClient";
 import { buildContextualNotificationDrafts } from "./notificationPlanner";
 import { replaceNotificationSchedules } from "./notificationSchedule";
 import { localReminderDate } from "./independentReminders";
-import { buildNotificationStory, validNotificationStory, type NotificationStory } from '../../supabase/functions/_shared/notification-story';
+import { buildNotificationStory, validNotificationStory, type NotificationStory } from '../../backend/supabase/functions/_shared/notification-story';
 
 const SLEEP_ID = 41001;
 const WEEKLY_ID = 41002;

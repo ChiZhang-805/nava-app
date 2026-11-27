@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { journalOutput } from "../supabase/functions/journal-assistant/output.ts";
+import { journalOutput } from "../backend/supabase/functions/journal-assistant/output.ts";
 
 test("record runs reject wrong shapes and invalid numeric values before persistence", () => {
   for (const value of [[], null, { wrong: true }, { fields: [] }, { fields: { calories: "many" } }, { fields: { calories: 16000 } }]) {

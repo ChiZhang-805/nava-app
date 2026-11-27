@@ -10,9 +10,9 @@ const service = readFileSync(new URL("../src/services/mascotWardrobe.ts", import
 const wornModels = readFileSync(new URL("../src/services/wardrobeWornModels.ts", import.meta.url), "utf8");
 const flatFronts = readFileSync(new URL("../src/services/wardrobe2d.ts", import.meta.url), "utf8");
 const profile = readFileSync(new URL("../src/features/ProfileScreen.tsx", import.meta.url), "utf8");
-const migration = readFileSync(new URL("../supabase/migrations/202610130001_mascot_wardrobe.sql", import.meta.url), "utf8");
-const multiAccessoryMigration = readFileSync(new URL("../supabase/migrations/202610130002_mascot_wardrobe_multi_accessories.sql", import.meta.url), "utf8");
-const expandedCatalogMigration = readFileSync(new URL("../supabase/migrations/202610130003_expand_mascot_wardrobe_catalog.sql", import.meta.url), "utf8");
+const migration = readFileSync(new URL("../backend/supabase/migrations/202610130001_mascot_wardrobe.sql", import.meta.url), "utf8");
+const multiAccessoryMigration = readFileSync(new URL("../backend/supabase/migrations/202610130002_mascot_wardrobe_multi_accessories.sql", import.meta.url), "utf8");
+const expandedCatalogMigration = readFileSync(new URL("../backend/supabase/migrations/202610130003_expand_mascot_wardrobe_catalog.sql", import.meta.url), "utf8");
 
 test("profile quick access and the app shell expose the cat wardrobe", () => {
   assert.match(profile, /id: "wardrobe", zh: "小猫衣橱"/);

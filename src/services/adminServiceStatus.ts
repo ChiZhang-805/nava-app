@@ -1,6 +1,6 @@
 import { authenticatedFunctionHeaders, supabase } from './supabaseClient';
-import type { AdminServiceSnapshot } from '../../supabase/functions/_shared/admin-service-contract';
-export type { AdminServiceSnapshot, BalanceState, FunctionStatus, ServiceId, ServiceSignal } from '../../supabase/functions/_shared/admin-service-contract';
+import type { AdminServiceSnapshot } from '../../backend/supabase/functions/_shared/admin-service-contract';
+export type { AdminServiceSnapshot, BalanceState, FunctionStatus, ServiceId, ServiceSignal } from '../../backend/supabase/functions/_shared/admin-service-contract';
 
 export class AdminServiceStatusError extends Error {
   constructor(readonly code: 'authentication_required' | 'administrator_required' | 'status_unavailable') { super(code); }

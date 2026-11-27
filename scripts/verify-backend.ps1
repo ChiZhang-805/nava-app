@@ -2,7 +2,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $PSScriptRoot
-$functionsRoot = Join-Path $root "supabase\functions"
+$functionsRoot = Join-Path $root "backend\supabase\functions"
 $requiredFunctions = @(
   "ai-extract-data",
   "ai-chat-reply",
@@ -41,7 +41,7 @@ foreach ($shared in $sharedFiles) {
   }
 }
 
-$migrations = Get-ChildItem -LiteralPath (Join-Path $root "supabase\migrations") -Filter "*.sql"
+$migrations = Get-ChildItem -LiteralPath (Join-Path $root "backend\supabase\migrations") -Filter "*.sql"
 if ($migrations.Count -lt 2) {
   throw "Expected at least 2 Supabase migrations."
 }

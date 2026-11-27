@@ -4,8 +4,8 @@ import test from "node:test";
 
 const root = new URL("../", import.meta.url);
 const source = readFileSync(new URL("src/services/remotePush.ts", root), "utf8");
-const dispatch = readFileSync(new URL("supabase/functions/push-dispatch/index.ts", root), "utf8");
-const migration = readFileSync(new URL("supabase/migrations/202609070005_remote_push_devices.sql", root), "utf8");
+const dispatch = readFileSync(new URL("backend/supabase/functions/push-dispatch/index.ts", root), "utf8");
+const migration = readFileSync(new URL("backend/supabase/migrations/202609070005_remote_push_devices.sql", root), "utf8");
 const delegate = readFileSync(new URL("ios/App/App/AppDelegate.swift", root), "utf8");
 const entitlements = readFileSync(new URL("ios/App/App/App.entitlements", root), "utf8");
 const androidManifest = readFileSync(new URL("android/app/src/main/AndroidManifest.xml", root), "utf8");

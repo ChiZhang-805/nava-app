@@ -161,7 +161,7 @@ await check('Account export is member-scoped, excludes expired messages and othe
 });
 await check('Cron cleanup deletes expired rows, clears reply FK without deleting reply',async()=>{
   // pg_cron is unavailable in WASM; run the exact job SQL from the migration.
-  const sql=await readFile(new URL('../supabase/migrations/202611220002_miyou_retention.sql',import.meta.url),'utf8');
+  const sql=await readFile(new URL('../backend/supabase/migrations/202611220002_miyou_retention.sql',import.meta.url),'utf8');
   const body=sql.match(/\$job\$([\s\S]*?)\$job\$/)[1];await db.exec(body);
   assert.equal((await db.query('select count(*)::int as n from public.miyou_messages where id=$1',[first.id])).rows[0].n,0);
   const reply=await db.query('select reply_id from public.miyou_messages where body=$1',['好呀，也陪小猫玩一会儿。']);assert.equal(reply.rows[0].reply_id,null);

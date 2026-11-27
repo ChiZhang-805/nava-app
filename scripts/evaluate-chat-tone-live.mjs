@@ -3,12 +3,12 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
-import { buildSystemPrompt, replyFitsBudget } from '../supabase/functions/ai-chat-reply/prompt.ts';
-import { buildDeterministicRoute, fallbackRoute, normalizeModelRoute, routeSystemPrompt } from '../supabase/functions/ai-chat-reply/router.ts';
-import { CHAT_TONE_EXAMPLES } from '../supabase/functions/ai-chat-reply/tone-catalog-data.ts';
-import { selectToneExamples } from '../supabase/functions/ai-chat-reply/tone-retrieval.ts';
-import { parseSegmentedModelReply } from '../supabase/functions/ai-chat-reply/reply.ts';
-import { chatReplySegmentsText } from '../supabase/functions/_shared/chat-reply-segments.ts';
+import { buildSystemPrompt, replyFitsBudget } from '../backend/supabase/functions/ai-chat-reply/prompt.ts';
+import { buildDeterministicRoute, fallbackRoute, normalizeModelRoute, routeSystemPrompt } from '../backend/supabase/functions/ai-chat-reply/router.ts';
+import { CHAT_TONE_EXAMPLES } from '../backend/supabase/functions/ai-chat-reply/tone-catalog-data.ts';
+import { selectToneExamples } from '../backend/supabase/functions/ai-chat-reply/tone-retrieval.ts';
+import { parseSegmentedModelReply } from '../backend/supabase/functions/ai-chat-reply/reply.ts';
+import { chatReplySegmentsText } from '../backend/supabase/functions/_shared/chat-reply-segments.ts';
 
 if (!process.argv.includes('--paid-run')) throw new Error('Explicit --paid-run is required');
 const key = process.env.DEEPSEEK_API_KEY_NAVA;

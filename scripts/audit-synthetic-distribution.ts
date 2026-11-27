@@ -1,6 +1,6 @@
-import { calculateRhythm } from "../supabase/functions/_shared/rhythm-core.ts";
-import { syntheticFieldExpectations, type SyntheticDataCategory } from "../algorithm/data-catalog.ts";
-import { allCohorts, allScenarios, generatePopulation, legacyFusionProxy, type SyntheticTrajectory } from "../algorithm/synthetic.ts";
+import { calculateRhythm } from "../backend/supabase/functions/_shared/rhythm-core.ts";
+import { syntheticFieldExpectations, type SyntheticDataCategory } from "../backend/algorithm/data-catalog.ts";
+import { allCohorts, allScenarios, generatePopulation, legacyFusionProxy, type SyntheticTrajectory } from "../backend/algorithm/synthetic.ts";
 
 const minimumUsers = 5000;
 const requestedUsers = Number(process.argv.find((item) => item.startsWith("--users="))?.split("=")[1] ?? minimumUsers);

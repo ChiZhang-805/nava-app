@@ -91,8 +91,8 @@
 目标：让算法从“通用建议”变成“理解这个用户平常什么样”。当前后端实现文件：
 
 ```text
-supabase/functions/_shared/rhythm.ts
-supabase/functions/rhythm-score/index.ts
+backend/supabase/functions/_shared/rhythm.ts
+backend/supabase/functions/rhythm-score/index.ts
 ```
 
 已实现：
@@ -129,9 +129,9 @@ v2 已经被 v3 替代。v3 接入了小时活动 bins，开始计算真实的 M
 当前实现文件：
 
 ```text
-supabase/functions/_shared/rhythm.ts
-supabase/functions/rhythm-score/index.ts
-supabase/functions/health-sync-ingest/index.ts
+backend/supabase/functions/_shared/rhythm.ts
+backend/supabase/functions/rhythm-score/index.ts
+backend/supabase/functions/health-sync-ingest/index.ts
 native/ios/NavaHealthPlugin.swift
 ```
 
@@ -200,11 +200,11 @@ v3 的关键点：
 相关实现文件：
 
 ```text
-supabase/functions/_shared/rhythm-core.ts
-supabase/functions/_shared/rhythm.ts
-supabase/functions/rhythm-score/index.ts
-supabase/functions/health-sync-ingest/index.ts
-algorithm/synthetic.ts
+backend/supabase/functions/_shared/rhythm-core.ts
+backend/supabase/functions/_shared/rhythm.ts
+backend/supabase/functions/rhythm-score/index.ts
+backend/supabase/functions/health-sync-ingest/index.ts
+backend/algorithm/synthetic.ts
 scripts/benchmark-rhythm.ts
 tests/rhythm-core.test.ts
 ```
@@ -325,7 +325,7 @@ tests/rhythm-core.test.ts
 1. `circadianDriftPressure`：识别连续相位偏移、睡眠规律性下降和日内活动碎片化。
 2. `physiologyLeadPressure`：识别 HRV、静息心率、睡眠和血氧先于行为/主观下滑出现的预警。
 3. `presenteeismStrainPressure`：识别用户仍在高活动或高专注，但恢复、情绪或昼夜节律已经变弱。
-4. `algorithm/data-catalog.ts`：把字段分为 Apple Watch 自动同步、用户一次性资料、用户每日自报、算法派生数据四类。
+4. `backend/algorithm/data-catalog.ts`：把字段分为 Apple Watch 自动同步、用户一次性资料、用户每日自报、算法派生数据四类。
 5. `npm run data:audit`：默认最低 5000 用户，检查字段采集率、合理范围、P1/P99、场景覆盖、cohort 覆盖、临床类别比例、性别比例、chronotype 比例和数据密度比例。
 
 5000 用户正式 benchmark：

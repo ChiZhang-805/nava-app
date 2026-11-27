@@ -23,7 +23,7 @@ function unseal(name){
  const r=spawnSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',code],{encoding:'utf8',windowsHide:true,env:{...process.env,NAVA_RESET_BACKUP:path.join(root,`${name}.dpapi`)},maxBuffer:64*1024*1024,timeout:60000});if(r.status!==0)throw Error('Backup recovery validation failed');return Buffer.from(r.stdout,'base64');
 }
 function cli(args) {
-  const r = spawnSync(process.execPath, ['node_modules/supabase/dist/supabase.js', ...args], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, timeout: 60000 });
+  const r = spawnSync(process.execPath, ['tools/supabase.mjs', ...args], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, timeout: 60000 });
   if (r.status !== 0) throw Error('Supabase operation failed (output withheld to protect private data).');
   return JSON.parse(r.stdout);
 }
@@ -36,7 +36,7 @@ function seal(name, bytes) {
   const r=spawnSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',code],{input:Buffer.from(bytes).toString('base64'),encoding:'utf8',windowsHide:true,env:{...process.env,NAVA_RESET_BACKUP:file},maxBuffer:1024*1024,timeout:60000});
   if(r.status!==0) throw Error('Encrypted backup failed; deletion refused.');
 }
-const linked=await import('node:fs/promises').then(fs=>fs.readFile('supabase/.temp/project-ref','utf8'));
+const linked=await import('node:fs/promises').then(fs=>fs.readFile('backend/supabase/.temp/project-ref','utf8'));
 if(linked.trim()!==project) throw Error('Unexpected linked project; stopped.');
 const keys=cli(['projects','api-keys','--project-ref',project,'--output','json']);
 const key=keys.find(k=>k.name==='service_role')?.api_key;

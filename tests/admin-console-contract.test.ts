@@ -3,11 +3,11 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 const root = new URL("../", import.meta.url);
-const migration = readFileSync(new URL("supabase/migrations/202609260001_admin_console.sql", root), "utf8");
-const roleMigration = readFileSync(new URL("supabase/migrations/202609270002_admin_role_management.sql", root), "utf8");
-const roleGuardMigration = readFileSync(new URL("supabase/migrations/202609270003_admin_role_concurrency_guard.sql", root), "utf8");
-const roleLintMigration = readFileSync(new URL("supabase/migrations/202609270004_admin_role_lint_cleanup.sql", root), "utf8");
-const edge = readFileSync(new URL("supabase/functions/admin-notification-publish/index.ts", root), "utf8");
+const migration = readFileSync(new URL("backend/supabase/migrations/202609260001_admin_console.sql", root), "utf8");
+const roleMigration = readFileSync(new URL("backend/supabase/migrations/202609270002_admin_role_management.sql", root), "utf8");
+const roleGuardMigration = readFileSync(new URL("backend/supabase/migrations/202609270003_admin_role_concurrency_guard.sql", root), "utf8");
+const roleLintMigration = readFileSync(new URL("backend/supabase/migrations/202609270004_admin_role_lint_cleanup.sql", root), "utf8");
+const edge = readFileSync(new URL("backend/supabase/functions/admin-notification-publish/index.ts", root), "utf8");
 const service = readFileSync(new URL("src/services/adminConsole.ts", root), "utf8");
 const consoleUi = readFileSync(new URL("src/features/AdminConsole.tsx", root), "utf8");
 const home = readFileSync(new URL("src/features/OptionTwoHome.tsx", root), "utf8");

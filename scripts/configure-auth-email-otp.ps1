@@ -14,7 +14,7 @@ if (!$AccessToken) {
 }
 
 $root = Split-Path -Parent $PSScriptRoot
-$templatePath = Join-Path $root "supabase\templates\email_otp.html"
+$templatePath = Join-Path $root "backend\supabase\templates\email_otp.html"
 if (!(Test-Path -LiteralPath $templatePath)) {
   throw "Missing email OTP template: $templatePath"
 }

@@ -19,7 +19,7 @@ test("browser auth remains tab-scoped while native auth uses Keychain", () => {
 
 test("native health sync uses authenticated ingest without client shared secrets or direct-write fallback", () => {
   const health = read("src/services/health.ts");
-  const ingest = read("supabase/functions/health-sync-ingest/index.ts");
+  const ingest = read("backend/supabase/functions/health-sync-ingest/index.ts");
   assert.match(health, /"health-sync-ingest"/);
   assert.doesNotMatch(health, /HEALTH_EXPORT_API_KEY|VITE_HEALTH_EXPORT|x-api-key/);
   assert.doesNotMatch(health, /\.from\("health_metric_snapshots"\)/);
@@ -29,7 +29,7 @@ test("native health sync uses authenticated ingest without client shared secrets
 
 test("missing HealthKit samples are omitted instead of becoming fabricated zeros", () => {
   const plugin = read("native/ios/NavaHealthPlugin.swift");
-  const ingest = read("supabase/functions/health-sync-ingest/index.ts");
+  const ingest = read("backend/supabase/functions/health-sync-ingest/index.ts");
   assert.match(plugin, /completion\(statistics\?\.sumQuantity\(\)\?\.doubleValue/);
   assert.doesNotMatch(plugin, /sumQuantity\(\)\?\.doubleValue\(for: unit\) \?\? 0/);
   assert.match(plugin, /guard steps\[binStart\] != nil \|\| energy\[binStart\] != nil/);
@@ -60,7 +60,7 @@ test("HealthKit background changes are durable and wired into the app lifecycle"
 
 test("web clients refresh from account-scoped successful sync jobs", () => {
   const health = read("src/services/health.ts");
-  const migration = read("supabase/migrations/202609020002_health_sync_realtime.sql");
+  const migration = read("backend/supabase/migrations/202609020002_health_sync_realtime.sql");
   assert.match(health, /filter: `user_id=eq\.\$\{userId\}`/);
   assert.match(health, /next\.status === "success"/);
   assert.match(health, /Number\(next\.sample_count \?\? 0\) > 0/);

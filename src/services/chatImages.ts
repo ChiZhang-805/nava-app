@@ -5,7 +5,7 @@ import { validateChatImage } from "./chatAttachments";
 import {
   CHAT_IMAGE_MAX_BYTES, CHAT_IMAGE_MAX_COUNT, CHAT_IMAGE_TOTAL_MAX_BYTES,
   validateChatImageAnalysis, validateChatImageInputs, type ChatImageAnalysis, type ChatImageInput,
-} from "../../supabase/functions/_shared/chat-image-contract.ts";
+} from "../../backend/supabase/functions/_shared/chat-image-contract.ts";
 
 export type ChatPhotoInput = { id: string; file: File };
 const checkAbort = (signal?: AbortSignal) => { if (signal?.aborted) throw new DOMException("Aborted", "AbortError"); };

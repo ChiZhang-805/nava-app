@@ -35,6 +35,6 @@ begin
   if not exists(select 1 from public.exercise_records where id=exercise_id and steps is null) then raise exception 'Exercise clearing failed'; end if;
 end $acceptance$;
 rollback;`;
-const result = spawnSync(process.execPath, ["node_modules/supabase/dist/supabase.js", "db", "query", "--linked", sql], { encoding: "utf8", timeout: 45_000 });
+const result = spawnSync(process.execPath, ["tools/supabase.mjs", "db", "query", "--linked", sql], { encoding: "utf8", timeout: 45_000 });
 if (result.status !== 0) throw new Error("Authenticated-role storage transaction failed; no test data committed. Inspect the schema/RLS without printing private rows.");
 console.log("Canonical storage: authenticated-owner RLS, nutrition/exercise null and real zero, clearing round-trip passed. All writes rolled back.");

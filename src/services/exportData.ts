@@ -4,7 +4,7 @@ import { demoMessages, demoProfile, demoTodaySnapshot, demoTrends, isDemoMode } 
 import { flushPendingNotificationPreferences, hydrateNavaNotifications } from "./notifications";
 import { loadActiveUserSession, loadUserAppPreferences } from "./userCloudState";
 import { flushPendingRecordDraftsForUser } from "./drafts";
-import { collectExportRows, exportOrderColumn } from "../../supabase/functions/_shared/export-pagination";
+import { collectExportRows, exportOrderColumn } from "../../backend/supabase/functions/_shared/export-pagination";
 import { shareNativeFile, usesNativeFileShare } from "./nativeFileShare";
 
 function isMissingBackendResource(error: unknown) {

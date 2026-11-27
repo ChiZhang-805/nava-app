@@ -6,11 +6,11 @@ import {
   buildVoiceConversationPrompt,
   replyFitsBudget,
   resolveReplyBudget,
-} from "../supabase/functions/ai-chat-reply/prompt.ts";
-import { completeModelText, parseSegmentedModelReply, resolveCompleteReply, resolveSegmentedReply } from "../supabase/functions/ai-chat-reply/reply.ts";
-import { chatReplySegmentsText, decodeChatReplySegments, encodeChatReplySegments, validateChatReplySegments } from "../supabase/functions/_shared/chat-reply-segments.ts";
-import { conversationText, normalizeConversationHistory, optionalConversationId } from "../supabase/functions/ai-chat-reply/history.ts";
-import { loadOwnedAiBaseContext } from "../supabase/functions/ai-chat-reply/context.ts";
+} from "../backend/supabase/functions/ai-chat-reply/prompt.ts";
+import { completeModelText, parseSegmentedModelReply, resolveCompleteReply, resolveSegmentedReply } from "../backend/supabase/functions/ai-chat-reply/reply.ts";
+import { chatReplySegmentsText, decodeChatReplySegments, encodeChatReplySegments, validateChatReplySegments } from "../backend/supabase/functions/_shared/chat-reply-segments.ts";
+import { conversationText, normalizeConversationHistory, optionalConversationId } from "../backend/supabase/functions/ai-chat-reply/history.ts";
+import { loadOwnedAiBaseContext } from "../backend/supabase/functions/ai-chat-reply/context.ts";
 
 test("nutrition and urgent prompts preserve unknown portions and location", () => {
   const zh = buildSystemPrompt("zh");

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {journalCompanionTone} from '../supabase/functions/journal-assistant/companion-tone.ts';
+import {journalCompanionTone} from '../backend/supabase/functions/journal-assistant/companion-tone.ts';
 const payload={purpose:'review-conversation',replyLanguage:'zh',conversationTurnId:'mood:2026-11-20:1'};
 const messages=(text,category='mood',history=[])=>[{role:'system',content:'Review conversation'}, {role:'user',content:JSON.stringify({context:{category,confirmedRecords:[]}})},...history,{role:'user',content:text}];
 test('only explicitly tagged review dialogue receives examples; every utility path stays untouched',()=>{

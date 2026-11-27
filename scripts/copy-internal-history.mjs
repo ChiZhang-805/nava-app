@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 const out='Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/App-Checks/internal-history';
 const project='wxteapvwagvhhtrjrbim',batch='internal-history-20261122';
-assert.equal((await readFile('supabase/.temp/project-ref','utf8')).trim(),project);
+assert.equal((await readFile('backend/supabase/.temp/project-ref','utf8')).trim(),project);
 const snapshot=JSON.parse(await readFile(`${out}/snapshot.json`,'utf8'));
 const owner=snapshot.users.find(u=>u.template).id;
 const uuid=value=>{const h=createHash('sha256').update(`${batch}:${value}`).digest('hex');return `${h.slice(0,8)}-${h.slice(8,12)}-4${h.slice(13,16)}-a${h.slice(17,20)}-${h.slice(20,32)}`;};
@@ -15,7 +15,7 @@ const shift=(date,days)=>new Date(Date.parse(`${date}T12:00:00Z`)+days*dayMs).to
 const delta=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/dayMs);
 const dates=Array.from({length:18},(_,i)=>shift(anchor,i-18));
 const q=value=>`'${JSON.stringify(value).replaceAll("'","''")}'::jsonb`;
-function cli(args){const r=spawnSync(process.execPath,['node_modules/supabase/dist/supabase.js',...args],{encoding:'utf8',windowsHide:true,timeout:120000,maxBuffer:32*1024*1024});if(r.status!==0)throw Error('Supabase request failed (private details withheld)');return JSON.parse(r.stdout);}
+function cli(args){const r=spawnSync(process.execPath,['tools/supabase.mjs',...args],{encoding:'utf8',windowsHide:true,timeout:120000,maxBuffer:32*1024*1024});if(r.status!==0)throw Error('Supabase request failed (private details withheld)');return JSON.parse(r.stdout);}
 async function query(sql){await writeFile(`${out}/query.sql`,sql);return cli(['db','query','--linked','--file',`${out}/query.sql`]).rows;}
 function moveDates(value,days){
  if(Array.isArray(value))return value.map(v=>moveDates(v,days));

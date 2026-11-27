@@ -1,5 +1,5 @@
 import type { ChatMessage } from "../types";
-import { chatReplySegmentsText, decodeChatReplySegments, type ChatReplySegment } from "../../supabase/functions/_shared/chat-reply-segments.ts";
+import { chatReplySegmentsText, decodeChatReplySegments, type ChatReplySegment } from "../../backend/supabase/functions/_shared/chat-reply-segments.ts";
 import { parseChatSticker } from "./chatStickers.ts";
 
 export function chatMessageParts(message: ChatMessage): ChatReplySegment[] {

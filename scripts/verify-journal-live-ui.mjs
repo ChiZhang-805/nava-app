@@ -6,7 +6,7 @@ import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
 import {IPHONE_PREVIEW_DEVICES} from '../src/constants/iphonePreviewDevices.ts';
 const project='wxteapvwagvhhtrjrbim',url=`https://${project}.supabase.co`;
-const r=spawnSync(process.execPath,['node_modules/supabase/dist/supabase.js','projects','api-keys','--project-ref',project,'--output','json'],{encoding:'utf8',windowsHide:true,timeout:30000});if(r.status!==0)throw Error('Secure credentials unavailable');
+const r=spawnSync(process.execPath,['tools/supabase.mjs','projects','api-keys','--project-ref',project,'--output','json'],{encoding:'utf8',windowsHide:true,timeout:30000});if(r.status!==0)throw Error('Secure credentials unavailable');
 const keys=JSON.parse(r.stdout),admin=createClient(url,keys.find(k=>k.name==='service_role').api_key,{auth:{persistSession:false}});
 const email=`journal-ui-${randomUUID()}@example.com`,password=randomBytes(24).toString('base64url');
 let id,browser;

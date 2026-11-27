@@ -22,7 +22,7 @@ import { createStreamingAiSpeaker, isAiSpeechSupported, resolveAiSpeechStyle, ty
 import { todayISO } from "../services/date";
 import { analyzeDietPhoto } from "../services/media";
 import { analyzeChatImages } from "../services/chatImages";
-import { CHAT_IMAGE_MAX_COUNT, chatFoodImageIds } from "../../supabase/functions/_shared/chat-image-contract.ts";
+import { CHAT_IMAGE_MAX_COUNT, chatFoodImageIds } from "../../backend/supabase/functions/_shared/chat-image-contract.ts";
 import { loadOnboardingStatus } from "../services/onboarding";
 import { loadProfile, type UserProfile } from "../services/profile";
 import { startVoiceInput, type VoiceInputError, type VoiceInputSession } from "../services/voice";

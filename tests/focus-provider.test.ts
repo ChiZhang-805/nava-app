@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createFocusRun } from "../supabase/functions/ai-chat-reply/focus-provider.ts";
-import { generateValidatedFocus } from "../supabase/functions/_shared/focus-contract.ts";
+import { createFocusRun } from "../backend/supabase/functions/ai-chat-reply/focus-provider.ts";
+import { generateValidatedFocus } from "../backend/supabase/functions/_shared/focus-contract.ts";
 
 const envelope = (content = '{"reply":"Open notes."}', finish_reason = "stop") => Response.json({ choices: [{ message: { content }, finish_reason }] });
 const forever = () => new Promise<never>(() => {});

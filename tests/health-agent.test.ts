@@ -59,7 +59,7 @@ test('completed tasks and care by either friend suppress corresponding suggestio
  ctx.pets[0].busyUntil='2026-11-22T11:00:00Z';assert.equal(healthAgentAdvice('pet_exercise',ctx,date,'zh'),null);
  ctx.pets[0].busyUntil=null;ctx.pets[0].today.push('rest');assert.equal(healthAgentAdvice('pet_rest',ctx,date,'zh'),null);
 });
-import { makeHealthAgentContext } from '../supabase/functions/_shared/health-agent-context.ts';
+import { makeHealthAgentContext } from '../backend/supabase/functions/_shared/health-agent-context.ts';
 test('journal replaces legacy meal without double counting and partial nutrients stay unknown',()=>{
  const ctx=makeHealthAgentContext(date,{username:'小禾'},[],[{record_date:date,breakfast_items:[{name:'旧记录',calories:900,protein_grams:40}],hydration_ml:null}],
  [{category:'food',recordDate:date,createdAt:'a',data:{meal:'早餐',foods:'鸡蛋',calories:80,protein:6}},{category:'food',recordDate:date,createdAt:'b',data:{meal:'早餐',foods:'粥',calories:120}}]);

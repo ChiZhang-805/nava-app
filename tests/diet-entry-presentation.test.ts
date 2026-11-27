@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { formatDetectedDishList } from "../src/services/dietEntryPresentation.ts";
-import { dietRecognitionPrompt } from "../supabase/functions/_shared/diet-prompt.ts";
+import { dietRecognitionPrompt } from "../backend/supabase/functions/_shared/diet-prompt.ts";
 import { correctFoodItemCalories, resizeFoodItemPortion, sumFoodItemNutrition } from "../src/services/dietPortion.ts";
 
 test("formats one detected dish without an unnecessary numeric prefix", () => {

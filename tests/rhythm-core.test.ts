@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { calculateRhythm, type RhythmInputs } from "../supabase/functions/_shared/rhythm-core.ts";
-import { allCohorts, allScenarios, generatePopulation, generateScenarioGrid, legacyFusionProxy } from "../algorithm/synthetic.ts";
+import { calculateRhythm, type RhythmInputs } from "../backend/supabase/functions/_shared/rhythm-core.ts";
+import { allCohorts, allScenarios, generatePopulation, generateScenarioGrid, legacyFusionProxy } from "../backend/algorithm/synthetic.ts";
 
 test("returns a conservative cold score when no usable data exists", () => {
   const inputs: RhythmInputs = {

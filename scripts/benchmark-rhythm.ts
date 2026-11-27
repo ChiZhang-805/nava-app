@@ -1,6 +1,6 @@
 import { performance } from "node:perf_hooks";
-import { calculateRhythm, defaultRhythmConfig, rhythmModelVersion, type RhythmConfig } from "../supabase/functions/_shared/rhythm-core.ts";
-import { allCohorts, allScenarios, generatePopulation, legacyFusionProxy, type SyntheticTrajectory } from "../algorithm/synthetic.ts";
+import { calculateRhythm, defaultRhythmConfig, rhythmModelVersion, type RhythmConfig } from "../backend/supabase/functions/_shared/rhythm-core.ts";
+import { allCohorts, allScenarios, generatePopulation, legacyFusionProxy, type SyntheticTrajectory } from "../backend/algorithm/synthetic.ts";
 
 const tune = process.argv.includes("--tune");
 const requested = Number(process.argv.find((item) => item.startsWith("--users="))?.split("=")[1] ?? (tune ? 240 : 5000));

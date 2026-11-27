@@ -5,7 +5,7 @@ import { onboardingAnswers, resolveConsentFlag } from './consent';
 import { getJournalRecords } from './journal';
 import { demoTodaySnapshot, isDemoMode } from './demo';
 import { agentShiftDate, type HealthAgentContext } from './healthAgent';
-import { makeHealthAgentContext } from '../../supabase/functions/_shared/health-agent-context.ts';
+import { makeHealthAgentContext } from '../../backend/supabase/functions/_shared/health-agent-context.ts';
 
 /** Authenticated, minimum necessary data. No photos, diaries or face records. */
 export async function loadHealthAgentContext(userId: string, date: string, includePets = false): Promise<HealthAgentContext | null> {

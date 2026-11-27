@@ -9,15 +9,15 @@ const project='wxteapvwagvhhtrjrbim';
 const out='Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/App-Checks/miyou';
 const versions=['202611220001','202611220002','202611220003','202611220004'];
 const files=['202611220001_miyou_space.sql','202611220002_miyou_retention.sql','202611220003_miyou_direct_entry.sql','202611220004_miyou_nearby.sql'];
-assert.equal((await readFile('supabase/.temp/project-ref','utf8')).trim(),project,'Unexpected linked project');
+assert.equal((await readFile('backend/supabase/.temp/project-ref','utf8')).trim(),project,'Unexpected linked project');
 await mkdir(out,{recursive:true});
 function cli(args){
-  const r=spawnSync(process.execPath,['node_modules/supabase/dist/supabase.js',...args],{encoding:'utf8',windowsHide:true,timeout:120000,maxBuffer:8*1024*1024});
+  const r=spawnSync(process.execPath,['tools/supabase.mjs',...args],{encoding:'utf8',windowsHide:true,timeout:120000,maxBuffer:8*1024*1024});
   if(r.status!==0)throw new Error('Supabase operation failed; no account data or credentials are included in this error. Recheck migration receipts before retrying.');
   return JSON.parse(r.stdout);
 }
 function query(sql){return cli(['db','query','--linked',sql]).rows;}
-const sources=await Promise.all(files.map(file=>readFile(`supabase/migrations/${file}`,'utf8')));
+const sources=await Promise.all(files.map(file=>readFile(`backend/supabase/migrations/${file}`,'utf8')));
 const receipts=()=>query(`select version,name,md5(replace(array_to_string(statements,E'\n'),E'\r\n',E'\n')) as checksum from supabase_migrations.schema_migrations where version in ('${versions.join("','")}') order by version`);
 const existing=receipts();
 const targets=query("select to_regclass('public.miyou_people')::text as people, exists(select 1 from pg_available_extensions where name='pg_cron') as cron_available");

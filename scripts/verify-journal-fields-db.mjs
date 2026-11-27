@@ -4,9 +4,9 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 const runtime=process.env.NAVA_PGLITE||'Q:/NAVA-Workspace/NAVA-App/Tools/reward-db-check/node_modules/@electric-sql/pglite/dist/index.js';
 const {PGlite}=await import(pathToFileURL(runtime));const db=new PGlite();
-const old=(await readFile('supabase/migrations/202609230001_journal_workflow.sql','utf8')).split('create table public.journal_entries')[0];
+const old=(await readFile('backend/supabase/migrations/202609230001_journal_workflow.sql','utf8')).split('create table public.journal_entries')[0];
 await db.exec(old);
-const migration=await readFile('supabase/migrations/202611201200_journal_optional_review_fields.sql','utf8');await db.exec(migration);
+const migration=await readFile('backend/supabase/migrations/202611201200_journal_optional_review_fields.sql','utf8');await db.exec(migration);
 const ctx=vm.createContext({__fluffyModules:{}});for(const name of ['model','sleep-time','catalog'])vm.runInContext(await readFile(`public/journal/js/${name}.js`,'utf8'),ctx);
 const C=ctx.__fluffyModules['catalog.js'];let checks=0;
 async function check(category,fields,expected){const result=await db.query('select public.valid_journal_fields($1,$2::jsonb) as valid',[category,JSON.stringify(fields)]);assert.equal(result.rows[0].valid,expected,`${category}: ${JSON.stringify(fields)}`);checks++;}

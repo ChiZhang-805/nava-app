@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildDeterministicRoute, normalizeModelRoute, fallbackRoute, needsExplanation } from "../supabase/functions/ai-chat-reply/router.ts";
-import { buildSystemPrompt } from "../supabase/functions/ai-chat-reply/prompt.ts";
+import { buildDeterministicRoute, normalizeModelRoute, fallbackRoute, needsExplanation } from "../backend/supabase/functions/ai-chat-reply/router.ts";
+import { buildSystemPrompt } from "../backend/supabase/functions/ai-chat-reply/prompt.ts";
 
 test("explicit multi-record messages route without another model call", () => {
   const route = buildDeterministicRoute("我今天睡了3小时，还跑了30分钟，吃了两个鸡蛋和五片面包", "multi", {

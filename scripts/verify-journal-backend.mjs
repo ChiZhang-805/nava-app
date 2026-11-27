@@ -4,7 +4,7 @@ import { mkdirSync,writeFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
 import assert from 'node:assert/strict';
 const project='wxteapvwagvhhtrjrbim',url=`https://${project}.supabase.co`;
-const r=spawnSync(process.execPath,['node_modules/supabase/dist/supabase.js','projects','api-keys','--project-ref',project,'--output','json'],{encoding:'utf8',windowsHide:true});
+const r=spawnSync(process.execPath,['tools/supabase.mjs','projects','api-keys','--project-ref',project,'--output','json'],{encoding:'utf8',windowsHide:true});
 if(r.status!==0)throw Error('Secure test credentials unavailable');
 const keys=JSON.parse(r.stdout),service=keys.find(x=>x.name==='service_role').api_key,anon=keys.find(x=>x.name==='anon').api_key;
 const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}}),ids=[];

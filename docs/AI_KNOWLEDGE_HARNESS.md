@@ -277,7 +277,7 @@ account was seeded, and an unauthenticated probe is not successful chat acceptan
   explicit preferences override these hints. Examples guide a fresh response,
   never serve as direct canned replies or evidence about the current user.
 - Sticker IDs and meanings are shared with the client in
-  `supabase/functions/_shared/chat-stickers.ts`. Only an entire known marker
+  `backend/supabase/functions/_shared/chat-stickers.ts`. Only an entire known marker
   (`[nava-sticker:<id>]`, allowing outside whitespace) becomes expressive text
   for the model. Unknown markers and markers embedded in prose remain plain
   text; they cannot supply a URL, an instruction, consent, or a health record.

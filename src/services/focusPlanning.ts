@@ -41,4 +41,4 @@ export function focusDurationChoice(minutes: number): "25" | "45" | "60" | "cust
   return "custom";
 }
 
-export type { FocusTask as PriorityTask } from "../../supabase/functions/_shared/focus-contract.ts";
+export type { FocusTask as PriorityTask } from "../../backend/supabase/functions/_shared/focus-contract.ts";

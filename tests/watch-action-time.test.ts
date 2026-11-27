@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { watchActionDate, watchActionLocalHour } from "../supabase/functions/_shared/watch-action-time.ts";
+import { watchActionDate, watchActionLocalHour } from "../backend/supabase/functions/_shared/watch-action-time.ts";
 
 test("Watch actions preserve the device-local record date across UTC midnight", () => {
   const action = {

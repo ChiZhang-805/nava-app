@@ -22,11 +22,11 @@ try{
  create table public.face_records(user_id uuid,record_date date,capture_mode text);
  create table public.tasks(user_id uuid,scheduled_date date,completed boolean,category text);
  create table public.analytics_events(user_id uuid,event_name text,properties jsonb);`);
- const old=readFileSync('supabase/migrations/202608270001_nava_fdnb_health.sql','utf8');
+ const old=readFileSync('backend/supabase/migrations/202608270001_nava_fdnb_health.sql','utf8');
  await db.exec(old.slice(old.indexOf('CREATE TABLE IF NOT EXISTS public.growth_reward_ledger'),old.indexOf('CREATE INDEX IF NOT EXISTS health_feature_snapshots_user_date_idx')));
- await db.exec(readFileSync('supabase/migrations/202609230001_journal_workflow.sql','utf8'));
- await db.exec(readFileSync('supabase/migrations/202609230002_journal_mutation_grants.sql','utf8'));
- await db.exec(readFileSync('supabase/migrations/202609270001_journal_growth_rewards.sql','utf8'));
+ await db.exec(readFileSync('backend/supabase/migrations/202609230001_journal_workflow.sql','utf8'));
+ await db.exec(readFileSync('backend/supabase/migrations/202609230002_journal_mutation_grants.sql','utf8'));
+ await db.exec(readFileSync('backend/supabase/migrations/202609270001_journal_growth_rewards.sql','utf8'));
  await db.query('insert into auth.users values($1),($2)',[a,b]);
  await db.query("select set_config('request.jwt.claim.sub',$1,false)",[a]);
  const date=String(await scalar("select public.nava_growth_local_date('America/Chicago')::text"));

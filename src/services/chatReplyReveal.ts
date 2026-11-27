@@ -1,4 +1,4 @@
-import type { ChatReplySegment } from "../../supabase/functions/_shared/chat-reply-segments.ts";
+import type { ChatReplySegment } from "../../backend/supabase/functions/_shared/chat-reply-segments.ts";
 
 /** Presentation only: the complete reply must already be saved before starting. */
 export function replyRevealOffsets(parts: readonly ChatReplySegment[]): number[] {

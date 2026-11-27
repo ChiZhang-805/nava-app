@@ -6,8 +6,8 @@ const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const workspaceRoot = path.resolve(appRoot, "..");
 const webRoot = process.env.NAVA_WEB_REPO || path.join(workspaceRoot, "nava-app-preview");
 const outputPath = path.join(appRoot, "artifacts", "backend-review", "shared-supabase.json");
-const targetPath = path.join(appRoot, "config", "backend-target.json");
-const cliProjectRefPath = path.join(appRoot, "supabase", ".temp", "project-ref");
+const targetPath = path.join(appRoot, "contracts/deployment", "backend-target.json");
+const cliProjectRefPath = path.join(appRoot, "backend/supabase", ".temp", "project-ref");
 
 const coreTables = {
   profiles: "id,username,height,weight,occupation,goal,mbti,exercise_frequency,sleep_schedule,diet_preference,stress_factors,avatar_url,birth_date,age_group,privacy_consent_at,health_data_consent,ai_personalization_consent,onboarding_completed_at,onboarding_version,onboarding_answers",

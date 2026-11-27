@@ -59,7 +59,7 @@ if (Test-Path -LiteralPath $localSupabase) {
 
 function Invoke-SupabaseCommand {
   param([string[]]$CliArgs)
-  & $supabaseCommand @CliArgs
+  & $supabaseCommand @CliArgs --workdir (Join-Path $root "backend")
   if ($LASTEXITCODE -ne 0) {
     throw "Supabase CLI failed: supabase $($CliArgs -join ' ')"
   }

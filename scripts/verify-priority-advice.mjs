@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createClient } from "@supabase/supabase-js";
-import { validateFocusOutput } from "../supabase/functions/_shared/focus-contract.ts";
+import { validateFocusOutput } from "../backend/supabase/functions/_shared/focus-contract.ts";
 import { applyProjectPublicEnv } from "./project-env.mjs";
 
 const email = process.env.NAVA_ACCOUNT_EMAIL;

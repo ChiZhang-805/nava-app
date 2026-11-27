@@ -20,7 +20,7 @@
     "repository:scan": "node scripts/verify-repository-files.mjs",
     "backend:verify": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-backend.ps1",
     "backend:typecheck": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/typecheck-edge-functions.ps1",
-    "backend:test": "npx -y deno test supabase/functions/tests",
+    "backend:test": "npx -y deno test backend/supabase/functions/tests",
     "backend:deploy": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/deploy-backend.ps1",
     "auth:verify:production": "node scripts/verify-production-auth.mjs",
     "screenshots": "node scripts/capture-figma-pages.mjs",
@@ -160,7 +160,8 @@
     "ios:verify": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-ios-project.ps1",
     "ios:prepare:release": "bash scripts/prepare-ios-release.sh",
     "upstream:diff": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/sync-web-upstream.ps1",
-    "wardrobe:fast-switch:visual": "node scripts/verify-wardrobe-runtime.mjs"
+    "wardrobe:fast-switch:visual": "node scripts/verify-wardrobe-runtime.mjs",
+    "supabase": "node tools/supabase.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.6.10",

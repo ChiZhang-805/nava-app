@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { replyPurpose, utilityReply, utilitySystemPrompt } from "../supabase/functions/ai-chat-reply/purpose.ts";
+import { replyPurpose, utilityReply, utilitySystemPrompt } from "../backend/supabase/functions/ai-chat-reply/purpose.ts";
 
 test("utility selection is an explicit allowlisted contract, not user-message classification", () => {
   assert.equal(replyPurpose(undefined), "chat");

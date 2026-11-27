@@ -60,7 +60,7 @@ try {
   for (const id of [user, other, legacy]) await db.query('insert into auth.users values($1)', [id]);
   await db.query('insert into public.profiles values($1,true,true,$2),($3,false,false,$2),($4,null,null,$5)', [user, {}, other, legacy, { healthDataConsent: true, aiPersonalizationConsent: true }]);
   await journal(journalId);
-  const migration = await readFile(`supabase/migrations/${migrationName}`, 'utf8');
+  const migration = await readFile(`backend/supabase/migrations/${migrationName}`, 'utf8');
   // Only unavailable scheduling extensions are replaced by test doubles.
   await db.exec(migration.replace(/^create extension if not exists pg_(?:net|cron).*;$/gm, ''));
   equal(await count('public.food_render_jobs'), 0, 'Migration does not backfill a historical meal');

@@ -4886,7 +4886,7 @@ session、刷新页面或从其他页面返回首页均不会再次出现。卡�
 200、显示真实登录门、拒绝公开 `?demo=1` 绕过并包含 canonical Supabase project ref；
 两边线上 `healthReport-CbDTFbwO.js` 与本地构建 SHA-256 一致。
 
-2026-09-06 获用户明确授权后，只将 `supabase/functions/ai-health-report` v5 部署到
+2026-09-06 获用户明确授权后，只将 `backend/supabase/functions/ai-health-report` v5 部署到
 canonical Supabase；生产由 function version 8 / 模型合同 v3 升为 version 9 /
 `deepseek-flash-health-report-v5-targeted-repair`，状态 active 且 `verify_jwt=true`。
 生产只读下载的 `index.ts` 与本地 SHA-256 完全一致；对 canonical endpoint 的未登录调用

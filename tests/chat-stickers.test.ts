@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {createHash} from "node:crypto";
 import {CHAT_STICKERS, encodeChatSticker, parseChatSticker} from "../src/services/chatStickers.ts";
-import {CHAT_STICKER_DEFINITIONS, describeChatSticker} from "../supabase/functions/_shared/chat-stickers.ts";
+import {CHAT_STICKER_DEFINITIONS, describeChatSticker} from "../backend/supabase/functions/_shared/chat-stickers.ts";
 
 test("all shipped stickers roundtrip through known markers and match pinned asset digests", () => {
   const manifest=JSON.parse(readFileSync("public/stickers/fluent-flat/sources.json","utf8"));

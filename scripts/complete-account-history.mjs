@@ -3,18 +3,18 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
-import {projectJournalDaily} from '../supabase/functions/_shared/journal-daily-inputs.ts';
-import {calculateRhythm,rhythmModelVersion,rhythmSchemaVersion} from '../supabase/functions/_shared/rhythm-core.ts';
+import {projectJournalDaily} from '../backend/supabase/functions/_shared/journal-daily-inputs.ts';
+import {calculateRhythm,rhythmModelVersion,rhythmSchemaVersion} from '../backend/supabase/functions/_shared/rhythm-core.ts';
 const out='Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/App-Checks/account-completeness';
 await mkdir(out,{recursive:true});
-assert.equal((await readFile('supabase/.temp/project-ref','utf8')).trim(),'wxteapvwagvhhtrjrbim');
+assert.equal((await readFile('backend/supabase/.temp/project-ref','utf8')).trim(),'wxteapvwagvhhtrjrbim');
 const email=process.env.NAVA_TEMPLATE_EMAIL;
 assert.ok(email&&/^[a-z0-9@._+-]+$/i.test(email));
 const tables=['journal_entries','tasks','mood_records','sleep_records','exercise_records','nutrition_records','focus_records','focus_time_distribution','daily_rhythm_scores'];
 const q=value=>`'${JSON.stringify(value).replaceAll("'","''")}'::jsonb`;
 async function query(sql,name){
  await writeFile(`${out}/${name}.sql`,sql);
- const r=spawnSync(process.execPath,['node_modules/supabase/dist/supabase.js','db','query','--linked','--file',`${out}/${name}.sql`],{encoding:'utf8',windowsHide:true,timeout:120000,maxBuffer:32*1024*1024});
+ const r=spawnSync(process.execPath,['tools/supabase.mjs','db','query','--linked','--file',`${out}/${name}.sql`],{encoding:'utf8',windowsHide:true,timeout:120000,maxBuffer:32*1024*1024});
  if(r.status!==0){await writeFile(`${out}/${name}-error.txt`,r.stderr);throw Error('Database operation failed; private diagnostic saved outside Git');}
  return JSON.parse(r.stdout).rows;
 }

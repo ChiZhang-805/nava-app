@@ -224,8 +224,8 @@ ChatGPT Sites v178 和 GitHub Pages v178；公开核验只读取入口、来源�
 - 响应 `Cache-Control: no-store`，HTTP 错误只返回固定码。前端手动刷新防并发、
   离页取消等待；权限失效清除旧结果，普通查询失败明确保留的是上次结果。
 
-本地验收：`deno test supabase/functions/tests/admin-service-status.test.ts
-supabase/functions/tests/admin-service-endpoint.test.ts` 与
+本地验收：`deno test backend/supabase/functions/tests/admin-service-status.test.ts
+backend/supabase/functions/tests/admin-service-endpoint.test.ts` 与
 `node --experimental-strip-types scripts/verify-admin-service-status-ui.mjs`。
 浏览器验收使用合成账号和余额。生产预检返回 200，缺失 JWT 和无效 JWT 均返回 401。
 普通账号 403 和管理员只读访问通过本地测试，生产管理员余额尚待实际登录验证。
@@ -445,7 +445,7 @@ canonical query + 空请求体，并部署为 production version 17（ACTIVE，�
 
 ## 已实现数据库/Storage
 
-当前源码共有 31 个 append-only migration，目录 `supabase/migrations` 是唯一文件清单
+当前源码共有 31 个 append-only migration，目录 `backend/supabase/migrations` 是唯一文件清单
 来源。2026-09-20经用户明确批准追加提醒方式和类型扩展，既有开关/时间和健康记录不变。
 它们按顺序覆盖：移动端业务表和 Edge 后端、Rhythm/Fusion/ChronoState、
 密码复用保护、手机号 OTP、Watch action 幂等、头像、账号状态、onboarding、FDNB、
@@ -474,7 +474,7 @@ null，避免旧 DEFAULT 0 自动补值；更新时 undefined 表示未更改、
 查看精确清单：
 
 ```powershell
-Get-ChildItem -LiteralPath supabase/migrations -File | Sort-Object Name
+Get-ChildItem -LiteralPath backend/supabase/migrations -File | Sort-Object Name
 ```
 
 其中与健康/Watch 主链路直接相关的新增或加固对象包括：

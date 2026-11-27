@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { validateFocusRequest, validateFocusOutput, generateValidatedFocus, type FocusEvidence } from "../supabase/functions/_shared/focus-contract.ts";
-import { loadFocusEvidence } from "../supabase/functions/ai-chat-reply/focus.ts";
+import { validateFocusRequest, validateFocusOutput, generateValidatedFocus, type FocusEvidence } from "../backend/supabase/functions/_shared/focus-contract.ts";
+import { loadFocusEvidence } from "../backend/supabase/functions/ai-chat-reply/focus.ts";
 
 test("structured requests preserve 2/5/12 complete long titles in both languages", async () => {
   for (const lang of ["zh", "en"] as const) for (const count of [2, 5, 12]) {

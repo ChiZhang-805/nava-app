@@ -2,7 +2,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $PSScriptRoot
-$functionRoot = Join-Path $root "supabase\functions"
+$functionRoot = Join-Path $root "backend\supabase\functions"
 $entrypoints = Get-ChildItem -LiteralPath $functionRoot -Directory |
   ForEach-Object { Join-Path $_.FullName "index.ts" } |
   Where-Object { Test-Path -LiteralPath $_ } |

@@ -1,5 +1,5 @@
 import { Capacitor } from "@capacitor/core";
-import { buildNotificationStory } from '../../supabase/functions/_shared/notification-story';
+import { buildNotificationStory } from '../../backend/supabase/functions/_shared/notification-story';
 import { healthAgentAdvice, type HealthAgentContext } from './healthAgent';
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { supabase } from "./supabaseClient";

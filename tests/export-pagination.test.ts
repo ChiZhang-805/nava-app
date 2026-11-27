@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {collectExportRows,exportOrderColumn} from '../supabase/functions/_shared/export-pagination.ts';
-import {collectMiyouExport,miyouExportTables} from '../supabase/functions/_shared/miyou-export.ts';
+import {collectExportRows,exportOrderColumn} from '../backend/supabase/functions/_shared/export-pagination.ts';
+import {collectMiyouExport,miyouExportTables} from '../backend/supabase/functions/_shared/miyou-export.ts';
 test('export reads beyond a server row cap without skipping rows',async()=>{
  const data=Array.from({length:1234},(_,id)=>({id}));
  const rows=await collectExportRows(async(from,to)=>({data:data.slice(from,Math.min(to+1,from+100)),count:data.length,error:null}));

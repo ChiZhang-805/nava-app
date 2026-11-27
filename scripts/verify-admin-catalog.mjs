@@ -7,7 +7,7 @@ const db = new PGlite();
 const admin = "11111111-1111-4111-8111-111111111111", member = "22222222-2222-4222-8222-222222222222";
 let checks = 0;
 const check = (value, message) => { assert.ok(value, message); checks++; };
-const sql = (name) => readFileSync(new URL(`../supabase/migrations/${name}.sql`, import.meta.url), "utf8");
+const sql = (name) => readFileSync(new URL(`../backend/supabase/migrations/${name}.sql`, import.meta.url), "utf8");
 async function rejects(query, params, pattern) { await assert.rejects(db.query(query, params), pattern); checks++; }
 async function asUser(id) { await db.exec(`reset role; select set_config('request.jwt.claim.sub','${id}',false); set role authenticated;`); }
 const value = async (query, params) => (await db.query(query, params)).rows[0].value;

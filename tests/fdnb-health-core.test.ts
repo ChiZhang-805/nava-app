@@ -6,8 +6,8 @@ import {
   fdnbHealthModelVersion,
   type FdnbHealthObservation,
   type FdnbModule,
-} from "../supabase/functions/_shared/fdnb-health-core.ts";
-import { buildFdnbHealthObservations } from "../supabase/functions/_shared/fdnb-health-features.ts";
+} from "../backend/supabase/functions/_shared/fdnb-health-core.ts";
+import { buildFdnbHealthObservations } from "../backend/supabase/functions/_shared/fdnb-health-features.ts";
 
 const features: Array<[string, FdnbModule]> = [
   ["sleep.duration_minutes", "sleep"],

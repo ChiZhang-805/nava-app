@@ -1,7 +1,7 @@
 import { ArrowLeft, BellRing, Check, Home, Inbox, ListPlus, Mail, MailOpen, Trash2, Undo2, X } from "lucide-react";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import MoreMenu from "../components/MoreMenu";
-import { buildNotificationStory, validNotificationStory } from '../../supabase/functions/_shared/notification-story';
+import { buildNotificationStory, validNotificationStory } from '../../backend/supabase/functions/_shared/notification-story';
 import "../styles/notification-articles.css";
 import {
   deleteNavaNotification, deleteNavaNotifications, markNavaNotification, markNavaNotifications,

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validateChatImageInputs, validateChatImageAnalysis, chatFoodImageIds, chatImageEvidencePrompt, CHAT_IMAGE_REQUEST_MAX_BYTES } from "../supabase/functions/_shared/chat-image-contract.ts";
-import { chatVisionConfiguration, chatVisionPrompt, readBoundedChatRequest } from "../supabase/functions/ai-chat-reply/images.ts";
+import { validateChatImageInputs, validateChatImageAnalysis, chatFoodImageIds, chatImageEvidencePrompt, CHAT_IMAGE_REQUEST_MAX_BYTES } from "../backend/supabase/functions/_shared/chat-image-contract.ts";
+import { chatVisionConfiguration, chatVisionPrompt, readBoundedChatRequest } from "../backend/supabase/functions/ai-chat-reply/images.ts";
 
 const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jO1kAAAAASUVORK5CYII=';
 const row = (id: string, kinds: string[], confidence = .9) => ({ id, kinds, confidence, summary: "可见内容", observations: ["仅有图片依据"], uncertainties: [] });

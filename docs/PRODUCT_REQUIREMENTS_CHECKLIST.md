@@ -406,7 +406,7 @@
 - `src/features/AIScreen.tsx`
 - `src/services/records.ts`
 - `src/services/notifications.ts`
-- `supabase/functions/_shared/rhythm-core.ts`
+- `backend/supabase/functions/_shared/rhythm-core.ts`
 - `docs/CODEX_HANDOFF_CURRENT.md`
 
 最后核对日期：2026-09-15。本次为源码与留存证据核对，不代表本日全部线上AI已调用成功。清单在相关实现、真机验收或产品决策后原地更新。

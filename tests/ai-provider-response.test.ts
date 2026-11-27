@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { aiProviderHttpError, completedProviderContent, readProviderJson, chatVisionTokenBudget } from "../supabase/functions/_shared/ai-provider-response.ts";
+import { aiProviderHttpError, completedProviderContent, readProviderJson, chatVisionTokenBudget } from "../backend/supabase/functions/_shared/ai-provider-response.ts";
 
 for (const [status, providerCode, expected] of [
   [401, "InvalidApiKey", "provider_access_denied"],

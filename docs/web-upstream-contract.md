@@ -50,8 +50,8 @@ git remote set-url --push web-upstream DISABLED
 
 ## App 必须跟进的变化
 
-- `supabase/migrations` 新增或修改。
-- `supabase/functions` 入参 / 出参变化。
+- `backend/supabase/migrations` 新增或修改。
+- `backend/supabase/functions` 入参 / 出参变化。
 - `src/integrations/supabase/types.ts` 变化。
 - Storage bucket policy 变化。
 - 新增健康模块。

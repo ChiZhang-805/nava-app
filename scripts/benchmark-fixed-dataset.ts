@@ -4,8 +4,8 @@ import { basename, dirname, join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { allCohorts, allScenarios, legacyFusionProxy, type SyntheticTrajectory } from "../algorithm/synthetic.ts";
-import type { RhythmConfig, RhythmInputs } from "../supabase/functions/_shared/rhythm-core.ts";
+import { allCohorts, allScenarios, legacyFusionProxy, type SyntheticTrajectory } from "../backend/algorithm/synthetic.ts";
+import type { RhythmConfig, RhythmInputs } from "../backend/supabase/functions/_shared/rhythm-core.ts";
 
 type RhythmResult = {
   score: number;
@@ -114,7 +114,7 @@ async function evaluateFixedDataset(path: string, model: ModelModule, label: str
   return {
     mode: "fixed-dataset-benchmark",
     model: label,
-    modelModule: modulePath ? resolve(modulePath) : "supabase/functions/_shared/rhythm-core.ts",
+    modelModule: modulePath ? resolve(modulePath) : "backend/supabase/functions/_shared/rhythm-core.ts",
     config: model.defaultRhythmConfig ?? null,
     fixedDataset: {
       path,
@@ -147,7 +147,7 @@ async function evaluateFixedDataset(path: string, model: ModelModule, label: str
 async function importModel(modulePath?: string): Promise<ModelModule> {
   const specifier = modulePath
     ? pathToFileURL(resolve(modulePath)).href
-    : new URL("../supabase/functions/_shared/rhythm-core.ts", import.meta.url).href;
+    : new URL("../backend/supabase/functions/_shared/rhythm-core.ts", import.meta.url).href;
   const module = await import(specifier) as ModelModule;
   if (typeof module.calculateRhythm !== "function") {
     throw new Error(`Model module does not export calculateRhythm: ${specifier}`);

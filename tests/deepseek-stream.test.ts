@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { consumeDeepSeekSse, drainDeepSeekSseBuffer } from "../supabase/functions/ai-chat-reply/deepseek-stream.ts";
+import { consumeDeepSeekSse, drainDeepSeekSseBuffer } from "../backend/supabase/functions/ai-chat-reply/deepseek-stream.ts";
 
 function chunkedResponse(chunks: Uint8Array[]) {
   return new Response(new ReadableStream<Uint8Array>({

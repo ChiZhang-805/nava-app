@@ -1,7 +1,7 @@
 import { createWriteStream, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { syntheticFieldExpectations } from "../algorithm/data-catalog.ts";
-import { allCohorts, allScenarios, generatePopulation } from "../algorithm/synthetic.ts";
+import { syntheticFieldExpectations } from "../backend/algorithm/data-catalog.ts";
+import { allCohorts, allScenarios, generatePopulation } from "../backend/algorithm/synthetic.ts";
 
 const minimumUsers = 5000;
 const requestedUsers = Number(argumentValue("--users") ?? minimumUsers);

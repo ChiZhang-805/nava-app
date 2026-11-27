@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { chromium, expect } from "@playwright/test";
-import { validateFocusOutput } from "../supabase/functions/_shared/focus-contract.ts";
+import { validateFocusOutput } from "../backend/supabase/functions/_shared/focus-contract.ts";
 import { selectFocusHealthEvidence } from "../src/services/focusEncouragement.ts";
 import { applyProjectPublicEnv } from "./project-env.mjs";
 

@@ -1,6 +1,6 @@
-import { CHAT_STICKER_DEFINITIONS, parseChatStickerDefinition, type ChatStickerId, type ChatStickerCategory } from "../../supabase/functions/_shared/chat-stickers.ts";
+import { CHAT_STICKER_DEFINITIONS, parseChatStickerDefinition, type ChatStickerId, type ChatStickerCategory } from "../../backend/supabase/functions/_shared/chat-stickers.ts";
 export type { ChatStickerId, ChatStickerCategory };
-export { describeChatSticker } from "../../supabase/functions/_shared/chat-stickers.ts";
+export { describeChatSticker } from "../../backend/supabase/functions/_shared/chat-stickers.ts";
 export const CHAT_STICKER_IDS: readonly ChatStickerId[] = CHAT_STICKER_DEFINITIONS.map(sticker => sticker.id);
 export const COMMON_CHAT_STICKER_IDS: readonly ChatStickerId[] = ["like", "happy", "hug", "well-done", "ok", "rest", "hello", "touched", "thanks", "laugh", "love", "here"];
 export type ChatSticker = Readonly<{ id: ChatStickerId; label: string; labelEn: string; category: ChatStickerCategory; imageSrc: string }>;

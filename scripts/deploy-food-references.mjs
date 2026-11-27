@@ -10,12 +10,12 @@ const version = '202611220005';
 const name = 'food_composition_reference';
 const out = 'Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/App-Checks/food-reference';
 const importFile = 'Q:/NAVA-Workspace/NAVA-App/Caches/nutrition/import-fndds.sql';
-const sql = (await readFile(`supabase/migrations/${version}_${name}.sql`, 'utf8')).replace(/\r\n/g, '\n');
+const sql = (await readFile(`backend/supabase/migrations/${version}_${name}.sql`, 'utf8')).replace(/\r\n/g, '\n');
 const checksum = createHash('md5').update(sql).digest('hex');
-assert.equal((await readFile('supabase/.temp/project-ref','utf8')).trim(), project);
+assert.equal((await readFile('backend/supabase/.temp/project-ref','utf8')).trim(), project);
 await mkdir(out, {recursive:true});
 function cli(args) {
-  const r = spawnSync(process.execPath,['node_modules/supabase/dist/supabase.js',...args],{encoding:'utf8',windowsHide:true,timeout:180000,maxBuffer:8*1024*1024});
+  const r = spawnSync(process.execPath,['tools/supabase.mjs',...args],{encoding:'utf8',windowsHide:true,timeout:180000,maxBuffer:8*1024*1024});
   if (r.status !== 0) throw Error(`Supabase operation failed: ${r.stderr.replace(/Bearer\s+\S+/g,'Bearer [redacted]').slice(0,1500)}`);
   return JSON.parse(r.stdout);
 }

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createReplyRevealClock, replyRevealOffsets } from "../src/services/chatReplyReveal.ts";
-import type { ChatReplySegment } from "../supabase/functions/_shared/chat-reply-segments.ts";
+import type { ChatReplySegment } from "../backend/supabase/functions/_shared/chat-reply-segments.ts";
 
 function fixture() {
   let now = 0, sequence = 0;

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { resolveConsentFlag as resolveFrontendConsent } from "../src/services/consent.ts";
-import { consentFlagsFromProfile, resolveConsentFlag as resolveBackendConsent } from "../supabase/functions/_shared/consent.ts";
-import { assertOwnedStoragePath } from "../supabase/functions/_shared/storage-ownership.ts";
-import { sourceFingerprint } from "../supabase/functions/_shared/source-fingerprint.ts";
+import { consentFlagsFromProfile, resolveConsentFlag as resolveBackendConsent } from "../backend/supabase/functions/_shared/consent.ts";
+import { assertOwnedStoragePath } from "../backend/supabase/functions/_shared/storage-ownership.ts";
+import { sourceFingerprint } from "../backend/supabase/functions/_shared/source-fingerprint.ts";
 
 test("an explicit consent revocation overrides a legacy onboarding true value", () => {
   assert.equal(resolveFrontendConsent(false, true), false);

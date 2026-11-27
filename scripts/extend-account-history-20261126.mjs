@@ -30,10 +30,10 @@ const tables = [
 const requiredDaily = new Set(tables.map(([table]) => table).filter((table) => !["journal_entries", "tasks"].includes(table)));
 
 await mkdir(out, { recursive: true });
-assert.equal((await readFile("supabase/.temp/project-ref", "utf8")).trim(), project, "Unexpected linked Supabase project");
+assert.equal((await readFile("backend/supabase/.temp/project-ref", "utf8")).trim(), project, "Unexpected linked Supabase project");
 
 function cli(args) {
-  const result = spawnSync(process.execPath, ["node_modules/supabase/dist/supabase.js", ...args], {
+  const result = spawnSync(process.execPath, ["tools/supabase.mjs", ...args], {
     encoding: "utf8", windowsHide: true, timeout: 120_000, maxBuffer: 32 * 1024 * 1024,
   });
   if (result.status !== 0) throw new Error("Linked Supabase request failed (private details withheld)");
@@ -268,7 +268,7 @@ for (const table of insertOrder) {
 sql += "alter table public.journal_entries enable trigger journal_food_render_changed;\n";
 sql += "alter table public.nutrition_records enable trigger nutrition_food_render_changed;\ncommit;\n";
 await writeFile(`${out}/apply.sql`, sql);
-const applied = spawnSync(process.execPath, ["node_modules/supabase/dist/supabase.js", "db", "query", "--linked", "--file", `${out}/apply.sql`], {
+const applied = spawnSync(process.execPath, ["tools/supabase.mjs", "db", "query", "--linked", "--file", `${out}/apply.sql`], {
   encoding: "utf8", windowsHide: true, timeout: 120_000, maxBuffer: 32 * 1024 * 1024,
 });
 if (applied.status !== 0) {

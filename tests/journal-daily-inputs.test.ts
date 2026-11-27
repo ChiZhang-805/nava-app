@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {projectJournalDaily,journalFirstRows} from '../supabase/functions/_shared/journal-daily-inputs.ts';
+import {projectJournalDaily,journalFirstRows} from '../backend/supabase/functions/_shared/journal-daily-inputs.ts';
 const day='2026-11-10';
 test('journal measurements replace duplicate daily totals without turning missing nutrients into zero',()=>{
  const p=projectJournalDaily([{record_date:day,category:'food',fields:{calories:400,protein:20}},{record_date:day,category:'food',fields:{calories:600}}]);

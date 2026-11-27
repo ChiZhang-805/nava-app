@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import path from "node:path";
 
 const projectRef = "wxteapvwagvhhtrjrbim";
-const cli = path.join(process.cwd(), "node_modules", "supabase", "dist", "supabase.js");
+const cli = path.join(process.cwd(), "node_modules", "backend/supabase", "dist", "supabase.js");
 const keysResult = spawnSync(process.execPath, [cli, "projects", "api-keys", "--project-ref", projectRef, "--output", "json"], {
   cwd: process.cwd(), encoding: "utf8", windowsHide: true, timeout: 30_000,
 });

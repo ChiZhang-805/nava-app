@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chatMessageParts, spokenAssistantMessage } from "../src/services/chatMessagePresentation.ts";
-import { encodeChatReplySegments } from "../supabase/functions/_shared/chat-reply-segments.ts";
+import { encodeChatReplySegments } from "../backend/supabase/functions/_shared/chat-reply-segments.ts";
 import type { ChatMessage } from "../src/types.ts";
 
 const envelope = encodeChatReplySegments([{ type: "text", text: "收到啦～" }, { type: "sticker", id: "hug" }, { type: "text", text: "慢慢来呀。" }]);

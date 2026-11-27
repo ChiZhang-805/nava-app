@@ -163,7 +163,7 @@ V4.27 相比 V4.13：
 主算法文件：
 
 ```text
-supabase/functions/_shared/rhythm-core.ts
+backend/supabase/functions/_shared/rhythm-core.ts
 ```
 
 固定数据集 benchmark 脚本：

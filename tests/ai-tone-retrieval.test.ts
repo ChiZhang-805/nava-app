@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { selectToneExamples, toneExamplesPrompt, tonePreferences, toneProfile, TONE_PROMPT_LIMIT } from "../supabase/functions/ai-chat-reply/tone-retrieval.ts";
-import type { ChatToneExample } from "../supabase/functions/ai-chat-reply/tone-catalog-types.ts";
-import { buildSystemPrompt } from "../supabase/functions/ai-chat-reply/prompt.ts";
-import { normalizeModelRoute } from "../supabase/functions/ai-chat-reply/router.ts";
-import { CHAT_TONE_EXAMPLES } from "../supabase/functions/ai-chat-reply/tone-catalog-data.ts";
+import { selectToneExamples, toneExamplesPrompt, tonePreferences, toneProfile, TONE_PROMPT_LIMIT } from "../backend/supabase/functions/ai-chat-reply/tone-retrieval.ts";
+import type { ChatToneExample } from "../backend/supabase/functions/ai-chat-reply/tone-catalog-types.ts";
+import { buildSystemPrompt } from "../backend/supabase/functions/ai-chat-reply/prompt.ts";
+import { normalizeModelRoute } from "../backend/supabase/functions/ai-chat-reply/router.ts";
+import { CHAT_TONE_EXAMPLES } from "../backend/supabase/functions/ai-chat-reply/tone-catalog-data.ts";
 
 const example = (id: string, overrides: Partial<ChatToneExample> = {}): ChatToneExample => ({
   id, locale: "zh", intent: "casual", emotion: "neutral", register: "casual", features: [],

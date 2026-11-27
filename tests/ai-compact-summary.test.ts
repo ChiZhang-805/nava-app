@@ -9,8 +9,8 @@ import {
   normalizeGeneratedConversationTitle,
 } from "../src/services/aiConversationSessions.ts";
 
-const healthFunction = readFileSync(new URL("../supabase/functions/ai-health-report/index.ts", import.meta.url), "utf8");
-const dietFunction = readFileSync(new URL("../supabase/functions/ai-diet-report/index.ts", import.meta.url), "utf8");
+const healthFunction = readFileSync(new URL("../backend/supabase/functions/ai-health-report/index.ts", import.meta.url), "utf8");
+const dietFunction = readFileSync(new URL("../backend/supabase/functions/ai-diet-report/index.ts", import.meta.url), "utf8");
 const recordsScreen = readFileSync(new URL("../src/features/RecordsScreen.tsx", import.meta.url), "utf8");
 const reportExplorer = readFileSync(new URL("../src/components/HealthReportExplorer.tsx", import.meta.url), "utf8");
 const dashboard = readFileSync(new URL("../src/features/RecordModuleDashboard.tsx", import.meta.url), "utf8");

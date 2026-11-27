@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { canUseReviewAi, isReviewOriginAllowed } from "../supabase/functions/ai-chat-reply/review-access.ts";
+import { canUseReviewAi, isReviewOriginAllowed } from "../backend/supabase/functions/ai-chat-reply/review-access.ts";
 
 const publicOrigin = "https://chizhang-805.github.io";
 const configuredOrigins = `${publicOrigin},http://127.0.0.1,http://localhost`;

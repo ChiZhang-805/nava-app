@@ -1,4 +1,4 @@
-import { CHAT_DOCUMENT_MAX_CHARS, CHAT_DOCUMENT_NAME_MAX_CHARS, type ChatDocumentContext } from "../../supabase/functions/_shared/chat-document-contract.ts";
+import { CHAT_DOCUMENT_MAX_CHARS, CHAT_DOCUMENT_NAME_MAX_CHARS, type ChatDocumentContext } from "../../backend/supabase/functions/_shared/chat-document-contract.ts";
 
 const IMAGE_MAX_BYTES = 10 * 1024 * 1024;
 const DOCUMENT_MAX_BYTES = 2 * 1024 * 1024;

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validateChatDocumentContext, chatDocumentEvidencePrompt } from "../supabase/functions/_shared/chat-document-contract.ts";
+import { validateChatDocumentContext, chatDocumentEvidencePrompt } from "../backend/supabase/functions/_shared/chat-document-contract.ts";
 
 test("document reference is bounded separately from the user's short request", () => {
   const document = { name: "notes.md", content: "一".repeat(12_000), truncated: true };

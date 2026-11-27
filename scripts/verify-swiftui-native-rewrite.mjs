@@ -26,11 +26,11 @@ const dietVisualDiff = read("scripts/ios-visual-diff.swift");
 const visualization = read("ios/App/App/NativeUI/FoodScan/NavaFoodVisualizationService.swift");
 const visualizer = read("ios/App/App/NativeUI/FoodScan/NavaSupabaseDishVisualizer.swift");
 const recognizer = read("ios/App/App/NativeUI/FoodScan/NavaSupabaseDietRecognizer.swift");
-const visualFunction = read("supabase/functions/food-visualize/index.ts");
-const visualPrompt = read("supabase/functions/_shared/food-visual-prompt.ts");
-const dietFunction = read("supabase/functions/diet-extract/index.ts");
-const deletionFunction = read("supabase/functions/delete-account/index.ts");
-const renderMigration = read("supabase/migrations/202611070001_diet_render_assets.sql");
+const visualFunction = read("backend/supabase/functions/food-visualize/index.ts");
+const visualPrompt = read("backend/supabase/functions/_shared/food-visual-prompt.ts");
+const dietFunction = read("backend/supabase/functions/diet-extract/index.ts");
+const deletionFunction = read("backend/supabase/functions/delete-account/index.ts");
+const renderMigration = read("backend/supabase/migrations/202611070001_diet_render_assets.sql");
 const credentialBoundFunctions = [
   "ai-chat-reply",
   "ai-diet-report",
@@ -40,7 +40,7 @@ const credentialBoundFunctions = [
   "face-analyze",
   "food-visualize",
   "journal-assistant",
-].map((name) => read(`supabase/functions/${name}/index.ts`)).join("\n");
+].map((name) => read(`backend/supabase/functions/${name}/index.ts`)).join("\n");
 
 const swiftFiles = [
   "NavaNativeDesignSystem.swift",

@@ -193,6 +193,6 @@ for(const x of catalog){
 }
 const unique=new Map(catalog.map(x=>[x.response.join('\n'),x]));
 const data=[...unique.values()];
-await writeFile('supabase/functions/ai-chat-reply/tone-catalog-data.ts',`import type { ChatToneExample } from "./tone-catalog-types.ts";\n\n/** Reviewed original style examples, NOT scraped private chats or health evidence. */\nexport const CHAT_TONE_EXAMPLES: readonly ChatToneExample[] = ${JSON.stringify(data,null,2)};\n`);
+await writeFile('backend/supabase/functions/ai-chat-reply/tone-catalog-data.ts',`import type { ChatToneExample } from "./tone-catalog-types.ts";\n\n/** Reviewed original style examples, NOT scraped private chats or health evidence. */\nexport const CHAT_TONE_EXAMPLES: readonly ChatToneExample[] = ${JSON.stringify(data,null,2)};\n`);
 await writeFile(`${dir}/editorial-manifest.json`,JSON.stringify({candidateCount:434,retainedModelCandidates:catalog.length-n,humanAuthored:n,totalUnique:data.length,removed:'Invented physical actions/weather/memory, unsupported health reassurance, overinterpretation and repetitive or irrelevant advice',generatedExamplesAreNotScrapedChats:true},null,2));
 console.log(JSON.stringify({totalUnique:data.length,humanAuthored:n,retainedModelCandidates:catalog.length-n}));

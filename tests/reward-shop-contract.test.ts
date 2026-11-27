@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-const migration = readFileSync(new URL("../supabase/migrations/202609080001_reward_shop.sql", import.meta.url), "utf8");
+const migration = readFileSync(new URL("../backend/supabase/migrations/202609080001_reward_shop.sql", import.meta.url), "utf8");
 const shop = readFileSync(new URL("../src/features/PointsShopExperience.tsx", import.meta.url), "utf8");
 const home = readFileSync(new URL("../src/features/OptionTwoHome.tsx", import.meta.url), "utf8");
 const styles = readFileSync(new URL("../src/styles/product-ui.css", import.meta.url), "utf8");
@@ -10,7 +10,7 @@ const service = readFileSync(new URL("../src/services/rewardShop.ts", import.met
 const checkout = readFileSync(new URL("../src/components/ShopCheckoutExperience.tsx", import.meta.url), "utf8");
 const terminal = readFileSync(new URL("../src/components/ShopPaymentTerminal.tsx", import.meta.url), "utf8");
 const checkoutStyles = readFileSync(new URL("../src/components/shop-checkout-experience.css", import.meta.url), "utf8");
-const cardMigration = readFileSync(new URL("../supabase/migrations/202609280001_reward_card_skins.sql", import.meta.url), "utf8");
+const cardMigration = readFileSync(new URL("../backend/supabase/migrations/202609280001_reward_card_skins.sql", import.meta.url), "utf8");
 const cards = readFileSync(new URL("../src/services/rewardCards.ts", import.meta.url), "utf8");
 const gallery = readFileSync(new URL("../src/components/PointsCardGallery.tsx", import.meta.url), "utf8");
 
