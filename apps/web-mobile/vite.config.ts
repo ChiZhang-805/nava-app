@@ -22,7 +22,7 @@ export default defineConfig(({ mode }) => ({
   ] : [] },
   build: {
     // One disposable staging artifact for Sites, Pages and Capacitor.
-    outDir: fileURLToPath(new URL("../../dist", import.meta.url)),
+    outDir: fileURLToPath(new URL("../../dist/", import.meta.url)),
     emptyOutDir: true,
     rolldownOptions: {
       output: {

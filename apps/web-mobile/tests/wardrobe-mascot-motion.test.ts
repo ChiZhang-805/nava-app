@@ -5,7 +5,7 @@ import { wardrobeMascotMotions } from '../src/services/wardrobeMascotMotion.ts';
 import { readRuntimeGlb } from '../../../scripts/mascot-models/read-runtime-glb.mjs';
 
 test('all shipped cats articulate local joints with stationary roots and matching endpoints', async()=>{
- const root=new URL('../src/assets/mascot/models',import.meta.url);
+ const root=new URL('../src/assets/mascot/models/',import.meta.url);
  const files=['nava-wardrobe-cat.glb',...readdirSync(new URL('worn/',root)).filter(f=>f.endsWith('.glb')).map(f=>'worn/'+f)];
  for(const file of files){
   const {json,readAccessor}=await readRuntimeGlb(new URL(file,root));

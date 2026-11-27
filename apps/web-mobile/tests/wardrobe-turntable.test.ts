@@ -12,7 +12,7 @@ test('rotation remains continuous across the full-turn seam', () => {
   assert.ok(Math.abs(wardrobeDragAngle(90,6.01,324)-90.01)<1e-8);
 });
 test('all 18 full cats contain a canonical deforming body and share one unchanged original fur atlas', async () => {
-  const folder=new URL('../src/assets/mascot/models',import.meta.url);
+  const folder=new URL('../src/assets/mascot/models/',import.meta.url);
   const atlas=readFileSync(new URL('canonical-cat.jpg',folder));
   assert.equal(atlas.readUInt16BE(0),0xffd8);
   assert.equal(atlas.readUInt16BE(atlas.length-2),0xffd9);

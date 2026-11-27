@@ -4,7 +4,7 @@ import test from "node:test";
 import vm from "node:vm";
 import { performance } from "node:perf_hooks";
 
-const journalRoot = new URL("../public/journal/js", import.meta.url);
+const journalRoot = new URL("../public/journal/js/", import.meta.url);
 const hostBridge = readFileSync(new URL("../src/features/JournalExperience.tsx", import.meta.url), "utf8");
 const journalApp = readFileSync(new URL("app.js", journalRoot), "utf8");
 const journalReview = readFileSync(new URL("review.js", journalRoot), "utf8");

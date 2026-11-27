@@ -3,7 +3,7 @@ import test from "node:test";
 import { readFileSync, readdirSync } from "node:fs";
 import { parseMascotWebp, mascotFrameBlob } from "../src/services/mascotWebp.ts";
 
-const root = new URL("../src/assets/mascot/animated", import.meta.url);
+const root = new URL("../src/assets/mascot/animated/", import.meta.url);
 const bytes = (name: string) => Uint8Array.from(readFileSync(new URL(name, root))).buffer;
 test("all supplied home clips fit the bounded decoder and retain duration", () => {
   const expected: Record<string, number> = { "home-idle.webp": 5400, "home-roll.webp": 4680, "home-curious.webp": 6960, "module-exercise.webp": 1800 };

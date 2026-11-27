@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 // Explicitly curated, pinned official Flat assets. Never import arbitrary search-result packs.
 const revision='1ffb34c752ecf5d402f04cfb4b392c77f57c54bc';
 const source='https://github.com/microsoft/fluentui-emoji';
-const output=new URL('../apps/web-mobile/public/stickers/fluent-flat',import.meta.url);
+const output=new URL('../apps/web-mobile/public/stickers/fluent-flat/',import.meta.url);
 const files=[
  ['like','Thumbs up/Default/Flat/thumbs_up_flat_default.svg'],
  ['happy','Smiling face with hearts/Flat/smiling_face_with_hearts_flat.svg'],
