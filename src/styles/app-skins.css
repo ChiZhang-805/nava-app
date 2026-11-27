@@ -960,3 +960,134 @@
 .phone-frame[data-app-skin][data-shell-integrated="true"]:has(.profile-subpage[data-profile-view="skin"]) > :is(.safe-top, .figma-app-header) {
   background: transparent;
 }
+
+/* Gesture-driven functional glass. The dock remains one control layer; the
+   moving lens supplies selection feedback without adding glass to content. */
+.phone-frame > .bottom-nav.has-liquid-indicator {
+  isolation: isolate;
+  touch-action: none;
+}
+
+.phone-frame > .bottom-nav.has-liquid-indicator .nav-liquid-indicator {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: var(--nav-liquid-width, 52px);
+  height: var(--nav-liquid-height, 52px);
+  border: 1px solid rgba(255, 255, 255, .82);
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 30% 18%, rgba(255,255,255,.88), rgba(255,255,255,.18) 28%, transparent 52%),
+    linear-gradient(145deg, rgba(255,255,255,.46), rgba(206,239,250,.24));
+  box-shadow:
+    0 10px 24px color-mix(in srgb, var(--skin-nav-ink, #28566c) 17%, transparent),
+    inset 0 1px 0 rgba(255,255,255,.9),
+    inset 0 -8px 18px rgba(58,139,176,.1);
+  -webkit-backdrop-filter: blur(18px) saturate(1.34);
+  backdrop-filter: blur(18px) saturate(1.34);
+  opacity: 0;
+  transform: translate3d(var(--nav-liquid-x, 0), var(--nav-liquid-y, 0), 0);
+  transform-origin: center;
+  transition:
+    transform 320ms cubic-bezier(.2, 1.18, .3, 1),
+    width 260ms cubic-bezier(.2, 1.1, .3, 1),
+    height 260ms cubic-bezier(.2, 1.1, .3, 1),
+    opacity 140ms ease;
+  pointer-events: none;
+}
+
+.phone-frame > .bottom-nav.has-liquid-indicator[data-liquid-ready="true"] .nav-liquid-indicator { opacity: 1; }
+.phone-frame > .bottom-nav.has-liquid-indicator.is-scrubbing .nav-liquid-indicator {
+  transition: width 90ms ease-out, height 90ms ease-out, opacity 90ms ease-out;
+  box-shadow:
+    0 14px 28px color-mix(in srgb, var(--skin-nav-ink, #28566c) 20%, transparent),
+    inset 0 1px 0 rgba(255,255,255,.96),
+    inset 0 -10px 20px rgba(58,139,176,.14);
+}
+
+.phone-frame > .bottom-nav.has-liquid-indicator .nav-button { z-index: 2; }
+.phone-frame > .bottom-nav.has-liquid-indicator .nav-button.selected,
+.phone-frame > .bottom-nav.has-liquid-indicator .nav-button.scrub-target {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.phone-frame > .bottom-nav.has-liquid-indicator .nav-button.scrub-target:not(.ai-nav-button) {
+  transform: translateY(-3px) scale(1.06) !important;
+}
+.phone-frame > .bottom-nav.has-liquid-indicator .nav-button.scrub-target .figma-nav-icon {
+  filter: drop-shadow(0 3px 5px rgba(12, 67, 91, .18));
+}
+
+.edge-back-gesture-zone {
+  position: absolute;
+  z-index: 80;
+  top: max(env(safe-area-inset-top), 0px);
+  bottom: max(env(safe-area-inset-bottom), 0px);
+  left: 0;
+  width: 22px;
+  touch-action: pan-y;
+}
+
+.edge-back-affordance {
+  position: absolute;
+  z-index: 79;
+  top: 50%;
+  left: 7px;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.76);
+  border-radius: 50%;
+  color: var(--skin-nav-ink, #28566c);
+  background: rgba(239,250,254,.72);
+  box-shadow: 0 8px 22px rgba(19,74,98,.18), inset 0 1px rgba(255,255,255,.9);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  backdrop-filter: blur(18px) saturate(1.25);
+  opacity: var(--edge-back-progress, 0);
+  transform: translate3d(var(--edge-back-affordance-x, -48px), -50%, 0) scale(var(--edge-back-affordance-scale, .82));
+  transition: opacity 140ms ease, transform 180ms ease;
+  pointer-events: none;
+}
+
+.phone-frame.is-edge-back-dragging > :is(
+  .safe-top,
+  .notification-banner,
+  .app-header,
+  .app-content,
+  .bottom-nav,
+  .journal-experience
+) {
+  translate: var(--edge-back-offset, 0) 0;
+  transition: translate 70ms linear;
+  will-change: translate;
+}
+
+.phone-frame.is-edge-back-committing > :is(
+  .safe-top,
+  .notification-banner,
+  .app-header,
+  .app-content,
+  .bottom-nav,
+  .journal-experience
+) { transition-duration: 120ms; transition-timing-function: ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .phone-frame > .bottom-nav.has-liquid-indicator .nav-liquid-indicator,
+  .phone-frame > .bottom-nav.has-liquid-indicator.is-scrubbing .nav-liquid-indicator,
+  .edge-back-affordance,
+  .phone-frame.is-edge-back-dragging > :is(.safe-top, .notification-banner, .app-header, .app-content, .bottom-nav, .journal-experience) {
+    transition-duration: 1ms !important;
+  }
+}
+
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  .phone-frame > .bottom-nav.has-liquid-indicator .nav-liquid-indicator,
+  .edge-back-affordance {
+    border-width: 2px;
+    background: rgba(244,252,255,.97);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

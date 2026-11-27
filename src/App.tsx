@@ -63,6 +63,12 @@ import {
 } from "./services/shellHistory";
 import { readAppSkin, writeAppSkin, type AppSkin } from "./services/appSkin";
 import { integratedShellPage } from "./services/integratedShell";
+import {
+  edgeBackActivationDistance,
+  edgeBackProgress,
+  resolveGestureIntent,
+  shouldCompleteEdgeBack,
+} from "./services/navigationGestures";
 
 const aiLongPressDelayMs = 450;
 
@@ -202,6 +208,8 @@ function MobileShell({
   const [cloudBootstrapReady, setCloudBootstrapReady] = useState(() => isDemoMode());
   const [profileExportRequestId, setProfileExportRequestId] = useState(0);
   const contentRef = useRef<HTMLElement | null>(null);
+  const shellRef = useRef<HTMLDivElement | null>(null);
+  const bottomNavRef = useRef<HTMLElement | null>(null);
   const aiLongPressTimerRef = useRef<number | null>(null);
   const aiLongPressTriggeredRef = useRef(false);
   const aiGesturePointerActiveRef = useRef(false);
@@ -209,6 +217,30 @@ function MobileShell({
   const aiLatestYRef = useRef(0);
   const voiceCancelArmedRef = useRef(false);
   const aiGestureCleanupRef = useRef<(() => void) | null>(null);
+  const navScrubCleanupRef = useRef<(() => void) | null>(null);
+  const navScrubPointerRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    active: boolean;
+    target: AppTab;
+  } | null>(null);
+  const navScrubTargetRef = useRef<AppTab | null>(null);
+  const suppressNavClickRef = useRef(false);
+  const liquidPointerXRef = useRef<number | null>(null);
+  const edgeBackCleanupRef = useRef<(() => void) | null>(null);
+  const edgeBackTimerRef = useRef<number | null>(null);
+  const edgeBackGestureRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    startedAt: number;
+    claimed: boolean;
+  } | null>(null);
+  const [navScrubbing, setNavScrubbing] = useState(false);
+  const [navScrubTarget, setNavScrubTarget] = useState<AppTab | null>(null);
+  const [edgeBackActive, setEdgeBackActive] = useState(false);
+  const [edgeBackCommitting, setEdgeBackCommitting] = useState(false);
   const rewardClaimTailRef = useRef<Promise<GrowthSummary | null>>(Promise.resolve(null));
   const checkinUserRef = useRef<string | null>(null);
   const initialHomeGuidanceShownRef = useRef(false);
@@ -618,10 +650,263 @@ function MobileShell({
     updateAiLongPress(event.clientY);
   };
 
+  const cancelAiLongPressForNavigation = useCallback(() => {
+    if (!aiGesturePointerActiveRef.current) return;
+    aiGesturePointerActiveRef.current = false;
+    aiGestureCleanupRef.current?.();
+    aiGestureCleanupRef.current = null;
+    aiLongPressTriggeredRef.current = false;
+    if (aiLongPressTimerRef.current !== null) {
+      window.clearTimeout(aiLongPressTimerRef.current);
+      aiLongPressTimerRef.current = null;
+    }
+    voiceCancelArmedRef.current = false;
+    setAiPressing(false);
+    setVoiceCancelArmed(false);
+  }, []);
+
+  const navButtonAtPoint = useCallback((clientX: number) => {
+    const nav = bottomNavRef.current;
+    if (!nav) return null;
+    const buttons = Array.from(nav.querySelectorAll<HTMLButtonElement>(".nav-button[data-tab]"));
+    if (!buttons.length) return null;
+    let closest: { tab: AppTab; distance: number } | null = null;
+    for (const button of buttons) {
+      const rect = button.getBoundingClientRect();
+      const tab = button.dataset.tab as AppTab | undefined;
+      if (!tab || !appTabs.has(tab)) continue;
+      const distance = Math.abs(clientX - (rect.left + rect.width / 2));
+      if (!closest || distance < closest.distance) closest = { tab, distance };
+    }
+    return closest?.tab ?? null;
+  }, []);
+
+  const paintLiquidIndicator = useCallback((tab: AppTab, pointerX?: number) => {
+    const nav = bottomNavRef.current;
+    const button = nav?.querySelector<HTMLButtonElement>(`.nav-button[data-tab="${tab}"]`);
+    if (!nav || !button) return;
+    const navRect = nav.getBoundingClientRect();
+    const buttonRect = button.getBoundingClientRect();
+    const centerX = buttonRect.left + buttonRect.width / 2;
+    const firstButton = nav.querySelector<HTMLButtonElement>(".nav-button[data-tab]");
+    const allButtons = Array.from(nav.querySelectorAll<HTMLButtonElement>(".nav-button[data-tab]"));
+    const lastButton = allButtons[allButtons.length - 1];
+    const firstRect = firstButton?.getBoundingClientRect();
+    const lastRect = lastButton?.getBoundingClientRect();
+    const minX = firstRect ? firstRect.left + firstRect.width / 2 : centerX;
+    const maxX = lastRect ? lastRect.left + lastRect.width / 2 : centerX;
+    const resolvedCenterX = pointerX === undefined
+      ? centerX
+      : Math.min(Math.max(pointerX, minX), maxX);
+    const previousX = liquidPointerXRef.current ?? resolvedCenterX;
+    const stretch = pointerX === undefined ? 0 : Math.min(Math.abs(resolvedCenterX - previousX) * 0.24, 14);
+    liquidPointerXRef.current = resolvedCenterX;
+    const width = buttonRect.width + 8 + stretch;
+    const height = buttonRect.height + 8;
+    nav.style.setProperty("--nav-liquid-x", `${resolvedCenterX - navRect.left - width / 2}px`);
+    nav.style.setProperty("--nav-liquid-y", `${buttonRect.top - navRect.top - 4}px`);
+    nav.style.setProperty("--nav-liquid-width", `${width}px`);
+    nav.style.setProperty("--nav-liquid-height", `${height}px`);
+    nav.dataset.liquidReady = "true";
+  }, []);
+
+  const updateNavScrubTarget = useCallback((tab: AppTab, pointerX: number) => {
+    paintLiquidIndicator(tab, pointerX);
+    if (navScrubTargetRef.current === tab) return;
+    navScrubTargetRef.current = tab;
+    setNavScrubTarget(tab);
+    navigator.vibrate?.(7);
+  }, [paintLiquidIndicator]);
+
+  const finishNavScrub = useCallback((cancelled: boolean) => {
+    const gesture = navScrubPointerRef.current;
+    navScrubPointerRef.current = null;
+    navScrubCleanupRef.current?.();
+    navScrubCleanupRef.current = null;
+    if (!gesture?.active) return;
+    const target = cancelled ? activeTab : (navScrubTargetRef.current ?? gesture.target);
+    suppressNavClickRef.current = true;
+    window.setTimeout(() => { suppressNavClickRef.current = false; }, 120);
+    setNavScrubbing(false);
+    setNavScrubTarget(null);
+    navScrubTargetRef.current = null;
+    liquidPointerXRef.current = null;
+    paintLiquidIndicator(target);
+    if (!cancelled && target !== activeTab) navigate(target);
+  }, [activeTab, navigate, paintLiquidIndicator]);
+
+  const beginNavScrub = useCallback((event: ReactPointerEvent<HTMLButtonElement>, tab: AppTab) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    navScrubCleanupRef.current?.();
+    navScrubPointerRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      active: false,
+      target: tab,
+    };
+    navScrubTargetRef.current = tab;
+    liquidPointerXRef.current = event.clientX;
+
+    const pointerId = event.pointerId;
+    const onPointerMove = (pointerEvent: PointerEvent) => {
+      const gesture = navScrubPointerRef.current;
+      if (!gesture || pointerEvent.pointerId !== pointerId) return;
+      const deltaX = pointerEvent.clientX - gesture.startX;
+      const deltaY = pointerEvent.clientY - gesture.startY;
+      if (!gesture.active) {
+        const intent = resolveGestureIntent(deltaX, deltaY);
+        if (intent === "vertical") {
+          finishNavScrub(true);
+          return;
+        }
+        if (intent !== "horizontal" || aiLongPressTriggeredRef.current) return;
+        gesture.active = true;
+        cancelAiLongPressForNavigation();
+        setNavScrubbing(true);
+      }
+      pointerEvent.preventDefault();
+      const nextTab = navButtonAtPoint(pointerEvent.clientX);
+      if (nextTab) updateNavScrubTarget(nextTab, pointerEvent.clientX);
+    };
+    const onPointerUp = (pointerEvent: PointerEvent) => {
+      if (pointerEvent.pointerId === pointerId) finishNavScrub(false);
+    };
+    const onPointerCancel = (pointerEvent: PointerEvent) => {
+      if (pointerEvent.pointerId === pointerId) finishNavScrub(true);
+    };
+    window.addEventListener("pointermove", onPointerMove, { passive: false });
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerCancel);
+    navScrubCleanupRef.current = () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerCancel);
+    };
+  }, [cancelAiLongPressForNavigation, finishNavScrub, navButtonAtPoint, updateNavScrubTarget]);
+
+  const resetEdgeBackVisuals = useCallback(() => {
+    const shell = shellRef.current;
+    if (shell) {
+      shell.style.removeProperty("--edge-back-offset");
+      shell.style.removeProperty("--edge-back-progress");
+      shell.style.removeProperty("--edge-back-affordance-x");
+      shell.style.removeProperty("--edge-back-affordance-scale");
+    }
+    setEdgeBackActive(false);
+    setEdgeBackCommitting(false);
+  }, []);
+
+  const finishEdgeBack = useCallback((cancelled: boolean, clientX: number, clientY: number) => {
+    const gesture = edgeBackGestureRef.current;
+    edgeBackGestureRef.current = null;
+    edgeBackCleanupRef.current?.();
+    edgeBackCleanupRef.current = null;
+    if (!gesture?.claimed) {
+      resetEdgeBackVisuals();
+      return;
+    }
+    const deltaX = clientX - gesture.startX;
+    const deltaY = clientY - gesture.startY;
+    const complete = !cancelled && hasPreviousShellRoute(window.history.state) && shouldCompleteEdgeBack(
+      deltaX,
+      deltaY,
+      performance.now() - gesture.startedAt,
+      window.innerWidth,
+    );
+    if (!complete) {
+      resetEdgeBackVisuals();
+      return;
+    }
+    const shell = shellRef.current;
+    setEdgeBackCommitting(true);
+    shell?.style.setProperty("--edge-back-offset", `${Math.min(window.innerWidth * 0.28, 112)}px`);
+    shell?.style.setProperty("--edge-back-progress", "1");
+    shell?.style.setProperty("--edge-back-affordance-x", "0px");
+    shell?.style.setProperty("--edge-back-affordance-scale", "1");
+    navigator.vibrate?.(10);
+    cancelRecordNavigation();
+    edgeBackTimerRef.current = window.setTimeout(() => {
+      edgeBackTimerRef.current = null;
+      window.history.back();
+      window.setTimeout(resetEdgeBackVisuals, 40);
+    }, 120);
+  }, [cancelRecordNavigation, resetEdgeBackVisuals]);
+
+  const beginEdgeBack = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!hasPreviousShellRoute(window.history.state)) return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    edgeBackCleanupRef.current?.();
+    const gesture = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      startedAt: performance.now(),
+      claimed: false,
+    };
+    edgeBackGestureRef.current = gesture;
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+
+    const pointerId = event.pointerId;
+    const onPointerMove = (pointerEvent: PointerEvent) => {
+      if (pointerEvent.pointerId !== pointerId || edgeBackGestureRef.current !== gesture) return;
+      const deltaX = pointerEvent.clientX - gesture.startX;
+      const deltaY = pointerEvent.clientY - gesture.startY;
+      if (!gesture.claimed) {
+        const intent = resolveGestureIntent(deltaX, deltaY, edgeBackActivationDistance);
+        if (intent === "vertical" || deltaX < 0) {
+          finishEdgeBack(true, pointerEvent.clientX, pointerEvent.clientY);
+          return;
+        }
+        if (intent !== "horizontal") return;
+        gesture.claimed = true;
+        setEdgeBackActive(true);
+      }
+      pointerEvent.preventDefault();
+      const progress = edgeBackProgress(deltaX, window.innerWidth);
+      const offset = Math.min(Math.max(deltaX * 0.36, 0), 84);
+      shellRef.current?.style.setProperty("--edge-back-offset", `${offset}px`);
+      shellRef.current?.style.setProperty("--edge-back-progress", String(progress));
+      shellRef.current?.style.setProperty("--edge-back-affordance-x", `${-48 + progress * 48}px`);
+      shellRef.current?.style.setProperty("--edge-back-affordance-scale", String(.82 + progress * .18));
+    };
+    const onPointerUp = (pointerEvent: PointerEvent) => {
+      if (pointerEvent.pointerId === pointerId) finishEdgeBack(false, pointerEvent.clientX, pointerEvent.clientY);
+    };
+    const onPointerCancel = (pointerEvent: PointerEvent) => {
+      if (pointerEvent.pointerId === pointerId) finishEdgeBack(true, pointerEvent.clientX, pointerEvent.clientY);
+    };
+    window.addEventListener("pointermove", onPointerMove, { passive: false });
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerCancel);
+    edgeBackCleanupRef.current = () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerCancel);
+    };
+  }, [finishEdgeBack]);
+
   useEffect(() => () => {
     aiGestureCleanupRef.current?.();
+    navScrubCleanupRef.current?.();
+    edgeBackCleanupRef.current?.();
+    if (edgeBackTimerRef.current !== null) window.clearTimeout(edgeBackTimerRef.current);
     if (aiLongPressTimerRef.current !== null) window.clearTimeout(aiLongPressTimerRef.current);
   }, []);
+
+  useEffect(() => {
+    const sync = () => paintLiquidIndicator(activeTab);
+    const frame = window.requestAnimationFrame(sync);
+    const nav = bottomNavRef.current;
+    const observer = typeof ResizeObserver === "undefined" || !nav ? null : new ResizeObserver(sync);
+    if (observer && nav) observer.observe(nav);
+    window.addEventListener("resize", sync);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      observer?.disconnect();
+      window.removeEventListener("resize", sync);
+    };
+  }, [activeTab, paintLiquidIndicator]);
 
   useEffect(() => {
     if (!window.location.hash) navigate(initialRouteRef.current.tab, initialRouteRef.current.module, initialRouteRef.current.view, true);
@@ -697,8 +982,15 @@ function MobileShell({
       data-shell-integrated={integratedPage ? "true" : undefined}
       data-shell-page={integratedPage ?? undefined}
       data-has-bottom-nav={!hideBottomNavigation ? "true" : undefined}
-      className={["phone-frame", journalOpen ? "phone-frame--journal" : "", activeTab === "today" ? "phone-frame--option2" : "", focusImmersive ? "phone-frame--focus-immersive" : "", profileDetailsSubpage || profileSubpage ? "phone-frame--subpage-no-nav" : ""].filter(Boolean).join(" ")}
+      className={["phone-frame", journalOpen ? "phone-frame--journal" : "", activeTab === "today" ? "phone-frame--option2" : "", focusImmersive ? "phone-frame--focus-immersive" : "", profileDetailsSubpage || profileSubpage ? "phone-frame--subpage-no-nav" : "", edgeBackActive ? "is-edge-back-dragging" : "", edgeBackCommitting ? "is-edge-back-committing" : ""].filter(Boolean).join(" ")}
+      ref={shellRef}
     >
+      {hasPreviousShellRoute(window.history.state) && !utilityOpen && <div
+        className="edge-back-gesture-zone"
+        aria-hidden="true"
+        onPointerDown={beginEdgeBack}
+      />}
+      <div className="edge-back-affordance" aria-hidden="true"><ArrowLeft size={20} /></div>
       {integratedPage !== "home" && !journalOpen && <div className="app-canvas-backdrop" aria-hidden="true" />}
       <div className="safe-top" />
       {notificationBanner && <NotificationBanner item={notificationBanner} locale={locale} onOpen={() => openNotificationItem(notificationBanner)} onDismiss={dismissNotificationBanner} />}
@@ -879,24 +1171,36 @@ function MobileShell({
         </Suspense>;
       })}
 
-      {!hideBottomNavigation && <nav className="bottom-nav" aria-label="主导航">
+      {!hideBottomNavigation && <nav
+        className={["bottom-nav", "has-liquid-indicator", navScrubbing ? "is-scrubbing" : ""].filter(Boolean).join(" ")}
+        aria-label="主导航"
+        ref={bottomNavRef}
+      >
+        <span className="nav-liquid-indicator" aria-hidden="true" />
         {tabs.map((tab) => {
           const selected = activeTab === tab.id;
           const isAiTab = tab.id === "ai";
           return (
             <button
-              className={["nav-button", selected ? "selected" : "", isAiTab ? "ai-nav-button" : "", isAiTab && aiPressing ? "pressing" : "", isAiTab && voiceCancelArmed ? "cancel-armed" : ""].filter(Boolean).join(" ")}
+              className={["nav-button", selected ? "selected" : "", navScrubbing && navScrubTarget === tab.id ? "scrub-target" : "", isAiTab ? "ai-nav-button" : "", isAiTab && aiPressing ? "pressing" : "", isAiTab && voiceCancelArmed ? "cancel-armed" : ""].filter(Boolean).join(" ")}
               key={tab.id}
               data-tab={tab.id}
               type="button"
               onClick={() => {
+                if (suppressNavClickRef.current) {
+                  suppressNavClickRef.current = false;
+                  return;
+                }
                 if (isAiTab && aiLongPressTriggeredRef.current) {
                   aiLongPressTriggeredRef.current = false;
                   return;
                 }
                 navigate(tab.id);
               }}
-              onPointerDown={isAiTab ? beginAiLongPress : undefined}
+              onPointerDown={(event) => {
+                beginNavScrub(event, tab.id);
+                if (isAiTab) beginAiLongPress(event);
+              }}
               onPointerMove={isAiTab ? moveAiLongPress : undefined}
               onPointerUp={isAiTab ? () => endAiLongPress(false) : undefined}
               onPointerCancel={isAiTab ? () => endAiLongPress(true) : undefined}
