@@ -1,0 +1,103 @@
+[
+  {
+    "source": "apps/web-mobile/src/assets/figma/home-option2/home-scene.png",
+    "resource": "nava_home_scene.png",
+    "sha256": "3c93211a1c73e909f31db1e3d08ee81a872a2e420f4eae206727f84c87e2e9ee",
+    "mode": "byte-copy"
+  },
+  {
+    "source": "apps/web-mobile/src/assets/figma/auth-texture.jpg",
+    "resource": "nava_texture.jpg",
+    "sha256": "ebd99da34b48e7f68a494509f060a4a82d9c1049fc6b0b832112bbf17ae2967f",
+    "mode": "byte-copy"
+  },
+  {
+    "source": "apps/ios/App/App/Assets.xcassets/NavaMascot.imageset/nava-mascot.png",
+    "resource": "nava_mascot.png",
+    "sha256": "2913876d34ff2b38d266ed5925e63e8cb8f506a7daf0b3c8478e1f2e11298968",
+    "mode": "byte-copy"
+  },
+  {
+    "source": "apps/android/app/src/main/res/drawable-nodpi/nava_launcher.png",
+    "resource": "nava_launcher.png",
+    "sha256": "efcc2ccb6f3539645d94640a175871a83ae4ca88fc1042c2d2ed5dc739e7d1fd",
+    "mode": "byte-copy"
+  },
+  {
+    "source": "apps/web-mobile/src/assets/figma/option-two-icons/home-glyph.svg",
+    "resource": "nav_home.xml",
+    "sha256": "a2c2bd0658f2ff5556aae4f0a2de7721e8002a90fee9fdc6d6e14dd43588575c",
+    "mode": "same-path-vector-conversion",
+    "outputSha256": "e1d2cb87f772515459876a1b8322cb73d8e0f257f4e8223642668e8268fa382b"
+  },
+  {
+    "source": "apps/web-mobile/src/assets/figma/option-two-icons/record.svg",
+    "resource": "nav_record.xml",
+    "sha256": "3cc2f5414df3ccc559da05d35f798e55a4dd07343a70eb6d64f7a22efda5e22a",
+    "mode": "same-path-vector-conversion",
+    "outputSha256": "1e249f08a2a8074081c8e3467838022bd3324a028931d87f340ab77fbb48adf9"
+  },
+  {
+    "source": "apps/web-mobile/src/assets/figma/option-two-icons/chat.svg",
+    "resource": "nav_chat.xml",
+    "sha256": "7fe5f479dd86c28e0d821709f2ebc0823327239e0e962644d24deaf238fa2aea",
+    "mode": "same-path-vector-conversion",
+    "outputSha256": "82cacc8a875110f3635483517795c4ecb2ebe0888d52ea79cdd1495b6acc7b88"
+  },
+  {
+    "source": "apps/web-mobile/src/assets/figma/option-two-icons/tasks.svg",
+    "resource": "nav_tasks.xml",
+    "sha256": "20a20e006751e1ce82d22d4d04973eb6e77f89a094416d219ad41d36f19bbed7",
+    "mode": "same-path-vector-conversion",
+    "outputSha256": "4f0d6bcd80b7509b7a733427c2e551ad0eb9e42403e7a2df1e393829806a9b0b"
+  },
+  {
+    "source": "apps/web-mobile/src/assets/figma/option-two-icons/profile.svg",
+    "resource": "nav_profile.xml",
+    "sha256": "f228fb57d72a9dc064d5b7a46c6f30961bcb3e0d7cb498726ca92b6f582f9a83",
+    "mode": "same-path-vector-conversion",
+    "outputSha256": "226eb6ed11a4550286ab5bcabacc97971615c9a140a85d896911054ac05dcc8c"
+  },
+  {
+    "source": "apps/web-mobile/src/assets/figma/option-two-icons/mood.svg",
+    "resource": "module_mood.xml",
+    "sha256": "6f207cc8a222a1762db25efa173bb1b70a3bbc0c555d771e66d79ab47be5e26b",
+    "mode": "same-path-vector-conversion",
+    "outputSha256": "fc91da2f4e8522cb80c743e047549b554d22442efc66e8f7cca106a612b1d27b"
+  },
+  {
+    "source": "apps/web-mobile/src/assets/figma/option-two-icons/face.svg",
+    "resource": "module_face.xml",
+    "sha256": "8e6a083608383c53bd794097524403b1206fb716a0267469c9107d21dfb7861e",
+    "mode": "same-path-vector-conversion",
+    "outputSha256": "86b0bd627362a6fb67801e6864f03f79735c7e19ec12e24f3214e36c756de57d"
+  },
+  {
+    "source": "apps/web-mobile/src/assets/figma/option-two-icons/focus.svg",
+    "resource": "module_focus.xml",
+    "sha256": "23202300688e17ce4a7f8328fdc76d893966ec6d376f1e87e8dde455ae60028d",
+    "mode": "same-path-vector-conversion",
+    "outputSha256": "be8a29d29d14891170cf12626367ea05aaddd3f1518f2564f7fbfb224d8683c9"
+  },
+  {
+    "source": "apps/web-mobile/src/assets/figma/option-two-icons/sleep.svg",
+    "resource": "module_sleep.xml",
+    "sha256": "1c7ad0e19250990c6ed8b90ff481bcd225739d786371c9263cf06183b1de5b8a",
+    "mode": "same-path-vector-conversion",
+    "outputSha256": "92a1c6fd0cd520beef033bb2f20c08d2f06ab1d8ce3c0d05f2c4b55ec24e1e01"
+  },
+  {
+    "source": "apps/web-mobile/src/assets/figma/option-two-icons/exercise.svg",
+    "resource": "module_exercise.xml",
+    "sha256": "d804e24a6ab2f9eb7634ed32d46c06c93293f1972e1201a54571e885aa7ad458",
+    "mode": "same-path-vector-conversion",
+    "outputSha256": "96d705d4796f641f618fd4369c4689b454c58c6bfbc344de8dceaf381dc31dbf"
+  },
+  {
+    "source": "apps/web-mobile/src/assets/figma/option-two-icons/diet.svg",
+    "resource": "module_diet.xml",
+    "sha256": "466cb2113c4054bbcc8b91f7cb8711f8f8113d8188294598c52450dc14e0f418",
+    "mode": "same-path-vector-conversion",
+    "outputSha256": "4aa8224b748fe8985821ed93c34c23235b53ddc91bd19f07dff18527fe88bb8f"
+  }
+]

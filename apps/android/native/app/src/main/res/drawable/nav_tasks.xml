@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Geometry converted from apps/web-mobile/src/assets/figma/option-two-icons/tasks.svg; tint applied by NAVA theme. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="28dp" android:height="28dp" android:viewportWidth="28" android:viewportHeight="28">
+<group android:translateX="0" android:translateY="0">
+<path android:pathData="M7.7,6.2H17.3A2.5,2.5 0 0 1 19.8,8.7V19.3A2.5,2.5 0 0 1 17.3,21.8H7.7A2.5,2.5 0 0 1 5.2,19.3V8.7A2.5,2.5 0 0 1 7.7,6.2Z" android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeWidth="2" android:strokeLineCap="butt" android:strokeLineJoin="miter"/>
+<path android:pathData="M9 5.2V4.5C9 3.7 9.7 3 10.5 3H21.5C22.3 3 23 3.7 23 4.5V17.1C23 18 22.3 18.7 21.5 18.7H20" android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="miter"/>
+<path android:pathData="M9.2 13.8L12 16.5L16.9 10.8" android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+</group>
+</vector>

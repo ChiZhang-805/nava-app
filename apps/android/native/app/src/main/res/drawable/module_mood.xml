@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Geometry converted from apps/web-mobile/src/assets/figma/option-two-icons/mood.svg; tint applied by NAVA theme. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="31.3408dp" android:height="28.0914dp" android:viewportWidth="31.3408" android:viewportHeight="28.0914">
+<group android:translateX="0" android:translateY="0">
+<path android:pathData="M1.73559 7.1094C3.20169 1.54791 9.69973 -2.37634 15.8879 5.22011C22.8715 -3.34758 30.2437 2.73884 30.3408 9.30162C30.3408 19.0718 18.6513 27.0914 15.8879 27.0914C14.2345 27.0914 9.38986 24.224 5.7616 19.828" android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+<path android:pathData="M21.6688 12.889H18.2001L14.7314 17.514L10.1065 9.42033L6.6378 14.0453H1" android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+</group>
+</vector>

@@ -9,6 +9,9 @@
     "build:debug:windows": "gradlew.bat assembleDebug",
     "build:debug:unix": "./gradlew assembleDebug",
     "test:windows": "gradlew.bat test",
-    "test:unix": "./gradlew test"
+    "test:unix": "./gradlew test",
+    "native:build": "node ../../tools/build-android-platform.mjs android-native assembleDebug",
+    "native:test": "node ../../tools/build-android-platform.mjs android-native testDebugUnitTest",
+    "native:visual": "node ../../tools/build-android-platform.mjs android-native connectedDebugAndroidTest"
   }
 }

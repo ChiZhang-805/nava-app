@@ -3,6 +3,8 @@
   "private": true,
   "scripts": {
     "doctor": "node ../../tools/platform-doctor.mjs --platform=xiaomi",
-    "build": "node ../../tools/platform-doctor.mjs --platform=xiaomi --build"
+    "build": "node ../../tools/build-android-platform.mjs xiaomi assembleDebug",
+    "test": "node ../../tools/build-android-platform.mjs xiaomi testDebugUnitTest",
+    "visual": "node ../../tools/build-android-platform.mjs xiaomi connectedDebugAndroidTest"
   }
 }
