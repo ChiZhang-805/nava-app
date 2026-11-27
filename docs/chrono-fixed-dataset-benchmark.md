@@ -169,8 +169,8 @@ backend/supabase/functions/_shared/rhythm-core.ts
 固定数据集 benchmark 脚本：
 
 ```text
-scripts/benchmark-fixed-dataset.ts
-scripts/compare-fixed-benchmarks.ts
+tools/benchmark-fixed-dataset.ts
+tools/compare-fixed-benchmarks.ts
 ```
 
 APP 展示层已同步到 V4.27：

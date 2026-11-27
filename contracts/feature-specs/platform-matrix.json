@@ -7,34 +7,46 @@
     {
       "id": "web-mobile",
       "targetPath": "apps/web-mobile",
-      "currentPath": "src",
+      "currentPath": "apps/web-mobile",
       "status": "implemented-primary-product",
       "runtime": "React/Vite web application; also packaged through Capacitor",
-      "evidence": ["src/App.tsx", "vite.config.ts"]
+      "evidence": [
+        "apps/web-mobile/src/App.tsx",
+        "vite.config.ts"
+      ]
     },
     {
       "id": "ios",
       "targetPath": "apps/ios",
-      "currentPath": "ios",
+      "currentPath": "apps/ios",
       "status": "webview-primary-native-partial-opt-in",
       "runtime": "Capacitor WKWebView is the default; SwiftUI is opt-in and partial",
-      "evidence": ["ios/App/App/NavaBridgeViewController.swift", "ios/App/App/Info.plist", "ios/App/App/NativeUI"]
+      "evidence": [
+        "apps/ios/App/NavaBridgeViewController.swift",
+        "apps/ios/App/Info.plist",
+        "apps/ios/App/NativeUI"
+      ]
     },
     {
       "id": "watchos",
       "targetPath": "apps/watchos",
-      "currentPath": "native/watch",
+      "currentPath": "apps/watchos",
       "status": "iphone-companion",
       "runtime": "WatchConnectivity companion for snapshot, quick mood, and focus flows; not standalone",
-      "evidence": ["native/watch", "docs/watch-architecture.md"]
+      "evidence": [
+        "apps/watchos",
+        "docs/watch-architecture.md"
+      ]
     },
     {
       "id": "android-generic",
       "targetPath": "apps/android-generic",
-      "currentPath": "android",
+      "currentPath": "apps/android-generic",
       "status": "capacitor-shell",
       "runtime": "Generic Android Capacitor shell without independent native feature parity",
-      "evidence": ["android/app/src/main/java"]
+      "evidence": [
+        "apps/android-generic/app/src/main/java"
+      ]
     },
     {
       "id": "huawei-harmonyos",
@@ -55,8 +67,57 @@
   ],
   "backend": {
     "targetPath": "backend/supabase",
-    "currentPath": "supabase",
+    "currentPath": "backend/supabase",
     "status": "implemented"
   },
-  "migrationRule": "Target paths describe the intended canonical layout and are not assertions that migration has already occurred."
+  "migrationRule": "apps/* are independent platform ownership boundaries. Missing implementations and SDKs never count as feature parity. Root commands only orchestrate platform builds.",
+  "features": [
+    {
+      "id": "weekly-ai-report",
+      "contract": "contracts/api/ai-health-report.response.schema.json",
+      "web": "implemented",
+      "ios": "webview",
+      "watchos": "absent",
+      "android": "webview",
+      "huawei": "not-implemented",
+      "xiaomi": "not-implemented"
+    },
+    {
+      "id": "journal-six-records",
+      "web": "implemented",
+      "ios": "webview",
+      "watchos": "quick-mood-and-focus-only",
+      "android": "webview",
+      "huawei": "not-implemented",
+      "xiaomi": "not-implemented"
+    },
+    {
+      "id": "health-sync",
+      "web": "server-data-only",
+      "ios": "HealthKit-bridge",
+      "watchos": "phone-companion",
+      "android": "absent",
+      "huawei": "not-implemented",
+      "xiaomi": "not-implemented"
+    },
+    {
+      "id": "navigation-gestures",
+      "contract": "contracts/events/navigation.contract.json",
+      "web": "implemented",
+      "ios": "webview-plus-native-opt-in",
+      "watchos": "independent",
+      "android": "webview",
+      "huawei": "not-implemented",
+      "xiaomi": "not-implemented"
+    },
+    {
+      "id": "native-food-scan",
+      "web": "not-native",
+      "ios": "SwiftUI-opt-in-partial",
+      "watchos": "absent",
+      "android": "absent",
+      "huawei": "not-implemented",
+      "xiaomi": "not-implemented"
+    }
+  ]
 }

@@ -12,6 +12,6 @@
   },
   "compatibility": ["Old distanceKm folds into sport notes without duplicate distance", "Legacy sleep ISO dates normalize to local HH:mm and preserve dates", "Old timer snapshots without startedAt stay unknown", "food/face coverage remains a separate data property and is not a score", "No new required field or automatic rewriting of historical records"],
   "deploymentOrder": ["Review and authorize the additive public.valid_journal_fields function migration", "Apply 202611201200_journal_optional_review_fields.sql", "Publish matching frontend. Old validator rejects new keys even when empty; do not publish frontend first."],
-  "verification": ["node --test tests/journal-review-insights.test.mjs tests/journal-record-rows.test.mjs", "node scripts/verify-journal-fields-db.mjs (local PGlite only)", "node scripts/verify-journal-review-deck.mjs with Chromium and WebKit"],
+  "verification": ["node --test tests/contract/journal-review-insights.test.mjs tests/contract/journal-record-rows.test.mjs", "node tools/verify-journal-fields-db.mjs (local PGlite only)", "node tools/verify-journal-review-deck.mjs with Chromium and WebKit"],
   "limitations": ["Browser WebKit is not physical iOS-device verification", "No HealthKit, wearable, step sensor or clinical measurement was added", "PRD sport specification tables are blank; optional fields use the shared data table without inventing mandatory requirements"]
 }

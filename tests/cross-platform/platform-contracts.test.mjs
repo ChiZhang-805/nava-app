@@ -16,8 +16,8 @@ const compact = (value) => value.toLowerCase().replace(/[\s"']/g, "");
 test("AI health report schemas match the shipped client and Edge contract", () => {
   const request = json("contracts", "api", "ai-health-report.request.schema.json");
   const response = json("contracts", "api", "ai-health-report.response.schema.json");
-  const client = text("src", "services", "healthReport.ts");
-  const edge = text("supabase", "functions", "ai-health-report", "index.ts");
+  const client = text("apps/web-mobile/src", "services", "healthReport.ts");
+  const edge = text("backend/supabase", "functions", "ai-health-report", "index.ts");
 
   const scopes = ["mood", "sleep", "exercise", "focus", "face", "weekly"];
   assert.deepEqual(request.properties.scope.enum, scopes);
@@ -48,8 +48,8 @@ test("AI health report schemas match the shipped client and Edge contract", () =
 
 test("weekly eligibility mirrors the production evidence union", () => {
   const contract = json("contracts", "data", "weekly-report-eligibility.contract.json");
-  const edge = text("supabase", "functions", "ai-health-report", "index.ts");
-  const journal = text("supabase", "functions", "_shared", "journal-daily-inputs.ts");
+  const edge = text("backend/supabase", "functions", "ai-health-report", "index.ts");
+  const journal = text("backend/supabase", "functions", "_shared", "journal-daily-inputs.ts");
 
   assert.equal(contract.period.days, 7);
   assert.equal(contract.period.minimumDistinctRecordedDays, 5);
@@ -83,10 +83,10 @@ test("weekly eligibility mirrors the production evidence union", () => {
 
 test("health time, provenance, and missing-value semantics are evidence backed", () => {
   const contract = json("contracts", "data", "health-record-semantics.contract.json");
-  const types = text("src", "types.ts");
-  const ingest = text("supabase", "functions", "health-sync-ingest", "index.ts");
-  const rhythmMigration = text("supabase", "migrations", "202607180001_nava_rhythm_v2.sql");
-  const chronologyMigration = text("supabase", "migrations", "202607180003_nava_chronostate_v4.sql");
+  const types = text("apps/web-mobile/src", "types.ts");
+  const ingest = text("backend/supabase", "functions", "health-sync-ingest", "index.ts");
+  const rhythmMigration = text("backend/supabase", "migrations", "202607180001_nava_rhythm_v2.sql");
+  const chronologyMigration = text("backend/supabase", "migrations", "202607180003_nava_chronostate_v4.sql");
 
   assert.equal(contract.ingest.maximumSummariesPerRequest, 31);
   assert.equal(contract.ingest.defaultSource, "apple_health");
@@ -106,10 +106,10 @@ test("health time, provenance, and missing-value semantics are evidence backed",
 
 test("navigation contract matches current routes and gesture acceptance", () => {
   const contract = json("contracts", "events", "navigation.contract.json");
-  const types = text("src", "types.ts");
-  const history = text("src", "services", "shellHistory.ts");
-  const shell = text("src", "services", "integratedShell.ts");
-  const gestureTests = text("tests", "navigation-gestures.test.ts");
+  const types = text("apps/web-mobile/src", "types.ts");
+  const history = text("apps/web-mobile/src", "services", "shellHistory.ts");
+  const shell = text("apps/web-mobile/src", "services", "integratedShell.ts");
+  const gestureTests = text("apps/web-mobile/tests", "navigation-gestures.test.ts");
 
   assert.deepEqual(contract.tabs, ["today", "record", "ai", "trends", "profile"]);
   assert.deepEqual(contract.recordModules, ["mood", "sleep", "exercise", "diet", "focus", "face"]);
@@ -147,14 +147,14 @@ test("platform matrix distinguishes current evidence from future target paths", 
   assert.equal(matrix.platforms.find((platform) => platform.id === "android-generic").status, "capacitor-shell");
   assert.equal(matrix.platforms.find((platform) => platform.id === "huawei-harmonyos").currentPath, null);
   assert.equal(matrix.platforms.find((platform) => platform.id === "xiaomi-hyperos").currentPath, null);
-  assert.equal(existsSync(at("supabase")), true);
+  assert.equal(existsSync(at("backend/supabase")), true);
 
-  const plist = text("ios", "App", "App", "Info.plist");
-  const bridge = text("ios", "App", "App", "NavaBridgeViewController.swift");
+  const plist = text("apps/ios", "App", "Info.plist");
+  const bridge = text("apps/ios", "App", "NavaBridgeViewController.swift");
   const androidCandidates = [
-    at("android", "app", "src", "main", "java", "health", "nava", "mobile", "MainActivity.java"),
-    at("android", "app", "src", "main", "java", "com", "nava", "app", "MainActivity.java"),
-    at("android", "app", "src", "main", "java", "com", "nava", "app", "MainActivity.kt"),
+    at("apps/android-generic", "app", "src", "main", "java", "health", "nava", "mobile", "MainActivity.java"),
+    at("apps/android-generic", "app", "src", "main", "java", "com", "nava", "app", "MainActivity.java"),
+    at("apps/android-generic", "app", "src", "main", "java", "com", "nava", "app", "MainActivity.kt"),
   ];
   assert.match(plist, /NavaNativeUIEnabled/);
   assert.match(plist, /<false\/>/);
@@ -178,9 +178,9 @@ test("brand manifest references unchanged authoritative assets", () => {
 
 test("shared token references remain tied to real Web and native values", () => {
   const tokens = json("brand", "tokens", "core.json");
-  const globalCss = compact(text("src", "styles", "global.css"));
-  const skinCss = compact(text("src", "styles", "app-skins.css"));
-  const swift = compact(text("ios", "App", "App", "NativeUI", "NavaNativeDesignSystem.swift"));
+  const globalCss = compact(text("apps/web-mobile/src", "styles", "global.css"));
+  const skinCss = compact(text("apps/web-mobile/src", "styles", "app-skins.css"));
+  const swift = compact(text("apps/ios", "App", "NativeUI", "NavaNativeDesignSystem.swift"));
 
   for (const value of Object.values(tokens.web.color)) assert.equal(globalCss.includes(compact(value)), true, `global CSS is missing ${value}`);
   assert.equal(globalCss.includes(compact(tokens.web.shadow.elevated)), true);

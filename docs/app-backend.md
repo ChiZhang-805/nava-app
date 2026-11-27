@@ -86,7 +86,7 @@ pg_cron每分钟接续已排队任务，因此离开报告页或关闭APP不影�
 隔离模拟与8项报告食物映射通过。远端只读确认扩展可安装、net未暴露、原diet-photos私有。
 真实合成验收结果见开头；仍待接通matting并通过最终图片目检，不能把mock当云端可用证据。
 审阅入口：迁移、`food-visualize`、`_shared/food-render-provider.ts`、
-`scripts/verify-food-render-live.mjs`。真实测试仅新建临时合成账号/两条测试记录，结束后清理。
+`tools/verify-food-render-live.mjs`。真实测试仅新建临时合成账号/两条测试记录，结束后清理。
 
 # 国内食物重制模型旧合同（2026-11-07，未部署）
 
@@ -226,7 +226,7 @@ ChatGPT Sites v178 和 GitHub Pages v178；公开核验只读取入口、来源�
 
 本地验收：`deno test backend/supabase/functions/tests/admin-service-status.test.ts
 backend/supabase/functions/tests/admin-service-endpoint.test.ts` 与
-`node --experimental-strip-types scripts/verify-admin-service-status-ui.mjs`。
+`node --experimental-strip-types tools/verify-admin-service-status-ui.mjs`。
 浏览器验收使用合成账号和余额。生产预检返回 200，缺失 JWT 和无效 JWT 均返回 401。
 普通账号 403 和管理员只读访问通过本地测试，生产管理员余额尚待实际登录验证。
 部署证据位于 `Build/TestRuns/App-Checks/admin-service-status/deployment.json`。
@@ -267,7 +267,7 @@ Pages `source.json` 和两个公开站点的管理员编译产物均已在线核
 Storage bucket 和公共商品配置，不把清库误作 DROP SCHEMA 或删除 Supabase 项目。
 服务端模型 Key、SMTP/短信配置和登录方式不修改。
 
-本轮安全重置工具仍为 `scripts/reset-development-accounts.mjs`：默认只读；显式项目确认
+本轮安全重置工具仍为 `tools/reset-development-accounts.mjs`：默认只读；显式项目确认
 参数才删除；新 `--backup-dir` 必须在 NAVA TestRuns 内且不得覆盖既有备份。数据库记录与
 Auth identities 用同一查询快照导出，再经 Windows CurrentUser DPAPI 加密和解密校验。
 删除前重新比对账号集合、逐表内容和配置指纹；未知业务表/Storage 对象会阻止删除。
@@ -328,7 +328,7 @@ Auth identities 用同一查询快照导出，再经 Windows CurrentUser DPAPI �
   `growthRewardRpc.ts` 仅对 PGRST202 缺少新RPC作旧版本兼容，不隐藏权限/网络/数据库错误。
   迁移应用前仍然是旧积分合同，不能保证新六模块已参与线上奖励。
 
-`node scripts/verify-journal-rewards.mjs` 在独立、内存中的 PGlite PostgreSQL 实际执行旧
+`node tools/verify-journal-rewards.mjs` 在独立、内存中的 PGlite PostgreSQL 实际执行旧
 Journal迁移和新RPC，23项检查通过；旧表为精简测试schema，未测试生产数据或多连接并发。
 工具默认位于 `Q:/NAVA-Workspace/Tools/reward-db-check`，不写生产项目。
 
@@ -640,7 +640,7 @@ npm run backend:deploy
 审核全部迁移计划后，才可以显式推送数据库迁移：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts/deploy-backend.ps1 -ApplyAllMigrations
+powershell -ExecutionPolicy Bypass -File tools/deploy-backend.ps1 -ApplyAllMigrations
 ```
 
 共享的 AI、饮食和面部函数默认不会被覆盖；只有与 Web 后端负责人确认后才使用 `-DeploySharedFunctions`。

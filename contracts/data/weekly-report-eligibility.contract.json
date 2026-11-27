@@ -49,7 +49,7 @@
     "The API period is a generic inclusive seven-day range; the current report UI chooses completed natural weeks."
   ],
   "implementationEvidence": [
-    "supabase/functions/ai-health-report/index.ts",
-    "supabase/functions/_shared/journal-daily-inputs.ts"
+    "backend/supabase/functions/ai-health-report/index.ts",
+    "backend/supabase/functions/_shared/journal-daily-inputs.ts"
   ]
 }

@@ -54,7 +54,7 @@ Actions44703199201在iPhone 15 Pro Max与iPhone SE的iOS模拟器中通过系统
 
 ## SwiftUI 原生重写入口与运动规则（2026-11-06）
 
-- 原生入口位于 `ios/App/App/NativeUI`，由 `NavaBridgeViewController` 在
+- 原生入口位于 `apps/ios/App/NativeUI`，由 `NavaBridgeViewController` 在
   `NavaNativeUIEnabled`、`-NavaNativeUI` 或 `NAVA_NATIVE_UI=1` 明确开启时覆盖当前
   Capacitor 页面；Info.plist 默认关闭，未完成前不得意外进入 TestFlight。
 - 页面转场优先使用 NavigationStack、sheet、系统 TabView 和原生键盘避让。动效服务于
@@ -177,12 +177,12 @@ Watch 心情按钮改自适应网格和 ScrollView，明确发送中/排队/iPho
   作废异步显示，避免旧动画再次浮现。
 
 验收入口与证据：
-- `scripts/verify-mobile-layout.mjs`：六种视口（320×568、375×667、360×740、375×812、
+- `tools/verify-mobile-layout.mjs`：六种视口（320×568、375×667、360×740、375×812、
   390×844、430×932），路由、末项可点击、键盘与恢复；支持 `NAVA_LAYOUT_ENGINE=webkit`
   和 Chromium 的 `NAVA_LAYOUT_SAFE=1`（真实浏览器 env() 注入 59/34 安全区）。
-- `scripts/verify-layout-sweep.mjs`：320–480 每 8 CSS px、六个高度、九条主要路由，
+- `tools/verify-layout-sweep.mjs`：320–480 每 8 CSS px、六个高度、九条主要路由，
   1,134 个中间尺寸组合；不是“覆盖每一台真实 iPhone”的声明。
-- `scripts/verify-current-overlays.mjs`：五个尺寸、中英文、周报分享/待办日期/三类账号
+- `tools/verify-current-overlays.mjs`：五个尺寸、中英文、周报分享/待办日期/三类账号
   编辑弹窗与 AI 历史列表/详情；Chromium 注入安全区，WebKit 单独运行，所有外部数据请求均为本地 fixture。
 - 新证据位于 `Q:/NAVA-Workspace/Build/TestRuns/App-Checks/mobile-layout/`；原专项继续在
   `Q:/NAVA-Workspace/Build/TestRuns/`：integrated-shell、profile-hub、
@@ -250,7 +250,7 @@ iOS。当前没有 Mac/Apple Developer 账户，尚未进行 Swift 编译、签�
   9 个移动端/安全区/降级布局场景，build、lint、production auth contract。
   延迟下载保留原帧、预取与选择请求去重、连续选择防回切、失败保留当前模型均通过。完整发布门禁已通过，见下方双站发布结果。
 - 证据：`Q:/NAVA-Workspace/Build/TestRuns/wardrobe-v3/runtime/`；
-  制作清单 `scripts/mascot-models/wardrobe-production.json`，可编辑资产在
+  制作清单 `tools/mascot-models/wardrobe-production.json`，可编辑资产在
   `Build/Assets/Mascot/wardrobe-v3` 和 `beret-fitted-v2`。无新 Meshy 消耗，无密钥读取。
 - 初始工作区 main 落后 origin/main 6 提交且有既存删除；未 reset/clean/覆盖它们。
   主工作区完整 verify 曾在 repository scan 被既存未提交删除阻止；已在同一源提交的
@@ -363,7 +363,7 @@ v260将云蓝/极光/蜂蜜抬到颈根并细化为闭合软圆截面、局部�
 
 ### 验证与可编辑来源
 
-最终角色、贴图、饰品源文件和独立导出入口位于 `scripts/mascot-models/nava-cat-rigged/README.md`。
+最终角色、贴图、饰品源文件和独立导出入口位于 `tools/mascot-models/nava-cat-rigged/README.md`。
 不要运行旧 `build_nava_turntable.py` 覆盖当前模型；旧脚本保留为研究历史。
 `render_wardrobe_thumbnails.mjs` 从实际场景重新渲染 17 张皮肤图。
 Blender 路径：`Q:/NAVA-Workspace/Tools/Blender/blender-5.2.2-windows-x64/blender.exe`。
@@ -689,9 +689,9 @@ Continue 使用本地 Nunito 圆润字体（随附 SIL OFL），没有箭头；�
   账号切换后忽略前账号迟到的奖励结果；跨本地日期重新核对登录奖励。
 
 验证入口：
-`node --experimental-strip-types scripts/verify-completion-scenes.mjs`（九场景×24组尺寸）、
-`scripts/verify-celebration-garden.mjs`（六条实际记录→保存→回顾 UI 流程）、
-`scripts/verify-journal-rewards.mjs`（本地 PostgreSQL 合同）及 `apps/web-mobile/tests/completion-scenes.test.ts`。
+`node --experimental-strip-types tools/verify-completion-scenes.mjs`（九场景×24组尺寸）、
+`tools/verify-celebration-garden.mjs`（六条实际记录→保存→回顾 UI 流程）、
+`tools/verify-journal-rewards.mjs`（本地 PostgreSQL 合同）及 `apps/web-mobile/tests/completion-scenes.test.ts`。
 WebKit 分别设置 NAVA_SCENES_ENGINE / NAVA_GARDEN_ENGINE=webkit 和
 PLAYWRIGHT_BROWSERS_PATH=Q:/NAVA-Workspace/NAVA-App/Caches/playwright。证据在上述 TestRuns 目录，
 React 外壳另外检查18个机型。全部是明确的本地数据夹具，不是生产账号或物理 iPhone 实测。
@@ -757,7 +757,7 @@ Windows 负责实现和源码/浏览器验证；Mac 负责 Xcode 编译、签名
 2. `npm run ios:prepare:release`：安装依赖、跨平台源码检查/专项测试、原生构建、
    cap sync、模拟层排除、plist检查、未签名模拟器编译。已移除该脚本对PowerShell和
    Q盘截图输出的依赖。它并不代替源码工作区的完整`npm run verify`发布门槛。
-3. Xcode打开`ios/App/App.xcworkspace`；选开发者Team，确认iPhone与Watch Bundle ID、
+3. Xcode打开`apps/ios/App.xcworkspace`；选开发者Team，确认iPhone与Watch Bundle ID、
    HealthKit/Push能力及profile。设置`NAVA_ARCHIVE=1`、`NAVA_APPLE_TEAM_ID`、
    `NAVA_IOS_BUNDLE_ID`、`NAVA_IOS_VERSION`、`NAVA_IOS_BUILD_NUMBER`可生成archive；
    `NAVA_EXPORT=1`可导出IPA，不会自动上传App Store或替用户签协议。
@@ -808,7 +808,7 @@ Windows 负责实现和源码/浏览器验证；Mac 负责 Xcode 编译、签名
 
 > NAVA 使用设备动作数据，让动态背景轻微响应您的手机移动。数据仅在设备本地用于视觉效果。
 
-在 Mac 上执行以下任一命令，会自动向 `ios/App/App/Info.plist` 写入
+在 Mac 上执行以下任一命令，会自动向 `apps/ios/App/Info.plist` 写入
 `NSMotionUsageDescription`：
 
 ```bash

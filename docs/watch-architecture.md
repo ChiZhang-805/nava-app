@@ -7,7 +7,7 @@
 
 第一版 Apple Watch 不做完整独立 App，而是 iPhone companion。
 
-可直接加入 watchOS target 的源码位于 `native/watch/`：
+可直接加入 watchOS target 的源码位于 `apps/watchos/`：
 
 - `NavaWatchApp.swift`：watchOS App 入口。
 - `WatchHomeView.swift`：今日节律、情绪快捷记录、专注计时与同步页面。

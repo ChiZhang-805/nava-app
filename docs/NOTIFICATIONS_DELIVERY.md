@@ -224,7 +224,7 @@ Windows 与网页验收不能替代签名安装包和真实 iPhone 前台/后台
 
 验收：`npm run notification:test` 包含独立开关/兼容/时间/日期/餐次/草稿合同；
 `npm run reminders:visual` 使用一个外部 Chromium 串行四种手机尺寸及桌面。
-`scripts/run-public-ai-login-secure.ps1 -Check Reminders` 在迁移应用后通过真实 APP
+`tools/run-public-ai-login-secure.ps1 -Check Reminders` 在迁移应用后通过真实 APP
 表单登录、UI 保存、Supabase 回读、刷新核对，并精确恢复原四项设置。授权账号本地源码
 验收通过；单独关闭午餐未修改另外三项。测试页面隔离活动草稿，并阻止健康记录写入，
 原有活动会话前后一致；恢复采用完整写入响应及时间戳比较，避免覆盖其他设备并发修改。

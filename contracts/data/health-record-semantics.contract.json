@@ -47,9 +47,9 @@
     "inferenceRule": "Do not invent event time, duration, or metric values beyond the implemented ingest derivations."
   },
   "implementationEvidence": [
-    "src/types.ts",
-    "supabase/functions/health-sync-ingest/index.ts",
-    "supabase/migrations/202607180001_nava_rhythm_v2.sql",
-    "supabase/migrations/202607180003_nava_chronostate_v4.sql"
+    "apps/web-mobile/src/types.ts",
+    "backend/supabase/functions/health-sync-ingest/index.ts",
+    "backend/supabase/migrations/202607180001_nava_rhythm_v2.sql",
+    "backend/supabase/migrations/202607180003_nava_chronostate_v4.sql"
   ]
 }

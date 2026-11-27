@@ -132,7 +132,7 @@ v2 已经被 v3 替代。v3 接入了小时活动 bins，开始计算真实的 M
 backend/supabase/functions/_shared/rhythm.ts
 backend/supabase/functions/rhythm-score/index.ts
 backend/supabase/functions/health-sync-ingest/index.ts
-native/ios/NavaHealthPlugin.swift
+apps/ios/bridges/NavaHealthPlugin.swift
 ```
 
 已实现：
@@ -205,8 +205,8 @@ backend/supabase/functions/_shared/rhythm.ts
 backend/supabase/functions/rhythm-score/index.ts
 backend/supabase/functions/health-sync-ingest/index.ts
 backend/algorithm/synthetic.ts
-scripts/benchmark-rhythm.ts
-tests/rhythm-core.test.ts
+tools/benchmark-rhythm.ts
+tests/contract/rhythm-core.test.ts
 ```
 
 核心机制：

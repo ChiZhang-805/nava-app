@@ -87,8 +87,8 @@ tools retain their separate common-serving/optional live USDA lookup.
 
 Authenticated clients can read only; anonymous access and client mutation are denied.
 No account/health rows are stored in this table. Prepare the downloaded zip using
-`python scripts/prepare-food-references.py <zip> <output.sql>`; the selective
-`node scripts/deploy-food-references.mjs --apply` deploys only migration 202611220005
+`python tools/prepare-food-references.py <zip> <output.sql>`; the selective
+`node tools/deploy-food-references.mjs --apply` deploys only migration 202611220005
 and the prepared cache import. Its plan mode is read-only. No new accounts are needed.
 Local receipt: `Build/TestRuns/App-Checks/food-reference/receipt.json`.
 
@@ -317,7 +317,7 @@ requested tone. Backend deployment remains a separate release action.
 
 ### Paid synthetic tone comparison (2026-11-20, source only)
 
-`scripts/evaluate-chat-tone-live.mjs --paid-run` uses only the explicitly supplied
+`tools/evaluate-chat-tone-live.mjs --paid-run` uses only the explicitly supplied
 NAVA project credential. The operator loads `DEEPSEEK_API_KEY_NAVA` from Windows
 User environment into this process; no other account/key fallback is allowed.
 The default run is capped at 30 requests: 12 synthetic cases with/without retrieved

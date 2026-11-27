@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import { normalizeWardrobeAngle, wardrobeDragAngle, wardrobeFurPalettes } from '../src/services/wardrobeTurntable.ts';
-import { readRuntimeGlb } from '../../../scripts/mascot-models/read-runtime-glb.mjs';
+import { readRuntimeGlb } from '../../../tools/mascot-models/read-runtime-glb.mjs';
 
 test('rotation remains continuous across the full-turn seam', () => {
   for (const angle of [0,360,-360,720]) assert.equal(normalizeWardrobeAngle(angle),0);

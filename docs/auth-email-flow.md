@@ -26,13 +26,13 @@ Apple 的 `RoundedCornerStyle.continuous` 和 `CALayerCornerCurve.continuous` �
 按同一屏幕和键盘可用高度比较，不按字段数量缩小字标。多出的字段仅在表单内部纵向滚动，
 聚焦末项时字标和外层背景不移动。认证输入及验证码按钮不使用阴影；输入内部关闭 WebKit
 灰色点击高亮和原生 inset 外观，保留连续轮廓焦点、光标、文字选择与自动填充。
-`scripts/verify-auth-keyboard.mjs` 对 Chromium/WebKit、中英文、320–430px 宽及非零安全区
+`tools/verify-auth-keyboard.mjs` 对 Chromium/WebKit、中英文、320–430px 宽及非零安全区
 比较四种模式的开／关键盘基准，并检查末项聚焦与内部滚动。浏览器键盘为几何模拟，原生
 键盘仍由 iOS XCTest 验证。
 
 普通浏览器登录页的整屏纹理仅由外层 stage 绘制，内层 auth-backdrop 保留几何但不重复铺图。
 显式桌面设备模拟器仍由设备内的 backdrop 绘制，外侧是既有模拟器背景。
-`scripts/verify-auth-background.mjs` 在两种浏览器引擎、触屏／鼠标和窗口改变后验证单份纹理。
+`tools/verify-auth-background.mjs` 在两种浏览器引擎、触屏／鼠标和窗口改变后验证单份纹理。
 
 键盘展开时保留验证码登录、创建账号及微信／Apple／QQ 三个入口。快捷登录采用
 图标与名称横排的按钮；保留“或使用快捷登录”横线，末行与键盘工具栏保留小段间隔。
@@ -73,8 +73,8 @@ iOS 混合版 `NavaBridgeViewController` 使用独立 UIKit 图片层承载同�
 接收系统键盘 frame（包括工具栏占据的高度），禁止外层 WebView 平移；离开认证页恢复
 原有 WebView 行为。没有增加 Keyboard 插件依赖，也未修改验证码、会话及认证服务合同。
 
-验证入口：`node scripts/verify-auth-keyboard.mjs` 是 Chromium/WebKit 几何回归，
-明确不能充当 iPhone 系统键盘证据。`scripts/test-ios-auth-keyboard.sh` 在云端 macOS
+验证入口：`node tools/verify-auth-keyboard.mjs` 是 Chromium/WebKit 几何回归，
+明确不能充当 iPhone 系统键盘证据。`tools/test-ios-auth-keyboard.sh` 在云端 macOS
 用 iPhone 15 Pro Max 与 iPhone SE 的真实 iOS 模拟器运行默认混合版，并保存 XCTest
 截图；不启用未完成的 SwiftUI 功能开关。真机 TestFlight 验收仍单独记录。
 
@@ -109,7 +109,7 @@ XCTest 截图中，字段遮挡仍以实际键盘及工具栏 frame 断言核对
 | iOS Bundle ID | `health.nava.mobile` |
 | Apple Team ID | `P9N6YYZ7Y9` |
 | Apple App ID | `6829876477`；这是 Apple 的应用记录编号，不是微信／QQ 的 AppID，也不证明已公开上架 |
-| 应用图标 | `ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png` |
+| 应用图标 | `apps/ios/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png` |
 | 主体类型 | 公司／组织；真实单位名称、证件与管理员资料由用户在平台提交 |
 
 申请入口：[微信开放平台](https://open.weixin.qq.com/)；
@@ -182,16 +182,16 @@ $env:NAVA_SMTP_USER="SMTP user"
 $env:NAVA_SMTP_PASSWORD="SMTP password"
 $env:NAVA_SMTP_FROM_EMAIL="no-reply@auth.example.com"
 $env:NAVA_SMTP_SENDER_NAME="NAVA"
-powershell -ExecutionPolicy Bypass -File scripts/configure-auth-smtp.ps1
+powershell -ExecutionPolicy Bypass -File tools/configure-auth-smtp.ps1
 ```
 
 然后让 Magic Link 和 Confirm signup 模板包含 `{{ .Token }}`，否则邮件仍会显示确认链接：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts/configure-auth-email-otp.ps1
+powershell -ExecutionPolicy Bypass -File tools/configure-auth-email-otp.ps1
 ```
 
-也可以一次执行 `scripts/deploy-backend.ps1 -ConfigureAuthSmtp -ConfigureAuthEmailOtp`，部署脚本会保证先配置 SMTP、再更新验证码模板。SMTP 密码和 Supabase access token 只通过进程环境传入，不写入仓库。发件域名必须同时配置 SPF、DKIM 和 DMARC。
+也可以一次执行 `tools/deploy-backend.ps1 -ConfigureAuthSmtp -ConfigureAuthEmailOtp`，部署脚本会保证先配置 SMTP、再更新验证码模板。SMTP 密码和 Supabase access token 只通过进程环境传入，不写入仓库。发件域名必须同时配置 SPF、DKIM 和 DMARC。
 
 ## 手机短信后端
 
@@ -212,7 +212,7 @@ $env:ALIYUN_SMS_ACCESS_KEY_SECRET="RAM 用户 AccessKey Secret"
 $env:ALIYUN_SMS_SIGN_NAME="已审核短信签名"
 $env:ALIYUN_SMS_TEMPLATE_CODE="SMS_..."
 $env:ALIYUN_SMS_TEMPLATE_PARAM_KEY="code"
-powershell -ExecutionPolicy Bypass -File scripts/deploy-backend.ps1 -ConfigureSmsSecrets -ConfigureAuthEmailOtp
+powershell -ExecutionPolicy Bypass -File tools/deploy-backend.ps1 -ConfigureSmsSecrets -ConfigureAuthEmailOtp
 ```
 
 `NAVA_OTP_HMAC_SECRET` 可以由部署脚本安全生成，也可以由运维通过环境变量提供稳定的 32 位以上随机值。

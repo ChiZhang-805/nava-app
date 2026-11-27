@@ -639,7 +639,7 @@ Apple Team ID 与应用图标，整理到 `auth-email-flow.md` 的移动应用�
 和新的高品质健康应用参考，逐页重建 SwiftUI 原生前端。当前不是完成状态，也不是把 React/
 CSS 自动转换成 Swift；现有 Capacitor 版本继续作为功能合同和迁移期间的可回退实现。
 
-已新增 `ios/App/App/NativeUI`：原生设计令牌、TabView/NavigationStack、隔离的标签页返回栈、
+已新增 `apps/ios/App/NativeUI`：原生设计令牌、TabView/NavigationStack、隔离的标签页返回栈、
 登录与欢迎骨架、今日六模块、固定六模块换位、记录入口、AI 空态、回顾空态、个人中心入口，
 以及饮食扫描相机/阶段动画/生成式盘装图接口/核对表。`NavaBridgeViewController` 仅在
 `NavaNativeUIEnabled`、启动参数或进程变量显式启用时展示原生层；Info.plist 默认 `false`，
@@ -771,7 +771,7 @@ Xcode、Python、shell 文本检查。此清单是自动结构检查，不等于
   失败，不把桥接确认写成“云端保存成功”。Watch SwiftUI 仍待 Xcode/真机验证。
 
 旧素材阻塞已查清：174 个既有删除中，143 个 reference 文件同样在 origin/main 退休，
-31 个媒体文件在当前交接历史中记载已替换。`scripts/retired-assets.json` 逐项记录路径、
+31 个媒体文件在当前交接历史中记载已替换。`tools/retired-assets.json` 逐项记录路径、
 原 HEAD blob 和理由；扫描仅允许精确匹配且无运行时残留引用的退休项，未知删除仍失败。
 没有恢复过时素材、删除新文件或把所有缺失一概忽略；反例测试覆盖这三种失败。
 
@@ -861,7 +861,7 @@ Xcode、Python、shell 文本检查。此清单是自动结构检查，不等于
 - 已纠正 v267 把 GLB 正面截图误称为二维素材的问题。衣橱 2D 模式现在直接读取最终 18 组四视图
   归档中的 18 张批准正面图：无配饰 1 张、单配饰 17 张。铃铛项圈恢复原图中贴着颈部、被颈毛
   遮住的下弯弧线，不再显示 3D 模型产生的胸前粗直带。
-- `scripts/prepare-wardrobe-2d.py` 只用分割模型生成 alpha；输出 RGB 逐像素复制原始正面图，
+- `tools/prepare-wardrobe-2d.py` 只用分割模型生成 alpha；输出 RGB 逐像素复制原始正面图，
   不重绘小猫、配饰、打光或纹理。18 张输出逐一核对为 1254×1254 RGBA、角落透明、主体中心不透明，
   且与对应源图的 RGB 最大差值为 0。蜂蜜围脖因亮橙配饰干扰紧凑分割模型，使用同像素对齐的无配饰
   小猫 alpha 与其专用配饰 alpha 取并集，避免误删白色身体与尾巴。
@@ -936,7 +936,7 @@ Xcode、Python、shell 文本检查。此清单是自动结构检查，不等于
   9 个移动端/安全区/降级布局场景，build、lint、production auth contract。
   延迟下载保留原帧、预取与选择请求去重、连续选择防回切、失败保留当前模型均通过。完整发布门禁已通过，见下方双站发布结果。
 - 证据：`Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/wardrobe-v3/runtime/`；
-  制作清单 `scripts/mascot-models/wardrobe-production.json`，可编辑资产在
+  制作清单 `tools/mascot-models/wardrobe-production.json`，可编辑资产在
   `Build/Assets/Mascot/wardrobe-v3` 和 `beret-fitted-v2`。无新 Meshy 消耗，无密钥读取。
 - 初始工作区 main 落后 origin/main 6 提交且有既存删除；未 reset/clean/覆盖它们。
   主工作区完整 verify 曾在 repository scan 被既存未提交删除阻止；已在同一源提交的
@@ -1122,7 +1122,7 @@ journal、8K贴图、请求回执、独立Blender硬门禁和六视图证据保�
 最终候选`apps/web-mobile/src/assets/mascot/models/nava-wardrobe-accessories.glb`为17,533,312字节，SHA256
 `5EEEBDC4B7E5BE249741CD819243977A079839D02A0A9AC0D3D64BA512F370D5`；17个
 `accessory-*`组齐全。可编辑母版同步到
-`scripts/mascot-models/nava-cat-rigged/nava-accessories-editable.blend`。fresh-import技术检查通过：
+`tools/mascot-models/nava-cat-rigged/nava-accessories-editable.blend`。fresh-import技术检查通过：
 374,086 triangles、27 materials、11 images，0 invalid vertices、0 degenerate faces、0 zero-length edges。
 Meshy重建面是多连通开口表面，边界/非流形数量不作为移动端外壳失败；人工八方向板未见残留猫脸碎片。
 
@@ -1173,7 +1173,7 @@ image_gen生成参考图，未调用Meshy API、未消耗Meshy credits，也未�
 
 本段覆盖§172的后续计划。用户已将Meshy key存入Windows通用凭据 `NAVA/Meshy/api-key`，
 真实连接已验证；客户端仅读取此目标，禁止打印key、header及含签名下载URL的任务原文。
-安全脚本位于 `scripts/mascot-models/meshy/`，日志/原始模型在Build目录，不进Git。
+安全脚本位于 `tools/mascot-models/meshy`，日志/原始模型在Build目录，不进Git。
 
 用户再次明确主流程：先画**完整小猫戴一件饰品**的多视图，再API生成完整佩戴模型；
 本地对齐、提取及修整后组合多件，组合不调用生成API。原猫GLB、脸型和四动作保持。
@@ -1246,7 +1246,7 @@ Windows Computer Use因无法可靠确定浏览器URL被安全检查停止，未
   `wardrobeClothMotion.ts`首末权重与速度均为零；同一canvas保持连续，动作中setLook恢复缓存布料姿态，
   隐藏组归零，取消后换装不会复活旧形变。
 - 正式editable.blend独立重导与生产GLB逐字节一致，全部默认morph权重为零。
-  `scripts/mascot-models/nava-cat-rigged/`增加可移植build_soft_scarves.py及surface-envelope.json，
+  `tools/mascot-models/nava-cat-rigged`增加可移植build_soft_scarves.py及surface-envelope.json，
   从最终母版自身即可重建，导出器不依赖外部研究目录；具体使用见该目录README。
   可移植重建对照17组/51 primitive/91个POSITION与morph数组，共1,093,920个数值完全一致。
 
@@ -1299,7 +1299,7 @@ Windows Computer Use因无法可靠确定浏览器URL被安全检查停止，未
   换装清空旧形变再应用新层级，原17物品ID、多选、兑换与积分合同未改。
 - 饰品GLB 5,559,856字节、55 primitive、1张内嵌颜色图，SHA256
   `6cf00f58eb4cf4d967f85ec37da502e18fc5ab3b077d9ddaa8b802c6012d96f3`。
-  可编辑母版及独立export_accessories_from_blend.py位于`scripts/mascot-models/nava-cat-rigged/`，
+  可编辑母版及独立export_accessories_from_blend.py位于`tools/mascot-models/nava-cat-rigged`，
   不依赖外部贴图/研究文件，独立重导与正式GLB逐字节一致。
 - 衣橱screen-panel使用真实受限高度，预览弹性压缩；目录、分页、标签与48px兑换按钮不收缩。
   改用衣橱容器宽度判断卡片尺寸，移除基于外层窗口dvh的预览最小高度。
@@ -1372,7 +1372,7 @@ Windows Computer Use因无法可靠确定浏览器URL被安全检查停止，未
 
 ### 可编辑来源与验证
 
-`scripts/mascot-models/nava-cat-rigged/` 保存最终 .blend、4K atlas、饰品 .blend、独立导出脚本与
+`tools/mascot-models/nava-cat-rigged` 保存最终 .blend、4K atlas、饰品 .blend、独立导出脚本与
 README。导出可得到同哈希的 GLB；旧脚本仅作历史研究，不能覆盖当前资产。
 
 模型验证：重新导入 GLB 的技术硬门禁通过；4 段动作 × 3 角度首末 PNG 一致；
@@ -3147,7 +3147,7 @@ profiles.onboarding_answers.coldStart，目标同步profiles.goal；草稿账号
 提醒尚未全量实现；健康连接只沿用现有profile入口，未宣称浏览器可读HealthKit。
 
 验证入口：`npm run cold-start:test`、`npm run cold-start:visual`、
-`node scripts/verify-cold-start-shell.mjs`。证据在
+`node tools/verify-cold-start-shell.mjs`。证据在
 `Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/workspace-runs/cold-start`：360×740、375×812、390×844、430×932
 中英文实际组件/HTTP边界，以及四手机+1440桌面APP外壳、灵动岛/底部间距检查。
 390额外覆盖六模块指引、专注时长、缩小键盘视口、保存失败重试、问卷只最终写入一次。
@@ -3994,7 +3994,7 @@ GitHub Pages 镜像的 `source.json` 已记录 v247、上述功能源码commit�
   原生插件实现。
 - `native/watch` 包含真正的 SwiftUI Watch app、WatchConnectivity、节律首页、
   情绪快捷记录与专注计时。
-- `ios/App/App.xcodeproj/project.pbxproj` 已嵌入 `NAVA Watch` target，bundle ID 使用
+- `apps/ios/App.xcodeproj/project.pbxproj` 已嵌入 `NAVA Watch` target，bundle ID 使用
   `$(NAVA_APP_BUNDLE_ID).watchkitapp`。
 
 ### 3.2 页面和组件
@@ -4102,7 +4102,7 @@ Supabase 当前重要表、bucket、迁移和 Edge Function 以
   表单，再进入首页”问题：提交时的 AuthScreen 实例会一直保留到认证目的页和
   onboarding 决策均就绪，再一次性切换。
 - v84 修复了 Sites 把主入口内联后可能重复加载 React/AuthContext 的问题；
-  `scripts/prepare-sites-build.mjs` 故意保持入口模块外置并统一 lazy chunk URL 身份。
+  `tools/prepare-sites-build.mjs` 故意保持入口模块外置并统一 lazy chunk URL 身份。
   不要把入口重新内联。
 
 仍需运营/人工确认的认证事项：
@@ -5256,7 +5256,7 @@ source commit 与 Sites v114。
 饮食、睡眠、面部、专注、情绪六个真实模块图标取代重复的心率占位图标。底部四个小圆与
 中央 AI 大圆继续使用一个共享圆心水平线，中央聊天图形和四个主导航图形做了光学校准。
 
-`scripts/verify-navigation-icons.mjs` 现在分别截图并断言收起态和展开态，覆盖 360×740、
+`tools/verify-navigation-icons.mjs` 现在分别截图并断言收起态和展开态，覆盖 360×740、
 375×812、390×844、430×932 四个规定视口；它会检查收起态圆盘不可交互、底部胶囊宽高和
 圆角、六个模块图标唯一、按钮圆形且无遮挡、三层弧线左右同高、圆盘顶缘/宽度/圆心比例、
 五个底部按钮圆心同线，以及中央 AI 图形比例。稳定截图证据位于
@@ -5282,7 +5282,7 @@ commit 为 `bbf59225d5b4eda90b92d9f2928f51ee609891d4`。两站均返回 HTTP 200
 五个按钮共享同一圆心水平线。外侧图标按各自 SVG 的视觉墨迹单独校准，不再出现首页、
 记录、成长和个人图标大小失衡；颜色统一为深蓝灰，未选中按钮改为半透明冰蓝。
 
-`scripts/verify-navigation-icons.mjs` 的圆盘几何门禁同步为 98% 宽、69% 顶缘，并继续在
+`tools/verify-navigation-icons.mjs` 的圆盘几何门禁同步为 98% 宽、69% 顶缘，并继续在
 360×740、375×812、390×844、430×932 四种视口验证收起/展开、六模块唯一图标、无遮挡、
 左右对称弧线、五按钮圆心同线和 AI 图形比例。最终视觉证据位于
 `Q:\NAVA-Workspace\NAVA-App\Build\TestRuns\nava-home-wheel-v123-20260907`。完整 `npm run verify`
@@ -5471,7 +5471,7 @@ Pages 镜像 commit 为 `19b7617bbd1cfe0e04e27f3e8595686c7e3c020d`。两站均�
 
 ## 44. 2026-09-08 全页面与加载态几何审计、双站 v122
 
-本轮把视觉验收从“截图存在”升级为可失败的几何审计。`scripts/capture-figma-pages.mjs`
+本轮把视觉验收从“截图存在”升级为可失败的几何审计。`tools/capture-figma-pages.mjs`
 现在会在每个业务状态检查多行文本行高、文字裁切、交互控件横向越界、非预期控件重叠、
 共享页头左右操作与标题中轴，以及同一纵向模块栈的重叠和异常留白；仅为首页吉祥物、引导
 气泡和快捷组件之间经产品设计允许的覆盖关系保留明确豁免。最终矩阵覆盖 57 个状态 ×
@@ -5690,7 +5690,7 @@ Edge Function、secret 或生产用户数据。
 情绪、睡眠、运动、饮食、专注、面部六个完成后总览统一改为内容高度和 8–10px 模块
 节奏。各模块自身卡片、真实 AI 即时反馈和两个跨模块入口都处于正常滚动流；滚到底部时
 AI 卡和快捷入口均能完整停在固定底栏上方。新增
-`scripts/verify-module-overviews-ui.mjs`，逐一要求六个模块的 AI 卡达到 ready 状态、文本
+`tools/verify-module-overviews-ui.mjs`，逐一要求六个模块的 AI 卡达到 ready 状态、文本
 不裁切、无横向溢出、模块间距连续，并对情绪方格和日记状态文案做专门断言。
 
 AI 失败根因之一是模型已返回有证据、可用的完整报告，却可能只因次级 `compactBullets`
@@ -5775,7 +5775,7 @@ secret、认证配置或生产用户数据。
 空隙，首尾按钮不再贴住或越出圆角区域。中央选中态移除额外缩放，避免点击后破坏已校准
 的圆边界。
 
-`scripts/verify-navigation-icons.mjs` 新增首页六段边缘空隙与子页四段边缘空隙的数值断言，
+`tools/verify-navigation-icons.mjs` 新增首页六段边缘空隙与子页四段边缘空隙的数值断言，
 在 360×740、375×812、390×844、430×932 四种视口通过；截图位于
 `Q:\NAVA-Workspace\NAVA-App\nava-app\artifacts\navigation-icons`。验证同时通过完整
 `npm run verify` 32 阶段、`npm run interaction:test` 11 组、
@@ -6049,8 +6049,8 @@ GitHub Pages 镜像提交为 `b871f9385db1bc64b0741039a4af75ef7b26f5b1`，在线
 GitHub Pages 均由正式账号登录进入 APP；Sites 中以现有 09-13 饮食记录为对象的
 真实 AI 对话收到了完整回复。验收只输出状态与回复长度，不打印正文或凭据；
 这次对话产生一条有意的测试会话记录，没有写入新的 09-14 饮食记录。该可复跑
-流程在 `scripts/run-public-ai-login-secure.ps1` 和
-`scripts/verify-public-ai-login.mjs`，会优先检查已完成的同一提问以免重复写入。
+流程在 `tools/run-public-ai-login-secure.ps1` 和
+`tools/verify-public-ai-login.mjs`，会优先检查已完成的同一提问以免重复写入。
 
 功能源码 `200a698167b485c87245fdf9f19a7d19b9bb86c6` 已推送 GitHub 和
 原 Sites 绑定的源码远端。Sites 复用现有公开项目并以该源码提交保存、部署 v135：
@@ -6225,7 +6225,7 @@ Pages 构建逐项 SHA-256 相同，20 个过期哈希资源已移除且可从 G
 专注，也不新增未经授权的数据库结构或自动 AI 结论。10–15 分钟是建议节奏，
 用户可随时关闭，未确认的分钟和次数不会写入。
 
-独立 Chromium 脚本 `scripts/verify-prd-batch.mjs` 在 360×740、375×812、
+独立 Chromium 脚本 `tools/verify-prd-batch.mjs` 在 360×740、375×812、
 390×844、430×932 四档 CSS 视口检验了新增、选择、修改、确认、持久化和
 弹层安全区/溢出；截图保存在 `Q:\NAVA-Workspace\NAVA-App\Build\TestRuns\nava-prd-batch-20260902`。
 这是网页模拟账号测试，不是正式账号中新增了测试待办，也不是 iPhone 真机
@@ -6247,7 +6247,7 @@ SHA-256 逐项一致，24 个旧哈希资源从镜像移除、可在 Git 历史�
 无事项或演示模式仅显示无需网络的规则引导，绝不伪称已调用模型。不自动让
 AI 在整段计时中反复发言，也不保存未确认的任务/健康数据。
 
-`scripts/verify-public-ai-login.mjs` 的正式账号验收已改为只点击一次入口就
+`tools/verify-public-ai-login.mjs` 的正式账号验收已改为只点击一次入口就
 等待模型提示，不再手动点击浮层里的请求按钮；发布后必须运行这项线上测试。
 完整 `npm run verify` 33 阶段与 `npm run auth:verify:production` 在本轮源码上
 通过。真机语音播报或后台推送不属于此网页流程的已验收能力。
@@ -7502,7 +7502,7 @@ healthWrites:0、aiTested:false；线上图标均成功解码且自然宽度≥1
 - 首轮 TestFlight 截图暴露了原生安全区与网页安全区重复计算：`capacitor.config.ts`
   已从 `contentInset: automatic` 改为 `never`。网页继续通过 `viewport-fit=cover` 和
   `env(safe-area-inset-*)` 独占安全区，修复登录页、主页等全屏背景底部白条；
-  `cap:sync:ios` 后生成的 `ios/App/App/capacitor.config.json` 已确认同步为 `never`。
+  `cap:sync:ios` 后生成的 `apps/ios/App/capacitor.config.json` 已确认同步为 `never`。
 - 浮动底部导航不再只依靠超大滚动内距。记录、成长、个人页以及 Today 子页的实际
   滚动视口会在导航上方结束；无底部导航的子页和键盘态会恢复全高。聊天输入栏保留
   额外 WebKit 舍入安全距离，待办键盘态隐藏会遮住提交按钮的分页点。

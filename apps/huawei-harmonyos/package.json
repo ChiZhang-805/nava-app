@@ -1,0 +1,8 @@
+{
+  "name": "@nava/huawei-harmonyos",
+  "private": true,
+  "scripts": {
+    "doctor": "node ../../tools/platform-doctor.mjs --platform=huawei-harmonyos",
+    "build": "node ../../tools/platform-doctor.mjs --platform=huawei-harmonyos --build"
+  }
+}

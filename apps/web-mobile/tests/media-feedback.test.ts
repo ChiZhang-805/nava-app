@@ -43,7 +43,7 @@ test("cancelled streaming speech never resumes from late tokens and ignores dupl
   } finally { Object.assign(globalThis, { window: originalWindow, SpeechSynthesisUtterance: originalUtterance }); }
 });
 test("native interruption contract cancels pending authorization and never auto-resumes", () => {
-  const code = readFileSync("native/ios/NavaSpeechPlugin.swift", "utf8");
+  const code = readFileSync("apps/ios/bridges/NavaSpeechPlugin.swift", "utf8");
   for (const contract of [".began", ".oldDeviceUnavailable", "didEnterBackgroundNotification", "requestGeneration", "applicationState != .background", "if installedTap", "voice_interrupted"]) assert.ok(code.includes(contract));
   assert.doesNotMatch(code, /shouldResume/);
 });

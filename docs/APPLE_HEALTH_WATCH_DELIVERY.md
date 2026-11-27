@@ -64,8 +64,8 @@ Windows 已生成 Apple Distribution CSR：
 匹配私钥仅保存在同目录，不得上传 Apple、Git 或聊天。生成和后续 P12 转换脚本分别是：
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/apple-signing/New-TestFlightSigningRequest.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/apple-signing/Complete-TestFlightCertificate.ps1 `
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/apple-signing/New-TestFlightSigningRequest.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/apple-signing/Complete-TestFlightCertificate.ps1 `
   -AppleCertificatePath '下载的 distribution.cer'
 ```
 
@@ -88,7 +88,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/apple-signing/Comple
    - `APP_STORE_CONNECT_ISSUER_ID`
    - `APP_STORE_CONNECT_PRIVATE_KEY`
 
-   也可在仓库根目录运行 `scripts/apple-signing/Set-TestFlightGitHubSecrets.ps1`，它会从
+   也可在仓库根目录运行 `tools/apple-signing/Set-TestFlightGitHubSecrets.ps1`，它会从
    标准输入安全交给已登录的 GitHub CLI，不会把 secret 写入仓库或命令行参数。
 
 5. 审看并合并该发布分支到默认分支后，在 Actions → “iOS TestFlight” → Run workflow，
@@ -410,7 +410,7 @@ npm run cap:open:ios
 
 然后在 Xcode 中：
 
-1. 打开 `ios/App/App.xcworkspace`，不要只打开 `.xcodeproj`。
+1. 打开 `apps/ios/App.xcworkspace`，不要只打开 `.xcodeproj`。
 2. 选择唯一正式 Apple Developer Team 和 bundle ID。
 3. 检查 iPhone target 的 HealthKit 与 Background Delivery capability。
 4. 连接 iPhone，选择真机作为 Run Destination，Build & Run。
@@ -492,15 +492,15 @@ npm run cap:open:ios
 
 ## 9. 已生成的执行与验收工具
 
-- `scripts/prepare-ios-release.sh`：在 Mac 上安装、原生专项验证、Capacitor 同步并做
+- `tools/prepare-ios-release.sh`：在 Mac 上安装、原生专项验证、Capacitor 同步并做
   无签名 Release 编译；设置显式环境变量后才允许 Archive。
-- `scripts/verify-health-sync-boundary.mjs`：使用一次性测试用户 access token，
+- `tools/verify-health-sync-boundary.mjs`：使用一次性测试用户 access token，
   指定本地记录日期和已有记录的第二测试用户，只读验证同步任务、规范化记录和
   跨用户 RLS，不打印身份或健康值。
-- `scripts/audit-health-functions.mjs`：只读核对线上正式/旧健康 Function 的状态
+- `tools/audit-health-functions.mjs`：只读核对线上正式/旧健康 Function 的状态
   和 JWT 配置。
 - `docs/APPLE_HEALTH_DEVICE_ACCEPTANCE_TEMPLATE.md`：真机证据模板。
-- `tests/health-native-contract.test.ts`：Keychain、JWT、缺失值、后台标记和
+- `tests/contract/health-native-contract.test.ts`：Keychain、JWT、缺失值、后台标记和
   Realtime 用户过滤的跨层合同。
 
 截至 2026-09-07，本轮 Windows 自动化已再次通过 `npm run verify`（27/27）、

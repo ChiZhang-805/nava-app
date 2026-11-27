@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import test from 'node:test';
 import { wardrobeMascotMotions } from '../src/services/wardrobeMascotMotion.ts';
-import { readRuntimeGlb } from '../../../scripts/mascot-models/read-runtime-glb.mjs';
+import { readRuntimeGlb } from '../../../tools/mascot-models/read-runtime-glb.mjs';
 
 test('all shipped cats articulate local joints with stationary roots and matching endpoints', async()=>{
  const root=new URL('../src/assets/mascot/models/',import.meta.url);

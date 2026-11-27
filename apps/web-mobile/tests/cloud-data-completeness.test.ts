@@ -29,7 +29,7 @@ test("secure account scripts close only their own session", () => {
     "recompute-account-derived", "seed-account-history", "verify-account-health-report-cache",
     "verify-ai-diet-report",
   ]) {
-    const source = readFileSync(new URL(`../../../scripts/${name}.mjs`, import.meta.url), "utf8");
+    const source = readFileSync(new URL(`../../../tools/${name}.mjs`, import.meta.url), "utf8");
     assert.match(source, /auth\.signOut\(\{ scope: "local" \}\)/, `${name} must not revoke the user's APP session`);
     assert.doesNotMatch(source, /auth\.signOut\(\)/);
   }

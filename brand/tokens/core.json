@@ -2,9 +2,9 @@
   "$schema": "https://nava.app/contracts/meta/design-tokens-v1.json",
   "id": "nava-core-tokens.v1",
   "sources": [
-    "src/styles/global.css",
-    "src/styles/app-skins.css",
-    "ios/App/App/NativeUI/NavaNativeDesignSystem.swift"
+    "apps/web-mobile/src/styles/global.css",
+    "apps/web-mobile/src/styles/app-skins.css",
+    "apps/ios/App/NativeUI/NavaNativeDesignSystem.swift"
   ],
   "web": {
     "color": {
@@ -51,6 +51,6 @@
       "minimumTap": 44,
       "sectionSpacing": 16
     },
-    "colorSource": "ios/App/App/NativeUI/NavaNativeDesignSystem.swift"
+    "colorSource": "apps/ios/App/NativeUI/NavaNativeDesignSystem.swift"
   }
 }

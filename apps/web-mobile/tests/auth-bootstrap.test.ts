@@ -15,7 +15,7 @@ test("sign-in keeps the login visible until the new account can render its saved
 });
 
 test("iOS retains the mounted session across backgrounding and system pickers", () => {
-  const bridge = readFileSync(new URL("../../../ios/App/App/NavaBridgeViewController.swift", import.meta.url), "utf8");
+  const bridge = readFileSync(new URL("../../../apps/ios/App/NavaBridgeViewController.swift", import.meta.url), "utf8");
   assert.doesNotMatch(bootstrap, /appStateChange|addListener\("pause"|nava:native-lock/);
   assert.doesNotMatch(bridge, /lockNativeExperience|nava:native-lock/);
   assert.match(bootstrap, /!loading && sessionUnlocked \? user : null/);

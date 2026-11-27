@@ -46,9 +46,9 @@
     "points-shop", "points-shop-category", "points-shop-product", "points-shop-cart", "points-shop-cards", "points-shop-add-card"
   ],
   "implementationEvidence": [
-    "src/types.ts",
-    "src/services/shellHistory.ts",
-    "src/services/integratedShell.ts",
+    "apps/web-mobile/src/types.ts",
+    "apps/web-mobile/src/services/shellHistory.ts",
+    "apps/web-mobile/src/services/integratedShell.ts",
     "tests/navigation-gestures.test.ts",
     "tests/shell-history.test.ts"
   ]

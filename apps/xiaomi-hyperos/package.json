@@ -1,0 +1,8 @@
+{
+  "name": "@nava/xiaomi-hyperos",
+  "private": true,
+  "scripts": {
+    "doctor": "node ../../tools/platform-doctor.mjs --platform=xiaomi-hyperos",
+    "build": "node ../../tools/platform-doctor.mjs --platform=xiaomi-hyperos --build"
+  }
+}

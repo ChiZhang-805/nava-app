@@ -16,19 +16,19 @@ on:
       - "visual/diet-dashboard-*"
     paths:
       - ".github/workflows/ios-diet-dashboard-visual.yml"
-      - "ios/App/App/NativeUI/**"
-      - "ios/App/AppUITests/**"
-      - "ios/App/App.xcodeproj/**"
-      - "ios/VisualRegression/**"
-      - "scripts/ios-visual-diff.swift"
+      - "apps/ios/App/NativeUI/**"
+      - "apps/ios/AppUITests/**"
+      - "apps/ios/App.xcodeproj/**"
+      - "apps/ios/VisualRegression/**"
+      - "tools/ios-visual-diff.swift"
   pull_request:
     paths:
       - ".github/workflows/ios-diet-dashboard-visual.yml"
-      - "ios/App/App/NativeUI/**"
-      - "ios/App/AppUITests/**"
-      - "ios/App/App.xcodeproj/**"
-      - "ios/VisualRegression/**"
-      - "scripts/ios-visual-diff.swift"
+      - "apps/ios/App/NativeUI/**"
+      - "apps/ios/AppUITests/**"
+      - "apps/ios/App.xcodeproj/**"
+      - "apps/ios/VisualRegression/**"
+      - "tools/ios-visual-diff.swift"
 
 permissions:
   contents: write
@@ -231,7 +231,7 @@ jobs:
           RESULT_ROOT="${RUNNER_TEMP}/NAVA-${NAVA_VISUAL_SCENARIO}.xcresult"
           DERIVED_DATA="${RUNNER_TEMP}/DerivedData-${NAVA_VISUAL_SCENARIO}"
           xcodebuild \
-            -workspace ios/App/App.xcworkspace \
+            -workspace apps/ios/App.xcworkspace \
             -scheme App \
             -configuration Debug \
             -destination "platform=iOS Simulator,id=${SIMULATOR_UDID}" \
@@ -327,7 +327,7 @@ jobs:
           ACTUAL_PATH: ${{ steps.export.outputs.actual }}
         run: |
           ARTIFACT_ROOT="artifacts/ios-visual/${SCENARIO}"
-          BASELINE="ios/VisualRegression/Baselines/DietDashboard/${SCENARIO}.png"
+          BASELINE="apps/ios/VisualRegression/Baselines/DietDashboard/${SCENARIO}.png"
           if [[ ! -f "${BASELINE}" ]]; then
             cp "${ACTUAL_PATH}" "${ARTIFACT_ROOT}/candidate-baseline.png"
             echo "No approved baseline exists for ${SCENARIO}. Review candidate-baseline.png before committing it." \
@@ -335,7 +335,7 @@ jobs:
             exit 3
           fi
           cp "${BASELINE}" "${ARTIFACT_ROOT}/baseline.png"
-          xcrun swift scripts/ios-visual-diff.swift \
+          xcrun swift tools/ios-visual-diff.swift \
             "${BASELINE}" \
             "${ACTUAL_PATH}" \
             "${ARTIFACT_ROOT}" \
@@ -348,7 +348,7 @@ jobs:
           SCENARIO: ${{ matrix.scenario }}
         run: |
           ARTIFACT_ROOT="artifacts/ios-visual/${SCENARIO}"
-          CANDIDATE_ROOT="ios/VisualRegression/Candidates/${GITHUB_RUN_ID}/${SCENARIO}"
+          CANDIDATE_ROOT="apps/ios/VisualRegression/Candidates/${GITHUB_RUN_ID}/${SCENARIO}"
           EVIDENCE_BRANCH="evidence/diet-dashboard-${GITHUB_RUN_ID}-${SCENARIO}"
           mkdir -p "${CANDIDATE_ROOT}"
           cp "${ARTIFACT_ROOT}/actual.png" "${CANDIDATE_ROOT}/actual.png"

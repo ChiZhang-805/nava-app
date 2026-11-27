@@ -80,7 +80,7 @@ jobs:
       - name: Test the shipped login with the iOS software keyboard
         env:
           NAVA_AUTH_TEST_DEVICE: ${{ matrix.device }}
-        run: bash scripts/test-ios-auth-keyboard.sh
+        run: bash tools/test-ios-auth-keyboard.sh
 
       - name: Preserve native keyboard screenshots
         if: always()
