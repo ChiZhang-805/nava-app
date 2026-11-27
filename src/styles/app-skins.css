@@ -975,17 +975,14 @@
   left: 0;
   width: var(--nav-liquid-width, 52px);
   height: var(--nav-liquid-height, 52px);
-  border: 1px solid rgba(255, 255, 255, .82);
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, .62);
   border-radius: 999px;
   background:
-    radial-gradient(circle at 30% 18%, rgba(255,255,255,.88), rgba(255,255,255,.18) 28%, transparent 52%),
-    linear-gradient(145deg, rgba(255,255,255,.46), rgba(206,239,250,.24));
+    linear-gradient(145deg, rgba(255,255,255,.72), rgba(232,248,253,.48));
   box-shadow:
-    0 10px 24px color-mix(in srgb, var(--skin-nav-ink, #28566c) 17%, transparent),
-    inset 0 1px 0 rgba(255,255,255,.9),
-    inset 0 -8px 18px rgba(58,139,176,.1);
-  -webkit-backdrop-filter: blur(18px) saturate(1.34);
-  backdrop-filter: blur(18px) saturate(1.34);
+    0 3px 10px color-mix(in srgb, var(--skin-nav-ink, #28566c) 10%, transparent),
+    inset 0 1px 0 rgba(255,255,255,.86);
   opacity: 0;
   transform: translate3d(var(--nav-liquid-x, 0), var(--nav-liquid-y, 0), 0);
   transform-origin: center;
@@ -998,25 +995,83 @@
 }
 
 .phone-frame > .bottom-nav.has-liquid-indicator[data-liquid-ready="true"] .nav-liquid-indicator { opacity: 1; }
+.phone-frame > .bottom-nav.has-liquid-indicator[data-liquid-tab="ai"] .nav-liquid-indicator { opacity: 0; }
 .phone-frame > .bottom-nav.has-liquid-indicator.is-scrubbing .nav-liquid-indicator {
   transition: width 90ms ease-out, height 90ms ease-out, opacity 90ms ease-out;
   box-shadow:
-    0 14px 28px color-mix(in srgb, var(--skin-nav-ink, #28566c) 20%, transparent),
+    0 6px 16px color-mix(in srgb, var(--skin-nav-ink, #28566c) 14%, transparent),
     inset 0 1px 0 rgba(255,255,255,.96),
     inset 0 -10px 20px rgba(58,139,176,.14);
 }
 
-.phone-frame > .bottom-nav.has-liquid-indicator .nav-button { z-index: 2; }
-.phone-frame > .bottom-nav.has-liquid-indicator .nav-button.selected,
-.phone-frame > .bottom-nav.has-liquid-indicator .nav-button.scrub-target {
+.phone-frame[data-app-skin] > .bottom-nav.has-liquid-indicator .nav-button {
+  z-index: 2;
+  animation: none;
+  transform: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* A single floating capsule and a single selector replace the stacked button
+   plates/halos. Only the inner glyph responds to pressure, never its geometry. */
+.phone-frame[data-app-skin] > .bottom-nav.has-liquid-indicator .nav-button:not(.ai-nav-button) {
+  width: clamp(44px, 13.5cqw, 58px);
+  flex: 0 0 clamp(44px, 13.5cqw, 58px);
+  height: 54px;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 999px;
+  color: var(--skin-nav-ink, #28566c);
   background: transparent !important;
   box-shadow: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
-.phone-frame > .bottom-nav.has-liquid-indicator .nav-button.scrub-target:not(.ai-nav-button) {
-  transform: translateY(-3px) scale(1.06) !important;
+.phone-frame[data-app-skin] > .bottom-nav.has-liquid-indicator .nav-button::after {
+  content: none;
+  display: none;
 }
-.phone-frame > .bottom-nav.has-liquid-indicator .nav-button.scrub-target .figma-nav-icon {
-  filter: drop-shadow(0 3px 5px rgba(12, 67, 91, .18));
+.phone-frame[data-app-skin] > .bottom-nav.has-liquid-indicator .nav-button:not(.ai-nav-button) > span:last-child {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  clip: auto;
+  clip-path: none;
+  overflow: visible;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.phone-frame[data-app-skin] > .bottom-nav.has-liquid-indicator .figma-nav-icon {
+  width: 24px;
+  height: 24px;
+  transition: transform 180ms cubic-bezier(.2, .8, .3, 1), opacity 180ms ease;
+}
+.phone-frame[data-app-skin] > .bottom-nav.has-liquid-indicator .nav-button:is(.selected, .scrub-target) .figma-nav-icon {
+  transform: scale(1.08);
+}
+.phone-frame[data-app-skin] > .bottom-nav.has-liquid-indicator .nav-button:active .figma-nav-icon { transform: scale(.92); }
+.phone-frame[data-app-skin] > .bottom-nav.has-liquid-indicator .ai-nav-orb {
+  transition: transform 180ms cubic-bezier(.2, .8, .3, 1), box-shadow 180ms ease;
+}
+.phone-frame[data-app-skin] > .bottom-nav.has-liquid-indicator .ai-nav-orb .figma-nav-ai-chat {
+  width: 42%;
+  height: 42%;
+}
+.phone-frame[data-app-skin] > .bottom-nav.has-liquid-indicator .ai-nav-button:is(.selected, .scrub-target) .ai-nav-orb {
+  box-shadow: 0 6px 18px rgba(20,70,92,.2), inset 0 0 0 2px rgba(255,255,255,.86);
+}
+.phone-frame[data-app-skin] > .bottom-nav.has-liquid-indicator .ai-nav-button:active .ai-nav-orb { transform: scale(.96); }
+.phone-frame[data-app-skin] > .bottom-nav.has-liquid-indicator .nav-button:focus-visible {
+  outline: 2px solid var(--skin-nav-ink, #28566c);
+  outline-offset: 3px;
 }
 
 .edge-back-gesture-zone {
@@ -1074,6 +1129,10 @@
 ) { transition-duration: 120ms; transition-timing-function: ease-out; }
 
 @media (prefers-reduced-motion: reduce) {
+  .phone-frame[data-app-skin] > .bottom-nav.has-liquid-indicator :is(.figma-nav-icon, .ai-nav-orb) {
+    transition: none;
+    transform: none !important;
+  }
   .phone-frame > .bottom-nav.has-liquid-indicator .nav-liquid-indicator,
   .phone-frame > .bottom-nav.has-liquid-indicator.is-scrubbing .nav-liquid-indicator,
   .edge-back-affordance,

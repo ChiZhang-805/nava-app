@@ -687,28 +687,29 @@ function MobileShell({
     const button = nav?.querySelector<HTMLButtonElement>(`.nav-button[data-tab="${tab}"]`);
     if (!nav || !button) return;
     const navRect = nav.getBoundingClientRect();
-    const buttonRect = button.getBoundingClientRect();
-    const centerX = buttonRect.left + buttonRect.width / 2;
+    // Layout coordinates stay stable while icons animate. Viewport rectangles
+    // include both selection transforms and the desktop phone-preview scale.
+    const scaleX = navRect.width / nav.offsetWidth || 1;
+    const centerX = button.offsetLeft + button.offsetWidth / 2;
     const firstButton = nav.querySelector<HTMLButtonElement>(".nav-button[data-tab]");
     const allButtons = Array.from(nav.querySelectorAll<HTMLButtonElement>(".nav-button[data-tab]"));
     const lastButton = allButtons[allButtons.length - 1];
-    const firstRect = firstButton?.getBoundingClientRect();
-    const lastRect = lastButton?.getBoundingClientRect();
-    const minX = firstRect ? firstRect.left + firstRect.width / 2 : centerX;
-    const maxX = lastRect ? lastRect.left + lastRect.width / 2 : centerX;
+    const minX = firstButton ? firstButton.offsetLeft + firstButton.offsetWidth / 2 : centerX;
+    const maxX = lastButton ? lastButton.offsetLeft + lastButton.offsetWidth / 2 : centerX;
     const resolvedCenterX = pointerX === undefined
       ? centerX
-      : Math.min(Math.max(pointerX, minX), maxX);
+      : Math.min(Math.max((pointerX - navRect.left) / scaleX - nav.clientLeft, minX), maxX);
     const previousX = liquidPointerXRef.current ?? resolvedCenterX;
     const stretch = pointerX === undefined ? 0 : Math.min(Math.abs(resolvedCenterX - previousX) * 0.24, 14);
     liquidPointerXRef.current = resolvedCenterX;
-    const width = buttonRect.width + 8 + stretch;
-    const height = buttonRect.height + 8;
-    nav.style.setProperty("--nav-liquid-x", `${resolvedCenterX - navRect.left - width / 2}px`);
-    nav.style.setProperty("--nav-liquid-y", `${buttonRect.top - navRect.top - 4}px`);
+    const width = button.offsetWidth + 6 + stretch;
+    const height = button.offsetHeight + 4;
+    nav.style.setProperty("--nav-liquid-x", `${resolvedCenterX - width / 2}px`);
+    nav.style.setProperty("--nav-liquid-y", `${button.offsetTop - 2}px`);
     nav.style.setProperty("--nav-liquid-width", `${width}px`);
     nav.style.setProperty("--nav-liquid-height", `${height}px`);
     nav.dataset.liquidReady = "true";
+    nav.dataset.liquidTab = tab;
   }, []);
 
   const updateNavScrubTarget = useCallback((tab: AppTab, pointerX: number) => {
@@ -747,7 +748,7 @@ function MobileShell({
       target: tab,
     };
     navScrubTargetRef.current = tab;
-    liquidPointerXRef.current = event.clientX;
+    liquidPointerXRef.current = null;
 
     const pointerId = event.pointerId;
     const onPointerMove = (pointerEvent: PointerEvent) => {
@@ -896,18 +897,21 @@ function MobileShell({
   }, []);
 
   useEffect(() => {
-    const sync = () => paintLiquidIndicator(activeTab);
+    const sync = () => { if (!navScrubPointerRef.current?.active) paintLiquidIndicator(activeTab); };
     const frame = window.requestAnimationFrame(sync);
     const nav = bottomNavRef.current;
     const observer = typeof ResizeObserver === "undefined" || !nav ? null : new ResizeObserver(sync);
-    if (observer && nav) observer.observe(nav);
+    if (observer && nav) {
+      observer.observe(nav);
+      nav.querySelectorAll(".nav-button").forEach((button) => observer.observe(button));
+    }
     window.addEventListener("resize", sync);
     return () => {
       window.cancelAnimationFrame(frame);
       observer?.disconnect();
       window.removeEventListener("resize", sync);
     };
-  }, [activeTab, paintLiquidIndicator]);
+  }, [activeTab, recordModule, recordView, appSkin, user?.id, paintLiquidIndicator]);
 
   useEffect(() => {
     if (!window.location.hash) navigate(initialRouteRef.current.tab, initialRouteRef.current.module, initialRouteRef.current.view, true);
@@ -1229,7 +1233,7 @@ function MobileShell({
                   aria-hidden="true"
                 />
               )}
-              <span>{t(tab.labelKey)}</span>
+              <span>{locale === "zh" && tab.id === "record" ? "报告" : locale === "zh" && tab.id === "trends" ? "成长" : t(tab.labelKey)}</span>
             </button>
           );
         })}

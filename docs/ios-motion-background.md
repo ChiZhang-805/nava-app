@@ -1,5 +1,21 @@
 # iOS 动态背景、角色动画与原生媒体
 
+## 底部导航与选择反馈
+
+- 五个入口继续共用同一浮动浅蓝玻璃底座；四个普通入口使用「首页、报告、成长、我的」
+  两字标签、11px字号与5px图文间距。中央AI保留86–100px特色入口，聊天图标收至42%。
+- 选择层只绘制一次。普通按钮不再额外绘制圆盘、边框或halo；AI经过/选中时隐藏通用
+  选择层，由中央入口自身提供反馈。位移跟手、松手弹性落位，减少动态效果时即时切换。
+- 选择几何使用offset布局坐标，手指视口坐标换算到导航本地坐标；禁止使用正在缩放的
+  getBoundingClientRect测量按钮大小，否则动画中间帧会成为永久错位的选择位置。
+  图标可缩放，按钮本体保持稳定；导航重新挂载、皮肤/路由/尺寸变化都会重新定位。
+- Apple参考：[Tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars)
+  与[Materials](https://developer.apple.com/design/human-interface-guidelines/materials)。当前
+  React DOM/WKWebView实现借鉴层级与交互原则，不声称调用了原生Liquid Glass渲染API。
+- `navigation:gestures:visual`覆盖正常动效、缩放、减弱动效、模拟安全区与双浏览器；检查
+  选中中心误差不超过1px、没有双圈、目标至少44px且不互相覆盖、图文有间距、拖动取消
+  和边缘返回有效。截图目录为NAVA-App/Build/TestRuns/App-Checks/navigation-gestures。
+
 ## 当前反馈候选（覆盖下方旧版同场景说明）
 
 - 登录与会话恢复继续使用认证专用固定壁纸。已登录的 WebView 使用同一个键盘桥接上报
