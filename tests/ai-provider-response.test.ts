@@ -7,6 +7,7 @@ for (const [status, providerCode, expected] of [
   [403, "Arrearage", "provider_insufficient_balance"],
   [403, "QuotaExhausted", "provider_quota_exhausted"],
   [403, "AllocationQuota.FreeTierOnly", "provider_quota_exhausted"],
+  [429, "insufficient_quota", "provider_quota_exhausted"],
   [403, "AccessDenied", "provider_access_denied"],
   [402, "", "provider_insufficient_balance"],
   [429, "", "provider_rate_limited"],

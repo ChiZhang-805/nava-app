@@ -45,6 +45,7 @@ Deno.test("chat vision is authenticated, consent-gated, per-image and separate f
     assert(result.status === 200 && result.data.images.length === 4 && result.data.canAutoSave === false, 'mixed images did not remain separate');
     const visual = requests.find(item => item.url.startsWith('https://dashscope'))!;
     assert(visual.body.model === 'qwen3-vl-flash-2025-10-15', 'configured model omitted');
+    assert(visual.body.max_tokens === 8704 && visual.body.enable_thinking === false, 'four images lost their bounded output budget');
     const content = (visual.body.messages as Array<{ content: unknown }>)[1].content;
     assert(JSON.stringify(content).includes('不是都在记录午餐'), 'typed user text was dropped');
     assert(!requests.some(item => /diet-extract|face-analyze|storage|ai_conversations|nutrition_records/.test(item.url)), 'general image analysis saved or meal-routed content');
@@ -64,7 +65,9 @@ Deno.test("chat vision is authenticated, consent-gated, per-image and separate f
     }
     output = images.slice(1); assert((await run()).status === 400, 'missing image result accepted');
     output = [{ ...images[0], kinds: ['medical-diagnosis'] }, ...images.slice(1)]; assert((await run()).status === 400, 'unsupported classification accepted');
-    output = images; finishReason = 'length'; assert((await run()).status === 400, 'incomplete model result accepted');
+    output = images; finishReason = 'length';
+    const incomplete = await run();
+    assert(incomplete.status === 502 && incomplete.data.code === 'provider_incomplete_response', 'incomplete provider result was not classified and rejected');
   } finally {
     globalThis.fetch = previous.fetch; Deno.env.get = previous.env;
     Object.defineProperty(Deno, 'serve', { configurable: true, writable: true, value: previous.serve });

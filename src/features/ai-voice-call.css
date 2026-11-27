@@ -28,7 +28,26 @@
 .voice-call-page-header::before { content:""; width:44px; }
 .voice-call-page-header strong { justify-self:center; font-size:clamp(20px, 6cqw, 25px); font-weight:740; letter-spacing:.01em; }
 .voice-call-page-header .nava-more-menu { justify-self:end; }
-.voice-call-more { width:44px; height:44px; color:inherit; }
+.voice-call-page-header .nava-more-menu > .voice-call-more {
+  appearance:none;
+  -webkit-appearance:none;
+  width:44px;
+  height:44px;
+  padding:0;
+  display:grid;
+  place-items:center;
+  border:0;
+  border-radius:12px;
+  background:transparent;
+  box-shadow:none;
+  color:inherit;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:opacity 120ms ease, transform 120ms ease;
+}
+.voice-call-page-header .nava-more-menu > .voice-call-more:active { opacity:.6; transform:scale(.94); }
+.voice-call-page-header .nava-more-menu[data-open="true"] > .voice-call-more { background:transparent; box-shadow:none; }
+.voice-call-page-header .nava-more-menu > .voice-call-more:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
 
 .voice-call-visual {
   position:relative;

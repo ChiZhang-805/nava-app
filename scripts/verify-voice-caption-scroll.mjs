@@ -9,6 +9,7 @@ const html = `<!doctype html><html><head><meta name="viewport" content="width=de
 import React from 'react'; import {createRoot} from 'react-dom/client';
 import Voice from '/src/features/AiVoiceCallPage.tsx';
 import {LocaleProvider} from '/src/i18n.tsx';
+import '/src/styles/global.css'; import '/src/styles/product-ui.css'; import '/src/styles/shared-overlays.css'; import '/src/styles/app-skins.css'; import '/src/styles/apple-motion.css'; import '/src/styles/mobile-viewport.css';
 const root=createRoot(document.getElementById('root'));
 window.turns=Array.from({length:20},(_,i)=>({id:String(i),role:i%2?'assistant':'user',text:'这是一条用来验证自动滚动和历史阅读的消息 '+i}));
 window.renderVoice=()=>root.render(React.createElement(LocaleProvider,null,React.createElement(Voice,{locale:'zh',phase:'speaking',transcript:'',turns:[...window.turns],error:null,muted:false,speechEnabled:false,onToggleMicrophone:()=>{},onClearTranscript:()=>{},onRetry:()=>{},onEnd:()=>{}})));

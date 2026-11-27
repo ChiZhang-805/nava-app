@@ -51,10 +51,10 @@ export async function aiProviderHttpError(response: Response, lang: string = "zh
 
 export function aiProviderStatusError(status: number, providerCode = "", lang = "zh") {
   const zh = lang !== "en";
-  if (status === 402 || /arrearage|insufficient[_ .-]?(?:balance|quota)|credit_balance/.test(providerCode)) {
+  if (status === 402 || /arrearage|insufficient[_ .-]?balance|credit_balance/.test(providerCode)) {
     return new AiProviderError(zh ? "AI 服务余额不足，请管理员充值后重试。" : "The AI service balance is insufficient. Ask the administrator to top up.", "provider_insufficient_balance", 503);
   }
-  if (/allocationquota|quotaexhausted|quota_exceeded/.test(providerCode)) {
+  if (/allocationquota|quotaexhausted|quota_exceeded|insufficient[_ .-]?quota/.test(providerCode)) {
     return new AiProviderError(zh ? "AI 服务额度已用完，请管理员检查额度与计费设置。" : "The AI quota is exhausted. Ask the administrator to check quota and billing settings.", "provider_quota_exhausted", 503);
   }
   if (status === 401 || status === 403) {

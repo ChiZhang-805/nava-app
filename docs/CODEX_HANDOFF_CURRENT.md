@@ -5,12 +5,13 @@
 - 用户要求检查所有 AI 流程并区分代码、额度及其他原因；已明确授权仅部署七个函数修复，不改数据库、密钥或账号数据。本节覆盖下方较早发布状态。
 - 已修复：语音取消被误报为流式失败、旧轮次污染新轮次状态、归档取消后重试、原生识别错误未清理、关闭朗读后仍播放、字幕自动跟随被平滑滚动打断。
 - 看图/饮食/面部识别增加完整输出和有界响应检查，聊天多图按数量分配输出预算；服务商余额不足、额度耗尽、限流、鉴权、超时分别映射，前端保留安全错误原因。饮食短摘要不再截句，并限制修复调用次数。记录页结构化输出按六类真实字段校验，不把图片猜测当成主观或时间事实。
-- 七函数部署与线上下载核验完成：ai-chat-reply v59、journal-assistant v16、ai-extract-data v38、diet-extract v38、face-analyze v35、ai-diet-report v34、admin-service-status v5，均 ACTIVE/JWT=true；39/39 bundle 文件与当前源码匹配。未改 ai-health-report、food-visualize、数据库和密钥。
+- 七函数最终部署与线上下载核验完成：ai-chat-reply v60、journal-assistant v17、ai-extract-data v39、diet-extract v39、face-analyze v36、ai-diet-report v35、admin-service-status v6，均 ACTIVE/JWT=true；39/39 bundle 文件与当前源码匹配。未改 ai-health-report、food-visualize、数据库和密钥。
 - DeepSeek NAVA 专用持久环境变量与线上凭据摘要匹配（仅比较结果，不输出密钥/摘要）；官方余额查询可用，最小正常请求 HTTP 200，约两秒。本轮无 DeepSeek 充值依据。视觉密钥来源映射已核实，但 DashScope/Aidge 实时余额及完整付费图像生成未验证。
-- 定向取消、输出合同及原生清理回归通过；七函数 Deno 检查、前端类型、生产认证合同、共享 Supabase 检查通过。真实语音组件 Chromium/WebKit 四尺寸滚动检查通过；截图是模拟安全区夹具，不是真机/麦克风验收。完整发布回归仍在运行。
-- 证据位于 `Build/TestRuns/ai-audit-*` 及 `Build/TestRuns/App-Checks/voice-caption-scroll`。本轮前端尚未发布，最新已确认的原生上传仍为 1.0.0（61）、源码 7cff1403eab0279235149ba970db07859f59fdef、Actions 45963987694；不能把本轮修复算入61。
+- 定向取消、输出合同及原生清理回归通过；七函数 Deno 检查、前端类型、生产认证合同、共享 Supabase 检查通过。真实语音组件 Chromium/WebKit 四尺寸滚动检查通过；截图是模拟安全区夹具，不是真机/麦克风验收。完整发布回归全部完成：旧后端测试原要求不完整输出返回400，更新为明确502/provider_incomplete_response后从失败项继续，原认证/隐私/多类别断言均保留。两段日志为 ai-audit-verify-final.log 和 ai-audit-verify-resume.log；最终 build 再次通过。
+- 证据位于 `Build/TestRuns/ai-audit-*` 及 `Build/TestRuns/App-Checks/voice-caption-scroll`。本轮待上传1.0.0（62）；最新已确认的原生上传仍为61、源码7cff1403eab0279235149ba970db07859f59fdef、Actions45963987694，不能把本轮修复算入61。原生验证45973997735使用0265028，iPhone/Watch编译通过，模拟器键盘测试仍运行；之后的前端变化仅三个点按钮样式，已单独复核。最终提交跳过重复自动验证，签名上传流程仍会构建最终源码。
 - 仍有边界：客户端取消无法回滚已提交的数据库写入；完整视觉生成和真实扬声器回声/插话体验需要实际服务/设备验证。不能据单元测试宣称所有模型服务均在线。
 - Sites 平台读取原项目成功，但写入凭据接口连续返回 project_not_found（404），刷新同一项目后仍然如此。保留原项目和线上版本278；未新建替代站点或更改访问策略。双站同步发布目前被该平台问题阻塞。
+- 用户追加移除语音页右上角三个点的方形背景：语音组件自身显式重置原生按钮外观、边框、阴影，默认/展开均透明，保留44px触控范围、按下反馈和键盘焦点。四尺寸双浏览器滚动复核及最终构建通过。
 
 ## 当前追加：语音插话与周节律可读性（2026-11-26，发布候选）
 
