@@ -1,6 +1,6 @@
 {
   "checkedAt": "2026-11-20",
-  "component": "src/components/SuccessMark.tsx",
+  "component": "apps/web-mobile/src/components/SuccessMark.tsx",
   "implementation": "Original inline SVG and CSS; no exported SF Symbols asset, proprietary API, added package, canvas, or external image dependency.",
   "sources": [
     {"url":"https://developer.apple.com/videos/play/wwdc2025/337/","reference":"Draw presets demonstrate a deliberate path reveal and ordered layers. NAVA translates that motion principle to a custom web vector."},

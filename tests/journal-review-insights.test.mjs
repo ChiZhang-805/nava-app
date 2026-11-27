@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const initial={settings:{},records:[]};
 const ctx=vm.createContext({__fluffyModules:{},window:{NavaJournal:{initial}},structuredClone,Date});
-for(const file of ['model','sleep-time','catalog','journal-store','review-data','review-insights','focus-timer'])vm.runInContext(readFileSync(`public/journal/js/${file}.js`,'utf8'),ctx);
+for(const file of ['model','sleep-time','catalog','journal-store','review-data','review-insights','focus-timer'])vm.runInContext(readFileSync(`apps/web-mobile/public/journal/js/${file}.js`,'utf8'),ctx);
 const M=ctx.__fluffyModules,C=M['catalog.js'],D=M['review-data.js'],I=M['review-insights.js'];
 const date='2026-11-20';
 const record=(category,data,extra={})=>({id:`${category}-${Math.random()}`,category,createdAt:`${date}T12:00:00+08:00`,recordDate:date,data,...extra});

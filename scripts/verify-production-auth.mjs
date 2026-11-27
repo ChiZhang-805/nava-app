@@ -15,10 +15,10 @@ function parseEnv(contents) {
 }
 
 const root = process.cwd();
-const env = parseEnv(await readFile(path.join(root, ".env.review"), "utf8"));
-const demoSource = await readFile(path.join(root, "src", "services", "demo.ts"), "utf8");
-const supabaseClientSource = await readFile(path.join(root, "src", "services", "supabaseClient.ts"), "utf8");
-const authStorageSource = await readFile(path.join(root, "src", "services", "authStorage.ts"), "utf8");
+const env = parseEnv(await readFile(path.join(root, "apps/web-mobile/.env.review"), "utf8"));
+const demoSource = await readFile(path.join(root, "apps/web-mobile/src", "services", "demo.ts"), "utf8");
+const supabaseClientSource = await readFile(path.join(root, "apps/web-mobile/src", "services", "supabaseClient.ts"), "utf8");
+const authStorageSource = await readFile(path.join(root, "apps/web-mobile/src", "services", "authStorage.ts"), "utf8");
 const expectedProjectRef = "wxteapvwagvhhtrjrbim";
 const expectedUrl = `https://${expectedProjectRef}.supabase.co`;
 

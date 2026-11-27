@@ -156,7 +156,7 @@ function checkArchive(archivePath) {
   assert.ok(readFileSync(path.join(watchPath, "Assets.car")).length > 0, "Archive is missing the compiled Watch asset catalog");
   for (const folder of [appPath, watchPath]) checkManifest(readBuiltPlist(path.join(folder, "PrivacyInfo.xcprivacy")));
   checkNativeConfig(JSON.parse(readFileSync(path.join(appPath, "capacitor.config.json"), "utf8")));
-  assert.ok(readFileSync(path.join(appPath, "public/index.html")).equals(readFileSync(path.join(root, "dist/index.html"))), "Archive contains a stale web entry");
+  assert.ok(readFileSync(path.join(appPath, "apps/web-mobile/public/index.html")).equals(readFileSync(path.join(root, "dist/index.html"))), "Archive contains a stale web entry");
   execFileSync("/usr/bin/codesign", ["--verify", "--deep", "--strict", appPath], { stdio: "pipe" });
   console.log("Archive identity, versions, SDKs, privacy resources and code signature verified. Organizer validation, distribution profile and device acceptance remain required.");
 }
@@ -182,7 +182,7 @@ export function verifySource() {
     assert.equal(png.readUInt32BE(20), 1024);
     assert.equal(png[25], 2, "App Store icon must be RGB with no alpha channel");
   }
-  const nativeEnv = read(".env.native");
+  const nativeEnv = read("apps/web-mobile/.env.native");
   assert.match(nativeEnv, /^VITE_ENABLE_REVIEW_DEMO=false$/m);
   assert.match(nativeEnv, /^VITE_APP_ENV=production$/m);
   assert.match(nativeEnv, /^VITE_SUPABASE_URL=https:\/\/wxteapvwagvhhtrjrbim.supabase.co$/m);

@@ -8,7 +8,7 @@ function envFile(path) {
   }));
 }
 
-const project = envFile(new URL("../.env.review", import.meta.url));
+const project = envFile(new URL("../apps/web-mobile/.env.review", import.meta.url));
 const email = process.env.NAVA_ACCOUNT_EMAIL;
 const password = process.env.NAVA_ACCOUNT_PASSWORD;
 const date = process.argv.find((item) => item.startsWith("--date="))?.slice(7) || "2026-08-27";

@@ -28,7 +28,7 @@ for (const name of ["NavaHealthPlugin", "NavaSecureStoragePlugin", "NavaSpeechPl
   includes("ios/App/App/NavaBridgeViewController.swift", [`registerPluginInstance(${name}())`]);
 }
 includes("ios/App/App/NavaBridgeViewController.swift", ["ASAuthorizationAppleIDProvider", "request.nonce", "identityToken", "ASWebAuthenticationSession", 'callbackURLScheme: callbackScheme']);
-includes("src/services/nativeSocialAuth.ts", ['registerPlugin<NavaAppleSignInPlugin>("NavaAppleSignIn")', 'registerPlugin<NavaExternalAuthPlugin>("NavaExternalAuth")']);
+includes("apps/web-mobile/src/services/nativeSocialAuth.ts", ['registerPlugin<NavaAppleSignInPlugin>("NavaAppleSignIn")', 'registerPlugin<NavaExternalAuthPlugin>("NavaExternalAuth")']);
 includes("ios/App/App/NavaBridgeViewController.swift", ["isIdleTimerDisabled = true", "willResignActiveNotification", "leases.removeAll()", "isIdleTimerDisabled = false", "applicationState == .active"]);
 includes("ios/App/App/NavaBridgeViewController.swift", ["getNotificationSettings", "requestAuthorization(options: [.alert, .sound, .badge])", "UIAlertController", "#available(iOS 16.0, *)", "UIApplication.openNotificationSettingsURLString", "UIApplication.openSettingsURLString"]);
 includes("ios/App/App/AppDelegate.swift", ["NavaHealthBackgroundObserver.shared.start()", "didRegisterForRemoteNotificationsWithDeviceToken", "didFailToRegisterForRemoteNotificationsWithError", ".capacitorDidRegisterForRemoteNotifications", ".capacitorDidFailToRegisterForRemoteNotifications"]);
@@ -42,8 +42,8 @@ for (const name of ["NavaHealthPlugin", "NavaHealthBackgroundObserver", "NavaSec
 }
 includes("ios/App/App.xcodeproj/project.pbxproj", ["NAVA Watch.app in Embed Watch Content", "CODE_SIGN_ENTITLEMENTS = App/App.entitlements;", "TARGETED_DEVICE_FAMILY = 1;", 'PRODUCT_BUNDLE_IDENTIFIER = "$(NAVA_APP_BUNDLE_ID).watchkitapp";', "INFOPLIST_FILE = ../../native/watch/Info.plist;"]);
 includes("ios/App/Podfile", ["CapacitorCamera", "CapacitorLocalNotifications", "CapacitorPushNotifications"]);
-includes("src/services/notifications.ts", ["replaceNotificationSchedules(LocalNotifications, notifications)", "localNotificationReceived", "localNotificationActionPerformed"]);
-includes("src/services/notificationSchedule.ts", ["await adapter.cancel", "await adapter.schedule"]);
+includes("apps/web-mobile/src/services/notifications.ts", ["replaceNotificationSchedules(LocalNotifications, notifications)", "localNotificationReceived", "localNotificationActionPerformed"]);
+includes("apps/web-mobile/src/services/notificationSchedule.ts", ["await adapter.cancel", "await adapter.schedule"]);
 for (const [file, size] of [["ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png", 1024], ["ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732.png", 2732], ["native/watch/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png", 1024]]) {
   const bytes = readFileSync(path.join(root, file));
   assert.equal(bytes.subarray(1, 4).toString(), "PNG"); assert.equal(bytes.readUInt32BE(16), size); assert.equal(bytes.readUInt32BE(20), size);

@@ -1,8 +1,8 @@
 import {chromium,webkit} from '@playwright/test';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-import {IPHONE_PREVIEW_DEVICES} from '../src/constants/iphonePreviewDevices.ts';
-import {journalLayout} from '../public/journal/js/nava-layout.js';
+import {IPHONE_PREVIEW_DEVICES} from '../apps/web-mobile/src/constants/iphonePreviewDevices.ts';
+import {journalLayout} from '../apps/web-mobile/public/journal/js/nava-layout.js';
 
 const engine=process.env.NAVA_JOURNAL_ENGINE==='webkit'||process.argv.includes('--webkit')?'webkit':'chromium';
 const out=`Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/workspace-runs/journal-integration/responsive-${engine}`;mkdirSync(out,{recursive:true});

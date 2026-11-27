@@ -1,0 +1,13 @@
+{
+  "name": "@nava/web-mobile",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm --prefix ../.. run dev",
+    "build": "npm --prefix ../.. run build",
+    "build:review": "npm --prefix ../.. run build:review",
+    "build:native": "npm --prefix ../.. run build:native",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "test:visual": "npm --prefix ../.. run navigation:gestures:visual"
+  }
+}

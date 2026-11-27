@@ -109,7 +109,7 @@ test("native builder overrides hostile ambient demo and project settings before 
   mkdirSync(parent, { recursive: true });
   const directory = mkdtempSync(path.join(parent, "ios-env-"));
   try {
-    writeFileSync(path.join(directory, ".env.native"), readFileSync(path.join(root, ".env.native")));
+    writeFileSync(path.join(directory, "apps/web-mobile/.env.native"), readFileSync(path.join(root, "apps/web-mobile/.env.native")));
     const cli = path.join(directory, "node_modules", "vite", "bin");
     mkdirSync(cli, { recursive: true });
     writeFileSync(path.join(cli, "vite.js"), 'console.log(JSON.stringify({demo:process.env.VITE_ENABLE_REVIEW_DEMO,mode:process.env.VITE_APP_ENV,url:process.env.VITE_SUPABASE_URL}));');
@@ -125,8 +125,8 @@ test("native builder overrides hostile ambient demo and project settings before 
 });
 
 test("native signed-out screens keep their packaged background and fill the device width", () => {
-  const bootstrap = readFileSync(path.join(root, "src/AppBootstrap.tsx"), "utf8");
-  const styles = readFileSync(path.join(root, "src/styles/product-ui.css"), "utf8");
+  const bootstrap = readFileSync(path.join(root, "apps/web-mobile/src/AppBootstrap.tsx"), "utf8");
+  const styles = readFileSync(path.join(root, "apps/web-mobile/src/styles/product-ui.css"), "utf8");
   assert.doesNotMatch(bootstrap, /LivingBackground|AuthLoadingScreen|auth-skeleton/);
   assert.match(bootstrap, /function BootstrapStage[\s\S]*?\{children\}/);
   assert.match(styles, /\.nava-app-stage\s*\{[\s\S]*?auth-texture\.jpg[\s\S]*?\}/);

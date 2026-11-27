@@ -25,9 +25,9 @@ Write-Host ""
 Write-Host "Contract-relevant file changes against current HEAD:"
 git diff --name-status "HEAD..$RemoteName/main" -- `
   supabase `
-  src/integrations `
-  src/pages `
-  src/mobile `
+  apps/web-mobile/src/integrations `
+  apps/web-mobile/src/pages `
+  apps/web-mobile/src/mobile `
   package.json `
   capacitor.config.ts
 

@@ -5,7 +5,7 @@ import { createServer } from "vite";
 import { applyProjectPublicEnv } from "./project-env.mjs";
 import { inspectRingPaint } from "./module-ring-paint.mjs";
 import { inspectHealthExplorer } from "./health-explorer-checks.mjs";
-import { IPHONE_PREVIEW_DEVICES } from "../src/constants/iphonePreviewDevices.ts";
+import { IPHONE_PREVIEW_DEVICES } from "../apps/web-mobile/src/constants/iphonePreviewDevices.ts";
 
 const root = process.cwd();
 const outputDir = "Q:\\NAVA-Workspace\\NAVA-App\\Build\\TestRuns\\App-Checks\\module-responsive-rings";

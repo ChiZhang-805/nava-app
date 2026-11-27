@@ -7,7 +7,7 @@ const root = process.cwd();
 const read = (relativePath: string) => readFileSync(path.join(root, relativePath), "utf8");
 
 test("browser auth remains tab-scoped while native auth uses Keychain", () => {
-  const storage = read("src/services/authStorage.ts");
+  const storage = read("apps/web-mobile/src/services/authStorage.ts");
   const securePlugin = read("native/ios/NavaSecureStoragePlugin.swift");
   assert.match(storage, /window\.sessionStorage/);
   assert.match(storage, /Capacitor\.isNativePlatform\(\)/);
@@ -18,7 +18,7 @@ test("browser auth remains tab-scoped while native auth uses Keychain", () => {
 });
 
 test("native health sync uses authenticated ingest without client shared secrets or direct-write fallback", () => {
-  const health = read("src/services/health.ts");
+  const health = read("apps/web-mobile/src/services/health.ts");
   const ingest = read("backend/supabase/functions/health-sync-ingest/index.ts");
   assert.match(health, /"health-sync-ingest"/);
   assert.doesNotMatch(health, /HEALTH_EXPORT_API_KEY|VITE_HEALTH_EXPORT|x-api-key/);
@@ -44,7 +44,7 @@ test("HealthKit background changes are durable and wired into the app lifecycle"
   const observer = read("native/ios/NavaHealthBackgroundObserver.swift");
   const appDelegate = read("ios/App/App/AppDelegate.swift");
   const entitlement = read("ios/App/App/App.entitlements");
-  const hook = read("src/hooks/useNativeHealthAutoSync.ts");
+  const hook = read("apps/web-mobile/src/hooks/useNativeHealthAutoSync.ts");
   assert.match(observer, /HKObserverQuery/);
   assert.match(observer, /enableBackgroundDelivery/);
   assert.match(observer, /UserDefaults\.standard/);
@@ -54,12 +54,12 @@ test("HealthKit background changes are durable and wired into the app lifecycle"
   assert.match(entitlement, /com\.apple\.developer\.healthkit\.background-delivery/);
   assert.match(hook, /appStateChange/);
   assert.match(hook, /readPendingNativeHealthUpdate/);
-  const health = read("src/services/health.ts");
+  const health = read("apps/web-mobile/src/services/health.ts");
   assert.match(health, /acknowledgePendingBackgroundUpdate/);
 });
 
 test("web clients refresh from account-scoped successful sync jobs", () => {
-  const health = read("src/services/health.ts");
+  const health = read("apps/web-mobile/src/services/health.ts");
   const migration = read("backend/supabase/migrations/202609020002_health_sync_realtime.sql");
   assert.match(health, /filter: `user_id=eq\.\$\{userId\}`/);
   assert.match(health, /next\.status === "success"/);
@@ -70,7 +70,7 @@ test("web clients refresh from account-scoped successful sync jobs", () => {
 
 test("Watch actions survive inactive web runtime and the watchOS target is embedded", () => {
   const bridge = read("native/ios/NavaWatchBridgePlugin.swift");
-  const watchService = read("src/services/watch.ts");
+  const watchService = read("apps/web-mobile/src/services/watch.ts");
   const project = read("ios/App/App.xcodeproj/project.pbxproj");
   assert.match(bridge, /pending-watch-actions\.json/);
   assert.match(bridge, /completeFileProtectionUntilFirstUserAuthentication/);

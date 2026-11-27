@@ -159,11 +159,11 @@ $podfile = Get-Content -LiteralPath (Join-Path $xcodeProjectRoot "Podfile") -Raw
 if (!$podfile.Contains("CapacitorLocalNotifications")) { throw "iOS Podfile is missing CapacitorLocalNotifications." }
 if (!$podfile.Contains("CapacitorPushNotifications")) { throw "iOS Podfile is missing CapacitorPushNotifications." }
 if (!$podfile.Contains("CapacitorCamera")) { throw "iOS Podfile is missing CapacitorCamera." }
-$notificationService = Get-Content -LiteralPath (Join-Path $root "src\services\notifications.ts") -Raw -Encoding UTF8
+$notificationService = Get-Content -LiteralPath (Join-Path $root "apps\web-mobile\src\services\notifications.ts") -Raw -Encoding UTF8
 foreach ($expected in @("replaceNotificationSchedules(LocalNotifications, notifications)", "localNotificationReceived", "localNotificationActionPerformed")) {
   if (!$notificationService.Contains($expected)) { throw "Notification service is missing: $expected" }
 }
-$scheduleAdapter = Get-Content -LiteralPath (Join-Path $root "src\services\notificationSchedule.ts") -Raw -Encoding UTF8
+$scheduleAdapter = Get-Content -LiteralPath (Join-Path $root "apps\web-mobile\src\services\notificationSchedule.ts") -Raw -Encoding UTF8
 foreach ($expected in @("await adapter.cancel", "await adapter.schedule", "notifications.map(({ id }) => ({ id }))")) {
   if (!$scheduleAdapter.Contains($expected)) { throw "Notification schedule adapter is missing: $expected" }
 }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const ctx=vm.createContext({__fluffyModules:{},structuredClone,window:{NavaJournal:{initial:{settings:{},locale:'zh'},call:async()=>({})}}});
-for(const f of ['model','sleep-time','catalog','journal-store','review-data','review-conversation','entry-i18n','cat-feedback','bubble-copy'])vm.runInContext(readFileSync(`public/journal/js/${f}.js`,'utf8'),ctx);
+for(const f of ['model','sleep-time','catalog','journal-store','review-data','review-conversation','entry-i18n','cat-feedback','bubble-copy'])vm.runInContext(readFileSync(`apps/web-mobile/public/journal/js/${f}.js`,'utf8'),ctx);
 const M=ctx.__fluffyModules,F=M['cat-feedback.js'],B=M['bubble-copy.js'],G=M['review-conversation.js'];
 test('draft notices never claim a saved record; failures win and text validation is not called a number error',()=>{
  for(const key of ['entry-partial','photo-food-partial','review','ready'])for(const language of ['zh','en'])assert.doesNotMatch(F.say(key,{language}),/记好|记下来|保存|\bsaved\b/i);

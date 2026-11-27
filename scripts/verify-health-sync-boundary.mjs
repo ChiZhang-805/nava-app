@@ -14,7 +14,7 @@ function parseEnv(contents) {
 }
 
 const root = process.cwd();
-const project = parseEnv(await readFile(path.join(root, ".env.review"), "utf8"));
+const project = parseEnv(await readFile(path.join(root, "apps/web-mobile/.env.review"), "utf8"));
 const accessToken = process.env.NAVA_HEALTH_TEST_ACCESS_TOKEN?.trim();
 const expectedAfter = process.env.NAVA_EXPECT_SYNC_AFTER?.trim();
 const expectedRecordDate = process.env.NAVA_EXPECT_HEALTH_RECORD_DATE?.trim();

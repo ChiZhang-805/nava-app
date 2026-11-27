@@ -421,7 +421,7 @@ food-visualize。线上RLS/令牌列不可读/claim不可由客户端调用/单�
   不显示圆点或箭头。前面只保留标题、值/单位与
   大图表，右上44px图标翻到真实记录明细、指标说明与补充入口；“查看全部”按钮及日期/图表弹层删除。
   背面/非活动卡不可获得焦点，循环回卷保留当前翻面和焦点，减动效模式取消旋转。
-  六张分类与一张节律插画使用内置image_gen原创，完整prompt与原PNG留在public/assets/health-report；
+  六张分类与一张节律插画使用内置image_gen原创，完整prompt与原PNG留在apps/web-mobile/public/assets/health-report；
   生产加载384px透明WebP，六分类合计139KiB、节律27KiB，BASE_URL兼容Pages。分类保留白色
   圆角底板，仅卡片内翻面图标无底色；分类文字用对应插画深主题色。分类首项“全部 / All”显示原本周
   报告，分类栏始终保留，不再另放“返回图表”。全部使用独立组合收纳盒图标，与节律图标区分。
@@ -829,7 +829,7 @@ Xcode、Python、shell 文本检查。此清单是自动结构检查，不等于
 
 - iPhone/Watch 各自隐私清单已加入 Resources；补共享 Scheme/workspace；Release 独立
   production APNs entitlement、arm64 设备能力；语音权限如实说明 Apple 可能联网处理。
-- `.env.native` 和构建入口锁定生产认证/canonical Supabase，环境变量不能打开原生 demo。
+- `apps/web-mobile/.env.native` 和构建入口锁定生产认证/canonical Supabase，环境变量不能打开原生 demo。
   新增只同步 iOS 命令、结构化 PBX/plist/实际复制资源/归档检查、10 项发布反例测试。
 - Mac 脚本要求 Xcode/iOS/watchOS SDK 26+；默认无签名编译，归档要求干净源码、真实
   Team/Bundle ID、版本与新构建号，两端一致；可导出 IPA，但不会自动上传或签协议。
@@ -892,7 +892,7 @@ Xcode、Python、shell 文本检查。此清单是自动结构检查，不等于
 - 珍珠领结 v5 将颈带从肩部水平线降到颈胸交界，形成前低后高的包覆曲线；背面只出现细带，
   蝴蝶结保持前胸中央。已检查静态多角度、20 张绑定变形视图和真实浏览器正面/侧面/动作画面；
   canonical 小猫未覆盖区域几何差异为 0。
-- 本地专项验证通过：`npm run wardrobe:test` 15/15、`tests/auth-bootstrap.test.ts` 1/1、
+- 本地专项验证通过：`npm run wardrobe:test` 15/15、`apps/web-mobile/tests/auth-bootstrap.test.ts` 1/1、
   18 个运行模型加载/动作复位、透明 2D 帧 alpha 检查、390×844 手机与 1440×900 桌面布局。
   证据位于 `Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/wardrobe-v3/pearl-bow-v5`、
   `wardrobe-v3/runtime/renderer`、`wardrobe-v4-ui` 与 `wardrobe-v4-ui-alpha`。
@@ -984,7 +984,7 @@ Xcode、Python、shell 文本检查。此清单是自动结构检查，不等于
   删除此组不会改变APP运行，但会失去这些本地历史验收截图；当前正式交接和Git历史仍在。
 
 隔离合计17,905个文件、3,346,451,387字节。移动前后逐组核对文件数与总字节完全一致。
-活动中的未跟踪目录`src/assets/mascot/reference/meshy-worn-catalog-v2/`（本轮最终复核为72个文件、
+活动中的未跟踪目录`apps/web-mobile/src/assets/mascot/reference/meshy-worn-catalog-v2`（本轮最终复核为72个文件、
 115,138,912字节）、
 17个当前穿戴GLB、模型生成母版、设计参考、迁移、兼容逻辑和仍被测试引用的v260组合资产均未移动。
 
@@ -1034,7 +1034,7 @@ API输入SHA-256核对一致，不混入3D渲染截图、联系表、设计板�
 
 用户要求先把重新生成的模型放进衣橱逐件查看。本轮将
 `Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/meshy-worn-catalog-v2/api/<slug>/assets/model.glb`
-中的17个“完整小猫＋单件配饰”模型替换到`src/assets/mascot/models/worn/`；没有从模型提取配饰，
+中的17个“完整小猫＋单件配饰”模型替换到`apps/web-mobile/src/assets/mascot/models/worn`；没有从模型提取配饰，
 没有重新定位饰品，也没有启用多饰品组合。选择逻辑继续保持全局单件：点击新饰品会替换上一完整模型。
 
 运行资产统一减到约60,000三角面并使用1536 JPEG贴图，17件合计36,763,028字节；完整模型只做
@@ -1064,7 +1064,7 @@ GitHub Pages镜像的`source.json`记录同一源码与Sites版本。此次发�
 没有独立缩放、重新定位或本地拼接。原始文件保留在
 `Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/meshy-worn-catalog-v1/api/<slug>/assets/model.glb`。
 
-网页资产位于`src/assets/mascot/models/worn/`。可复现脚本只把每个完整模型从约2,100–3,600万
+网页资产位于`apps/web-mobile/src/assets/mascot/models/worn`。可复现脚本只把每个完整模型从约2,100–3,600万
 字节/约36万三角面压到约194–248万字节/约6万三角面，并将不可变8K源贴图另存为1536 JPEG；
 17个原文件共628,687,800字节，运行GLB共37,314,056字节。压缩不改变猫与饰品的相对变换。
 `wardrobeWornModels.ts`显式映射全部17件并按点击懒加载；模型加载期间上一模型立即隐藏，完成后
@@ -1102,7 +1102,7 @@ Pages `source.json`指向同一功能源码与v261；双站发布后门禁通过
 
 用户确认的长期目标已按“完整小猫佩戴单件饰品”执行。17件饰品各自完成一张大多视角设计板、
 正/左/背/右四张独立输入图，共85张核心参考，均位于
-`src/assets/mascot/reference/meshy-worn-catalog-v1/<slug>/`；每个目录的`generation.json`
+`apps/web-mobile/src/assets/mascot/reference/meshy-worn-catalog-v1/<slug>`；每个目录的`generation.json`
 记录提示词、视图、物理约束和来源。所有视图坚持同一只标准猫、同一静止姿态、同一饰品位置，
 背面不会复制正面的蝴蝶结/胸针等细节。
 
@@ -1119,7 +1119,7 @@ journal、8K贴图、请求回执、独立Blender硬门禁和六视图证据保�
 运行资产采用本地连续几何精修，避免把已知碎片、白丝或双层穿插上线。三围巾已重建为抬高到颈根、
 闭合厚实、非水平垂坠并带可形变尾端的v260结构。
 
-最终候选`src/assets/mascot/models/nava-wardrobe-accessories.glb`为17,533,312字节，SHA256
+最终候选`apps/web-mobile/src/assets/mascot/models/nava-wardrobe-accessories.glb`为17,533,312字节，SHA256
 `5EEEBDC4B7E5BE249741CD819243977A079839D02A0A9AC0D3D64BA512F370D5`；17个
 `accessory-*`组齐全。可编辑母版同步到
 `scripts/mascot-models/nava-cat-rigged/nava-accessories-editable.blend`。fresh-import技术检查通过：
@@ -1166,7 +1166,7 @@ v260/Sites版本信息，Sites `source.json`确认相同功能提交。未使用
 
 2026-10-17新增三套可直接放入Meshy多图槽位的完整佩戴参考，每套均为四张独立图片，
 顺序为正面、左侧、背面、右侧：樱桃蝴蝶结、薄荷耳罩、珍珠领结。文件位于
-`src/assets/mascot/reference/accessory-worn-multiview-v1/`，`generation.json`保存逐图提示词、
+`apps/web-mobile/src/assets/mascot/reference/accessory-worn-multiview-v1`，`generation.json`保存逐图提示词、
 来源和视图顺序。三套均只含单一饰品：头侧蝴蝶结在反向侧视中按遮挡隐藏，耳罩保持同一根
 头带连接两侧耳垫，珍珠领结背面只保留颈带，避免模型误生成背面第二个领结。本批只调用内置
 image_gen生成参考图，未调用Meshy API、未消耗Meshy credits，也未接入运行时或发布。
@@ -1190,7 +1190,7 @@ Windows Computer Use因无法可靠确定浏览器URL被安全检查停止，未
 
 用户否定新戴帽v1图：帽冠对称、水平帽圈像硬圆盘。该图及对应raw模型不算接受结果。
 已重新以用户认可的原 `nava-beret-worn-turnaround-v1.png` 为准，内置image_gen画出
-`src/assets/mascot/reference/meshy-worn-pilot-v2/beret-{front,left,back,right}.png`；
+`apps/web-mobile/src/assets/mascot/reference/meshy-worn-pilot-v2/beret-{front,left,back,right}.png`；
 提示词/来源在同目录generation.json。弧形帽口贴额头、两侧下包、前高后低、偏心后垂为美术要求。
 新3D帽子正按此在本地修形，尚未通过美术/动作验收；不能因数值不穿体就判完成。
 围巾初轮独立fit存在布料本体长孔、展翼和扁尾，只有结构参考价值，禁止上线。
@@ -1205,7 +1205,7 @@ Windows Computer Use因无法可靠确定浏览器URL被安全检查停止，未
 ## 172. 雾紫贝雷帽多视角设计（概念图；后续进展以§173为准）
 
 用户认为当前配饰佩戴不够自然，要求先画多视角，再尝试3D API生成；本轮重点是帽身加大并包住耳朵。
-已用内置image_gen生成两张1536×1024设计板：`src/assets/mascot/reference/nava-beret-worn-turnaround-v1.png`
+已用内置image_gen生成两张1536×1024设计板：`apps/web-mobile/src/assets/mascot/reference/nava-beret-worn-turnaround-v1.png`
 （正面、左右前斜、左右侧、背面）及 `nava-beret-isolated-turnaround-v1.png`（独立帽子四面、顶部、帽口内腔）。
 完整提示词、模式及来源保存在同目录 `nava-beret-concept-v1.json`。首版重复正面的两处45°视图已专门重画。
 设计方向为柔软大帽冠容纳双耳、帽沿贴额头但不遮面罩、轻微侧垂和宽缓压褶；保持现有小猫身份。
@@ -1413,17 +1413,17 @@ APP 验证：`wardrobe:test` 15 项；四手机尺寸、34 种外观 × 8 角度
 本轮 APP 开发服务器 5283 已停止，用户可从公开站点进入衣橱审看最终外观。
 ## 168. 自然招手透明动作母版（待用户审看，未接入 APP）
 
-唯一角色身份以`src/assets/figma/home-option2/home-mascot.png`为准。正式五视图只作体积参考；
+唯一角色身份以`apps/web-mobile/src/assets/figma/home-option2/home-mascot.png`为准。正式五视图只作体积参考；
 旧版黑白挥手猫和现有透明WebP只用于技术审计。内置imagegen生成多个抬爪关键姿势及前斜视肩部
 结构研究，选择与v5一致的高位爪，经透明清边和v5外轮廓校准后制作固定肩点挥摆。尝试过完整
 双爪落地→抬起→放下过渡，但中途前臂长度和肩点不稳定，未将该方案放入仓库。探索性前斜视图
 存在边缘瑕疵，仅保留在过程证据中，不替代唯一身份图或正式五视图。
 
-- 动画：`src/assets/mascot/animated/nava-natural-wave.webp`，768×768 RGBA，36帧×55ms＝1.98秒，
+- 动画：`apps/web-mobile/src/assets/mascot/animated/nava-natural-wave.webp`，768×768 RGBA，36帧×55ms＝1.98秒，
   968,788字节。画面左前爪从已抬起姿态绕固定肩点连续往返两次；爪长和渐变保持一致，右前爪承重，
   身体微移重心、耳尖和右侧低位长尾延迟跟随，三层侧毛主体轮廓固定。未导入`homeMascotClips`，
   未改页面，未部署。
-- 关键姿势：`src/assets/mascot/reference/nava-natural-wave-keyposes.png`，3×2透明检查图；
+- 关键姿势：`apps/web-mobile/src/assets/mascot/reference/nava-natural-wave-keyposes.png`，3×2透明检查图；
   同目录`nava-wave-raised-keypose.png`是最终动画的单帧代表图。没有制作场景背景或衣橱变体。
 - 验证：逐帧解码36帧，均为55ms、RGBA、透明四角；每帧只有一个主体连通域，耳、身体、爪、尾
   均未裁切，首尾可见像素和透明度接缝完全一致。独立目检浅深底下的内外摆、肩毛与尾耳跟随，
@@ -1434,11 +1434,11 @@ APP 验证：`wardrobe:test` 15 项；四手机尺寸、34 种外观 × 8 角度
 ## 167. 小猫动画前置五视图母版（当前版本）
 
 动画制作前先固定角色结构，不再直接让单张正面图做僵硬位移。当前唯一身份基准仍是
-`src/assets/figma/home-option2/home-mascot.png`：白色蓬松梨形身体、三层脸颊／肩毛、冰蓝边光、
+`apps/web-mobile/src/assets/figma/home-option2/home-mascot.png`：白色蓬松梨形身体、三层脸颊／肩毛、冰蓝边光、
 深蓝柔边面罩、闭眼白弧、白色小三角鼻嘴、深蓝渐变前爪和长尾。仓库中的黑白扁平挥手猫不是本轮
 造型基准，不得在后续动画中混用。
 
-正式多视图母版保存为`src/assets/mascot/reference/nava-character-turnaround.png`，2079×756、
+正式多视图母版保存为`apps/web-mobile/src/assets/mascot/reference/nava-character-turnaround.png`，2079×756、
 1,183,194字节，使用统一浅灰蓝底、统一比例和地线，依次表达正面、前向过渡、正侧、后45°和背面。
 它是后续动画聊天的结构参考，不是直接上线的精灵图，也尚未接入APP。透明八方向初稿因毛边碎片未
 进入项目；补画的左右前45°稿旋转幅度不足，同样未进入项目。§168已制作首个近正面招手循环；
@@ -1461,8 +1461,8 @@ localhost/127.0.0.1/::1且显式demo环境使用隔离的localStorage记录与�
 
 根据用户提供的专注／短暂停息参考图，使用内置图像生成器提取视觉语言并重新生成纯9:16背景：移除
 手机外框、状态栏、计时器、圆环、文字、按钮和面板，只保留粉蓝、淡紫与薄荷的柔和渐变以及极轻的
-几何光面。生产资源为`src/assets/focus/focus-ambient-gradient.png`，Journal镜像资源为
-`public/journal/assets/focus-ambient-gradient.png`；当前Journal专注场景和React兼容场景均已使用该图，
+几何光面。生产资源为`apps/web-mobile/src/assets/focus/focus-ambient-gradient.png`，Journal镜像资源为
+`apps/web-mobile/public/journal/assets/focus-ambient-gradient.png`；当前Journal专注场景和React兼容场景均已使用该图，
 旧的额外色块层在当前场景被禁用。专项门禁要求图片实际加载完成，并在桌面及四档手机视口验证计时、
 暂停／恢复、常亮开关、无溢出和外部打断。
 
@@ -3101,7 +3101,7 @@ Pages镜像 `2c26f0ba682b72a69b93d0afc12b776055fff9cd`，workflow `36439283206` 
 ## 114. 冷启动分步新手引导与原版问卷复用（双站 v186，当前版本）
 
 2026-09-28视觉纠偏：用户指定原“闲下来，你喜欢什么？”页为唯一模板。新增目标、
-困扰、授权三页已改为直接扩展 `public/journal/onboarding.html`，不是另画相似组件。
+困扰、授权三页已改为直接扩展 `apps/web-mobile/public/journal/onboarding.html`，不是另画相似组件。
 原背景、手写字体、原画猫图层/书写动作、纸纹、花饰、气泡和连续翻签保持共用。
 移除 `ColdStartSetup` React覆盖层；顺序为七题→目标→困扰→授权→同一本手记汇总。
 三页右上角无底三点菜单提供上一页/语言。授权默认false，汇总可修改全部十项；
@@ -3360,7 +3360,7 @@ deployment `appgdep_6aba0eb35a908191acccca55a47c7d10` succeeded。GitHub Pages �
 
 新增三张 imagegen 卡面：薰衣草阅读、海风画室、晚霞花园。六张卡均为小猫实际参与环境的
 全幅插画，而非把头像贴在渐变底图上。项目优化素材位于
-`src/assets/shop/points-cards/`。出票阶段继续使用透明 `printer-cat.webp`，通过
+`apps/web-mobile/src/assets/shop/points-cards`。出票阶段继续使用透明 `printer-cat.webp`，通过
 `shop-cat-press`、`shop-machine-button` 与持续 `shop-cat-rest` 关键帧形成趴在机器上、按下
 右上按钮、机器出票和守票的真实动画关系；不是静态摆件。
 
@@ -3709,7 +3709,7 @@ Windows 发布注意：新版 Sites build-site helper 的 npm 路径解析失败
 本轮范围：把 `ChiZhang-805/fluffy-cat-journal` v17 的首次使用流程接入正式 NAVA
 双站，不替换六模块四页运行时、不改 journal 表、不部署新 Edge Function、不新增迁移。
 固定来源 `3487d9ffb9785fa852ced94a818d2667bef45af8`，导入
-`public/journal/onboarding.html`。`OnboardingScreen` 现在作为同源 iframe 宿主：
+`apps/web-mobile/public/journal/onboarding.html`。`OnboardingScreen` 现在作为同源 iframe 宿主：
 随机 `nava-first-run-*` 频道、来源和窗口校验通过后才接收 `ready/draft/complete`；
 完成时父页再次按白名单校验七项资料并调用 `completeOnboarding` 写入 `profiles`。
 子页不接收 JWT、模型 Key、service role、照片或音频，也不会生成每日记录、评分或AI内容。
@@ -3984,9 +3984,9 @@ GitHub Pages 镜像的 `source.json` 已记录 v247、上述功能源码commit�
 ### 3.1 Web / Capacitor 壳
 
 - React 18 + TypeScript + Vite。
-- `src/App.tsx` 维护主 tab、hash 路由、返回栈、懒加载、底部导航、工具菜单、
+- `apps/web-mobile/src/App.tsx` 维护主 tab、hash 路由、返回栈、懒加载、底部导航、工具菜单、
   Watch/Health 刷新和奖励反馈。
-- `src/styles.css` 是当前主要视觉实现，包含大量针对不同宽高、键盘高度、安全区、
+- `apps/web-mobile/src/styles.css` 是当前主要视觉实现，包含大量针对不同宽高、键盘高度、安全区、
   固定导航与单屏编辑器的精细规则。不要为了“简化 CSS”批量删除媒体查询。
 - `capacitor.config.ts` 当前 appId 是 `health.nava.mobile`，webDir 为 `dist`。
 - `ios/App` 是已有 Capacitor iOS 工程；不是待创建的空壳。
@@ -4001,16 +4001,16 @@ GitHub Pages 镜像的 `source.json` 已记录 v247、上述功能源码commit�
 
 主要页面：
 
-- `src/features/OptionTwoHome.tsx`：当前首页视觉与六模块入口。
-- `src/features/HomeWidgetEditor.tsx`：0–6 个首页健康组件的选择、三列排序与退出保护。
-- `src/features/HomeCalendarExperience.tsx`：日历及日状态。
-- `src/features/RecordsScreen.tsx`：健康报告、六模块卡片和六类编辑器。
-- `src/features/RecordModuleDashboard.tsx`：模块完成后的真实数据详情、历史/报告。
-- `src/features/AIScreen.tsx`：文本、结构化确认、语音/图片相关 AI 交互。
-- `src/features/GrowthTasksScreen.tsx`：成长任务、积分与奖励入口。
-- `src/features/ProfileScreen.tsx`：账户、隐私、连接、导出/删除等。
-- `src/features/AdvancedProfileScreen.tsx`：详细资料、头像、AI/数据偏好。
-- `src/features/AuthScreen.tsx`、`PasswordRecoveryScreen.tsx`、
+- `apps/web-mobile/src/features/OptionTwoHome.tsx`：当前首页视觉与六模块入口。
+- `apps/web-mobile/src/features/HomeWidgetEditor.tsx`：0–6 个首页健康组件的选择、三列排序与退出保护。
+- `apps/web-mobile/src/features/HomeCalendarExperience.tsx`：日历及日状态。
+- `apps/web-mobile/src/features/RecordsScreen.tsx`：健康报告、六模块卡片和六类编辑器。
+- `apps/web-mobile/src/features/RecordModuleDashboard.tsx`：模块完成后的真实数据详情、历史/报告。
+- `apps/web-mobile/src/features/AIScreen.tsx`：文本、结构化确认、语音/图片相关 AI 交互。
+- `apps/web-mobile/src/features/GrowthTasksScreen.tsx`：成长任务、积分与奖励入口。
+- `apps/web-mobile/src/features/ProfileScreen.tsx`：账户、隐私、连接、导出/删除等。
+- `apps/web-mobile/src/features/AdvancedProfileScreen.tsx`：详细资料、头像、AI/数据偏好。
+- `apps/web-mobile/src/features/AuthScreen.tsx`、`PasswordRecoveryScreen.tsx`、
   `OnboardingScreen.tsx`：认证与首次进入流程。
 
 复用组件：
@@ -4197,7 +4197,7 @@ OTP、service-role 或私有记录。本交接也不得保存用户曾在聊天�
   自然表情三项判断，用户可以手工改选，未满足也不阻止分析；结果仍是非诊断。
 - 分析完成后显示来自真实分析反馈/annotations 的 AI 状态评价，最多四条适合卡片
   的语义句；不能用空状态固定文案冒充分析结果。
-- 猫图 `src/assets/mascot/nava-face-insight.webp` 的尺寸应与其他 AI 评价卡片
+- 猫图 `apps/web-mobile/src/assets/mascot/nava-face-insight.webp` 的尺寸应与其他 AI 评价卡片
   的角色比例一致，文字不能被猫遮挡或截断。
 - 相片分析草稿用 AES-GCM 加密保存到 IndexedDB，解密 key 只在当前 tab session，
   恢复窗口约 30 分钟。
@@ -4874,7 +4874,7 @@ session、刷新页面或从其他页面返回首页均不会再次出现。卡�
 ## 26. 健康报告 AI 失败诊断与 v104 前端发布
 
 2026-09-05 已完成第 8.1 节所述真实生产日志诊断，并在源码中修复旧 repair 看不到
-失败草稿/失败字段的问题。`src/services/healthReport.ts` 同时加入按认证用户和相关数据
+失败草稿/失败字段的问题。`apps/web-mobile/src/services/healthReport.ts` 同时加入按认证用户和相关数据
 修订指纹隔离的当前运行期成功结果缓存；模块或周报页面来回切换不再重复经过 Edge
 请求，保存真实记录或 HealthKit/Watch/Realtime 刷新改变相关数据时会失效缓存并重算。
 跨运行期仍由 Supabase 的 source fingerprint
@@ -7214,7 +7214,7 @@ Codex内置浏览器。不冒称AI验收完成。
 ### 追加模拟边界要求前的矩阵基线
 
 - `release-matrix/report.json`为`passed:true,incomplete:false`：99内容状态+22加载状态，
-  每组121项，22组共2662项，错误0。`index.html`为按页面/机型排列的懒加载图库。
+  每组121项，22组共2662项，错误0。`apps/web-mobile/index.html`为按页面/机型排列的懒加载图库。
 - 测试基线`00082c47c6f8ff9d8914c1b273543dfa13321706`，APP源码diff SHA256为
   `f78b81dc0fa63dec83084d36edefe5d7447dde427d784bab57058b05f372a3bd`。全矩阵期间
   APP源码未改变。此后用户追加§88模拟文案边界要求；本收据为该追加修改之前的完整
@@ -7290,7 +7290,7 @@ Codex内置浏览器。不冒称AI验收完成。
 - 清理旧生成资源的复合命令被环境策略拒绝，命令未执行。之后仅复制新版文件，
   **未绕过策略删除**；镜像保留21个旧hash资源（94个assets中73个为当前版），不再由
   当前入口引用。原始素材、用户数据均未删除，旧资源清理仍待后续处理。
-- 安全启动器AllPageLayout退出0，最终`public/public.json`为passed:true：授权cz91账号
+- 安全启动器AllPageLayout退出0，最终`apps/web-mobile/public/public.json`为passed:true：授权cz91账号
   两站实际表单登录、身份及canonical域名核对、公开demo不能绕过登录。每站4基础视口
   加iPhone17桌面画布，12个页面状态共60项，两站120项；关键JS/CSS逐一与本地hash一致。
   Pages公开source.json同时匹配v158和功能SHA。每站healthWrites:0，未提交测试对话。

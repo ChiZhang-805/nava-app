@@ -5,7 +5,7 @@ import path from "node:path";
 import { chromium, expect } from "@playwright/test";
 import { createServer } from "vite";
 import { applyProjectPublicEnv } from "./project-env.mjs";
-import { IPHONE_PREVIEW_DEVICES } from "../src/constants/iphonePreviewDevices.ts";
+import { IPHONE_PREVIEW_DEVICES } from "../apps/web-mobile/src/constants/iphonePreviewDevices.ts";
 applyProjectPublicEnv(process.cwd());
 const output = "Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/App-Checks/phone-system-preview";
 await mkdir(output, { recursive: true });

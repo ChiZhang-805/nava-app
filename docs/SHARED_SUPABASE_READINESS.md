@@ -1,6 +1,6 @@
 # Canonical Supabase readiness
 
-The canonical NAVA APP backend is Supabase project `wxteapvwagvhhtrjrbim`. The local review build (`.env.review`, `?demo=1`) is intentionally isolated and never writes to this project. The public build uses `npm run build:pages` and connects through the local, gitignored `.env`.
+The canonical NAVA APP backend is Supabase project `wxteapvwagvhhtrjrbim`. The local review build (`apps/web-mobile/.env.review`, `?demo=1`) is intentionally isolated and never writes to this project. The public build uses `npm run build:pages` and connects through the local, gitignored `.env`.
 
 2026-11-21: following the user's explicit instruction to complete the Supabase backend,
 selectively applied `202611220001_miyou_space.sql` and `202611220002_miyou_retention.sql`

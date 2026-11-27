@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { chromium, expect } from "@playwright/test";
 import { inspectHealthExplorer } from './health-explorer-checks.mjs';
 import { openCalendarHistoryDay, expectCurrentHealthWindow } from './calendar-history-navigation.mjs';
-import { IPHONE_PREVIEW_DEVICES } from '../src/constants/iphonePreviewDevices.ts';
+import { IPHONE_PREVIEW_DEVICES } from '../apps/web-mobile/src/constants/iphonePreviewDevices.ts';
 const responsive = process.argv.includes('--responsive');
 const phoneSystem = process.argv.includes('--phone-system');
 const allPages = process.argv.includes('--all-pages') || phoneSystem;

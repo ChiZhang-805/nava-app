@@ -4,7 +4,7 @@ import { chromium, expect } from "@playwright/test";
 import { createServer } from "vite";
 import { mkdir, writeFile } from "node:fs/promises";
 import { applyProjectPublicEnv } from "./project-env.mjs";
-import { monthlyWellbeing } from "../src/services/monthlyWellbeing.ts";
+import { monthlyWellbeing } from "../apps/web-mobile/src/services/monthlyWellbeing.ts";
 applyProjectPublicEnv(process.cwd());
 const email = process.env.NAVA_ACCOUNT_EMAIL;
 const password = process.env.NAVA_ACCOUNT_PASSWORD;

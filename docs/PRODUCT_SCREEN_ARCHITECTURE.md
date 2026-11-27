@@ -99,7 +99,7 @@ SwiftUI 已具备主导航、模块导航、基础设计令牌和餐食扫描先
 | A08 | 模块与提醒偏好 | 补全 | A07 → A09 | 六模块顺序、提醒窗口和频率 | 固定六模块可拖拽排序，不允许删除 | A |
 | A09 | 首次完成/进入今日 | 现有 | A08 → H01 | 总结设置并进入产品 | 一次性小猫动效；完成后立即进入首页 | F |
 
-A05 当前混合版实现为 `public/journal/onboarding.html` 的初见手记。欢迎信保留逐字书写；
+A05 当前混合版实现为 `apps/web-mobile/public/journal/onboarding.html` 的初见手记。欢迎信保留逐字书写；
 在正文、标题或其他非功能区域轻点一次，立即补全本语言全文和落款，仍停留在欢迎页。
 语言菜单、小猫互动和“开始写下第一页”各自执行原功能，不被补全文字处理截获；开始按钮
 在素材准备完成后即可进入问题，不强制等待书写结束。水平翻页手势后的 click 继续被抑制。
@@ -345,7 +345,7 @@ A05 当前混合版实现为 `public/journal/onboarding.html` 的初见手记。
 - 加好友采用一次性邀请码与对方确认；好友接受后自动共同养一只默认名「纳瓦咪」的小猫，可随后改名。双方共享一只可改名的纳瓦猫、服务器计时、照料记录与成长值，不能切换假身份模拟成功。当前为前台轮询；添加好友页含面对面摇动发现和系统通讯录短信邀请。未声称接入 NameDrop、推送、录音消息或健康记录分享。
 - 食物 8 种：南瓜、蛋黄、鲜虾、鸡肉、猫粮、肉泥罐、鱼肉、牛肉，分别为 30/45/60/90/120/150/180/240 分钟。运动 6 种：逗猫棒、磨爪伸展、隧道、滚球、攀爬、慢跑，分别为 5/8/10/15/20/25 分钟。休息 3 种：打盹 20 分钟、小憩 60 分钟、睡眠 480 分钟。以上是虚拟宠物游戏参数，不是现实动物饮食或消化研究，也不是宣称复刻抖音内部数值。
 - 菜单只保留标题、图标、名称、时长和按钮状态；英文使用 Pumpkin/Egg/Shrimp/Chicken/Kibble/Pâté/Fish/Beef 等短名称，名称保持单行，不用直译长词组或缩小字号解决拥挤。不显示「小猫正忙着，完成后再安排下一项」「选一种…」或空闲引导句。真实失败仍提供简短可恢复反馈。根据最新圈图，猫房移除旧的首字头像与爱心、角色对白、当前照料倒计时、每日分类状态、白色成长进度条和照料记录列表。保留成长文字及底部大图标喂食／运动／休息入口。最新反馈要求右上角使用重叠圆形图片头像：40px 圆形、2px 白边、重叠 10px；优先使用个人资料照片，无图或加载失败按账户固定分配小狗／哈士奇／小猫／兔子头像，不恢复首字或爱心。服务器计时与记录仍正常保存，不另加说明替代。
-- 食物和器材图来自内置 image_gen，风格参考 `public/assets/health-report/all.png`，成品位于 `public/assets/miyou/*.png`，保留真实 alpha。提示词及检查截图位于 `Build/TestRuns/App-Checks/miyou`。
+- 食物和器材图来自内置 image_gen，风格参考 `apps/web-mobile/public/assets/health-report/all.png`，成品位于 `apps/web-mobile/public/assets/miyou/*.png`，保留真实 alpha。提示词及检查截图位于 `Build/TestRuns/App-Checks/miyou`。
 - 消息保留期 21 天，由服务器过滤并定时清理，不在界面显示期限说明。仅会话成员可读写，邀请码不包含健康数据；账户删除级联移除关系、消息和照料记录。
 
 ### 小火人调研与取舍
@@ -395,5 +395,5 @@ NAVA 采用「接受好友 → 自动共养纳瓦咪 → 聊天与选择照料�
 
 ### 场景记事册素材来源
 
-- 文件：`src/assets/figma/home-option2/home-todo-notebook.webp`，内置 imagegen 生成透明 PNG，等比例缩为 640×427 WebP（保留 alpha），原图保存在 Codex generated_images，不覆盖首页背景或小猫素材。
+- 文件：`apps/web-mobile/src/assets/figma/home-option2/home-todo-notebook.webp`，内置 imagegen 生成透明 PNG，等比例缩为 640×427 WebP（保留 alpha），原图保存在 Codex generated_images，不覆盖首页背景或小猫素材。
 - 生成提示：Use case: stylized-concept. Asset type: transparent-background mobile app scene prop. Generate ONE elegant small physical to-do notebook lying slightly open on a horizontal floor, viewed from a modest elevated three-quarter front angle, with a lavender fabric hardcover, softly rounded corners, warm ivory pages, a pale cyan ribbon bookmark and one short blue pencil resting diagonally across the open pages. A few tiny dark blue checkbox marks and short handwriting-like strokes make it recognizable as a task notebook, but NO legible words or text. Premium soft 3D clay/paper render, realistic paper thickness, subtle fabric texture, beautifully rounded soft edges. Gentle diffuse light from upper left, pastel lavender and icy blue reflected light. Designed to fit in a luminous pale lavender/light-cyan room beside a friendly fluffy white cat (do NOT draw the cat or the room). The notebook rests horizontally with its front bottom edge facing the viewer and recedes slightly toward upper right, shallow perspective, not upright, not an icon. Keep notebook and pencil completely visible, centered, occupying about 80% of the transparent canvas width. Include only a very subtle small soft semi-transparent contact shadow under notebook, no opaque floor, no background, no backdrop, no bounding box, no button outline, no UI. True RGBA transparent background. Single cohesive prop, quiet charming tactile object, readable at 100 CSS pixels wide.

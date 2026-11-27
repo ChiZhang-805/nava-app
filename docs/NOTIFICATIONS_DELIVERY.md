@@ -170,7 +170,7 @@ Windows 与网页验收不能替代签名安装包和真实 iPhone 前台/后台
   才打开对应APP页面。已有独立到点提醒继续检查真实偏好及记录，合格才显示；不会
   写模拟提醒进真实收件箱。真实通知仍沿原账号收件箱合同处理。
 - 系统界面覆盖时，底下 NAVA 及 body portal 标为 inert 并隐藏，不能误点或穿透。
-  无健康数据写入、无后端部署。系统参考应用图标来源保存在 `src/assets/preview-system/SOURCES.md`。
+  无健康数据写入、无后端部署。系统参考应用图标来源保存在 `apps/web-mobile/src/assets/preview-system/SOURCES.md`。
 - `build:native` 使用构建期 alias 去除桌面组件、手机状态机/事件桥与预览中断服务，
   并去除桌面预览样式；`cap:sync` 已改用此构建，不是仅 CSS 隐藏。原生构建产物检查
   `native-preview:test` 验证不含系统模拟选择器/事件/控件/专用图标。Mac/Xcode签名、

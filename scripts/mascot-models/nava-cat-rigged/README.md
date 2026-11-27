@@ -9,7 +9,7 @@
 - `../meshy/merge_worn_catalog.py`：把17个完整佩戴模型按质量策略并入同一可编辑母版；组合阶段不再调用生成API。
 
 ```powershell
-& 'Q:/NAVA-Workspace/HNE-BIO/tools/Blender/blender-5.2.2-windows-x64/blender.exe' --background --factory-startup --python scripts/mascot-models/nava-cat-rigged/export_from_blend.py -- --output src/assets/mascot/models/nava-wardrobe-cat.glb
+& 'Q:/NAVA-Workspace/HNE-BIO/tools/Blender/blender-5.2.2-windows-x64/blender.exe' --background --factory-startup --python scripts/mascot-models/nava-cat-rigged/export_from_blend.py -- --output apps/web-mobile/src/assets/mascot/models/nava-wardrobe-cat.glb
 ```
 
 衣橱缩略图来自相同GLB、材质和固定相机：
@@ -21,7 +21,7 @@ node scripts/mascot-models/render_wardrobe_thumbnails.mjs
 饰品独立重导：
 
 ```powershell
-& 'Q:/NAVA-Workspace/HNE-BIO/tools/Blender/blender-5.2.2-windows-x64/blender.exe' --background --factory-startup --python scripts/mascot-models/nava-cat-rigged/export_accessories_from_blend.py -- --source scripts/mascot-models/nava-cat-rigged/nava-accessories-editable.blend --output src/assets/mascot/models/nava-wardrobe-accessories.glb
+& 'Q:/NAVA-Workspace/HNE-BIO/tools/Blender/blender-5.2.2-windows-x64/blender.exe' --background --factory-startup --python scripts/mascot-models/nava-cat-rigged/export_accessories_from_blend.py -- --source scripts/mascot-models/nava-cat-rigged/nava-accessories-editable.blend --output apps/web-mobile/src/assets/mascot/models/nava-wardrobe-accessories.glb
 ```
 
 饰品为17,533,312字节、374,086三角面、27材质、11图像、17物品；独立重导SHA256为

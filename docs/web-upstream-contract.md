@@ -18,7 +18,7 @@ profile 保存、完成状态和语言同步；子页面不接收 JWT、模型 K
 
 用户于 2026-09-23 确认 `ChiZhang-805/fluffy-cat-journal` 仅作为六模块的四个核心页面
 参考，固定来源 `fb7045d611dc0eab40818b3d6d494f6dfa12a9c6`。导入内容在
-`public/journal`，保留原素材许可证。NAVA 原首页、导航、账户、通知和两个发布地址
+`apps/web-mobile/public/journal`，保留原素材许可证。NAVA 原首页、导航、账户、通知和两个发布地址
 不替换为原型网站。原型首页、个人页、待办和 API Key 设置不向用户开放。
 
 父 React 页面持有真实 Supabase 会话；单个同源 iframe 通过 MessageChannel 请求
@@ -52,7 +52,7 @@ git remote set-url --push web-upstream DISABLED
 
 - `backend/supabase/migrations` 新增或修改。
 - `backend/supabase/functions` 入参 / 出参变化。
-- `src/integrations/supabase/types.ts` 变化。
+- `apps/web-mobile/src/integrations/supabase/types.ts` 变化。
 - Storage bucket policy 变化。
 - 新增健康模块。
 - Auth 登录方式变化。

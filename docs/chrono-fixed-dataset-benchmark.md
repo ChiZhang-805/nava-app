@@ -176,9 +176,9 @@ scripts/compare-fixed-benchmarks.ts
 APP 展示层已同步到 V4.27：
 
 ```text
-src/features/TodayScreen.tsx
-src/features/TrendsScreen.tsx
-src/services/demo.ts
+apps/web-mobile/src/features/TodayScreen.tsx
+apps/web-mobile/src/features/TrendsScreen.tsx
+apps/web-mobile/src/services/demo.ts
 ```
 
 V4.27 可以作为 APP 后端当前算法壁垒继续集成。下一步不是推翻重写，而是在固定数据集和真实用户反馈上继续收敛 V4.28。

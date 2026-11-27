@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
 
-const iconDir = path.resolve("src/assets/figma/option-two-icons");
+const iconDir = path.resolve("apps/web-mobile/src/assets/figma/option-two-icons");
 const files = (await readdir(iconDir)).sort();
 const cards = await Promise.all(files.map(async (file) => {
   const mime = file.endsWith(".svg") ? "image/svg+xml" : "image/png";

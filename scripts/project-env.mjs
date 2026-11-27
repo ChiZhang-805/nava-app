@@ -26,6 +26,7 @@ function parseEnvFile(filePath) {
 }
 
 export function applyProjectPublicEnv(root = process.cwd(), mode) {
+  root = path.join(root, "apps/web-mobile");
   const reviewFallback = mode ? {} : parseEnvFile(path.join(root, ".env.review"));
   const values = {
     ...reviewFallback,

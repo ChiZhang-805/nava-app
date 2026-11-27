@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 const root = new URL("../", import.meta.url);
-const source = readFileSync(new URL("src/services/remotePush.ts", root), "utf8");
+const source = readFileSync(new URL("apps/web-mobile/src/services/remotePush.ts", root), "utf8");
 const dispatch = readFileSync(new URL("backend/supabase/functions/push-dispatch/index.ts", root), "utf8");
 const migration = readFileSync(new URL("backend/supabase/migrations/202609070005_remote_push_devices.sql", root), "utf8");
 const delegate = readFileSync(new URL("ios/App/App/AppDelegate.swift", root), "utf8");

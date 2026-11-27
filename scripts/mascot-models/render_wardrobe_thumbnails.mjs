@@ -31,7 +31,7 @@ try {
       window.thumbnailScene.render();
     } finally { THREE.Scene.prototype.onBeforeRender = originalRender; }
   });
-  const service = await readFile("src/services/mascotWardrobe.ts", "utf8");
+  const service = await readFile("apps/web-mobile/src/services/mascotWardrobe.ts", "utf8");
   const ids = accessoriesOnly ? ['accessory-mist-beret', 'accessory-cloud-scarf'] : [...service.matchAll(/id: "(skin-[^"]+)", category: "skin"/g)].map((match) => match[1]);
   for (const id of ids) {
     const png = await page.evaluate(({ id, accessoriesOnly }) => {
@@ -51,7 +51,7 @@ try {
       return document.querySelector('canvas').toDataURL('image/png');
     }, { id, accessoriesOnly });
     const filename = accessoriesOnly ? `${id}.png` : `mascot-${id.slice(5)}.png`;
-    await writeFile(resolve(`src/assets/wardrobe/${filename}`), Buffer.from(png.split(',')[1], 'base64'));
+    await writeFile(resolve(`apps/web-mobile/src/assets/wardrobe/${filename}`), Buffer.from(png.split(',')[1], 'base64'));
   }
   await page.evaluate(() => thumbnailScene.dispose());
   if (errors.length) throw new Error(errors.join("\n"));

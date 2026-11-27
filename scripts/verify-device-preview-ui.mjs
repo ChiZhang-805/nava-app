@@ -3,7 +3,7 @@ import path from "node:path";
 import { chromium, expect } from "@playwright/test";
 import { createServer } from "vite";
 import { applyProjectPublicEnv } from "./project-env.mjs";
-import { IPHONE_PREVIEW_DEVICES } from "../src/constants/iphonePreviewDevices.ts";
+import { IPHONE_PREVIEW_DEVICES } from "../apps/web-mobile/src/constants/iphonePreviewDevices.ts";
 
 const root = process.cwd();
 const outputDir = "Q:\\NAVA-Workspace\\NAVA-App\\Build\\TestRuns\\nava-iphone-preview-v126-20260908";

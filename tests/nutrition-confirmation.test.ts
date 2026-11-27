@@ -3,8 +3,8 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 
 test("nutrition recognition uses meal and per-food hierarchy instead of the generic flat field list", () => {
-  const screen = readFileSync("src/features/AIScreen.tsx", "utf8");
-  const component = readFileSync("src/components/NutritionStructuredConfirmation.tsx", "utf8");
+  const screen = readFileSync("apps/web-mobile/src/features/AIScreen.tsx", "utf8");
+  const component = readFileSync("apps/web-mobile/src/components/NutritionStructuredConfirmation.tsx", "utf8");
 
   assert.match(screen, /record\.type === "nutrition"[\s\S]*<NutritionStructuredConfirmation/);
   assert.match(component, /className="nutrition-meal-heading"/);
@@ -27,7 +27,7 @@ test("nutrition recognition uses meal and per-food hierarchy instead of the gene
 });
 
 test("unknown item nutrients stay unknown rather than becoming invented zeroes", () => {
-  const component = readFileSync("src/components/NutritionStructuredConfirmation.tsx", "utf8");
+  const component = readFileSync("apps/web-mobile/src/components/NutritionStructuredConfirmation.tsx", "utf8");
   assert.match(component, /if \(value == null \|\| \(typeof value === "string" && !value\.trim\(\)\)\) return null/);
   assert.match(component, /if \(parsed == null\) return "—"/);
   assert.doesNotMatch(component, /carbohydrate_grams[^\n]+\?\?\s*0/);

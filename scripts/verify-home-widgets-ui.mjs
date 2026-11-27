@@ -2,7 +2,7 @@ import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium, expect } from "@playwright/test";
 import { createServer } from "vite";
-import { IPHONE_PREVIEW_DEVICES } from "../src/constants/iphonePreviewDevices.ts";
+import { IPHONE_PREVIEW_DEVICES } from "../apps/web-mobile/src/constants/iphonePreviewDevices.ts";
 import { applyProjectPublicEnv } from "./project-env.mjs";
 
 const root = process.cwd();

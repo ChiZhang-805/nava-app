@@ -93,7 +93,7 @@
       "evidence": "Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/wardrobe-v3/bell-collar-v2",
       "reviewNotes": "Internal visual review: static 360/high/low GLB views, 20 Blender deformation views, and 5 browser views inspected. Runtime actions and exact still recovery verified. Not additional user design approval. Published on both sites as v266; user review remains separate.",
       "riggedModel": "Q:/NAVA-Workspace/NAVA-App/Build/Assets/Mascot/wardrobe-v3/rigged-v1/bell-collar/bell-collar.glb",
-      "runtimeModel": "src/assets/mascot/models/worn/bell-collar.glb",
+      "runtimeModel": "apps/web-mobile/src/assets/mascot/models/worn/bell-collar.glb",
       "model_visual_approval_source": "internal visual review",
       "user_model_approved": false
     },
@@ -114,7 +114,7 @@
       "evidence": "Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/wardrobe-v3/cloud-scarf-v4",
       "reviewNotes": "Internal visual review: static 360/high/low GLB views, 20 Blender deformation views, and 5 browser views inspected. Runtime actions and exact still recovery verified. Not additional user design approval. Published on both sites as v266; user review remains separate.",
       "riggedModel": "Q:/NAVA-Workspace/NAVA-App/Build/Assets/Mascot/wardrobe-v3/rigged-v1/cloud-scarf/cloud-scarf.glb",
-      "runtimeModel": "src/assets/mascot/models/worn/cloud-scarf.glb",
+      "runtimeModel": "apps/web-mobile/src/assets/mascot/models/worn/cloud-scarf.glb",
       "model_visual_approval_source": "internal visual review",
       "user_model_approved": false
     },
@@ -133,7 +133,7 @@
       "candidate": "Q:/NAVA-Workspace/NAVA-App/Build/Assets/Mascot/beret-fitted-v2/nava-cat-beret.glb",
       "evidence": "Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/beret-reference-fit",
       "riggedModel": "Q:/NAVA-Workspace/NAVA-App/Build/Assets/Mascot/wardrobe-v3/rigged-v1/mist-beret/mist-beret.glb",
-      "runtimeModel": "src/assets/mascot/models/worn/mist-beret.glb",
+      "runtimeModel": "apps/web-mobile/src/assets/mascot/models/worn/mist-beret.glb",
       "reviewNotes": "Internal visual review: static 360/high/low GLB views, 20 Blender deformation views, and 5 browser views inspected. Runtime actions and exact still recovery verified. Not additional user design approval. Published on both sites as v266; user review remains separate.",
       "model_visual_approval_source": "internal visual review",
       "user_model_approved": false
@@ -155,7 +155,7 @@
       "evidence": "Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/wardrobe-v3/star-moon-clip",
       "reviewNotes": "Internal visual review: static 360/high/low GLB views, 20 Blender deformation views, and 5 browser views inspected. Runtime actions and exact still recovery verified. Not additional user design approval. Published on both sites as v266; user review remains separate.",
       "riggedModel": "Q:/NAVA-Workspace/NAVA-App/Build/Assets/Mascot/wardrobe-v3/rigged-v1/star-moon-clip/star-moon-clip.glb",
-      "runtimeModel": "src/assets/mascot/models/worn/star-moon-clip.glb",
+      "runtimeModel": "apps/web-mobile/src/assets/mascot/models/worn/star-moon-clip.glb",
       "model_visual_approval_source": "internal visual review",
       "user_model_approved": false
     },
@@ -176,7 +176,7 @@
       "evidence": "Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/wardrobe-v3/pearl-bow-v5",
       "reviewNotes": "v5 lowers the fitted collar into the neck/chest junction and gives the side profile a clear front-down/rear-up slope instead of a shoulder-level horizontal bridge. Static source views, 20 rigged deformation views, runtime front/side/action renders, exact still recovery and canonical-cat containment all passed before release.",
       "riggedModel": "Q:/NAVA-Workspace/NAVA-App/Build/Assets/Mascot/wardrobe-v3/rigged-v1/pearl-bow/pearl-bow.glb",
-      "runtimeModel": "src/assets/mascot/models/worn/pearl-bow.glb",
+      "runtimeModel": "apps/web-mobile/src/assets/mascot/models/worn/pearl-bow.glb",
       "model_visual_approval_source": "internal visual review",
       "user_model_approved": false
     },
@@ -197,7 +197,7 @@
       "evidence": "Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/wardrobe-v3/mint-earmuffs",
       "reviewNotes": "Internal visual review: static 360/high/low GLB views, 20 Blender deformation views, and 5 browser views inspected. Runtime actions and exact still recovery verified. Not additional user design approval. Published on both sites as v266; user review remains separate.",
       "riggedModel": "Q:/NAVA-Workspace/NAVA-App/Build/Assets/Mascot/wardrobe-v3/rigged-v1/mint-earmuffs/mint-earmuffs.glb",
-      "runtimeModel": "src/assets/mascot/models/worn/mint-earmuffs.glb",
+      "runtimeModel": "apps/web-mobile/src/assets/mascot/models/worn/mint-earmuffs.glb",
       "model_visual_approval_source": "internal visual review",
       "user_model_approved": false
     },
@@ -218,7 +218,7 @@
       "evidence": "Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/wardrobe-v3/honey-neck-warmer",
       "reviewNotes": "Internal visual review: static 360/high/low GLB views, 20 Blender deformation views, and 5 browser views inspected. Runtime actions and exact still recovery verified. Not additional user design approval. Published on both sites as v266; user review remains separate.",
       "riggedModel": "Q:/NAVA-Workspace/NAVA-App/Build/Assets/Mascot/wardrobe-v3/rigged-v1/honey-neck-warmer/honey-neck-warmer.glb",
-      "runtimeModel": "src/assets/mascot/models/worn/honey-neck-warmer.glb",
+      "runtimeModel": "apps/web-mobile/src/assets/mascot/models/worn/honey-neck-warmer.glb",
       "model_visual_approval_source": "internal visual review",
       "user_model_approved": false
     },
@@ -239,7 +239,7 @@
       "candidate": "Q:/NAVA-Workspace/NAVA-App/Build/Assets/Mascot/wardrobe-v3/cloud-backpack-v3/cloud-backpack.glb",
       "evidence": "Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/wardrobe-v3/cloud-backpack-v3",
       "riggedModel": "Q:/NAVA-Workspace/NAVA-App/Build/Assets/Mascot/wardrobe-v3/rigged-v1/cloud-backpack/cloud-backpack.glb",
-      "runtimeModel": "src/assets/mascot/models/worn/cloud-backpack.glb",
+      "runtimeModel": "apps/web-mobile/src/assets/mascot/models/worn/cloud-backpack.glb",
       "model_visual_approval_source": "internal visual review",
       "user_model_approved": false
     },
@@ -260,7 +260,7 @@
       "evidence": "Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/wardrobe-v3/fish-brooch",
       "reviewNotes": "Internal visual review: static 360/high/low GLB views, 20 Blender deformation views, and 5 browser views inspected. Runtime actions and exact still recovery verified. Not additional user design approval. Published on both sites as v266; user review remains separate.",
       "riggedModel": "Q:/NAVA-Workspace/NAVA-App/Build/Assets/Mascot/wardrobe-v3/rigged-v1/fish-brooch/fish-brooch.glb",
-      "runtimeModel": "src/assets/mascot/models/worn/fish-brooch.glb",
+      "runtimeModel": "apps/web-mobile/src/assets/mascot/models/worn/fish-brooch.glb",
       "model_visual_approval_source": "internal visual review",
       "user_model_approved": false
     },
@@ -280,7 +280,7 @@
       "evidence": "Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/wardrobe-v3/laurel-crown",
       "reviewNotes": "Internal visual review: static 360/high/low GLB views, 20 Blender deformation views, and 5 browser views inspected. Runtime actions and exact still recovery verified. Not additional user design approval. Published on both sites as v266; user review remains separate.",
       "riggedModel": "Q:/NAVA-Workspace/NAVA-App/Build/Assets/Mascot/wardrobe-v3/rigged-v1/laurel-crown/laurel-crown.glb",
-      "runtimeModel": "src/assets/mascot/models/worn/laurel-crown.glb",
+      "runtimeModel": "apps/web-mobile/src/assets/mascot/models/worn/laurel-crown.glb",
       "model_visual_approval_source": "internal visual review",
       "user_model_approved": false
     },
@@ -300,7 +300,7 @@
       "evidence": "Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/wardrobe-v3/sailor-hat",
       "reviewNotes": "Internal visual review: static 360/high/low GLB views, 20 Blender deformation views, and 5 browser views inspected. Runtime actions and exact still recovery verified. Not additional user design approval. Published on both sites as v266; user review remains separate.",
       "riggedModel": "Q:/NAVA-Workspace/NAVA-App/Build/Assets/Mascot/wardrobe-v3/rigged-v1/sailor-hat/sailor-hat.glb",
-      "runtimeModel": "src/assets/mascot/models/worn/sailor-hat.glb",
+      "runtimeModel": "apps/web-mobile/src/assets/mascot/models/worn/sailor-hat.glb",
       "model_visual_approval_source": "internal visual review",
       "user_model_approved": false
     },
@@ -321,7 +321,7 @@
       "evidence": "Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/wardrobe-v3/cherry-bow",
       "reviewNotes": "Internal visual review: static 360/high/low GLB views, 20 Blender deformation views, and 5 browser views inspected. Runtime actions and exact still recovery verified. Not additional user design approval. Published on both sites as v266; user review remains separate.",
       "riggedModel": "Q:/NAVA-Workspace/NAVA-App/Build/Assets/Mascot/wardrobe-v3/rigged-v1/cherry-bow/cherry-bow.glb",
-      "runtimeModel": "src/assets/mascot/models/worn/cherry-bow.glb",
+      "runtimeModel": "apps/web-mobile/src/assets/mascot/models/worn/cherry-bow.glb",
       "model_visual_approval_source": "internal visual review",
       "user_model_approved": false
     },
@@ -341,7 +341,7 @@
       "evidence": "Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/wardrobe-v3/star-glasses",
       "reviewNotes": "Internal visual review: static 360/high/low GLB views, 20 Blender deformation views, and 5 browser views inspected. Runtime actions and exact still recovery verified. Not additional user design approval. Published on both sites as v266; user review remains separate.",
       "riggedModel": "Q:/NAVA-Workspace/NAVA-App/Build/Assets/Mascot/wardrobe-v3/rigged-v1/star-glasses/star-glasses.glb",
-      "runtimeModel": "src/assets/mascot/models/worn/star-glasses.glb",
+      "runtimeModel": "apps/web-mobile/src/assets/mascot/models/worn/star-glasses.glb",
       "model_visual_approval_source": "internal visual review",
       "user_model_approved": false
     },
@@ -361,7 +361,7 @@
       "evidence": "Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/wardrobe-v3/raindrop-cape-cloth09",
       "reviewNotes": "Internal visual review: static 360/high/low GLB views, 20 Blender deformation views, and 5 browser views inspected. Runtime actions and exact still recovery verified. Not additional user design approval. Published on both sites as v266; user review remains separate.",
       "riggedModel": "Q:/NAVA-Workspace/NAVA-App/Build/Assets/Mascot/wardrobe-v3/rigged-v1/raindrop-cape/raindrop-cape.glb",
-      "runtimeModel": "src/assets/mascot/models/worn/raindrop-cape.glb",
+      "runtimeModel": "apps/web-mobile/src/assets/mascot/models/worn/raindrop-cape.glb",
       "model_visual_approval_source": "internal visual review",
       "user_model_approved": false
     },
@@ -382,7 +382,7 @@
       "evidence": "Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/wardrobe-v3/aurora-scarf-v1",
       "reviewNotes": "Internal visual review: static 360/high/low GLB views, 20 Blender deformation views, and 5 browser views inspected. Runtime actions and exact still recovery verified. Not additional user design approval. Published on both sites as v266; user review remains separate.",
       "riggedModel": "Q:/NAVA-Workspace/NAVA-App/Build/Assets/Mascot/wardrobe-v3/rigged-v1/aurora-scarf/aurora-scarf.glb",
-      "runtimeModel": "src/assets/mascot/models/worn/aurora-scarf.glb",
+      "runtimeModel": "apps/web-mobile/src/assets/mascot/models/worn/aurora-scarf.glb",
       "model_visual_approval_source": "internal visual review",
       "user_model_approved": false
     },
@@ -403,7 +403,7 @@
       "evidence": "Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/wardrobe-v3/lily-garland",
       "reviewNotes": "Internal visual review: static 360/high/low GLB views, 20 Blender deformation views, and 5 browser views inspected. Runtime actions and exact still recovery verified. Not additional user design approval. Published on both sites as v266; user review remains separate.",
       "riggedModel": "Q:/NAVA-Workspace/NAVA-App/Build/Assets/Mascot/wardrobe-v3/rigged-v1/lily-garland/lily-garland.glb",
-      "runtimeModel": "src/assets/mascot/models/worn/lily-garland.glb",
+      "runtimeModel": "apps/web-mobile/src/assets/mascot/models/worn/lily-garland.glb",
       "model_visual_approval_source": "internal visual review",
       "user_model_approved": false
     },
@@ -424,7 +424,7 @@
       "evidence": "Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/wardrobe-v3/night-voyage-cap-v2",
       "reviewNotes": "Internal visual review: static 360/high/low GLB views, 20 Blender deformation views, and 5 browser views inspected. Runtime actions and exact still recovery verified. Not additional user design approval. Published on both sites as v266; user review remains separate.",
       "riggedModel": "Q:/NAVA-Workspace/NAVA-App/Build/Assets/Mascot/wardrobe-v3/rigged-v1/night-voyage-cap/night-voyage-cap.glb",
-      "runtimeModel": "src/assets/mascot/models/worn/night-voyage-cap.glb",
+      "runtimeModel": "apps/web-mobile/src/assets/mascot/models/worn/night-voyage-cap.glb",
       "model_visual_approval_source": "internal visual review",
       "user_model_approved": false
     }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const context = vm.createContext({__fluffyModules:{}});
-vm.runInContext(readFileSync('public/journal/js/companion-motion.js','utf8'),context);
+vm.runInContext(readFileSync('apps/web-mobile/public/journal/js/companion-motion.js','utf8'),context);
 const {Controller,pose}=context.__fluffyModules['companion-motion.js'];
 
 test('rapid retargeting preserves position/velocity and settles without overshoot',()=>{

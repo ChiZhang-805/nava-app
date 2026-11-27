@@ -47,7 +47,7 @@ if ($migrations.Count -lt 2) {
 }
 Write-Host "Migration files: $($migrations.Count)"
 
-$frontendFiles = Get-ChildItem -LiteralPath (Join-Path $root "src") -Recurse -File
+$frontendFiles = Get-ChildItem -LiteralPath (Join-Path $root "apps/web-mobile/src") -Recurse -File
 $frontendServiceRoleHits = Select-String -LiteralPath $frontendFiles.FullName -Pattern "SERVICE_ROLE|service_role" -CaseSensitive:$false -ErrorAction SilentlyContinue
 if ($frontendServiceRoleHits) {
   throw "Frontend must not reference service role secrets."

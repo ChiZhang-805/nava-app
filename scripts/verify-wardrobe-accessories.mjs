@@ -44,7 +44,7 @@ const report = {
   passed: false, startedAt: new Date().toISOString(), base, skin,
   sourceCommit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repository, encoding: 'utf8' }).trim(),
   sourceStatus: execFileSync('git', ['status', '--short'], { cwd: repository, encoding: 'utf8' }).trim(),
-  runtimeSourceSha256: createHash('sha256').update(await readFile(resolve(repository, 'src/services/wardrobeScene.ts'))).digest('hex'),
+  runtimeSourceSha256: createHash('sha256').update(await readFile(resolve(repository, 'apps/web-mobile/src/services/wardrobeScene.ts'))).digest('hex'),
   method: 'Real /src/services/wardrobeScene.ts imported through Vite; native 512x512 transparent canvas, DPR1, unchanged runtime orthographic camera. Immediate WebGL readPixels compares all RGBA bytes. A temporary read-only Scene.onBeforeRender observer captures the real scene graph, then restores the hook. No model or render state is substituted.',
   coverage: { combinations: combinations.length, angles, motions, progress: [0, .42, 1], expectedMotionCases: 80, expectedMotionFrames: 240, resetSequences: 20, motionLookSequences: 20, cancellationChecks: 60 },
   limitations: 'Key poses only; exact endpoints and sampled attachment/morph states do not establish continuous collision freedom. Visual inspection of saved PNGs remains required.',

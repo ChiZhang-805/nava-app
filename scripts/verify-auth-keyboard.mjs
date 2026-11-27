@@ -10,7 +10,7 @@ await mkdir(output, { recursive: true });
 const server = await createServer({ cacheDir: `${output}/vite-cache`, server: { host: '127.0.0.1', port: 0 }, logLevel: 'silent' });
 await server.listen();
 const report = [];
-const viewportStyles = await readFile(new URL('../src/styles/mobile-viewport.css', import.meta.url), 'utf8');
+const viewportStyles = await readFile(new URL('../apps/web-mobile/src/styles/mobile-viewport.css', import.meta.url), 'utf8');
 
 async function captureKeyboardLayout(page, visible, filename) {
   // This is a geometry fixture, not a native keyboard screenshot. Make its

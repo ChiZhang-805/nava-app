@@ -133,7 +133,7 @@ async function probeStorageRoutes(url, key, names) {
 async function main() {
   const [appText, targetText, webText, webIndexText, cliProjectRefText] = await Promise.all([
     readFile(path.join(appRoot, ".env"), "utf8")
-      .catch(() => readFile(path.join(appRoot, ".env.review"), "utf8")),
+      .catch(() => readFile(path.join(appRoot, "apps/web-mobile/.env.review"), "utf8")),
     readFile(targetPath, "utf8"),
     readFile(path.join(webRoot, ".env"), "utf8").catch(() => ""),
     readFile(path.join(webRoot, "index.html"), "utf8").catch(() => ""),

@@ -398,14 +398,14 @@
 
 ## 十一、当前核对依据
 
-- `src/App.tsx`
-- `src/features/OptionTwoHome.tsx`
-- `src/components/InteractiveMascot.tsx`
-- `src/features/RecordsScreen.tsx`
-- `src/features/RecordModuleDashboard.tsx`
-- `src/features/AIScreen.tsx`
-- `src/services/records.ts`
-- `src/services/notifications.ts`
+- `apps/web-mobile/src/App.tsx`
+- `apps/web-mobile/src/features/OptionTwoHome.tsx`
+- `apps/web-mobile/src/components/InteractiveMascot.tsx`
+- `apps/web-mobile/src/features/RecordsScreen.tsx`
+- `apps/web-mobile/src/features/RecordModuleDashboard.tsx`
+- `apps/web-mobile/src/features/AIScreen.tsx`
+- `apps/web-mobile/src/services/records.ts`
+- `apps/web-mobile/src/services/notifications.ts`
 - `backend/supabase/functions/_shared/rhythm-core.ts`
 - `docs/CODEX_HANDOFF_CURRENT.md`
 

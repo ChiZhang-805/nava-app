@@ -289,7 +289,7 @@ iOS。当前没有 Mac/Apple Developer 账户，尚未进行 Swift 编译、签�
 不再按head/neck等槽位并存。运行时只对整只佩戴模型等比取景，不分别调整猫和饰品；
 无方向光、无投影，横向拖动继续转身。完整模型无骨骼，点按只做整模轻动作并精确回到原帧。
 
-运行GLB位于`src/assets/mascot/models/worn/`，17件共37,314,056字节，每件约6万三角面和
+运行GLB位于`apps/web-mobile/src/assets/mascot/models/worn`，17件共37,314,056字节，每件约6万三角面和
 1536 JPEG贴图；原始8K/高面数模型保留在Build证据目录。逐件四方向、0°/360°接缝、点击动作端点、
 四手机尺寸和15个布局场景均通过；证据在
 `Q:/NAVA-Workspace/Build/TestRuns/wardrobe-full-worn-v261/`。本模式用于让用户先逐件判断模型本身；
@@ -306,7 +306,7 @@ iOS。当前没有 Mac/Apple Developer 账户，尚未进行 Swift 编译、签�
 连续重建，组合阶段不重复调用生成API。最终衣橱实现head/neck/face/chest/body/back六个隐式槽位：
 同槽点新件自动替换旧件，跨槽保留。8个头饰×5个颈饰的40种真实组合和六槽863种非空状态均已验证。
 
-生产候选位于 `src/assets/mascot/models/nava-wardrobe-accessories.glb`。最终18组、每组四张的API输入图已统一归档至
+生产候选位于 `apps/web-mobile/src/assets/mascot/models/nava-wardrobe-accessories.glb`。最终18组、每组四张的API输入图已统一归档至
 `Q:/NAVA-Workspace/Build/Reference/小猫多视角图_18组_72张/`，完整生成与验证证据位于
 `Q:/NAVA-Workspace/Build/TestRuns/meshy-worn-catalog-v1/`。旧§172–173保留为概念与试跑历史，
 不得据此判断当前围巾、贝雷帽或槽位合同仍未完成。
@@ -392,17 +392,17 @@ Sites部署成功、Pages Actions `38886362617`成功；每站25项资源与本�
 补拍 APP 四段动作检查无运行错误。本轮饰品/布局发布状态见§170。后续须以当前绑定模型和重新展开的 UV 继续编辑。
 ## 自然招手透明角色资产（2026-10-15，待审看）
 
-以`src/assets/figma/home-option2/home-mascot.png`作为唯一造型基准，正式五视图只用于体积与尾根，
+以`apps/web-mobile/src/assets/figma/home-option2/home-mascot.png`作为唯一造型基准，正式五视图只用于体积与尾根，
 旧黑白挥手猫及既有`animated/home-*.webp`只用于动作/格式审计。五视图缺少准确的前45°肩部过渡；
 探索性前斜视肩部研究留在`Q:/NAVA-Workspace/Build/TestRuns/mascot-wave`，因边缘瑕疵未纳入正式素材。
 内置imagegen先生成抬爪关键姿势，经局部清边并以v5原始外轮廓、
 五官和尾巴校准后，固定画面左肩点制作单爪挥摆。最终静态代表帧为同目录
 `nava-wave-raised-keypose.png`。本动作没有场景背景、道具和衣橱变体。
 
-`src/assets/mascot/animated/nava-natural-wave.webp`是独立透明招手审看母版：768×768、
+`apps/web-mobile/src/assets/mascot/animated/nava-natural-wave.webp`是独立透明招手审看母版：768×768、
 36帧、每帧55ms、总长1.98秒。画面左前爪从已抬起姿态绕固定肩点连续往返两次，保持爪的长度
 和渐变，右前爪支撑；身体轻微移重心，耳尖与低位长尾错峰跟随。三层侧毛主体轮廓保持稳定。
-六个检查姿势见`src/assets/mascot/reference/nava-natural-wave-keyposes.png`（3×2、透明）。
+六个检查姿势见`apps/web-mobile/src/assets/mascot/reference/nava-natural-wave-keyposes.png`（3×2、透明）。
 这段循环不含双爪落地到抬起再放下的转换；若未来需要衔接中立坐姿，必须单独制作过渡。
 
 重新解码全部36帧核对RGBA、55ms时长、四角透明、单一主体连通域、耳/身体/爪/尾完整留边和
@@ -613,7 +613,7 @@ scroll-snap每屏一张，停止后不会露出邻卡；鼠标拖动、方向键
 所有卡共享同一个账号余额。商城右上角有积分卡入口；结算页只列出已解锁卡片并复用账号当前卡。
 六张卡面都是 imagegen 生成的全幅场景，小猫分别在温室浇芽、花径陪伴、星夜阅读、薰衣草
 窗边阅读、海边画画和晚霞花园浇水，主体与环境存在真实接触关系。优化素材位于
-`src/assets/shop/points-cards/`。
+`apps/web-mobile/src/assets/shop/points-cards`。
 
 出票小猫不是静态GIF截图：透明 AI 素材 `printer-cat.webp` 跨阶段保留在打印机上方，CSS
 `shop-cat-press` 让身体和前爪压向机器右上按钮，`shop-machine-button` 同步下沉，出票后
@@ -655,7 +655,7 @@ Supabase、Pages来源回执和两站各自关键资源哈希通过；本轮未�
 ## 九套全屏完成场景与静默积分（2026-09-27）
 
 所有 `RewardCelebration` 奖杯/积分增量弹窗已替换；六模块记录保存后的场景使用同一套
-`public/journal/js/completion-scene.js`、CSS 与素材。完成页不显示积分或奖励规则文字，
+`apps/web-mobile/public/journal/js/completion-scene.js`、CSS 与素材。完成页不显示积分或奖励规则文字，
 Continue 使用本地 Nunito 圆润字体（随附 SIL OFL），没有箭头；没有强制定时关闭。
 
 | 场景 | 入口/匹配 | 原动画 |
@@ -671,7 +671,7 @@ Continue 使用本地 Nunito 圆润字体（随附 SIL OFL），没有箭头；�
 | 09 夜色星窗 | 夜间通用奖励 | home-idle |
 
 - 01 保留经用户纠正后的花园原画；02–09 是内置 imagegen 按三张参考板生成的独立
-  887×1774 水彩/彩铅场景。生产读取 `public/journal/assets/completion/scene-02.webp` 至 09；PNG 原图按此前清理操作保留在仓库外隔离区。
+  887×1774 水彩/彩铅场景。生产读取 `apps/web-mobile/public/journal/assets/completion/scene-02.webp` 至 09；PNG 原图按此前清理操作保留在仓库外隔离区。
   完整提示词与来源保存在 `Q:/NAVA-Workspace/Build/TestRuns/celebration-scenes/assets`。
   背景没有烘焙猫、标题或按钮，不将重绘称作像素级复制。现有猫动作与参考手绘姿势并非完全一致。
 - 动画源文件未改帧，仍为原 GIF 转出的透明 WebP。每个场景根据真实透明边界、地面位置、
@@ -691,7 +691,7 @@ Continue 使用本地 Nunito 圆润字体（随附 SIL OFL），没有箭头；�
 验证入口：
 `node --experimental-strip-types scripts/verify-completion-scenes.mjs`（九场景×24组尺寸）、
 `scripts/verify-celebration-garden.mjs`（六条实际记录→保存→回顾 UI 流程）、
-`scripts/verify-journal-rewards.mjs`（本地 PostgreSQL 合同）及 `tests/completion-scenes.test.ts`。
+`scripts/verify-journal-rewards.mjs`（本地 PostgreSQL 合同）及 `apps/web-mobile/tests/completion-scenes.test.ts`。
 WebKit 分别设置 NAVA_SCENES_ENGINE / NAVA_GARDEN_ENGINE=webkit 和
 PLAYWRIGHT_BROWSERS_PATH=Q:/NAVA-Workspace/NAVA-App/Caches/playwright。证据在上述 TestRuns 目录，
 React 外壳另外检查18个机型。全部是明确的本地数据夹具，不是生产账号或物理 iPhone 实测。
@@ -753,7 +753,7 @@ Windows 负责实现和源码/浏览器验证；Mac 负责 Xcode 编译、签名
 ### 给Mac同学的最短交接
 
 1. 获取经审看提交的当前源码，安装Node（建议22 LTS且22.18+）、Xcode 26+及CocoaPods；
-   `.env.native` 已含 canonical Supabase公开配置，不传服务端密钥。
+   `apps/web-mobile/.env.native` 已含 canonical Supabase公开配置，不传服务端密钥。
 2. `npm run ios:prepare:release`：安装依赖、跨平台源码检查/专项测试、原生构建、
    cap sync、模拟层排除、plist检查、未签名模拟器编译。已移除该脚本对PowerShell和
    Q盘截图输出的依赖。它并不代替源码工作区的完整`npm run verify`发布门槛。

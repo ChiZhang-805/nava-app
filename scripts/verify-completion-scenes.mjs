@@ -3,7 +3,7 @@ import { chromium, webkit } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { IPHONE_PREVIEW_DEVICES } from '../src/constants/iphonePreviewDevices.ts';
+import { IPHONE_PREVIEW_DEVICES } from '../apps/web-mobile/src/constants/iphonePreviewDevices.ts';
 const engine=process.env.NAVA_SCENES_ENGINE==='webkit'?'webkit':'chromium';
 const layoutOnly=process.env.NAVA_SCENES_LAYOUT_ONLY==='1';
 const base=process.env.NAVA_SCENES_URL||'http://127.0.0.1:5173/';

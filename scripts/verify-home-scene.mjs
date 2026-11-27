@@ -33,7 +33,7 @@ try{for(const [engine,type] of Object.entries({chromium,webkit})){
   if(process.argv.includes('--capture-poster') && engine==='chromium' && width===390){
    // Capture the actual application's compositor, preserving the approved cat.
    const data=await canvas.evaluate(el=>el.toDataURL('image/webp',.96));
-   await writeFile('src/assets/figma/home-option2/home-idle-poster.webp',Buffer.from(data.split(',')[1],'base64'));
+   await writeFile('apps/web-mobile/src/assets/figma/home-option2/home-idle-poster.webp',Buffer.from(data.split(',')[1],'base64'));
   }
   await page.locator('.home-scene-notebook img').evaluate(img=>img.decode());
   const hits=await page.evaluate(()=>{

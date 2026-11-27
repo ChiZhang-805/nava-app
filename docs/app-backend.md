@@ -360,7 +360,7 @@ JSON 字段校验和有限修复继续使用 v16 的可编辑确认合同；AI �
 `Q:\NAVA-Workspace\Build\TestRuns\journal-integration`。
 
 2026-09-23 追加接入 v17 首次使用“初见手记”，没有新增数据库迁移或 Edge Function。
-正式账号首次登录和个人页回看均由 React 父页托管 `public/journal/onboarding.html`；
+正式账号首次登录和个人页回看均由 React 父页托管 `apps/web-mobile/public/journal/onboarding.html`；
 父页将七项受控选项映射回既有 `profiles` 字段（occupation、age_group、
 exercise_frequency、sleep_schedule、diet_preference 等），并把完整 v17 语义资料保存到
 `profiles.onboarding_answers.firstNotesProfile`。该资料仅包含语言、性别/角色/年龄段、

@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
 const context=vm.createContext({__fluffyModules:{}});
-for(const name of ['model','sleep-time','catalog']) vm.runInContext(readFileSync(`public/journal/js/${name}.js`,'utf8'),context);
+for(const name of ['model','sleep-time','catalog']) vm.runInContext(readFileSync(`apps/web-mobile/public/journal/js/${name}.js`,'utf8'),context);
 const rows=record=>JSON.parse(JSON.stringify(context.__fluffyModules['catalog.js'].rows(record)));
 
 test('all six categories omit absent optional fields without altering real text',()=>{

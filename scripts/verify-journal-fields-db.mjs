@@ -7,7 +7,7 @@ const {PGlite}=await import(pathToFileURL(runtime));const db=new PGlite();
 const old=(await readFile('backend/supabase/migrations/202609230001_journal_workflow.sql','utf8')).split('create table public.journal_entries')[0];
 await db.exec(old);
 const migration=await readFile('backend/supabase/migrations/202611201200_journal_optional_review_fields.sql','utf8');await db.exec(migration);
-const ctx=vm.createContext({__fluffyModules:{}});for(const name of ['model','sleep-time','catalog'])vm.runInContext(await readFile(`public/journal/js/${name}.js`,'utf8'),ctx);
+const ctx=vm.createContext({__fluffyModules:{}});for(const name of ['model','sleep-time','catalog'])vm.runInContext(await readFile(`apps/web-mobile/public/journal/js/${name}.js`,'utf8'),ctx);
 const C=ctx.__fluffyModules['catalog.js'];let checks=0;
 async function check(category,fields,expected){const result=await db.query('select public.valid_journal_fields($1,$2::jsonb) as valid',[category,JSON.stringify(fields)]);assert.equal(result.rows[0].valid,expected,`${category}: ${JSON.stringify(fields)}`);checks++;}
 const examples={mood:{mood:'平静',intensity:4,reasonTags:'工作、社交'},food:{foods:'米饭',mealTime:'12:15',selfAssessment:'一般',calories:0},sport:{activity:'走路',durationMinutes:20,intensity:'轻松',recovery:'精神不错',startTime:'11:30',endTime:'11:50',steps:0},sleep:{bedtime:'23:00',wakeTime:'07:00'},face:{feeling:'有点困',captureMode:'素颜'},focus:{task:'读书',durationMinutes:25}};

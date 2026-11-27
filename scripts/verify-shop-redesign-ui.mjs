@@ -30,7 +30,7 @@ try {
    ]:[];
    let cart=[]; let balance=500;let checkoutFail=false;let writes=0;
    await context.addInitScript(({locale})=>localStorage.setItem('nava.locale',locale),{locale});
-   await context.route('https://shop-fixture.invalid/**',r=>r.fulfill({status:200,contentType:'image/png',path:'src/assets/figma/home-option2/home-mascot.png'}));
+   await context.route('https://shop-fixture.invalid/**',r=>r.fulfill({status:200,contentType:'image/png',path:'apps/web-mobile/src/assets/figma/home-option2/home-mascot.png'}));
    await context.route('**/*.supabase.co/**',async r=>{
     const name=new URL(r.request().url()).pathname.split('/').pop();let body;
     if(name==='reward_products')body=products;

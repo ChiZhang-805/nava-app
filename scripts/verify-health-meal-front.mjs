@@ -129,7 +129,7 @@ try {
             } } }));
           }, locale);
           await context.route('**/*.supabase.co/**', route => route.fulfill({ json: [] }));
-          await context.route('https://meal-fixture.invalid/saved-photo.webp', route => route.fulfill({ path: path.resolve('public/assets/health-report/examples/oat-yogurt.webp'), contentType: 'image/webp' }));
+          await context.route('https://meal-fixture.invalid/saved-photo.webp', route => route.fulfill({ path: path.resolve('apps/web-mobile/public/assets/health-report/examples/oat-yogurt.webp'), contentType: 'image/webp' }));
           const page = await context.newPage(); currentPage = page; currentCase = `${engine}-${width}-${locale}`;
           const pageErrors = []; page.on('pageerror', error => pageErrors.push(error.message));
           await page.goto(`${server.resolvedUrls.local[0]}?demo=1#tab=record`, { waitUntil: 'networkidle' });

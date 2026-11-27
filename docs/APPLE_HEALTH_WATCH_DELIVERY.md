@@ -124,7 +124,7 @@ Mac 安装 Pods 后必须检查新增插件实际链接，真机验证保存到 
   **编译 SDK 必须是 26+，不等于最低系统版本要改成 26**。
 - 设备架构改为 arm64；两端 1024px 图标已验证为无 alpha 的 RGB PNG。
 - 中英文语音用途文案明确音频可能由 Apple 服务器处理，不再承诺只在设备端识别。
-- `.env.native` 仅包含 canonical Supabase 公开配置。原生构建强制生产环境、关闭 demo，
+- `apps/web-mobile/.env.native` 仅包含 canonical Supabase 公开配置。原生构建强制生产环境、关闭 demo，
   防止 `capacitor://localhost` 被开发机残留的 demo 环境变量误开启；浏览器会话合同不变。
 - `npm run cap:sync:ios` 只同步 iOS，不顺带改 Android。`ios:release:check` 解析 PBX/plist，
   验证两个 target 的身份、版本、资源、权限与图标；`ios:release:test` 覆盖反例。

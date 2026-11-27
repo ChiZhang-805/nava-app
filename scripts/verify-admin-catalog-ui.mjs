@@ -39,7 +39,7 @@ try {
       const url=new URL(route.request().url()),name=url.pathname.split("/").pop();
       const args=route.request().method()==="POST" && !url.pathname.includes("storage")?route.request().postDataJSON():null;
       let body;
-      if(url.pathname.includes("/storage/v1/object/public/")) { await route.fulfill({path:"src/assets/shop/points-cards/mint-growth.webp",contentType:"image/webp"});return; }
+      if(url.pathname.includes("/storage/v1/object/public/")) { await route.fulfill({path:"apps/web-mobile/src/assets/shop/points-cards/mint-growth.webp",contentType:"image/webp"});return; }
       if(url.pathname.includes("/storage/v1/object/reward-products/")){body={Key:name};}
       else if(name==="nava_is_admin")body=true;
       else if(name==="nava_admin_list_reward_products_v2" || name==="reward_products")body=products;
@@ -76,7 +76,7 @@ try {
     await page.screenshot({path:`${out}/overview-${lang}-${viewport.width}.png`});
     await page.getByRole("button",{name:zh?"商品管理":"Product management",exact:true}).click();
     await page.getByRole("button",{name:zh?"发布商品":"New product",exact:true}).click();
-    const files=["mint-growth","warm-companion","starlit-ideas","lavender-reading","sunset-garden"].map(n=>`src/assets/shop/points-cards/${n}.webp`);
+    const files=["mint-growth","warm-companion","starlit-ideas","lavender-reading","sunset-garden"].map(n=>`apps/web-mobile/src/assets/shop/points-cards/${n}.webp`);
     await page.getByLabel(zh?"添加图片":"Add images",{exact:true}).setInputFiles(files);
     await expect(page.locator(".admin-image-slide")).toHaveCount(6);
     await expect(page.locator(".admin-product-editor fieldset")).toBeEnabled();

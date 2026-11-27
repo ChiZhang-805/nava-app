@@ -7,7 +7,7 @@ import { applyProjectPublicEnv } from "./project-env.mjs";
 applyProjectPublicEnv(process.cwd());
 const output = process.env.NAVA_WARDROBE_EVIDENCE_DIR ? `${process.env.NAVA_WARDROBE_EVIDENCE_DIR}/turntable` : "Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/wardrobe-turntable";
 await mkdir(output, { recursive: true });
-const service = await readFile("src/services/mascotWardrobe.ts", "utf8");
+const service = await readFile("apps/web-mobile/src/services/mascotWardrobe.ts", "utf8");
 const items = [...service.matchAll(/id: "([^"]+)", category: "(skin|accessory)", zh: "([^"]+)"/g)].map(([, id, category, name]) => ({ id, category, name }));
 const server = await createServer({ server: { host: "127.0.0.1", port: 5276, strictPort: true }, logLevel: "silent" });
 await server.listen();

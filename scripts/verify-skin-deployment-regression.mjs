@@ -257,7 +257,7 @@ try {
     }
   }
 
-  const sourceJournalCss = await readFile(new URL("../public/journal/css/app-skins.css", import.meta.url));
+  const sourceJournalCss = await readFile(new URL("../apps/web-mobile/public/journal/css/app-skins.css", import.meta.url));
   const builtAssets = await readdir(new URL("../dist/assets/", import.meta.url));
   const hostCssName = builtAssets.find((name) => /^index-[\w-]+\.css$/u.test(name));
   if (!hostCssName) throw new Error("local production build is missing its active host stylesheet");

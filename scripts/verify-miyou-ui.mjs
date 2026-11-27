@@ -195,7 +195,7 @@ try {for(const [engine,type] of Object.entries({chromium,webkit})){
       });assert.ok(allowed);signed++;
       await route.fulfill({json:{signedURL:`/object/sign/profile-avatars/${avatarPath}?token=isolated-test`}});
     }else if(broken)await route.fulfill({status:404,body:''});
-    else await route.fulfill({contentType:'image/png',body:await readFile(new URL('../public/assets/miyou/avatar-puppy.png',import.meta.url))});
+    else await route.fulfill({contentType:'image/png',body:await readFile(new URL('../apps/web-mobile/public/assets/miyou/avatar-puppy.png',import.meta.url))});
   });
   const cp=await custom.newPage();await cp.goto(`${base}?demo=1#tab=today&view=friend-space`);
   if(await cp.locator('.launch-sequence').isVisible())await cp.locator('.launch-sequence').click();

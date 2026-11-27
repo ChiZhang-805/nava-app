@@ -84,7 +84,7 @@ Invoke-Npm -Arguments @("run", "ai:prompt:test")
 Write-Host ""
 Write-Host "14. AI dual-summary contract"
 Invoke-Npm -Arguments @("run", "ai:compact:test")
-& node --experimental-strip-types --test tests/ai-cancellation.test.mjs tests/ai-function-error.test.ts tests/ai-provider-response.test.ts tests/diet-summary.test.ts tests/journal-ai-output.test.ts tests/voice-session.test.mjs
+& node --experimental-strip-types --test apps/web-mobile/tests/ai-cancellation.test.mjs apps/web-mobile/tests/ai-function-error.test.ts tests/ai-provider-response.test.ts tests/diet-summary.test.ts tests/journal-ai-output.test.ts apps/web-mobile/tests/voice-session.test.mjs
 if ($LASTEXITCODE -ne 0) { throw "AI failure-boundary regression tests failed." }
 
 Write-Host ""
@@ -172,7 +172,7 @@ Invoke-Npm -Arguments @("run", "focus-preview:visual")
 
 Write-Host ""
 Write-Host "34. File retirement, export completeness and navigation failure paths"
-& node --experimental-strip-types --test tests/repository-files.test.mjs tests/export-pagination.test.ts tests/export-archive.test.ts tests/shell-history.test.ts tests/session-maintenance.test.ts tests/native-file-share.test.ts
+& node --experimental-strip-types --test tests/repository-files.test.mjs tests/export-pagination.test.ts apps/web-mobile/tests/export-archive.test.ts apps/web-mobile/tests/shell-history.test.ts apps/web-mobile/tests/session-maintenance.test.ts apps/web-mobile/tests/native-file-share.test.ts
 if ($LASTEXITCODE -ne 0) { throw "Release regression tests failed." }
 Write-Host "35. Current authentication, navigation, overlays and encrypted draft runtime"
 Invoke-Npm -Arguments @("run", "interaction:test")
