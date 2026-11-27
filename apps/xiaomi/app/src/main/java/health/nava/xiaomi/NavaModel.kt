@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.Instant
 
 data class NavaState(val email: String? = null, val records: List<JournalRecord> = emptyList(), val busy: Boolean = false, val loaded: Boolean = false, val error: String? = null, val savedId: String? = null)
 
@@ -51,24 +50,20 @@ class NavaModel(private val api: NavaApi = NavaApi(BuildConfig.SUPABASE_URL, Bui
         val epoch = generation
         mutable.value = mutable.value.copy(busy = true, error = null, savedId = null)
         requestJob = viewModelScope.launch {
+            val operation = SessionOperation(current)
             try {
-                var auth = current
-                var refreshed = false
                 val apply = withContext(Dispatchers.IO) {
-                    if (auth.expiresAt <= Instant.now().epochSecond + 30) { auth = api.refresh(auth); refreshed = true }
-                    try { work(auth) } catch (error: ApiFailure) {
-                        if (error.status != 401 || refreshed) throw error
-                        auth = api.refresh(auth)
-                        work(auth)
-                    }
+                    operation.run(refresh = api::refresh, work = work)
                 }
                 if (generation != epoch) return@launch
-                session = auth
+                session = operation.session
                 apply()
                 mutable.value = mutable.value.copy(busy = false)
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (error: Exception) {
                 if (generation != epoch) return@launch
+                // A successful token rotation must survive a later network or server failure.
+                session = operation.session
                 if (error is ApiFailure && (error.status == 401 || error.code == "refresh_token_not_found" || error.code == "refresh_token_already_used")) {
                     session = null; generation++
                     mutable.value = NavaState(error = "登录已失效，请重新登录")

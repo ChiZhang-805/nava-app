@@ -72,7 +72,10 @@ Gradle cache stays inside NAVA unless CI supplies `GRADLE_USER_HOME`. Missing
 JDK/SDK exits 2 without a placeholder artifact.
 
 2026-11-27: the actual API, journal contract and navigation geometry sources
-compiled with portable OpenJDK 17.0.2/Kotlin 2.0.21, and **12 JUnit tests passed**.
+and session-operation sources compiled with portable OpenJDK 17.0.2/Kotlin
+2.0.21, and **16 JUnit tests passed**. The session boundary tests cover a
+successful refresh followed by a failed request, retention of the rotated
+refresh token, and at most one refresh attempt per operation.
 Tests use fake HTTP responses, no production writes. Evidence:
 `NAVA-App/Build/TestRuns/native-jvm/evidence.json` and per-platform compile/test logs.
 This does not compile/render Compose: full SDK build and instrumentation remain

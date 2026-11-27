@@ -34,7 +34,8 @@ node tools/verify-native-assets.mjs
 
 Missing SDK/JDK exits 2 with instructions and no APK. On 2026-11-27 actual Xiaomi
 API/record/geometry sources compiled with portable OpenJDK 17.0.2/Kotlin 2.0.21
-and **12 JUnit tests passed**. Full Android compile, Compose screenshots,
+and **16 JUnit tests passed**, including session refresh/failure boundaries.
+Full Android compile, Compose screenshots,
 physical Xiaomi compatibility and permissions remain unverified. Evidence:
 `NAVA-App/Build/TestRuns/native-jvm/evidence.json` and per-platform logs.
 The Android candidate README documents the repeatable SDK-free
