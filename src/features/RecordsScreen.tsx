@@ -47,6 +47,7 @@ import { loadSingleKey, type SingleRequestSlot } from "../services/singleRequest
 import { estimatedFoodLabel, formatDetectedDishList } from "../services/dietEntryPresentation";
 import { correctFoodItemCalories, resizeFoodItemPortion, sumFoodItemNutrition } from "../services/dietPortion";
 import { estimatedExistingMealSummary, foodItemCalories } from "../services/nutritionIntegrity";
+import { weeklyRecordedDateCount } from "../services/weeklyReportPrefetchPolicy";
 import { recordSkeletonVariant } from "../services/loadingRoute";
 import { clearSleepMaintenance, hydrateSleepMaintenance, loadSleepMaintenance, sleepMaintenanceElapsedMinutes, sleepMaintenanceFields, startSleepMaintenance, type SleepMaintenanceSession } from "../services/sessionMaintenance";
 import { focusDurationChoice as focusDurationChoiceForMinutes } from "../services/focusPlanning.ts";
@@ -152,19 +153,6 @@ const weeklyPlaceholderHeights = (() => {
 function currentLocalTimeInput() {
   const now = new Date();
   return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-}
-
-function recordedDateCount(bundle: TrendBundle | null, startDate: string, endDate: string) {
-  if (!bundle) return 0;
-  return new Set([
-    ...bundle.moods.map((item) => item.record_date),
-    ...bundle.sleeps.map((item) => item.record_date),
-    ...bundle.exercises.map((item) => item.record_date),
-    ...bundle.nutritions.map((item) => item.record_date),
-    ...bundle.focus.map((item) => item.record_date),
-    ...bundle.faces.map((item) => item.record_date),
-    ...(bundle.journal ?? []).map((item) => item.recordDate),
-  ].filter((date) => date >= startDate && date <= endDate)).size;
 }
 
 type PendingFaceAnalysis = {
@@ -716,7 +704,7 @@ export default function RecordsScreen({
   useEffect(() => {
     if (reportMode !== "weekly" || activeModule) return;
     let active = true;
-    if (!forceWeeklyAiFixture && recordedDateCount(trendBundle, weeklyStart, weeklyEnd) < 5) {
+    if (!forceWeeklyAiFixture && weeklyRecordedDateCount(trendBundle, weeklyStart, weeklyEnd) < 5) {
       setWeeklyAiReport(null);
       setWeeklyAiLoading(false);
       setWeeklyAiUnavailable(false);
@@ -1212,7 +1200,7 @@ export default function RecordsScreen({
   }
 
   if (!activeModule) {
-    const weeklyRecordedDays = forceWeeklyAiFixture ? 7 : recordedDateCount(trendBundle, weeklyStart, weeklyEnd);
+    const weeklyRecordedDays = forceWeeklyAiFixture ? 7 : weeklyRecordedDateCount(trendBundle, weeklyStart, weeklyEnd);
     const inSelectedWeek = (date: string) => date >= weeklyStart && date <= weeklyEnd;
     const rhythmsByDate = new Map((trendBundle?.rhythms ?? [])
       .filter((item) => inSelectedWeek(item.record_date))

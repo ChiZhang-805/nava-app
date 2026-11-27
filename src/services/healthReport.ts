@@ -206,6 +206,7 @@ export async function loadHealthAiReport(input: {
   locale: "zh" | "en";
   refresh?: boolean;
   sourceRevision?: string;
+  expectedUserId?: string;
 }) {
   if (isDemoMode()) {
     const sections: HealthReportSection[] = input.locale === "zh"
@@ -241,6 +242,9 @@ export async function loadHealthAiReport(input: {
   const accessToken = sessionData.session?.access_token;
   if (!accessToken) throw new Error(input.locale === "zh" ? "登录会话不可用，请重新登录后生成 AI 报告。" : "Your session is unavailable. Sign in again to generate an AI report.");
   const userKey = sessionData.session?.user.id ?? "anonymous";
+  if (input.expectedUserId && userKey !== input.expectedUserId) {
+    throw new Error(input.locale === "zh" ? "登录账号已切换，本次预生成已取消。" : "The signed-in account changed, so pre-generation was cancelled.");
+  }
   const requestEpoch = cacheEpoch.get(userKey) ?? 0;
   const baseKey = `${userKey}:${input.scope}:${input.endDate}:${input.locale}`;
   if (input.refresh) resolved.delete(baseKey);

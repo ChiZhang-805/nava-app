@@ -3,9 +3,10 @@ import { isDemoMode } from "./demo";
 import { getTrends } from "./records";
 import { healthReportSourceRevision, loadHealthAiReport } from "./healthReport";
 import { loadProfile } from "./profile";
-import { weeklyRecordedDateCount } from "./weeklyReportPrefetchPolicy";
+import { onboardingAnswers, resolveConsentFlag } from "./consent";
+import { executeWeeklyPrefetchQueue, weeklyRecordedDateCount, type WeeklyPrefetchQueueStatus } from "./weeklyReportPrefetchPolicy";
 
-export type WeeklyReportPrefetchResult = "generated" | "not-eligible" | "cancelled" | "demo";
+export type WeeklyReportPrefetchResult = WeeklyPrefetchQueueStatus | "demo";
 
 export function recentPreparableWeekEnds(deviceDate: string, count = 6) {
   const latest = naturalWeekDateRange(new Date(`${deviceDate}T12:00:00`)).endDate;
@@ -43,35 +44,38 @@ export async function prefetchWeeklyAiReports(input: {
   const latestPreparableEnd = naturalWeekDateRange(new Date(`${input.deviceDate}T12:00:00`)).endDate;
   const endDates = [...new Set(input.endDates)]
     .filter((endDate) => endDate <= latestPreparableEnd)
-    .sort();
+    .sort((left, right) => right.localeCompare(left));
   if (endDates.length === 0) return [];
-  const latestEnd = endDates[endDates.length - 1];
+  const latestEnd = endDates[0];
   const [latestTrendBundle, profile] = await Promise.all([
     getTrends(input.userId, latestEnd),
     loadProfile(input.userId),
   ]);
-  if (input.isCurrent && !input.isCurrent()) return endDates.map(() => "cancelled");
-  const results: WeeklyReportPrefetchResult[] = [];
-  for (const endDate of endDates) {
-    if (input.isCurrent && !input.isCurrent()) {
-      results.push("cancelled");
-      continue;
-    }
-    const startDate = shiftDateISO(endDate, -6);
-    const trendBundle = startDate >= shiftDateISO(latestEnd, -55)
-      ? latestTrendBundle
-      : await getTrends(input.userId, endDate);
-    if (weeklyRecordedDateCount(trendBundle, startDate, endDate) < 5) {
-      results.push("not-eligible");
-      continue;
-    }
-    const sourceRevision = healthReportSourceRevision({ scope: "weekly", endDate, trendBundle, profile });
-    if (!sourceRevision) {
-      results.push("not-eligible");
-      continue;
-    }
-    await loadHealthAiReport({ scope: "weekly", endDate, locale: input.locale, sourceRevision });
-    results.push(input.isCurrent && !input.isCurrent() ? "cancelled" : "generated");
+  const answers = onboardingAnswers(profile?.onboarding_answers);
+  if (!profile || !resolveConsentFlag(profile.ai_personalization_consent, answers?.aiPersonalizationConsent)) {
+    return endDates.map(() => "not-eligible");
   }
-  return results;
+  const queued = await executeWeeklyPrefetchQueue({
+    endDates,
+    isCurrent: input.isCurrent,
+    prepare: async (endDate) => {
+      const startDate = shiftDateISO(endDate, -6);
+      const trendBundle = startDate >= shiftDateISO(latestEnd, -55)
+        ? latestTrendBundle
+        : await getTrends(input.userId, endDate);
+      if (weeklyRecordedDateCount(trendBundle, startDate, endDate) < 5) return null;
+      const sourceRevision = healthReportSourceRevision({ scope: "weekly", endDate, trendBundle, profile });
+      return sourceRevision ? { sourceRevision } : null;
+    },
+    generate: async (endDate, prepared) => {
+      await loadHealthAiReport({
+        scope: "weekly",
+        endDate,
+        locale: input.locale,
+        sourceRevision: prepared.sourceRevision,
+        expectedUserId: input.userId,
+      });
+    },
+  });
+  return queued.map((entry) => entry.status);
 }
