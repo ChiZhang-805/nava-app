@@ -110,7 +110,7 @@ test("weekly AI compact points are generated as complete lines rather than displ
 test("all module overview failures surface the server message and remain retryable", () => {
   assert.match(healthService, /context\.clone\(\)\.json\(\)/);
   assert.match(dietService, /context\.clone\(\)\.json\(\)/);
-  assert.match(healthService, /headers: \{ Authorization: `Bearer \$\{accessToken\}` \}/);
+  assert.match(healthService, /headers: \{ Authorization: `Bearer \$\{currentSession\.access_token\}` \}/);
   assert.match(dietService, /headers: \{ Authorization: `Bearer \$\{accessToken\}` \}/);
   assert.match(dashboard, /data-ai-state=\{overviewInsightLoading \? "loading" : overviewInsight \? "ready" : overviewInsightError \? "error" : "idle"\}/);
   assert.match(dashboard, /overviewInsight \?\? overviewInsightError/);
@@ -165,7 +165,7 @@ test("detailed report prose and auxiliary AI routes remain wired without six unu
   assert.match(reportExplorer, /data-health-category="all"[\s\S]+onClick=\{onOpenWeekly\}/);
   assert.match(recordsScreen, /onOpenWeekly=\{\(\) => \{ setReportMode\("weekly"\)/);
   assert.match(recordsScreen, /weeklyContent=\{weeklyContent\}/);
-  assert.match(recordsScreen, /recordedDateCount\(trendBundle, weeklyStart, weeklyEnd\) < 5/);
+  assert.match(recordsScreen, /weeklyRecordedDateCount\(trendBundle, weeklyStart, weeklyEnd\) < 5/);
   assert.match(recordsScreen, /scope: "weekly", endDate: weeklyEnd/);
   assert.match(recordsScreen, /AI 周节律洞察/);
 
