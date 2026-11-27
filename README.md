@@ -16,6 +16,8 @@ The repository layout and ownership contract are documented in
 | `apps/ios` | iOS project with Capacitor-required `App/` workspace nesting and partial SwiftUI |
 | `apps/watchos` | watchOS companion source and resources |
 | `apps/android-generic` | Generic Android integration boundary and current Capacitor/Android material |
+| `apps/huawei-harmonyos` | Explicit ArkTS/HarmonyOS implementation boundary; no buildable client yet |
+| `apps/xiaomi-hyperos` | Explicit Xiaomi implementation boundary; no independent client yet |
 | `backend/supabase` | Supabase migrations, Edge Functions, configuration, and backend tests |
 | `contracts` | Cross-platform API, event, and data contracts |
 | `brand` | Approved cross-platform identity and mascot source assets |

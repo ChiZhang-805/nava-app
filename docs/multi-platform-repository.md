@@ -20,6 +20,8 @@ apps/
   ios/              native iOS workspace under App/ (required by Capacitor)
   watchos/          watchOS companion application
   android-generic/  generic Android/Capacitor integration boundary
+  huawei-harmonyos/ explicit unimplemented ArkTS/HarmonyOS boundary
+  xiaomi-hyperos/   explicit unimplemented Xiaomi application boundary
 backend/
   supabase/         configuration, migrations, Edge Functions, backend tests
 contracts/          cross-platform API, data, events, capability schemas
@@ -98,7 +100,7 @@ project references, and documentation use `tools/...`; adding a second legacy
 2. Install the root lockfile with `npm ci`.
 3. Build the ChatGPT Sites artifact through `npm run build:hosting`.
 4. Verify the Sites worker/asset identity and stage the artifact.
-5. Build the GitHub Pages artifact through `npm run build:pages` from the same
+5. Build the GitHub Pages artifact through `npm run build:review` from the same
    source commit.
 6. Verify production authentication boundaries.
 7. Write `source.json` into both artifacts and upload them with the source SHA in
@@ -178,7 +180,7 @@ npm ci
 npm run build
 npm run build:hosting
 npm run sites:artifact:test
-npm run build:pages
+npm run build:review
 npm run build:native
 npm run native-preview:test
 npm run backend:verify

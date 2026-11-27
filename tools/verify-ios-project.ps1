@@ -167,7 +167,7 @@ $scheduleAdapter = Get-Content -LiteralPath (Join-Path $root "apps\web-mobile\sr
 foreach ($expected in @("await adapter.cancel", "await adapter.schedule", "notifications.map(({ id }) => ({ id }))")) {
   if (!$scheduleAdapter.Contains($expected)) { throw "Notification schedule adapter is missing: $expected" }
 }
-foreach ($relativeSource in @("..\..\apps\watchos\NavaWatchApp.swift", "..\..\apps\watchos\WatchHomeView.swift", "..\..\apps\watchos\WatchSessionManager.swift", "..\..\apps\watchos\Assets.xcassets")) {
+foreach ($relativeSource in @("..\..\watchos\NavaWatchApp.swift", "..\..\watchos\WatchHomeView.swift", "..\..\watchos\WatchSessionManager.swift", "..\..\watchos\Assets.xcassets")) {
   if (!(Test-Path -LiteralPath (Join-Path $xcodeProjectRoot $relativeSource))) { throw "Broken Watch target source reference: $relativeSource" }
 }
 

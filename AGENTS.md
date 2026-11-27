@@ -13,6 +13,9 @@ They complement the workspace rules in the parent environment.
   `apps/web-mobile`, iOS in `apps/ios`, watchOS in `apps/watchos`, and the generic
   Android boundary in `apps/android-generic`. Share contracts and brand assets;
   do not force platform UI implementations into a common component layer.
+- `apps/huawei-harmonyos` and `apps/xiaomi-hyperos` are explicit implementation
+  boundaries with diagnostic build failures, not completed clients. Keep their
+  status honest in `contracts/feature-specs/platform-matrix.json`.
 - Canonical backend source is `backend/supabase`, cross-platform schemas and
   events are in `contracts`, approved identity assets are in `brand`, and build,
   test, migration, preview, and release tooling is in `tools`.

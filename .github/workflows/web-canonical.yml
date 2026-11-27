@@ -17,6 +17,9 @@ on:
       - "package.json"
       - "package-lock.json"
       - "wrangler.toml"
+      - "vite.config.ts"
+      - "tsconfig.json"
+      - "backend/supabase/functions/_shared/**"
   push:
     branches:
       - main
@@ -35,6 +38,9 @@ on:
       - "package.json"
       - "package-lock.json"
       - "wrangler.toml"
+      - "vite.config.ts"
+      - "tsconfig.json"
+      - "backend/supabase/functions/_shared/**"
   workflow_dispatch:
     inputs:
       publish_github_pages_preview:
@@ -82,6 +88,7 @@ jobs:
           test -f dist/index.html
           test -f dist/server/index.js
           test -f dist/.openai/hosting.json
+          cp dist/source.json dist/assets/source.json
           mkdir -p artifacts/web-ci/sites
           cp -a dist/. artifacts/web-ci/sites/
 

@@ -75,11 +75,11 @@ npm run algorithm:benchmark:fixed
 比较两个固定 benchmark：
 
 ```bash
-node --experimental-strip-types scripts\compare-fixed-benchmarks.ts --left=Q:\NAVA-Workspace\NAVA-App\Data\synthetic-population\benchmarks\nava-chronostate-v4.9-2026-07.json --right=Q:\NAVA-Workspace\NAVA-App\Data\synthetic-population\benchmarks\nava-chronostate-v4.27-2026-07.json
+node --experimental-strip-types tools\compare-fixed-benchmarks.ts --left=Q:\NAVA-Workspace\NAVA-App\Data\synthetic-population\benchmarks\nava-chronostate-v4.9-2026-07.json --right=Q:\NAVA-Workspace\NAVA-App\Data\synthetic-population\benchmarks\nava-chronostate-v4.27-2026-07.json
 ```
 
 ```bash
-node --experimental-strip-types scripts\compare-fixed-benchmarks.ts --left=Q:\NAVA-Workspace\NAVA-App\Data\synthetic-population\benchmarks\nava-chronostate-v4.13-2026-07.json --right=Q:\NAVA-Workspace\NAVA-App\Data\synthetic-population\benchmarks\nava-chronostate-v4.27-2026-07.json
+node --experimental-strip-types tools\compare-fixed-benchmarks.ts --left=Q:\NAVA-Workspace\NAVA-App\Data\synthetic-population\benchmarks\nava-chronostate-v4.13-2026-07.json --right=Q:\NAVA-Workspace\NAVA-App\Data\synthetic-population\benchmarks\nava-chronostate-v4.27-2026-07.json
 ```
 
 ## V4.27 整体指标

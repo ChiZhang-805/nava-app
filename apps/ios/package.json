@@ -6,6 +6,7 @@
     "open": "cd ../.. && npx cap open ios",
     "build": "npm run build:simulator",
     "build:simulator": "xcodebuild -workspace App/App.xcworkspace -scheme App -configuration Debug -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO build",
-    "build:watch-simulator": "xcodebuild -project App/App.xcodeproj -target \"NAVA Watch\" -configuration Debug -sdk watchsimulator CODE_SIGNING_ALLOWED=NO build"
+    "build:watch-simulator": "xcodebuild -project App/App.xcodeproj -target \"NAVA Watch\" -configuration Debug -sdk watchsimulator CODE_SIGNING_ALLOWED=NO build",
+    "test": "npm --prefix ../.. run ios:release:test"
   }
 }

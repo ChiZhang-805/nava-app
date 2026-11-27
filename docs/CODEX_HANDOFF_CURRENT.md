@@ -3989,10 +3989,10 @@ GitHub Pages 镜像的 `source.json` 已记录 v247、上述功能源码commit�
 - `apps/web-mobile/src/styles.css` 是当前主要视觉实现，包含大量针对不同宽高、键盘高度、安全区、
   固定导航与单屏编辑器的精细规则。不要为了“简化 CSS”批量删除媒体查询。
 - `capacitor.config.ts` 当前 appId 是 `health.nava.mobile`，webDir 为 `dist`。
-- `ios/App` 是已有 Capacitor iOS 工程；不是待创建的空壳。
-- `native/ios` 包含 HealthKit、后台观察、Watch bridge、secure storage、speech 等
+- `apps/ios/App` 是已有 Capacitor iOS 工程；不是待创建的空壳。
+- `apps/ios/bridges` 包含 HealthKit、后台观察、Watch bridge、secure storage、speech 等
   原生插件实现。
-- `native/watch` 包含真正的 SwiftUI Watch app、WatchConnectivity、节律首页、
+- `apps/watchos` 包含真正的 SwiftUI Watch app、WatchConnectivity、节律首页、
   情绪快捷记录与专注计时。
 - `apps/ios/App/App.xcodeproj/project.pbxproj` 已嵌入 `NAVA Watch` target，bundle ID 使用
   `$(NAVA_APP_BUNDLE_ID).watchkitapp`。
