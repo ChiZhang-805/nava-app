@@ -1,3 +1,4 @@
+import { AiProviderError, aiProviderHttpError } from '../_shared/ai-provider-response.ts';
 import {
   corsHeaders,
   errorResponse,
@@ -159,7 +160,7 @@ Deno.serve(async (req) => {
     return jsonResponse(reply);
   } catch (error) {
     if (error instanceof Error && "focusDiagnostics" in error) {
-      return jsonResponse({ error: error.message, diagnostics: error.focusDiagnostics }, { status: error.name === "FocusTimeoutError" ? 504 : 400 });
+      return jsonResponse({ error: error.message, ...(error instanceof AiProviderError ? { code: error.code } : {}), diagnostics: error.focusDiagnostics }, { status: error instanceof AiProviderError ? error.status : error.name === "FocusTimeoutError" ? 504 : 400 });
     }
     return errorResponse(error, error instanceof Error && error.name === "FocusTimeoutError" ? 504 : 400);
   }
@@ -273,7 +274,7 @@ function streamReply(loadInput: () => Promise<ReplyInput>, requestSignal: AbortS
         } catch (error) {
           const message = error instanceof Error ? error.message : String(error);
           try {
-            if (!upstream.signal.aborted) controller.enqueue(encoder.encode(encodeSse("error", { message })));
+            if (!upstream.signal.aborted) controller.enqueue(encoder.encode(encodeSse("error", { message, ...(error instanceof AiProviderError ? { code: error.code } : {}) })));
           } catch { /* The client already closed the stream. */ }
         } finally {
           requestSignal.removeEventListener("abort", abortUpstream);
@@ -470,7 +471,7 @@ async function customProviderReply(input: ReplyInput, endpoint: string, apiKey?:
       }),
       signal: controller.signal,
     });
-    if (!response.ok) throw new Error(`AI 回复服务返回 ${response.status}`);
+    if (!response.ok) throw await aiProviderHttpError(response);
     return normalizeProviderReply(await response.json(), input);
   } finally {
     clearTimeout(timeout);
@@ -637,17 +638,7 @@ function buildDetectedContext(dataType: string | undefined, extractedData: unkno
 }
 
 async function deepSeekHttpError(response: Response) {
-  let detail = "";
-  try {
-    const body = await response.json();
-    detail = typeof body?.error?.message === "string" ? body.error.message : "";
-  } catch {
-    // Status alone is enough for a safe user-facing error.
-  }
-  if (response.status === 429) return new Error("当前使用人数较多，请稍等片刻再试。");
-  if (response.status === 503) return new Error("AI 服务暂时繁忙，请稍后再试。");
-  if (response.status === 402) return new Error("AI 服务额度不足，请联系管理员。");
-  return new Error(`AI 回复服务返回 ${response.status}${detail ? `：${detail}` : ""}`);
+  return aiProviderHttpError(response);
 }
 
 function normalizeProviderReply(data: Record<string, unknown>, input: ReplyInput): ProviderReply {

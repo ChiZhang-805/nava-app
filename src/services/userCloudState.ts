@@ -175,16 +175,19 @@ function decodeArchive<T>(row: Record<string, unknown>): ConversationArchive<T> 
   };
 }
 
-function conversationArchiveStore<T extends ArchiveMessage>(userId: string, archiveId: string): ArchiveStore<T> {
+function conversationArchiveStore<T extends ArchiveMessage>(userId: string, archiveId: string, signal?: AbortSignal): ArchiveStore<T> {
   const demoKey = `nava-ai-history:${userId}`;
   return {
     read: async () => {
+      signal?.throwIfAborted();
       if (isDemoMode()) {
         const archive = (readLocalJson<ConversationArchive<T>[]>(demoKey) ?? []).find(item => item.id === archiveId);
         return archive ? { archive, version: JSON.stringify(archive) } : null;
       }
-      const result = await supabase.from("ai_conversation_archives").select("id,created_at,updated_at,messages")
-        .eq("user_id", userId).eq("id", archiveId).maybeSingle();
+      const query = supabase.from("ai_conversation_archives").select("id,created_at,updated_at,messages")
+        .eq("user_id", userId).eq("id", archiveId);
+      const result = await (signal ? query.abortSignal(signal) : query).maybeSingle();
+      signal?.throwIfAborted();
       assertNoError(result.error);
       if (!result.data) return null;
       const archive = decodeArchive<T>(result.data);
@@ -192,6 +195,7 @@ function conversationArchiveStore<T extends ArchiveMessage>(userId: string, arch
       return { archive, version: String(result.data.updated_at) };
     },
     compareAndSwap: async (archive, expectedVersion) => {
+      signal?.throwIfAborted();
       if (isDemoMode()) {
         const all = readLocalJson<ConversationArchive<T>[]>(demoKey) ?? [];
         const current = all.find(item => item.id === archiveId);
@@ -200,10 +204,12 @@ function conversationArchiveStore<T extends ArchiveMessage>(userId: string, arch
         return true;
       }
       const messages = [{ __navaArchive: { version: 1, dayKey: archive.dayKey ?? todayISO(new Date(archive.createdAt)), title: archive.title?.trim() ?? "" } }, ...archive.messages];
-      const result = expectedVersion === null
-        ? await supabase.from("ai_conversation_archives").insert({ id: archiveId, user_id: userId, created_at: archive.createdAt, messages }).select("id").maybeSingle()
-        : await supabase.from("ai_conversation_archives").update({ messages })
-          .eq("user_id", userId).eq("id", archiveId).eq("updated_at", expectedVersion).select("id").maybeSingle();
+      const query = expectedVersion === null
+        ? supabase.from("ai_conversation_archives").insert({ id: archiveId, user_id: userId, created_at: archive.createdAt, messages }).select("id")
+        : supabase.from("ai_conversation_archives").update({ messages })
+          .eq("user_id", userId).eq("id", archiveId).eq("updated_at", expectedVersion).select("id");
+      const result = await (signal ? query.abortSignal(signal) : query).maybeSingle();
+      signal?.throwIfAborted();
       assertNoError(result.error);
       return Boolean(result.data);
     },
@@ -246,11 +252,11 @@ export async function saveConversationArchive<T extends ArchiveMessage>(userId: 
   return persistConversationArchive({ ...archive, messages: confirmed }, store, false);
 }
 
-export async function appendConversationArchiveMessage<T extends ArchiveMessage>(userId: string, archiveId: string, message: T) {
-  const store = conversationArchiveStore<T>(userId, archiveId);
+export async function appendConversationArchiveMessage<T extends ArchiveMessage>(userId: string, archiveId: string, message: T, signal?: AbortSignal) {
+  const store = conversationArchiveStore<T>(userId, archiveId, signal);
   const current = await store.read();
   if (!current) throw new Error("Conversation no longer exists or is not accessible.");
-  return persistConversationArchive({ ...current.archive, messages: [message] }, store, true);
+  return persistConversationArchive({ ...current.archive, messages: [message] }, store, true, signal);
 }
 
 export async function deleteConversationArchive(userId: string, archiveId: string) {

@@ -1,5 +1,41 @@
 # NAVA AI knowledge harness
 
+## Provider and cancellation boundaries
+
+- The shared provider response adapter distinguishes insufficient balance, exhausted
+  quota, rate limits, denied provider access, timeout, malformed output and service
+  failures. Provider 401/403 must not become an application sign-in error. Error
+  bodies and successful JSON have byte limits; raw provider bodies are not exposed.
+- Image understanding remains multi-domain. Chat image output budgets scale from
+  2,560 to 8,704 tokens for one to four photos; vision extraction disables thinking,
+  requests JSON, and rejects incomplete provider completions before parsing drafts.
+  A successful API request does not prove image interpretation quality.
+- Journal extraction validates fields against the six current editor catalogs,
+  preserves legitimate times, mood intensity/reason tags and activity recovery,
+  and rejects invalid numeric ranges. Image-only observations cannot manufacture
+  a meal time, subjective feeling or personal notes. Food nutrients inferred by
+  AI remain estimates; a textual dish name alone is not marked estimated.
+- Seven-character diet summaries must be generated as complete short sentences;
+  longer sentences are never sliced. Whole-draft repair is capped at three calls,
+  with at most two further per-item repairs. Invalid responses are not cached.
+- Voice cancellation checks both request signal and turn generation. A cancelled
+  stream never becomes a partial-network error; subsequent reads and archive
+  retries stop. Native speech errors clean up listeners even without a later
+  stopped event. Disabling spoken replies cancels current playback.
+- Fetch cancellation cannot roll back a database commit that already completed.
+  Strict server-side turn invalidation would require a separate conditional-write
+  protocol; current cancellation tests do not claim that stronger guarantee.
+- Caption following uses immediate scroll updates. Reading older turns suspends
+  following until the user returns to the bottom. The real-component browser
+  fixture covers Chromium/WebKit at four phone sizes, with simulated safe top;
+  it does not exercise an actual microphone or provider.
+
+The 2026-11-27 audit confirmed the persisted NAVA DeepSeek credential matches the
+deployed credential, its balance is available, and a minimal production-shaped
+request succeeds. The vision-key source mapping is configured, but current
+DashScope/Aidge quota and full paid image generation were not confirmed by that
+check. Never infer a recharge requirement merely from a generic image failure.
+
 ## Weekly insight and voice-interruption contracts
 
 - Chinese weekly `compactBullets` contain exactly five items in the fixed order

@@ -1,3 +1,4 @@
+import { aiProviderHttpError } from '../_shared/ai-provider-response.ts';
 import {
   clamp,
   errorResponse,
@@ -114,7 +115,7 @@ async function extractData(input: { message: string; lang: "zh" | "en"; userId: 
       }),
       signal: AbortSignal.timeout(60_000),
     });
-    if (!response.ok) throw new Error(`自然语言抽取服务返回 ${response.status}`);
+    if (!response.ok) throw await aiProviderHttpError(response);
     const data = await response.json();
     const normalized = normalizeProviderExtraction(data);
     const knowledge = await buildExtractionKnowledge(input, normalized);
@@ -163,7 +164,7 @@ async function callDeepSeekExtractor(input: { message: string; lang: "zh" | "en"
       }),
       signal: controller.signal,
     });
-    if (!response.ok) throw new Error(`DeepSeek ${response.status}`);
+    if (!response.ok) throw await aiProviderHttpError(response);
     const payload = await response.json();
     const content = String(payload?.choices?.[0]?.message?.content ?? "");
     const normalized = normalizeProviderExtraction(JSON.parse(content));
@@ -237,7 +238,7 @@ async function calibrateExtractionWithKnowledge(
       }),
       signal,
     });
-    if (!response.ok) throw new Error(`DeepSeek calibration ${response.status}`);
+    if (!response.ok) throw await aiProviderHttpError(response);
     const payload = await response.json();
     const raw = JSON.parse(String(payload?.choices?.[0]?.message?.content ?? "{}")) as Record<string, unknown>;
     const result = normalizeProviderExtraction(raw);

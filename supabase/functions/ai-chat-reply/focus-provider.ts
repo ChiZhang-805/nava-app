@@ -1,4 +1,5 @@
 import type { FocusLanguage, FocusRequest } from "../_shared/focus-contract.ts";
+import { aiProviderStatusError } from '../_shared/ai-provider-response.ts';
 
 type Phase =
   | "evidence"
@@ -193,11 +194,7 @@ export function createFocusRun(
             if (
               [429, 502, 503, 504].includes(response.status) && await retry()
             ) continue;
-            throw new Error(
-              lang === "zh"
-                ? `AI 服务暂时无法完成请求（${response.status}），请稍后重试。`
-                : `AI service could not complete the request (${response.status}). Please retry.`,
-            );
+            throw aiProviderStatusError(response.status, "", lang);
           }
           let data;
           try {

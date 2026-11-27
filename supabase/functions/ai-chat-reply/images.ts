@@ -1,5 +1,6 @@
 import { CHAT_IMAGE_REQUEST_MAX_BYTES, validateChatImageAnalysis, type ChatImageInput } from "../_shared/chat-image-contract.ts";
 import { navaVisionKey } from '../_shared/nava-vision-key.ts';
+import { aiProviderHttpError, chatVisionTokenBudget, completedProviderContent, readProviderJson } from '../_shared/ai-provider-response.ts';
 
 export async function readBoundedChatRequest(req: Request): Promise<Record<string, unknown>> {
   const reader = req.body?.getReader();
@@ -49,15 +50,14 @@ export async function analyzeChatImages(input: { message: string; lang: "zh" | "
   const response = await fetch(config.endpoint, {
     method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${config.key}` },
     signal: input.signal ? AbortSignal.any([input.signal, timeout]) : timeout,
-    body: JSON.stringify({ model: config.model, temperature: .1, max_tokens: 800, response_format: { type: "json_object" },
+    body: JSON.stringify({ model: config.model, temperature: .1, enable_thinking: false, max_tokens: chatVisionTokenBudget(input.images.length), response_format: { type: "json_object" },
       messages: [{ role: "system", content: chatVisionPrompt(input.lang) }, { role: "user", content }] }),
   });
-  if (!response.ok) throw new Error(`图片理解暂时失败（${response.status}），请稍后重试。`);
-  const raw = await response.json();
-  const choice = raw.choices?.[0];
-  if (choice?.finish_reason !== "stop" || typeof choice?.message?.content !== "string" || !choice.message.content.trim() || choice.message.content.length > 14000) throw new Error("图片分析返回不完整，请重试。");
+  if (!response.ok) throw await aiProviderHttpError(response, input.lang);
+  const raw = await readProviderJson(response);
+  const contentText = completedProviderContent(raw, 14000);
   let parsed;
-  try { parsed = JSON.parse(choice.message.content); } catch { throw new Error("图片分析格式无效，请重试。"); }
+  try { parsed = JSON.parse(contentText); } catch { throw new Error("图片分析格式无效，请重试。"); }
   return validateChatImageAnalysis({ schemaVersion: "nava.chat-images.v1", images: parsed?.images,
     provider: config.provider, modelVersion: typeof raw.model === "string" && raw.model.trim() && raw.model.length <= 120 ? raw.model : config.model,
     canAutoSave: false }, input.images.map(item => item.id));

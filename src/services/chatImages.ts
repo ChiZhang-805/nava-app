@@ -1,4 +1,5 @@
 import { authenticatedFunctionHeaders, supabase } from "./supabaseClient";
+import { authenticatedFunctionError } from "./aiFunctionError";
 import { isDemoMode } from "./demo";
 import { validateChatImage } from "./chatAttachments";
 import {
@@ -68,13 +69,8 @@ export async function analyzeChatImages(input: { photos: ChatPhotoInput[]; messa
     signal: input.signal,
   });
   if (response.error) {
-    const context = "context" in response.error ? response.error.context : null;
-    let message = input.locale === "zh" ? "暂时没能看清这些图片，请稍后再试。" : "Could not analyze these images. Please try again.";
-    if (context instanceof Response) {
-      const detail = await context.clone().json().catch(() => null);
-      if (typeof detail?.error === "string") message = detail.error;
-    }
-    throw new Error(message);
+    checkAbort(input.signal);
+    throw await authenticatedFunctionError(response.error);
   }
   checkAbort(input.signal);
   return validateChatImageAnalysis(response.data, input.photos.map(photo => photo.id));

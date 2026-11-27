@@ -1,4 +1,5 @@
 import { authenticatedFunctionHeaders, supabase } from "./supabaseClient";
+import { authenticatedFunctionError } from "./aiFunctionError";
 import { isDemoMode } from "./demo";
 import { optionalNonNegative, scaleKnown, sumKnown } from "./recordNumbers";
 import type { DietExtractResult, FaceAnalysisResult, FoodItem } from "../types";
@@ -77,7 +78,7 @@ export async function analyzeDietPhoto(input: {
     headers: await authenticatedFunctionHeaders(),
     body: { imagePath, meal: input.meal, date: input.date, lang: "zh" },
   });
-  if (extracted.error) throw extracted.error;
+  if (extracted.error) { URL.revokeObjectURL(previewUrl); throw await authenticatedFunctionError(extracted.error); }
 
   const items: FoodItem[] = (extracted.data?.items ?? []).map((item) => ({
     name: item.name,
@@ -167,7 +168,7 @@ export async function analyzeFacePhoto(input: {
     headers: await authenticatedFunctionHeaders(),
     body: { imagePath, captureMode: input.captureMode, lang: input.locale ?? "zh", selfRatings: null },
   });
-  if (response.error) throw response.error;
+  if (response.error) throw await authenticatedFunctionError(response.error);
   if (!response.data) throw new Error("面部分析没有返回结果。");
   return { image, imagePath, result: response.data };
 }

@@ -1,3 +1,4 @@
+import { aiProviderHttpError, completedProviderContent, readProviderJson } from '../_shared/ai-provider-response.ts';
 import {
   errorResponse,
   jsonResponse,
@@ -62,7 +63,7 @@ async function callProvider(input: {
       body: JSON.stringify({ ...input, knowledge }),
       signal: AbortSignal.timeout(60_000),
     });
-    if (!response.ok) throw new Error(`面部分析服务返回 ${response.status}`);
+    if (!response.ok) throw await aiProviderHttpError(response, input.lang);
     const data = await response.json();
     return normalizeResult(data, "provider", knowledge);
   }
@@ -103,6 +104,9 @@ async function callVisionProvider(input: {
     body: JSON.stringify({
       model: input.model,
       temperature: 0.1,
+      max_tokens: 2048,
+      enable_thinking: false,
+      response_format: { type: "json_object" },
       messages: [
         { role: "system", content: prompt },
         {
@@ -116,12 +120,8 @@ async function callVisionProvider(input: {
     }),
     signal: AbortSignal.timeout(60_000),
   });
-  if (!response.ok) throw new Error(`视觉面部分析服务返回 ${response.status}`);
-  const payload = await response.json() as Record<string, unknown>;
-  const choices = Array.isArray(payload.choices) ? payload.choices : [];
-  const message = choices[0] && typeof choices[0] === "object" ? (choices[0] as Record<string, unknown>).message : null;
-  const raw = message && typeof message === "object" ? (message as Record<string, unknown>).content : null;
-  if (typeof raw !== "string" || !raw.trim()) throw new Error("视觉面部分析没有返回可解析内容。");
+  if (!response.ok) throw await aiProviderHttpError(response, input.lang);
+  const raw = completedProviderContent(await readProviderJson(response));
   let parsed: Record<string, unknown>;
   try {
     parsed = JSON.parse(raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, ""));

@@ -84,6 +84,8 @@ Invoke-Npm -Arguments @("run", "ai:prompt:test")
 Write-Host ""
 Write-Host "14. AI dual-summary contract"
 Invoke-Npm -Arguments @("run", "ai:compact:test")
+& node --experimental-strip-types --test tests/ai-cancellation.test.mjs tests/ai-function-error.test.ts tests/ai-provider-response.test.ts tests/diet-summary.test.ts tests/journal-ai-output.test.ts tests/voice-session.test.mjs
+if ($LASTEXITCODE -ne 0) { throw "AI failure-boundary regression tests failed." }
 
 Write-Host ""
 Write-Host "15. Structured entry parser"

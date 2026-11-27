@@ -21,13 +21,15 @@ export function unionConversationMessages<T extends ArchiveMessage>(existing: T[
 
 /** The current chat table is never used as an archive's working buffer. */
 export async function persistConversationArchive<T extends ArchiveMessage>(
-  incoming: StoredConversation<T>, store: ArchiveStore<T>, requireExisting = false,
+  incoming: StoredConversation<T>, store: ArchiveStore<T>, requireExisting = false, signal?: AbortSignal,
 ): Promise<StoredConversation<T>> {
   let lastError: unknown;
   for (let attempt = 0; attempt < 6; attempt++) {
+    signal?.throwIfAborted();
     let current: VersionedConversation<T> | null;
     try { current = await store.read(); }
-    catch (error) { lastError = error; continue; }
+    catch (error) { signal?.throwIfAborted(); lastError = error; continue; }
+    signal?.throwIfAborted();
     if (!current && requireExisting) throw new Error("Conversation no longer exists or is not accessible.");
     const merged: StoredConversation<T> = {
       ...incoming,
@@ -39,7 +41,7 @@ export async function persistConversationArchive<T extends ArchiveMessage>(
     if (current && JSON.stringify(merged) === JSON.stringify(current.archive)) return current.archive;
     try {
       if (await store.compareAndSwap(merged, current?.version ?? null)) return merged;
-    } catch (error) { lastError = error; }
+    } catch (error) { signal?.throwIfAborted(); lastError = error; }
     // Both a conflict and an ambiguous transport error require a fresh read.
   }
   throw lastError instanceof Error ? lastError : new Error("Conversation changed repeatedly. Please try again.");

@@ -942,6 +942,10 @@ export default function AIScreen({
   }, [active, locale, speechStyleKey, speechEnabled]);
 
   useEffect(() => {
+    if (!speechEnabled) voiceCallSpeakerRef.current?.cancel();
+  }, [speechEnabled]);
+
+  useEffect(() => {
     if (!command || command.id === handledCommandRef.current || sending || resuming || photoAnalyzing) return;
     handledCommandRef.current = command.id;
     if (command.type === "new" || command.type === "clear") {
@@ -1304,7 +1308,7 @@ export default function AIScreen({
 
   const submitVoiceCallTurn = useCallback(async (message: string) => {
     if (!voiceCallOpenRef.current || !message.trim()) return;
-    if (!isAiSpeechSupported()) {
+    if (speechEnabled && !isAiSpeechSupported()) {
       setVoiceCallError(locale === "zh" ? "当前设备不支持语音播放。" : "Speech playback is unavailable on this device.");
       setVoiceCallPhase("error");
       voiceCallSubmittingRef.current = false;
@@ -1324,13 +1328,14 @@ export default function AIScreen({
     const controller = new AbortController();
     streamAbortRef.current?.abort();
     streamAbortRef.current = controller;
-    const speaker = createStreamingAiSpeaker(profile, locale);
+    const speaker = speechEnabled ? createStreamingAiSpeaker(profile, locale) : null;
     voiceCallSpeakerRef.current?.cancel();
     voiceCallSpeakerRef.current = speaker;
-    speaker.start();
+    speaker?.start();
     window.setTimeout(() => beginVoiceCallInterruptionListeningRef.current(), 120);
     try {
       const conversation = await prepareConversationForMessage();
+      if (controller.signal.aborted || submitGeneration !== voiceCallSubmitGenerationRef.current) return;
       const result = await sendAiMessage({
         userId: user.id,
         message,
@@ -1349,11 +1354,11 @@ export default function AIScreen({
           voiceCallAssistantTextRef.current = content;
           setVoiceCallPhase("speaking");
           setVoiceCallTurns((current) => current.map((turn) => turn.id === assistantTurnId ? { ...turn, text: content, streaming: true } : turn));
-          speaker.update(content);
+          speaker?.update(content);
         },
       });
       if (submitGeneration !== voiceCallSubmitGenerationRef.current) throw new DOMException("Voice reply interrupted", "AbortError");
-      speaker.finish(spokenAssistantMessage(result.assistantMessage.content));
+      speaker?.finish(spokenAssistantMessage(result.assistantMessage.content));
       setVoiceCallTurns((current) => current.map((turn) => turn.id === assistantTurnId ? { ...turn, text: result.assistantMessage.content, streaming: false } : turn));
       voiceCallAssistantTurnRef.current = null;
       presentMessage(result.assistantMessage);
@@ -1367,7 +1372,7 @@ export default function AIScreen({
       setPendingEntryMessageId(recognizedEntry ? result.assistantMessage.id : null);
       setEditingEntry(false);
       if (!recognizedEntry) onConversationCompleted?.({ celebrate: false });
-      await speaker.whenDone();
+      await speaker?.whenDone();
       if (!voiceCallOpenRef.current || submitGeneration !== voiceCallSubmitGenerationRef.current) return;
       const interruptionSession = voiceCallSessionRef.current;
       voiceCallSessionRef.current = null;
@@ -1381,12 +1386,12 @@ export default function AIScreen({
         window.setTimeout(() => beginVoiceCallListeningRef.current(), 360);
       }
     } catch (callError) {
-      speaker.cancel();
+      speaker?.cancel();
+      if (!voiceCallOpenRef.current || submitGeneration !== voiceCallSubmitGenerationRef.current) return;
       setVoiceCallTurns((current) => current.map((turn) => turn.id === assistantTurnId ? { ...turn, streaming: false } : turn));
       voiceCallAssistantTurnRef.current = null;
-      if (!voiceCallOpenRef.current) return;
-      if (submitGeneration === voiceCallSubmitGenerationRef.current) voiceCallSubmittingRef.current = false;
-      if (!(callError instanceof DOMException && callError.name === "AbortError")) {
+      voiceCallSubmittingRef.current = false;
+      if (!controller.signal.aborted && !(callError instanceof Error && callError.name === "AbortError")) {
         setVoiceCallError(callError instanceof Error ? callError.message : String(callError));
         setVoiceCallPhase("error");
       }
@@ -1395,7 +1400,7 @@ export default function AIScreen({
       if (voiceCallSpeakerRef.current === speaker) voiceCallSpeakerRef.current = null;
       if (submitGeneration === voiceCallSubmitGenerationRef.current) setSending(false);
     }
-  }, [locale, onConversationCompleted, prepareConversationForMessage, presentMessage, profile, user.id]);
+  }, [locale, onConversationCompleted, prepareConversationForMessage, presentMessage, profile, speechEnabled, user.id]);
   submitVoiceCallTurnRef.current = (message) => void submitVoiceCallTurn(message);
 
   const finalizeVoiceCallInput = useCallback(async () => {

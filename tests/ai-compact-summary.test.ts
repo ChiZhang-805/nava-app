@@ -89,22 +89,21 @@ test("weekly AI compact points are generated as complete lines rather than displ
     assert.equal(example.match(/\p{Script=Han}/gu)?.length, 14);
   }
   assert.match(dietFunction, /compactBullets/);
-  assert.match(dietFunction, /\^\\p\{Script=Han\}\{7\}\$\/u/);
-  assert.match(dietFunction, /fallbackHan/);
-  assert.match(dietFunction, /slice\(0, 7\)/);
+  assert.doesNotMatch(dietFunction, /fallbackHan|slice\(0, 7\)/);
+  assert.match(dietFunction, /diet-summary\.ts/);
   assert.match(healthFunction, /不能只是截断 headline/);
   assert.match(dietFunction, /不能仅截断 B 项/);
   assert.match(healthFunction, /bullets: \{ \.\.\.report, sourceFingerprint: fingerprint \}/);
   assert.match(dietFunction, /ai_feedback: JSON\.stringify\(stored\)/);
   assert.match(dietFunction, /max_tokens: 500/);
   assert.match(dietFunction, /previousDraft\.slice\(0, 3000\)/);
-  assert.match(dietFunction, /attempt < 5/);
+  assert.match(dietFunction, /attempt < 3/);
   assert.match(dietFunction, /acceptedBullets\.every\(Boolean\) && acceptedCompactBullets\.every\(Boolean\)/);
   assert.match(dietFunction, /acceptedBullets\[index\] \|\| rawBullets\[index\]/);
   assert.match(dietFunction, /非空项已经被系统锁定/);
   assert.match(dietFunction, /repairSingleBullet\(\{/);
   assert.match(dietFunction, /目标恰好 16 个汉字，验收范围 15–18 个汉字/);
-  assert.match(dietFunction, /attempt < 2 && !acceptedBullets\[index\]/);
+  assert.match(dietFunction, /repairsRemaining = 2/);
   assert.match(dietFunction, /bullets\[\$\{index\}\] has \$\{count\}/);
 });
 

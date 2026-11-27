@@ -129,7 +129,10 @@ async function startNativeVoiceInput(options: VoiceInputOptions): Promise<VoiceI
       if (!finished) options.onTranscript(result.transcript, result.isFinal);
     }));
     listeners.push(await NavaSpeech.addListener("speechError", (error) => {
-      if (!finished) options.onError(normalizeVoiceError(error.code, error.message));
+      if (finished) return;
+      options.onError(normalizeVoiceError(error.code, error.message));
+      // An error event need not be followed by speechState(false) on iOS.
+      abort();
     }));
     listeners.push(await NavaSpeech.addListener("speechState", (state) => {
       if (!state.listening) void finish();

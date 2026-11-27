@@ -42,7 +42,9 @@ export default function AiVoiceCallPage({
   useEffect(() => {
     if (!followLatest.current) return;
     const list = transcriptList.current;
-    if (list) list.scrollTo({ top: list.scrollHeight, behavior: "smooth" });
+    // Streaming adds text faster than a smooth scroll can finish. Move directly
+    // so the resulting scroll event sees the bottom, not an intermediate frame.
+    if (list) list.scrollTo({ top: list.scrollHeight, behavior: "instant" });
   }, [phase, transcript, turns]);
 
   return <section

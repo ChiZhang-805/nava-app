@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient, type User } from "https://esm.sh/@supabase/supabase-js@2.52.1";
+import { AiProviderError } from "./ai-provider-response.ts";
 
 export const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -28,6 +29,7 @@ export function jsonResponse(body: unknown, init: ResponseInit = {}) {
 }
 
 export function errorResponse(error: unknown, status = 400) {
+  if (error instanceof AiProviderError) return jsonResponse({ error: error.message, code: error.code }, { status: error.status });
   const message = error instanceof Error ? error.message : String(error);
   return jsonResponse({ error: message }, { status });
 }

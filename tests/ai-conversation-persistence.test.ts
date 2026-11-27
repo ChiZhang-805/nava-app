@@ -80,3 +80,23 @@ test("write queue resumes after an error", async () => {
   await assert.rejects(first);
   assert.equal(await second, 2);
 });
+
+test("cancelling after archive read prevents the pending reply write", async () => {
+  const controller = new AbortController();
+  let writes = 0;
+  await assert.rejects(persistConversationArchive(archive, {
+    read: async () => { controller.abort(); return { archive, version: "1" }; },
+    compareAndSwap: async () => { writes++; return true; },
+  }, true, controller.signal), { name: "AbortError" });
+  assert.equal(writes, 0);
+});
+
+test("cancelled archive requests are never retried as ambiguous transport failures", async () => {
+  const controller = new AbortController();
+  let reads = 0;
+  await assert.rejects(persistConversationArchive(archive, {
+    read: async () => { reads++; controller.abort(); throw new Error("cancelled request"); },
+    compareAndSwap: async () => true,
+  }, true, controller.signal), { name: "AbortError" });
+  assert.equal(reads, 1);
+});

@@ -1,3 +1,4 @@
+import { aiProviderHttpError, completedProviderContent, readProviderJson } from '../_shared/ai-provider-response.ts';
 import {
   errorResponse,
   jsonResponse,
@@ -76,7 +77,7 @@ async function callProvider(input: { imageUrl: string; imagePath?: string; lang:
       }),
       signal: AbortSignal.timeout(60_000),
     });
-    if (!response.ok) throw new Error(`饮食识别服务返回 ${response.status}`);
+    if (!response.ok) throw await aiProviderHttpError(response, input.lang);
     const data = await response.json();
     const normalized = normalizeProviderResult(data, "custom-provider", true);
     if (normalized.items.length === 0) throw new Error("真实饮食识别服务没有返回可确认的食物项目。");
@@ -116,6 +117,9 @@ async function callVisionProvider(input: {
     body: JSON.stringify({
       model: input.model,
       temperature: 0.1,
+      max_tokens: 3072,
+      enable_thinking: false,
+      response_format: { type: "json_object" },
       messages: [
         {
           role: "system",
@@ -135,17 +139,8 @@ async function callVisionProvider(input: {
     }),
     signal: AbortSignal.timeout(60_000),
   });
-  if (!response.ok) throw new Error(`视觉识别服务返回 ${response.status}`);
-  const payload = await response.json() as Record<string, unknown>;
-  const choices = Array.isArray(payload.choices) ? payload.choices : [];
-  const message = choices[0] && typeof choices[0] === "object"
-    ? (choices[0] as Record<string, unknown>).message
-    : undefined;
-  const rawContent = message && typeof message === "object"
-    ? (message as Record<string, unknown>).content
-    : undefined;
-  const content = typeof rawContent === "string" ? rawContent : "";
-  if (!content.trim()) throw new Error("视觉识别服务没有返回可解析内容。");
+  if (!response.ok) throw await aiProviderHttpError(response, input.lang);
+  const content = completedProviderContent(await readProviderJson(response));
   let parsed: Record<string, unknown>;
   try {
     parsed = JSON.parse(content.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, ""));

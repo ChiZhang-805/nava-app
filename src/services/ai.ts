@@ -15,25 +15,12 @@ import type { PriorityTask } from "./focusPlanning";
 import { validateFocusRequest, validateFocusOutput, type FocusRequest, type FocusResult } from "../../supabase/functions/_shared/focus-contract.ts";
 import { AiStreamInterruptedError, drainAiSseBuffer, type AiSseEvent } from "./aiStream";
 import { shouldExtractHealthData } from "./aiExtractionRouting";
+import { authenticatedFunctionError } from "./aiFunctionError";
 
 function assertNoError(error: unknown) {
   if (!error) return;
   const message = error instanceof Error ? error.message : JSON.stringify(error);
   throw new Error(message);
-}
-
-async function authenticatedFunctionError(error: unknown) {
-  const context = error && typeof error === "object" && "context" in error ? (error as { context?: unknown }).context : null;
-  if (context instanceof Response) {
-    try {
-      const payload = await context.clone().json() as { error?: unknown; message?: unknown };
-      const message = typeof payload.error === "string" ? payload.error : typeof payload.message === "string" ? payload.message : "";
-      if (message.trim()) return new Error(message.trim());
-    } catch {
-      // Keep the original transport error when the response is not JSON.
-    }
-  }
-  return error instanceof Error ? error : new Error(String(error));
 }
 
 export async function loadConversation(userId: string, locale: "zh" | "en" = "zh"): Promise<ChatMessage[]> {
@@ -65,15 +52,18 @@ async function appendDemoConversationMessages(userId: string, messages: ChatMess
   window.localStorage.setItem(`nava-demo-conversation:${userId}`, JSON.stringify([...byId.values()].sort((a, b) => a.created_at.localeCompare(b.created_at))));
 }
 
-async function persistChatMessage(userId: string, message: ChatMessage, archiveId?: string | null) {
+async function persistChatMessage(userId: string, message: ChatMessage, archiveId?: string | null, signal?: AbortSignal) {
+  throwIfAborted(signal);
   if (archiveId) {
-    await appendConversationArchiveMessage(userId, archiveId, message);
+    await appendConversationArchiveMessage(userId, archiveId, message, signal);
     return message;
   }
   if (isDemoMode()) { await appendDemoConversationMessages(userId, [message]); return message; }
-  const result = await supabase.from("ai_conversations").insert({
+  const query = supabase.from("ai_conversations").insert({
     id: message.id, user_id: userId, role: message.role, content: message.content, created_at: message.created_at,
-  }).select("*").single();
+  }).select("*");
+  const result = await (signal ? query.abortSignal(signal) : query).single();
+  throwIfAborted(signal);
   assertNoError(result.error);
   return result.data as ChatMessage;
 }
@@ -228,7 +218,7 @@ export async function sendAiMessage(input: {
       await abortableDelay(34, input.signal);
     }
     const assistantMessage = { id: crypto.randomUUID(), role: "assistant", content, created_at: new Date().toISOString() } as ChatMessage;
-    await persistChatMessage(input.userId, assistantMessage, input.archiveId);
+    await persistChatMessage(input.userId, assistantMessage, input.archiveId, input.signal);
     return {
       userMessage,
       assistantMessage,
@@ -281,15 +271,18 @@ export async function sendAiMessage(input: {
     onStatus: input.onStatus,
     onDelta: input.onDelta,
   });
+  throwIfAborted(input.signal);
   if (!input.archiveId) {
-    const current = await supabase.from("ai_conversations").select("id")
-      .eq("user_id", input.userId).eq("id", userMessage.id).maybeSingle();
+    const query = supabase.from("ai_conversations").select("id")
+      .eq("user_id", input.userId).eq("id", userMessage.id);
+    const current = await (input.signal ? query.abortSignal(input.signal) : query).maybeSingle();
+    throwIfAborted(input.signal);
     assertNoError(current.error);
     if (!current.data) throw new Error(lang === "zh" ? "这段聊天已从云端清除，本次旧回复不会重新保存。" : "This conversation was cleared in the cloud. The old reply will not be saved again.");
   }
   const assistantMessage = await persistChatMessage(input.userId, {
     id: crypto.randomUUID(), role: "assistant", content, created_at: new Date().toISOString(),
-  }, input.archiveId);
+  }, input.archiveId, input.signal);
 
   return {
     userMessage,
@@ -353,13 +346,16 @@ async function requestAiReply(input: {
 }
 
 async function consumeAiStream(response: Response, input: {
+  signal?: AbortSignal;
   processing: ProcessingSequence;
   onStatus?: (step: AiProcessingStep | null) => void;
   onDelta?: (content: string, delta: string) => void;
 }) {
+  throwIfAborted(input.signal);
   const contentType = response.headers.get("content-type")?.toLowerCase() ?? "";
   if (contentType.includes("application/json")) {
     const payload = await response.json() as Record<string, unknown>;
+    throwIfAborted(input.signal);
     const message = typeof payload.error === "string" ? payload.error : typeof payload.message === "string" ? payload.message : "";
     if (!response.ok || message) throw new Error(message || "AI 回复失败，请稍后重试。");
     const jsonSegments = validateChatReplySegments(payload.segments);
@@ -367,12 +363,15 @@ async function consumeAiStream(response: Response, input: {
     if (!content) throw new Error("真实 AI 服务没有返回有效内容，请稍后重试。");
     input.processing.finish();
     await input.processing;
+    throwIfAborted(input.signal);
     input.onStatus?.(null);
     input.onDelta?.(content, content);
     return jsonSegments ? encodeChatReplySegments(jsonSegments) : content;
   }
   if (!response.body) throw new Error("AI 回复服务没有返回可读取的流，请稍后重试。");
   const reader = response.body.getReader();
+  const abort = () => { void reader.cancel().catch(() => undefined); };
+  input.signal?.addEventListener("abort", abort, { once: true });
   const decoder = new TextDecoder();
   let buffer = "";
   let streamed = "";
@@ -385,11 +384,13 @@ async function consumeAiStream(response: Response, input: {
     if (preludeFinished) return;
     input.processing.finish();
     await input.processing;
+    throwIfAborted(input.signal);
     input.onStatus?.(null);
     preludeFinished = true;
   };
 
   const acceptEvent = async (parsed: AiSseEvent) => {
+    throwIfAborted(input.signal);
     if (parsed.event === "error") {
       const message = typeof parsed.data.message === "string" ? parsed.data.message : "AI 回复在生成过程中中断，请重试。";
       throw streamed ? new AiStreamInterruptedError(message, streamed) : new Error(message);
@@ -410,18 +411,29 @@ async function consumeAiStream(response: Response, input: {
 
   try {
     while (true) {
+      throwIfAborted(input.signal);
       const { value, done } = await reader.read();
+      throwIfAborted(input.signal);
       buffer += decoder.decode(value ?? new Uint8Array(), { stream: !done });
       const drained = drainAiSseBuffer(buffer, done);
       buffer = drained.rest;
-      for (const parsed of drained.events) await acceptEvent(parsed);
+      for (const parsed of drained.events) {
+        await acceptEvent(parsed);
+        if (receivedDone) break;
+      }
 
-      if (done) break;
+      if (done || receivedDone) break;
     }
   } catch (error) {
+    throwIfAborted(input.signal);
+    if (error instanceof Error && error.name === "AbortError") throw error;
     if (error instanceof AiStreamInterruptedError || !streamed) throw error;
     const message = error instanceof Error && error.message ? error.message : "AI 回复连接中断，请重试。";
     throw new AiStreamInterruptedError(message, streamed);
+  } finally {
+    input.signal?.removeEventListener("abort", abort);
+    void reader.cancel().catch(() => undefined);
+    reader.releaseLock();
   }
 
   await finishPrelude();
