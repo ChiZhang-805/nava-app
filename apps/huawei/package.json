@@ -2,7 +2,10 @@
   "name": "@nava/huawei",
   "private": true,
   "scripts": {
-    "doctor": "node ../../tools/platform-doctor.mjs --platform=huawei",
-    "build": "node ../../tools/platform-doctor.mjs --platform=huawei --build"
+    "doctor": "node tools/build.mjs --doctor",
+    "prepare": "node tools/prepare.mjs",
+    "resources:check": "node tools/prepare.mjs --check",
+    "test": "node --test tests/*.test.mjs",
+    "build": "node tools/build.mjs"
   }
 }
