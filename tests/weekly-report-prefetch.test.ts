@@ -10,6 +10,18 @@ const recordsSource = readFileSync(new URL("../src/services/records.ts", import.
 const healthSource = readFileSync(new URL("../src/services/health.ts", import.meta.url), "utf8");
 const reportSource = readFileSync(new URL("../src/services/healthReport.ts", import.meta.url), "utf8");
 const prefetchSource = readFileSync(new URL("../src/services/weeklyReportPrefetch.ts", import.meta.url), "utf8");
+const appSource = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
+
+test("a completed request after sign-out is not reported as a current result", async () => {
+  let current = true;
+  const result = await executeWeeklyPrefetchQueue({
+    endDates: ["2026-11-22"],
+    isCurrent: () => current,
+    prepare: async () => ({ sourceRevision: "a" }),
+    generate: async () => { current = false; },
+  });
+  assert.equal(result[0].status, "cancelled");
+});
 const policySource = readFileSync(new URL("../src/services/weeklyReportPrefetchPolicy.ts", import.meta.url), "utf8");
 
 function bundle(dates: Partial<Record<"moods" | "sleeps" | "exercises" | "nutritions" | "focus" | "faces", string[]>>, journal: string[] = []) {
@@ -92,6 +104,7 @@ test("an account cancellation never reports unfinished generation as successful"
 });
 
 test("the authenticated hook pre-generates silently and isolates account changes", () => {
+  assert.match(appSource, /useWeeklyReportPrefetch\(\{ userId: user\?\.id \?\? null, deviceDate, locale \}\)/);
   assert.match(hookSource, /subscribeHealthSyncCompletion\(userId/);
   assert.match(hookSource, /detail\.userId !== userId/);
   assert.match(hookSource, /clearHealthReportCache\(userId\)/);

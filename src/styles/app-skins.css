@@ -630,9 +630,9 @@
   --integrated-local-header-height: clamp(42px, 5.5dvh, 50px);
   --integrated-local-header-gap: clamp(4px, .8dvh, 7px);
   /* One dock geometry is shared with the home screen. */
-  --home-main-button-size: clamp(86px, 23.2cqw, 100px);
-  --home-main-button-half: clamp(43px, 11.6cqw, 50px);
-  --home-secondary-button-size: clamp(44px, 11.3cqw, 49px);
+  --home-main-button-size: clamp(76px, 21cqw, 88px);
+  --home-main-button-half: clamp(38px, 10.5cqw, 44px);
+  --home-secondary-button-size: clamp(44px, 12.5cqw, 54px);
   --home-indicator-bottom: var(--nava-home-indicator-bottom, 8px);
   --home-indicator-height: var(--nava-home-indicator-height, 5px);
   --home-dock-center-bottom: max(
@@ -967,6 +967,13 @@
   isolation: isolate;
   touch-action: none;
 }
+.phone-frame[data-app-skin][data-shell-integrated="true"] > .bottom-nav.has-liquid-indicator {
+  padding-inline: clamp(16px, calc(10cqw - 16px), 27px);
+}
+.phone-frame[data-app-skin][data-shell-integrated="true"] > .bottom-nav.has-liquid-indicator::before {
+  left: 12px;
+  right: 12px;
+}
 
 .phone-frame > .bottom-nav.has-liquid-indicator .nav-liquid-indicator {
   position: absolute;
@@ -1014,8 +1021,8 @@
 /* A single floating capsule and a single selector replace the stacked button
    plates/halos. Only the inner glyph responds to pressure, never its geometry. */
 .phone-frame[data-app-skin] > .bottom-nav.has-liquid-indicator .nav-button:not(.ai-nav-button) {
-  width: clamp(44px, 13.5cqw, 58px);
-  flex: 0 0 clamp(44px, 13.5cqw, 58px);
+  width: var(--home-secondary-button-size);
+  flex: 0 0 var(--home-secondary-button-size);
   height: 54px;
   min-height: 44px;
   display: flex;
@@ -1043,7 +1050,9 @@
   padding: 0;
   clip: auto;
   clip-path: none;
-  overflow: visible;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 11px;
   font-weight: 650;
   line-height: 1.2;

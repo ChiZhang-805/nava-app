@@ -89,9 +89,10 @@ export async function deleteJournal(userId:string,id:string) {
     if(next.length===records.length)throw Error('Record no longer exists');
     writeDemoRecords(next);return;
   }
-  const {data,error}=await supabase.from('journal_entries').delete().eq('user_id',userId).eq('id',id).select('id');
+  const {data,error}=await supabase.from('journal_entries').delete().eq('user_id',userId).eq('id',id).select('id,record_date');
   if(error) throw error;
   if(data.length!==1) throw Error('Record no longer exists');
+  emitWeeklyReportSourceChanged({userId,recordDate:data[0].record_date,source:'journal'});
 }
 export async function saveJournalSettings(userId:string,settings:Record<string,unknown>) {
   if(isDemoMode()){

@@ -4,6 +4,7 @@ import { shiftDateISO } from "./date";
 import { validCompactReportBullet, type CompactSummary, type WeeklyCompactSummary } from "./reportSummaryContract";
 import type { UserProfile } from "./profile";
 import type { TrendBundle } from "../types";
+import { ReportRequestQueue } from "./reportRequestQueue";
 
 export type HealthReportScope = "mood" | "sleep" | "exercise" | "focus" | "face" | "weekly";
 
@@ -30,17 +31,17 @@ export interface HealthAiReport {
   periodEnd: string;
 }
 
-const pending = new Map<string, Promise<HealthAiReport>>();
+const pending = new ReportRequestQueue<HealthAiReport>();
 const resolved = new Map<string, { sourceRevision: string; report: HealthAiReport }>();
 const cacheEpoch = new Map<string, number>();
+let cacheGeneration = 0;
 
 /** Prevents a signed-out account's in-memory report from surviving account changes. */
 export function clearHealthReportCache(userId?: string) {
   const prefix = userId ? `${userId}:` : "";
   for (const key of resolved.keys()) if (!userId || key.startsWith(prefix)) resolved.delete(key);
-  for (const key of pending.keys()) if (!userId || key.startsWith(prefix)) pending.delete(key);
   if (userId) cacheEpoch.set(userId, (cacheEpoch.get(userId) ?? 0) + 1);
-  else cacheEpoch.clear();
+  else { cacheGeneration += 1; cacheEpoch.clear(); }
 }
 
 export function peekHealthAiReport(input: {
@@ -246,19 +247,22 @@ export async function loadHealthAiReport(input: {
     throw new Error(input.locale === "zh" ? "登录账号已切换，本次预生成已取消。" : "The signed-in account changed, so pre-generation was cancelled.");
   }
   const requestEpoch = cacheEpoch.get(userKey) ?? 0;
+  const requestGeneration = cacheGeneration;
   const baseKey = `${userKey}:${input.scope}:${input.endDate}:${input.locale}`;
   if (input.refresh) resolved.delete(baseKey);
   else if (input.sourceRevision) {
     const cached = resolved.get(baseKey);
     if (cached?.sourceRevision === input.sourceRevision) return cached.report;
   }
-  const key = `${baseKey}:${input.sourceRevision ?? "uncached"}:${input.refresh ? "refresh" : "cached"}`;
-  const active = pending.get(key);
-  if (active) return active;
-  const request = (async () => {
+  const revision = `${requestGeneration}:${requestEpoch}:${input.sourceRevision ?? "uncached"}:${input.refresh ? "refresh" : "cached"}`;
+  return pending.run(baseKey, revision, async () => {
+    const currentSession = (await supabase.auth.getSession()).data.session;
+    if (currentSession?.user.id !== userKey || cacheGeneration !== requestGeneration || (cacheEpoch.get(userKey) ?? 0) !== requestEpoch) {
+      throw new DOMException("Report session changed", "AbortError");
+    }
     const response = await supabase.functions.invoke<HealthAiReport>("ai-health-report", {
       body: { scope: input.scope, endDate: input.endDate, lang: input.locale, refresh: input.refresh === true },
-      headers: { Authorization: `Bearer ${accessToken}` },
+      headers: { Authorization: `Bearer ${currentSession.access_token}` },
     });
     if (response.error) throw await healthReportError(response.error, input.locale);
     const report = response.data;
@@ -268,13 +272,7 @@ export async function loadHealthAiReport(input: {
     if (!report || report.provider !== "deepseek" || report.bullets.length !== 4 || !report.bullets.every((bullet) => validBullet(bullet, input.locale)) || !compactBulletsValid || !validStructuredReport(report, input.locale)) {
       throw new Error(input.locale === "zh" ? "AI 健康报告格式无效，请稍后重试。" : "The AI health report was invalid. Please retry.");
     }
-    if (input.sourceRevision && (cacheEpoch.get(userKey) ?? 0) === requestEpoch) resolved.set(baseKey, { sourceRevision: input.sourceRevision, report });
+    if (input.sourceRevision && cacheGeneration === requestGeneration && (cacheEpoch.get(userKey) ?? 0) === requestEpoch) resolved.set(baseKey, { sourceRevision: input.sourceRevision, report });
     return report;
-  })();
-  pending.set(key, request);
-  try {
-    return await request;
-  } finally {
-    if (pending.get(key) === request) pending.delete(key);
-  }
+  });
 }

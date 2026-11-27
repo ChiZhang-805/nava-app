@@ -1,6 +1,7 @@
 import { supabase } from "./supabaseClient";
 import { demoProfile, isDemoMode } from "./demo";
 import { fileToDataUrl } from "./media";
+import { emitWeeklyReportSourceChanged } from "./weeklyReportSourceEvents";
 
 const DEMO_PROFILE_STORAGE_KEY = "nava.demo.profile.v1";
 
@@ -63,10 +64,14 @@ export async function saveProfile(profile: Partial<UserProfile> & { id: string }
 
   const updated = await supabase.from("profiles").update(changes).eq("id", id).select("*").maybeSingle();
   if (updated.error) throw updated.error;
-  if (updated.data) return hydrateProfileAvatar(updated.data as UserProfile);
+  if (updated.data) {
+    emitWeeklyReportSourceChanged({ userId: id, source: "profile" });
+    return hydrateProfileAvatar(updated.data as UserProfile);
+  }
 
   const inserted = await supabase.from("profiles").insert({ id, ...changes }).select("*").single();
   if (inserted.error) throw inserted.error;
+  emitWeeklyReportSourceChanged({ userId: id, source: "profile" });
   return hydrateProfileAvatar(inserted.data as UserProfile);
 }
 

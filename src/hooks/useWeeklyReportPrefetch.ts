@@ -66,6 +66,11 @@ export default function useWeeklyReportPrefetch(input: {
     const onSourceChanged = (event: Event) => {
       const detail = (event as CustomEvent<WeeklyReportSourceChange>).detail;
       if (!detail || detail.userId !== userId) return;
+      if (detail.source === "profile") {
+        clearHealthReportCache(userId);
+        schedule(recentPreparableWeekEnds(deviceDate));
+        return;
+      }
       if (detail.recordDate) {
         const weekEnd = naturalWeekDateRange(new Date(`${detail.recordDate}T12:00:00`)).endDate;
         if (weekEnd > naturalWeekDateRange(new Date(`${deviceDate}T12:00:00`)).endDate) return;

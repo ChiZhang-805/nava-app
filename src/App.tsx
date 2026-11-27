@@ -35,6 +35,7 @@ import { resolveTodoFocusPlan } from "./services/focusPlanning.ts";
 import useDeviceDate from "./hooks/useDeviceDate";
 import useIndependentReminders from "./hooks/useIndependentReminders";
 import useNativeHealthAutoSync from "./hooks/useNativeHealthAutoSync";
+import useWeeklyReportPrefetch from "./hooks/useWeeklyReportPrefetch";
 import { subscribeHealthSyncCompletion } from "./services/health";
 import { isAiSpeechSupported } from "./services/aiSpeech";
 import {
@@ -314,6 +315,7 @@ function MobileShell({
   }, []);
 
   useNativeHealthAutoSync(user?.id ?? null, refreshHealthViews, refreshKey);
+  useWeeklyReportPrefetch({ userId: user?.id ?? null, deviceDate, locale });
 
   useEffect(() => {
     if (!user) return;
@@ -700,11 +702,17 @@ function MobileShell({
       ? centerX
       : Math.min(Math.max((pointerX - navRect.left) / scaleX - nav.clientLeft, minX), maxX);
     const previousX = liquidPointerXRef.current ?? resolvedCenterX;
-    const stretch = pointerX === undefined ? 0 : Math.min(Math.abs(resolvedCenterX - previousX) * 0.24, 14);
+    const stretch = pointerX === undefined ? 0 : Math.min(Math.abs(resolvedCenterX - previousX) * 0.18, 6);
     liquidPointerXRef.current = resolvedCenterX;
-    const width = button.offsetWidth + 6 + stretch;
+    const width = button.offsetWidth + 2 + stretch;
     const height = button.offsetHeight + 4;
-    nav.style.setProperty("--nav-liquid-x", `${resolvedCenterX - width / 2}px`);
+    const aiButton = nav.querySelector<HTMLButtonElement>('.nav-button[data-tab="ai"]');
+    // Leave real visual clearance around the centre orb, even while scrubbing.
+    const paintedCenterX = !aiButton || tab === "ai" ? resolvedCenterX
+      : button.offsetLeft < aiButton.offsetLeft
+        ? Math.min(resolvedCenterX, aiButton.offsetLeft - 6 - width / 2)
+        : Math.max(resolvedCenterX, aiButton.offsetLeft + aiButton.offsetWidth + 6 + width / 2);
+    nav.style.setProperty("--nav-liquid-x", `${paintedCenterX - width / 2}px`);
     nav.style.setProperty("--nav-liquid-y", `${button.offsetTop - 2}px`);
     nav.style.setProperty("--nav-liquid-width", `${width}px`);
     nav.style.setProperty("--nav-liquid-height", `${height}px`);
@@ -1215,7 +1223,7 @@ function MobileShell({
               onPointerCancel={isAiTab ? () => endAiLongPress(true) : undefined}
               onContextMenu={isAiTab ? (event) => event.preventDefault() : undefined}
               aria-label={isAiTab ? t("ai.longPressHint") : t(tab.labelKey)}
-              title={isAiTab ? t("ai.longPressHint") : undefined}
+              title={isAiTab ? t("ai.longPressHint") : t(tab.labelKey)}
               aria-current={selected ? "page" : undefined}
               aria-pressed={selected}
             >

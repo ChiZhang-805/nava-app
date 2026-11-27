@@ -22,6 +22,7 @@ async function assertSelector(page, tab) {
     const button = nav.querySelector(`[data-tab="${activeTab}"]`);
     const indicator = nav.querySelector(".nav-liquid-indicator");
     const b = button.getBoundingClientRect(), i = indicator.getBoundingClientRect();
+    const a = nav.querySelector(".ai-nav-button").getBoundingClientRect();
     const style = getComputedStyle(button);
     return {
       dx: Math.abs(b.x + b.width / 2 - i.x - i.width / 2),
@@ -33,6 +34,7 @@ async function assertSelector(page, tab) {
       width: button.offsetWidth, height: button.offsetHeight,
       buttonsOverlap: [...nav.querySelectorAll(".nav-button")].some((node, index, all) => index > 0 && all[index - 1].getBoundingClientRect().right > node.getBoundingClientRect().left + 1),
       orb: nav.querySelector(".ai-nav-button").offsetWidth,
+      visibleGap: b.x < a.x ? a.left - i.right : i.left - a.right,
       labels: [...nav.querySelectorAll(".nav-button:not(.ai-nav-button) > span:last-child")].map((node) => node.textContent),
       textGap: (() => {
         const glyph = button.querySelector(".figma-nav-icon").getBoundingClientRect();
@@ -52,7 +54,8 @@ async function assertSelector(page, tab) {
   assert.equal(geometry.background, "rgba(0, 0, 0, 0)");
   assert.ok(geometry.width >= 44 && geometry.height >= 44);
   assert.equal(geometry.buttonsOverlap, false, "all five hit targets stay disjoint");
-  assert.ok(geometry.orb >= 86, "preserve the prominent AI entrance");
+  assert.ok(geometry.orb >= 76 && geometry.orb > geometry.width * 1.4, "preserve a proportionate AI entrance");
+  assert.ok(geometry.visibleGap >= 3.9, `the visible selector must clear the central orb: ${JSON.stringify(geometry)}`);
   assert.deepEqual(geometry.labels, ["首页", "报告", "成长", "我的"]);
   assert.ok(geometry.textGap >= 2.5, "the icon and its label need a visible gap, including scaled previews");
   assert.equal(geometry.labelOverflows, false);

@@ -108,7 +108,7 @@
     "nutrition:integrity:test": "node --experimental-strip-types --test tests/nutrition-integrity.test.ts",
     "nutrition:confirmation:test": "node --experimental-strip-types --test tests/nutrition-confirmation.test.ts",
     "nutrition:confirmation:visual": "node scripts/verify-nutrition-confirmation-ui.mjs",
-    "weekly-report:test": "node --experimental-strip-types --test tests/weekly-report.test.ts tests/weekly-report-prefetch.test.ts",
+    "weekly-report:test": "node --experimental-strip-types --test tests/weekly-report.test.ts tests/weekly-report-prefetch.test.ts tests/report-request-queue.test.ts",
     "report-share:test": "node --experimental-strip-types --test tests/report-share-card.test.ts tests/device-date.test.ts tests/history-report-state.test.ts",
     "navigation:test": "node --experimental-strip-types --test tests/shell-history.test.ts tests/home-experience.test.ts tests/navigation-gestures.test.ts",
     "ai:speech:test": "node --experimental-strip-types --test tests/ai-speech.test.ts",

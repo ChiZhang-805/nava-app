@@ -3,7 +3,7 @@ export const weeklyReportSourceChangedEvent = "nava:weekly-report-source-changed
 export type WeeklyReportSourceChange = {
   userId: string;
   recordDate?: string;
-  source: "journal" | "record" | "health";
+  source: "journal" | "record" | "health" | "profile";
 };
 
 export function emitWeeklyReportSourceChanged(detail: WeeklyReportSourceChange) {

@@ -38,7 +38,7 @@ export async function executeWeeklyPrefetchQueue<T>(input: {
     }
     results.push({
       endDate,
-      status: generated ? "generated" : input.isCurrent && !input.isCurrent() ? "cancelled" : "failed",
+      status: input.isCurrent && !input.isCurrent() ? "cancelled" : generated ? "generated" : "failed",
     });
   }
   return results;
