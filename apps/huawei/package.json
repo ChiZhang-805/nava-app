@@ -1,0 +1,8 @@
+{
+  "name": "@nava/huawei",
+  "private": true,
+  "scripts": {
+    "doctor": "node ../../tools/platform-doctor.mjs --platform=huawei",
+    "build": "node ../../tools/platform-doctor.mjs --platform=huawei --build"
+  }
+}

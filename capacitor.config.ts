@@ -5,7 +5,7 @@ const config: CapacitorConfig = {
   appName: "NAVA",
   webDir: "dist",
   android: {
-    path: "apps/android-generic",
+    path: "apps/android",
   },
   ios: {
     path: "apps/ios",

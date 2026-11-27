@@ -8,9 +8,9 @@ const dispatch = readFileSync(new URL("backend/supabase/functions/push-dispatch/
 const migration = readFileSync(new URL("backend/supabase/migrations/202609070005_remote_push_devices.sql", root), "utf8");
 const delegate = readFileSync(new URL("apps/ios/App/App/AppDelegate.swift", root), "utf8");
 const entitlements = readFileSync(new URL("apps/ios/App/App/App.entitlements", root), "utf8");
-const androidManifest = readFileSync(new URL("apps/android-generic/app/src/main/AndroidManifest.xml", root), "utf8");
-const androidBuild = readFileSync(new URL("apps/android-generic/app/build.gradle", root), "utf8");
-const androidInstrumentedTest = readFileSync(new URL("apps/android-generic/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java", root), "utf8");
+const androidManifest = readFileSync(new URL("apps/android/app/src/main/AndroidManifest.xml", root), "utf8");
+const androidBuild = readFileSync(new URL("apps/android/app/build.gradle", root), "utf8");
+const androidInstrumentedTest = readFileSync(new URL("apps/android/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java", root), "utf8");
 
 test("native shells register revocable account-scoped push devices", () => {
   assert.match(source, /PushNotifications\.register\(\)/);
@@ -27,9 +27,9 @@ test("native shells register revocable account-scoped push devices", () => {
   assert.match(androidManifest, /@drawable\/nava_launcher/);
   assert.match(androidBuild, /applicationId "health\.nava\.mobile"/);
   assert.match(androidInstrumentedTest, /health\.nava\.mobile/);
-  assert.ok(existsSync(new URL("apps/android-generic/app/build.gradle", root)));
-  assert.ok(existsSync(new URL("apps/android-generic/app/src/main/res/drawable-nodpi/nava_launcher.png", root)));
-  assert.ok(existsSync(new URL("apps/android-generic/app/src/main/res/drawable/ic_stat_nava.xml", root)));
+  assert.ok(existsSync(new URL("apps/android/app/build.gradle", root)));
+  assert.ok(existsSync(new URL("apps/android/app/src/main/res/drawable-nodpi/nava_launcher.png", root)));
+  assert.ok(existsSync(new URL("apps/android/app/src/main/res/drawable/ic_stat_nava.xml", root)));
 });
 
 test("remote dispatcher supports APNs, FCM, and HMS without exposing provider credentials", () => {

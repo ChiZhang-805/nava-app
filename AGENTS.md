@@ -11,9 +11,9 @@ They complement the workspace rules in the parent environment.
   into the source repository.
 - Platform applications are independently engineered under `apps/`: Web in
   `apps/web-mobile`, iOS in `apps/ios`, watchOS in `apps/watchos`, and the generic
-  Android boundary in `apps/android-generic`. Share contracts and brand assets;
+  Android boundary in `apps/android`. Share contracts and brand assets;
   do not force platform UI implementations into a common component layer.
-- `apps/huawei-harmonyos` and `apps/xiaomi-hyperos` are explicit implementation
+- `apps/huawei` and `apps/xiaomi` are explicit implementation
   boundaries with diagnostic build failures, not completed clients. Keep their
   status honest in `contracts/feature-specs/platform-matrix.json`.
 - Canonical backend source is `backend/supabase`, cross-platform schemas and
@@ -21,7 +21,7 @@ They complement the workspace rules in the parent environment.
   test, migration, preview, and release tooling is in `tools`.
 - Root npm commands are the stable orchestrator. Root `dist` is generated release
   staging only; never treat it as editable source or a platform application.
-- `apps/android-generic` does not imply Huawei or Xiaomi vendor support. Do not
+- `apps/android` does not imply Huawei or Xiaomi vendor support. Do not
   claim those SDKs, credentials, console configuration, or device acceptance are
   complete until their concrete implementation and evidence exist.
 - Read `docs/INDEX.md`, `docs/CODEX_HANDOFF_CURRENT.md`, and the relevant current

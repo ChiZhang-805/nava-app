@@ -28,7 +28,7 @@ test('Capacitor resolves the real migrated projects and packaged resource locati
   assert.equal(config.ios.nativeTargetDirAbs, path.join(root, 'apps/ios/App/App'));
   assert.equal(await config.ios.nativeXcodeWorkspaceDirAbs, path.join(root, 'apps/ios/App/App.xcworkspace'));
   assert.equal(await config.ios.webDirAbs, path.join(root, 'apps/ios/App/App/public'));
-  assert.equal(config.android.platformDirAbs, path.join(root, 'apps/android-generic'));
+  assert.equal(config.android.platformDirAbs, path.join(root, 'apps/android'));
   assert.equal(config.app.webDirAbs, path.join(root, 'dist'));
   assert.ok(existsSync(path.join(config.ios.nativeProjectDirAbs, 'Podfile')));
   assert.ok(existsSync(path.join(config.ios.nativeTargetDirAbs, 'NavaBridgeViewController.swift')));
@@ -50,7 +50,7 @@ test('canonical source roots and platform entries are unambiguous', () => {
 
 test('vendor boundaries remain explicit and cannot claim an empty app is built', () => {
   const matrix = JSON.parse(read('contracts/feature-specs/platform-matrix.json'));
-  for (const id of ['huawei-harmonyos', 'xiaomi-hyperos']) {
+  for (const id of ['huawei', 'xiaomi']) {
     const state = matrix.platforms.find(p => p.id === id);
     assert.equal(state.status, 'not-independently-implemented');
     assert.equal(state.currentPath, null);

@@ -39,26 +39,26 @@
       ]
     },
     {
-      "id": "android-generic",
-      "targetPath": "apps/android-generic",
-      "currentPath": "apps/android-generic",
+      "id": "android",
+      "targetPath": "apps/android",
+      "currentPath": "apps/android",
       "status": "capacitor-shell",
       "runtime": "Generic Android Capacitor shell without independent native feature parity",
       "evidence": [
-        "apps/android-generic/app/src/main/java"
+        "apps/android/app/src/main/java"
       ]
     },
     {
-      "id": "huawei-harmonyos",
-      "targetPath": "apps/huawei-harmonyos",
+      "id": "huawei",
+      "targetPath": "apps/huawei",
       "currentPath": null,
       "status": "not-independently-implemented",
       "runtime": null,
       "evidence": []
     },
     {
-      "id": "xiaomi-hyperos",
-      "targetPath": "apps/xiaomi-hyperos",
+      "id": "xiaomi",
+      "targetPath": "apps/xiaomi",
       "currentPath": null,
       "status": "not-independently-implemented",
       "runtime": null,

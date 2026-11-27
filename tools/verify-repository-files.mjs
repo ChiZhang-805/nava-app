@@ -62,7 +62,7 @@ for (const file of files) {
     try { text = decoder.decode(buffer); }
     catch (error) { fail(file, "utf8", error instanceof Error ? error.message : String(error)); }
     if (text != null) {
-      if (/^apps\/(?:web-mobile\/(?:src|public)|ios|watchos|android-generic)\//.test(normalized) && !normalized.includes('/assets/')) sourceTexts.push({file,text});
+      if (/^apps\/(?:web-mobile\/(?:src|public)|ios|watchos|android)\//.test(normalized) && !normalized.includes('/assets/')) sourceTexts.push({file,text});
       if (/^(<<<<<<< |=======\s*$|>>>>>>> )/m.test(text)) fail(file, "merge-marker", "unresolved merge conflict marker");
       if (extension === ".json") {
         jsonFiles += 1;

@@ -1,5 +1,5 @@
 {
-  "name": "@nava/android-generic",
+  "name": "@nava/android",
   "private": true,
   "scripts": {
     "prepare:native": "cd ../.. && npm run build:native && npx cap sync android",

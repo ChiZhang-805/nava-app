@@ -131,9 +131,9 @@ test("platform matrix distinguishes current evidence from future target paths", 
     "apps/web-mobile",
     "apps/ios",
     "apps/watchos",
-    "apps/android-generic",
-    "apps/huawei-harmonyos",
-    "apps/xiaomi-hyperos",
+    "apps/android",
+    "apps/huawei",
+    "apps/xiaomi",
   ];
   assert.deepEqual(matrix.platforms.map((platform) => platform.targetPath), expectedTargets);
   assert.equal(matrix.backend.targetPath, "backend/supabase");
@@ -144,17 +144,17 @@ test("platform matrix distinguishes current evidence from future target paths", 
   }
   assert.equal(matrix.platforms.find((platform) => platform.id === "ios").status, "webview-primary-native-partial-opt-in");
   assert.equal(matrix.platforms.find((platform) => platform.id === "watchos").status, "iphone-companion");
-  assert.equal(matrix.platforms.find((platform) => platform.id === "android-generic").status, "capacitor-shell");
-  assert.equal(matrix.platforms.find((platform) => platform.id === "huawei-harmonyos").currentPath, null);
-  assert.equal(matrix.platforms.find((platform) => platform.id === "xiaomi-hyperos").currentPath, null);
+  assert.equal(matrix.platforms.find((platform) => platform.id === "android").status, "capacitor-shell");
+  assert.equal(matrix.platforms.find((platform) => platform.id === "huawei").currentPath, null);
+  assert.equal(matrix.platforms.find((platform) => platform.id === "xiaomi").currentPath, null);
   assert.equal(existsSync(at("backend/supabase")), true);
 
   const plist = text("apps/ios/App", "App", "Info.plist");
   const bridge = text("apps/ios/App", "App", "NavaBridgeViewController.swift");
   const androidCandidates = [
-    at("apps/android-generic", "app", "src", "main", "java", "health", "nava", "mobile", "MainActivity.java"),
-    at("apps/android-generic", "app", "src", "main", "java", "com", "nava", "app", "MainActivity.java"),
-    at("apps/android-generic", "app", "src", "main", "java", "com", "nava", "app", "MainActivity.kt"),
+    at("apps/android", "app", "src", "main", "java", "health", "nava", "mobile", "MainActivity.java"),
+    at("apps/android", "app", "src", "main", "java", "com", "nava", "app", "MainActivity.java"),
+    at("apps/android", "app", "src", "main", "java", "com", "nava", "app", "MainActivity.kt"),
   ];
   assert.match(plist, /NavaNativeUIEnabled/);
   assert.match(plist, /<false\/>/);

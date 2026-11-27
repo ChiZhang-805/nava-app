@@ -19,9 +19,9 @@ apps/
   web-mobile/       React/Vite application and Web-owned tests
   ios/              native iOS workspace under App/ (required by Capacitor)
   watchos/          watchOS companion application
-  android-generic/  generic Android/Capacitor integration boundary
-  huawei-harmonyos/ explicit unimplemented ArkTS/HarmonyOS boundary
-  xiaomi-hyperos/   explicit unimplemented Xiaomi application boundary
+  android/  generic Android/Capacitor integration boundary
+  huawei/ explicit unimplemented ArkTS/HarmonyOS boundary
+  xiaomi/   explicit unimplemented Xiaomi application boundary
 backend/
   supabase/         configuration, migrations, Edge Functions, backend tests
 contracts/          cross-platform API, data, events, capability schemas
@@ -157,7 +157,7 @@ background behavior remain device/toolchain boundaries rather than CI inference.
 
 ## Android vendor status
 
-`apps/android-generic` records the generic Android boundary only.
+`apps/android` records the generic Android boundary only.
 
 | Capability | Current status |
 | --- | --- |

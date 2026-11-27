@@ -1,7 +1,7 @@
 # Xiaomi HyperOS boundary
 
 An independent Xiaomi application has not been implemented. The generic Android
-Capacitor project lives at `../android-generic`; it is not represented as a completed
+Capacitor project lives at `../android`; it is not represented as a completed
 Xiaomi client. No Xiaomi push, health integration or vendor release signing exists here.
 
 `npm run doctor` reports JDK/Android SDK availability. `npm run build` intentionally

@@ -15,16 +15,16 @@ The repository layout and ownership contract are documented in
 | `apps/web-mobile` | React/Vite mobile Web application, browser assets, Web tests, and Web build configuration |
 | `apps/ios` | iOS project with Capacitor-required `App/` workspace nesting and partial SwiftUI |
 | `apps/watchos` | watchOS companion source and resources |
-| `apps/android-generic` | Generic Android integration boundary and current Capacitor/Android material |
-| `apps/huawei-harmonyos` | Explicit ArkTS/HarmonyOS implementation boundary; no buildable client yet |
-| `apps/xiaomi-hyperos` | Explicit Xiaomi implementation boundary; no independent client yet |
+| `apps/android` | Generic Android integration boundary and current Capacitor/Android material |
+| `apps/huawei` | Explicit ArkTS/HarmonyOS implementation boundary; no buildable client yet |
+| `apps/xiaomi` | Explicit Xiaomi implementation boundary; no independent client yet |
 | `backend/supabase` | Supabase migrations, Edge Functions, configuration, and backend tests |
 | `contracts` | Cross-platform API, event, and data contracts |
 | `brand` | Approved cross-platform identity and mascot source assets |
 | `tools` | Build, verification, migration, release, and deployment tooling |
 | `docs` | Current product, platform, backend, release, and acceptance documentation |
 
-`apps/android-generic` is not a claim that Huawei or Xiaomi vendor SDKs are
+`apps/android` is not a claim that Huawei or Xiaomi vendor SDKs are
 implemented. Dedicated Huawei Mobile Services, Xiaomi push/account/health SDK
 adapters and their device acceptance suites remain unimplemented until their
 code, credentials, and real-device evidence exist.

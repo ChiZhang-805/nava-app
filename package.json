@@ -169,7 +169,7 @@
     "web:build": "npm run build",
     "ios:build": "npm --workspace @nava/ios run build",
     "watchos:build": "npm --workspace @nava/watchos run build",
-    "android:build": "npm --workspace @nava/android-generic run build"
+    "android:build": "npm --workspace @nava/android run build"
   },
   "dependencies": {
     "@capacitor/android": "^7.6.10",
@@ -223,8 +223,8 @@
     "apps/web-mobile",
     "apps/ios",
     "apps/watchos",
-    "apps/android-generic",
-    "apps/huawei-harmonyos",
-    "apps/xiaomi-hyperos"
+    "apps/android",
+    "apps/huawei",
+    "apps/xiaomi"
   ]
 }

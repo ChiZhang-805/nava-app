@@ -11,9 +11,9 @@ const platforms = [
   { id: 'web-mobile', implemented: true, sdkAvailable: has('node'), entry: 'apps/web-mobile/package.json' },
   { id: 'ios', implemented: true, sdkAvailable: process.platform === 'darwin' && has('xcodebuild'), entry: 'apps/ios/App/App.xcodeproj/project.pbxproj', limitation: 'WKWebView primary; SwiftUI opt-in remains partial' },
   { id: 'watchos', implemented: true, sdkAvailable: process.platform === 'darwin' && has('xcodebuild'), entry: 'apps/watchos/NavaWatchApp.swift', limitation: 'Companion target owned by apps/ios/App/App.xcodeproj' },
-  { id: 'android-generic', implemented: true, sdkAvailable: has('java') && Boolean(process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT), entry: 'apps/android-generic/build.gradle' },
-  { id: 'huawei-harmonyos', implemented: false, sdkAvailable: has('hvigorw') && Boolean(process.env.DEVECO_SDK_HOME), entry: 'apps/huawei-harmonyos/package.json', limitation: 'No ArkTS UIAbility or hvigor project exists yet; this boundary cannot produce a HAP' },
-  { id: 'xiaomi-hyperos', implemented: false, sdkAvailable: has('java') && Boolean(process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT), entry: 'apps/xiaomi-hyperos/package.json', limitation: 'No independent Xiaomi Android application exists yet; generic Android is not Xiaomi feature parity' },
+  { id: 'android', implemented: true, sdkAvailable: has('java') && Boolean(process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT), entry: 'apps/android/build.gradle' },
+  { id: 'huawei', implemented: false, sdkAvailable: has('hvigorw') && Boolean(process.env.DEVECO_SDK_HOME), entry: 'apps/huawei/package.json', limitation: 'No ArkTS UIAbility or hvigor project exists yet; this boundary cannot produce a HAP' },
+  { id: 'xiaomi', implemented: false, sdkAvailable: has('java') && Boolean(process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT), entry: 'apps/xiaomi/package.json', limitation: 'No independent Xiaomi Android application exists yet; generic Android is not Xiaomi feature parity' },
 ];
 const result = platforms.filter(p => !requested || p.id === requested).map(p => ({ ...p, entryExists: existsSync(path.join(root, p.entry)) }));
 if (!result.length) throw Error(`Unknown platform: ${requested}`);

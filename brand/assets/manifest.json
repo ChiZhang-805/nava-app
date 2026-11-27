@@ -49,7 +49,7 @@
     {
       "id": "android-launcher",
       "role": "platform-output",
-      "path": "apps/android-generic/app/src/main/res/drawable-nodpi/nava_launcher.png",
+      "path": "apps/android/app/src/main/res/drawable-nodpi/nava_launcher.png",
       "bytes": 1028973,
       "sha256": "efcc2ccb6f3539645d94640a175871a83ae4ca88fc1042c2d2ed5dc739e7d1fd"
     }

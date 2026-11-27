@@ -5,10 +5,10 @@
 - 实现提交 `afcdb76`，已从隔离 worktree 快进合回本目录；原来的导航等宽等高、周报提前
   生成和 SwiftUI 工作均保留。没有使用每个平台一个长期分支，也没有另建共享 UI 大包。
 - 唯一源码入口现在是 `apps/web-mobile`、`apps/ios`、`apps/watchos`、
-  `apps/android-generic`。iOS 必须保留 `apps/ios/App/{App,App.xcodeproj,App.xcworkspace,Podfile}`
+  `apps/android`。iOS 必须保留 `apps/ios/App/{App,App.xcodeproj,App.xcworkspace,Podfile}`
   层级，这是已安装 Capacitor CLI 的真实要求；默认仍为 WKWebView，SwiftUI 为部分 opt-in，
   不能宣称纯原生重写完成。Watch 保留独立源码与构建命令，发布时仍是 iPhone companion target。
-- `apps/huawei-harmonyos`、`apps/xiaomi-hyperos` 只有明确的工程边界、doctor/build 入口与
+- `apps/huawei`、`apps/xiaomi` 只有明确的工程边界、doctor/build 入口与
   未实现状态；没有真实 ArkTS/独立 Xiaomi 客户端，build 明确退出 2，不生成假 HAP/APK。
 - 后端在 `backend/supabase`，CLI 统一 `npm run supabase -- ...`，自动固定 `--workdir backend`。
   `contracts` 保存实际 API/数据/事件/功能矩阵；`brand` 保存品牌哈希索引、tokens 和设计参考。
