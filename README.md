@@ -1,91 +1,114 @@
-# NAVA App
+# NAVA multi-platform repository
 
-NAVA App 是 `Tj-jiaoao/style-muse-next` 的移动端工程，目标是服务 Apple Watch / Apple 健康用户，并和 Web 端共享同一套 Supabase 账号、数据库、Storage 与 Edge Functions。
+NAVA uses one canonical repository for independently engineered platform apps.
+Platforms share backend APIs, persisted data contracts, event schemas, product
+specifications, and approved brand assets. They do **not** have to share UI code,
+layout primitives, or navigation implementations.
 
-## 当前阶段
+The repository layout and ownership contract are documented in
+[`docs/multi-platform-repository.md`](docs/multi-platform-repository.md).
 
-- iPhone 竖屏 App 骨架。
-- Supabase 登录 / 注册 / 退出。
-- 今日页读取 Web 同源数据。
-- 情绪、睡眠、运动、饮食、专注记录写入。
-- AI 聊天调用同源 Edge Functions，已覆盖自然语言抽取和回复。
-- 已生成的 Capacitor iOS Xcode 工程，锁定 iPhone 竖屏。
-- HealthKit JS 桥接、HealthKit entitlement 与已注册的 iOS Swift 插件。
-- Apple Watch 快照发布与已注册的 WatchConnectivity iPhone 侧插件。
-- Web 上游同步脚本。
-- App 专属 Edge Functions、Supabase migrations 和部署脚本。
-- NAVA ChronoState V4.27 服务端节律算法。
-- 合成数据压力测试与算法回归测试。
+## Repository map
 
-## 本地运行
+| Path | Ownership |
+| --- | --- |
+| `apps/web-mobile` | React/Vite mobile Web application, browser assets, Web tests, and Web build configuration |
+| `apps/ios` | Native iOS Xcode workspace (the former `ios/App` contents, flattened one level) |
+| `apps/watchos` | watchOS companion source and resources |
+| `apps/android-generic` | Generic Android integration boundary and current Capacitor/Android material |
+| `backend/supabase` | Supabase migrations, Edge Functions, configuration, and backend tests |
+| `contracts` | Cross-platform API, event, and data contracts |
+| `brand` | Approved cross-platform identity and mascot source assets |
+| `tools` | Build, verification, migration, release, and deployment tooling |
+| `docs` | Current product, platform, backend, release, and acceptance documentation |
+
+`apps/android-generic` is not a claim that Huawei or Xiaomi vendor SDKs are
+implemented. Dedicated Huawei Mobile Services, Xiaomi push/account/health SDK
+adapters and their device acceptance suites remain unimplemented until their
+code, credentials, and real-device evidence exist.
+
+## Root commands are the stable entry point
+
+Run commands from the repository root. The root `package.json` is the
+orchestrator and delegates Web work to `apps/web-mobile`; callers and CI do not
+need to change to a platform-specific working directory.
 
 ```bash
-npm install
-copy .env.example .env
+npm ci
 npm run dev
-```
-
-仅在本地开发需要跳过登录查看完整 App 界面时，打开 `http://127.0.0.1:5173/?demo=1`。两个公开部署均关闭演示认证，统一连接正式 Supabase 项目并执行真实注册、登录和密码重置流程。
-
-## 团队评审链接
-
-Cloudflare Pages 推荐配置：
-
-```text
-Build command: npm run build
-Build output directory: dist
-Production branch: main
-```
-
-本机已经提交 `wrangler.toml`，如果 Cloudflare CLI 已登录，也可以直接运行：
-
-```bash
-npm run deploy:cloudflare
-```
-
-当前两个公开链接：
-
-- ChatGPT Sites：`https://nava-app-preview-cz.chizhang1031.chatgpt.site`
-- GitHub Pages：`https://chizhang-805.github.io/nava-app-preview/`
-
-两个站点必须从同一个源提交发布，并连接同一个正式 Supabase 项目；它们使用真实账号系统，不提供固定演示账号或固定验证码。任意外部邮箱的生产投递还需要按 `docs/auth-email-flow.md` 接入自定义 SMTP；默认 Supabase 邮件服务不作为正式投递通道。GitHub Pages 的公开仓库只保存编译产物与 `source.json`，真正的私有源码仍在 `nava-app`。
-
-`.env` 必须使用和 Web 端同一个 Supabase 项目：
-
-```text
-VITE_SUPABASE_URL=
-VITE_SUPABASE_PUBLISHABLE_KEY=
-```
-
-## iOS
-
-```bash
-npm run cap:sync
-npm run ios:verify
-npm run cap:open:ios
-```
-
-`ios/` 工程已提交，不要再次执行 `npx cap add ios`。在 Mac 上首次打开前安装 CocoaPods；随后在 Xcode 选择 Apple Developer Team，并确认 HealthKit capability 与 `App/App.entitlements` 一致。`NAVA Watch` target 已经嵌入 Xcode 工程并接入 WatchConnectivity；仍需在 Mac/Xcode 中完成签名、capabilities、真机与 TestFlight 验收，见 `docs/APPLE_HEALTH_WATCH_DELIVERY.md`。
-
-App 图标和启动图由当前 NAVA 字标与 WebGL 背景生成，不依赖外部图片。需要重做资源时，先运行 `npm run dev`，再在另一个终端执行 `npm run ios:assets`；脚本会生成 `1024x1024` 图标和 `2732x2732` 启动图，并检查字形中心与裁边安全区。
-
-## 验证
-
-```bash
+npm run build
 npm run verify
-npm run backend:verify
-npm run algorithm:test
-npm run data:audit
-npm run data:export
-npm run algorithm:benchmark
 ```
 
-`verify` 会执行构建、lint、npm audit、动效/算法测试、后端契约、全部 Edge Function Deno 类型检查、OTP 安全测试与 iOS 工程契约；`data:audit` 默认生成并审计 5000 个合成用户；`data:export` 默认导出同一批 5000 用户 JSONL 和 manifest 到 `artifacts/synthetic-population`，该目录只作为本地大文件产物，不提交 Git；`algorithm:test` / `algorithm:benchmark` 用于验证当前 ChronoState V4.27 算法核心，正式 benchmark 默认 5000 用户。
+The Web package also has its own build entry point for platform-focused work,
+but release automation must use the root orchestrator so contracts, provenance,
+and platform gates stay consistent. Root `dist/` is a replaceable release-staging
+directory, not source and not an independently maintained app.
 
-当前 App 后端函数：`ai-extract-data`、`ai-chat-reply`、`diet-extract`、`face-analyze`、`health-sync-ingest`、`watch-sync`、`rhythm-score`、`dnb-weekly-report`、`fdnb-recompute`、`export-user-data`、`delete-account`、`aliyun-sms-send`、`aliyun-sms-verify`、`auth-account-status`。
+For local review only, `?demo=1` may bypass login. Public builds require real
+authentication and the canonical Supabase project. Copy
+`apps/web-mobile/.env.example` to the appropriate untracked local environment
+file; never commit service-role or model-provider secrets.
 
-## 已知边界
+## Public Web releases
 
-- Windows 本机不能完成 iOS/Watch 真机编译与签名；iPhone 工程和嵌入式 watchOS target 已生成并静态验证，最终签名、真机权限、后台行为和 TestFlight 仍需 Mac + Xcode。
-- App 端只保存 Supabase anon key，不允许保存 service role key 或模型服务密钥。
-- 饮食与面部照片使用私有 Storage、账号路径隔离和短时签名链接；个人头像按产品展示需求保持公开读取。
+Both public experiences are built from the same clean canonical source SHA:
+
+- ChatGPT Sites: <https://nava-app-preview-cz.chizhang1031.chatgpt.site>
+- GitHub Pages: <https://chizhang-805.github.io/nava-app-preview/>
+
+`.github/workflows/web-canonical.yml` builds deploy-ready Sites and Pages
+artifacts through the root commands and adds `source.json` provenance containing
+the source repository, exact commit, ref, workflow run, and generation time.
+Artifacts are preserved even when publication is unavailable.
+
+GitHub Pages continues to use the generated public repository
+`ChiZhang-805/nava-app-preview`; it is never a development source. Publishing to
+that repository is manual-dispatch only and requires the cross-repository secret
+`NAVA_PREVIEW_REPOSITORY_TOKEN`. If the secret is absent, the workflow fails
+clearly and does not claim that a release occurred.
+
+ChatGPT Sites must reuse the existing project ID in `.openai/hosting.json`.
+GitHub Actions currently produces the exact Sites artifact but does not pretend
+to deploy it: Sites publication remains an explicit release action through the
+supported Sites channel. Never create a replacement Sites project merely because
+the release credential or tool is unavailable.
+
+Current GitHub billing/usage limits may prevent Actions jobs from starting. A
+committed workflow or locally generated artifact is not evidence of a successful
+CI run or public deployment; verify both public URLs and their `source.json`
+after an authorized release.
+
+## Apple platforms
+
+The root commands remain stable after the path migration:
+
+```bash
+npm run cap:sync:ios
+npm run ios:verify
+npm run ios:prepare:release
+```
+
+The native workspace is `apps/ios/App.xcworkspace`; watchOS sources are owned by
+`apps/watchos`. iOS/Watch signing, HealthKit, WatchConnectivity, background
+behavior, and TestFlight still require macOS/Xcode plus real-device acceptance.
+Windows or a passing Web build cannot prove those boundaries.
+
+## Backend and contracts
+
+Supabase source lives under `backend/supabase`. Cross-platform clients consume
+the same authenticated account model and the versioned contracts in `contracts`.
+Database migrations remain append-only. Do not deploy migrations, Edge
+Functions, production seeds, or access-policy changes merely because a frontend
+build passed.
+
+Useful root checks include:
+
+```bash
+npm run backend:verify
+npm run backend:typecheck
+npm run algorithm:test
+npm run auth:verify:production
+```
+
+See [`docs/INDEX.md`](docs/INDEX.md) for the current authoritative documents.

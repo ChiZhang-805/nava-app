@@ -1,0 +1,179 @@
+name: Canonical Web Build
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/web-canonical.yml"
+      - ".openai/hosting.json"
+      - "apps/web-mobile/**"
+      - "brand/**"
+      - "contracts/**"
+      - "tools/project-env.mjs"
+      - "tools/run-vite-with-project-env.mjs"
+      - "tools/prepare-sites-build.mjs"
+      - "tools/prepare-github-pages.mjs"
+      - "tools/verify-production-auth.mjs"
+      - "tools/verify-sites-artifact.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - "wrangler.toml"
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/web-canonical.yml"
+      - ".openai/hosting.json"
+      - "apps/web-mobile/**"
+      - "brand/**"
+      - "contracts/**"
+      - "tools/project-env.mjs"
+      - "tools/run-vite-with-project-env.mjs"
+      - "tools/prepare-sites-build.mjs"
+      - "tools/prepare-github-pages.mjs"
+      - "tools/verify-production-auth.mjs"
+      - "tools/verify-sites-artifact.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - "wrangler.toml"
+  workflow_dispatch:
+    inputs:
+      publish_github_pages_preview:
+        description: Publish the generated Pages artifact to the existing nava-app-preview repository
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: canonical-web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build canonical public artifacts
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the exact canonical source revision
+        uses: actions/checkout@v4
+
+      - name: Use Node 22.18
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.18.0
+          cache: npm
+
+      - name: Install the root workspace exactly
+        run: npm ci
+
+      - name: Build the ChatGPT Sites artifact through the root orchestrator
+        run: npm run build:hosting
+
+      - name: Attach immutable source provenance to the Sites artifact
+        env:
+          SOURCE_REPOSITORY: ${{ github.server_url }}/${{ github.repository }}
+          SOURCE_SHA: ${{ github.sha }}
+          SOURCE_REF: ${{ github.ref }}
+          SOURCE_RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          node -e 'const fs=require("node:fs"); const payload={sourceRepository:process.env.SOURCE_REPOSITORY,sourceCommit:process.env.SOURCE_SHA,sourceRef:process.env.SOURCE_REF,workflowRun:process.env.SOURCE_RUN,generatedAt:new Date().toISOString()}; fs.writeFileSync("dist/source.json", JSON.stringify(payload,null,2)+"\n");'
+          test -f dist/index.html
+          test -f dist/server/index.js
+          test -f dist/.openai/hosting.json
+          mkdir -p artifacts/web-ci/sites
+          cp -a dist/. artifacts/web-ci/sites/
+
+      - name: Verify the Sites worker and asset identity
+        run: npm run sites:artifact:test
+
+      - name: Build the GitHub Pages artifact from the same source SHA
+        run: npm run build:pages
+
+      - name: Attach immutable source provenance to the Pages artifact
+        env:
+          SOURCE_REPOSITORY: ${{ github.server_url }}/${{ github.repository }}
+          SOURCE_SHA: ${{ github.sha }}
+          SOURCE_REF: ${{ github.ref }}
+          SOURCE_RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          node -e 'const fs=require("node:fs"); const payload={sourceRepository:process.env.SOURCE_REPOSITORY,sourceCommit:process.env.SOURCE_SHA,sourceRef:process.env.SOURCE_REF,workflowRun:process.env.SOURCE_RUN,generatedAt:new Date().toISOString()}; fs.writeFileSync("dist/source.json", JSON.stringify(payload,null,2)+"\n");'
+          test -f dist/index.html
+          test -f dist/404.html
+          test -f dist/.nojekyll
+          mkdir -p artifacts/web-ci/pages
+          cp -a dist/. artifacts/web-ci/pages/
+
+      - name: Verify the public authentication contract
+        run: npm run auth:verify:production
+
+      - name: Preserve the deploy-ready Sites artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nava-web-sites-${{ github.sha }}
+          path: artifacts/web-ci/sites/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Preserve the deploy-ready Pages artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nava-web-pages-${{ github.sha }}
+          path: artifacts/web-ci/pages/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+
+  publish-github-pages-preview:
+    name: Publish the existing GitHub Pages preview
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_github_pages_preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages-preview
+      url: https://chizhang-805.github.io/nava-app-preview/
+    steps:
+      - name: Require the cross-repository publishing credential
+        env:
+          PREVIEW_TOKEN: ${{ secrets.NAVA_PREVIEW_REPOSITORY_TOKEN }}
+        run: |
+          if [[ -z "${PREVIEW_TOKEN}" ]]; then
+            echo "NAVA_PREVIEW_REPOSITORY_TOKEN is required to update ChiZhang-805/nava-app-preview." >&2
+            echo "The canonical artifacts remain available on the build job; no publication was claimed." >&2
+            exit 1
+          fi
+
+      - name: Check out the existing generated preview repository
+        uses: actions/checkout@v4
+        with:
+          repository: ChiZhang-805/nava-app-preview
+          token: ${{ secrets.NAVA_PREVIEW_REPOSITORY_TOKEN }}
+          path: preview-repository
+
+      - name: Download the exact Pages artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: nava-web-pages-${{ github.sha }}
+          path: preview-artifact
+
+      - name: Overlay the generated artifact without deleting the preview repository
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+          SOURCE_RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          cp -a preview-artifact/. preview-repository/
+          cd preview-repository
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Preview repository already contains source ${SOURCE_SHA}."
+            exit 0
+          fi
+          git commit -m "deploy: canonical web ${SOURCE_SHA}"
+          git push
+          echo "Published ${SOURCE_SHA} from ${SOURCE_RUN}."
+

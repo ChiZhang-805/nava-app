@@ -9,6 +9,18 @@ They complement the workspace rules in the parent environment.
 - `Q:\NAVA-Workspace\NAVA-App\nava-app-preview` is a generated, public GitHub Pages
   deployment mirror. Never develop there and never copy its compiled files back
   into the source repository.
+- Platform applications are independently engineered under `apps/`: Web in
+  `apps/web-mobile`, iOS in `apps/ios`, watchOS in `apps/watchos`, and the generic
+  Android boundary in `apps/android-generic`. Share contracts and brand assets;
+  do not force platform UI implementations into a common component layer.
+- Canonical backend source is `backend/supabase`, cross-platform schemas and
+  events are in `contracts`, approved identity assets are in `brand`, and build,
+  test, migration, preview, and release tooling is in `tools`.
+- Root npm commands are the stable orchestrator. Root `dist` is generated release
+  staging only; never treat it as editable source or a platform application.
+- `apps/android-generic` does not imply Huawei or Xiaomi vendor support. Do not
+  claim those SDKs, credentials, console configuration, or device acceptance are
+  complete until their concrete implementation and evidence exist.
 - Read `docs/INDEX.md`, `docs/CODEX_HANDOFF_CURRENT.md`, and the relevant current
   feature documentation before changing code.
 - Keep source modules, assets, styles and ordinary implementation identifiers on
@@ -61,11 +73,13 @@ They complement the workspace rules in the parent environment.
 
 ## Visual and interaction invariants
 
-- Web and iOS share page components, theme tokens and approved mascot assets.
-  Platform adapters may change capabilities and system insets, not the mascot's
-  identity or page design. Capture normal-motion previews only after the live
-  idle canvas is ready; label reduced-motion and simulated-inset evidence.
-  Static fallback artwork must be captured from the same approved animation.
+- Platforms share approved brand identity, product intent, data semantics, and
+  acceptance outcomes, not necessarily page components or layout code. Each
+  platform owns its navigation, safe areas, system materials, accessibility, and
+  motion implementation while preserving the mascot's identity. Capture
+  normal-motion previews only after the live idle canvas is ready; label
+  reduced-motion and simulated-inset evidence. Static fallback artwork must be
+  captured from the same approved animation.
 - Scene objects use invisible, shaped hit areas anchored to their artwork.
   Keep separate object hit areas disjoint and clear of nearby visible controls;
   resize their circles with the scene, retain at least 44px targets, and test
@@ -89,8 +103,9 @@ They complement the workspace rules in the parent environment.
   templates. Use available space, content flow and safe-area constraints; include
   compact and intermediate widths when shared geometry changes.
 - Follow Apple HIG for iOS behavior and the installed Capacitor major version's
-  documentation for the native bridge. Current React DOM views run in WKWebView;
-  Xcode does not translate their CSS into SwiftUI or repair their layouts.
+  documentation where a native bridge is actually used. React DOM remains owned
+  by `apps/web-mobile`; Xcode does not translate its CSS into SwiftUI or repair
+  native layouts, and native iOS UI is free to use platform-appropriate code.
 - Prefer existing Apple UI resources and mature shared components over bespoke
   controls: consult Apple HIG and Design Resources first. Use native system
   controls, keyboard behavior, accessibility and materials where the actual
@@ -132,6 +147,8 @@ They complement the workspace rules in the parent environment.
 - Email and mainland-China phone registration must converge on the same
   Supabase Auth identity model. Phone aliases remain internal.
 - Database migrations are append-only. Do not edit already-applied migrations.
+- Resolve Supabase migrations, Edge Functions, configuration, and backend tests
+  from `backend/supabase`; do not recreate a second root `supabase` tree.
 - Do not apply migrations, deploy Edge Functions, seed a production account, or
   change Sites access without explicit authorization for that operation.
 - Account-specific audits or backfills must use the secure scripts and must not
@@ -152,6 +169,9 @@ They complement the workspace rules in the parent environment.
 
 - Run tests proportional to the change. For a release candidate run
   `npm run verify` and `npm run auth:verify:production`.
+- Run public commands from the repository root. Platform packages may expose
+  direct developer commands, but CI and release evidence use the root
+  orchestrator and the root lockfile.
 - For UI work, also run the relevant interaction tests and inspect the affected
   states at all supported viewport sizes.
 - A passing build is not proof of Supabase writes, OTP delivery, AI provider
@@ -169,10 +189,21 @@ They complement the workspace rules in the parent environment.
   migrations, Edge Function deployment, production seeds, secret changes, or
   access-policy changes.
 - Build both public artifacts from the same clean, pushed source commit.
+- `.github/workflows/web-canonical.yml` is the canonical Web artifact builder.
+  Both deployable artifacts include `source.json` with the exact source SHA and
+  workflow provenance; a build without endpoint verification is not a release.
 - ChatGPT Sites must reuse the project ID in `.openai/hosting.json`; never create
   a second NAVA Sites project.
 - GitHub Pages must be generated from the source repo and copied one-way into
   `Q:\NAVA-Workspace\NAVA-App\nava-app-preview`, including an updated `source.json`.
+- Cross-repository Pages publication requires
+  `NAVA_PREVIEW_REPOSITORY_TOKEN`. Missing credentials must fail explicitly while
+  preserving build artifacts; never claim publication or silently publish only
+  one destination. ChatGPT Sites publication uses its supported external release
+  channel and the existing project, not a fabricated GitHub deployment step.
+- GitHub billing or usage limits may prevent workflows from starting. Do not
+  retry in a way that adds unapproved cost, and do not report a blocked run as
+  passed.
 - Verify both unauthenticated URLs, real login routing, Supabase project identity,
   and the release commit after deployment. Hosting internals may differ, but the
   product behavior and visual source must match.
