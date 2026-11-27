@@ -1,5 +1,41 @@
 # NAVA 当前完整交接（新任务唯一入口）
 
+## 当前追加：多平台 canonical 仓库迁移已落地（2026-11-27）
+
+- 实现提交 `afcdb76`，已从隔离 worktree 快进合回本目录；原来的导航等宽等高、周报提前
+  生成和 SwiftUI 工作均保留。没有使用每个平台一个长期分支，也没有另建共享 UI 大包。
+- 唯一源码入口现在是 `apps/web-mobile`、`apps/ios`、`apps/watchos`、
+  `apps/android-generic`。iOS 必须保留 `apps/ios/App/{App,App.xcodeproj,App.xcworkspace,Podfile}`
+  层级，这是已安装 Capacitor CLI 的真实要求；默认仍为 WKWebView，SwiftUI 为部分 opt-in，
+  不能宣称纯原生重写完成。Watch 保留独立源码与构建命令，发布时仍是 iPhone companion target。
+- `apps/huawei-harmonyos`、`apps/xiaomi-hyperos` 只有明确的工程边界、doctor/build 入口与
+  未实现状态；没有真实 ArkTS/独立 Xiaomi 客户端，build 明确退出 2，不生成假 HAP/APK。
+- 后端在 `backend/supabase`，CLI 统一 `npm run supabase -- ...`，自动固定 `--workdir backend`。
+  `contracts` 保存实际 API/数据/事件/功能矩阵；`brand` 保存品牌哈希索引、tokens 和设计参考。
+  原 scripts 已迁为 `tools`；根 npm 命令保留为编排入口。根 dist 仅为可重建发布产物。
+- 迁移前后库存：原 1,358 个文件无遗漏；359 个 Swift/SQL/图片等不可变文件逐一哈希一致；
+  所有 Edge Function 文件与迁移前内容一致。没有上线函数、运行数据库迁移、改账号或密钥。
+  canonical 目录中 303 个原有忽略文件已核对字节数与哈希：旧 iOS 生成物/Python/Vite 缓存
+  保留在 `NAVA-App/Caches/PlatformMigration/711af21`；8 个 Supabase 本地链接状态文件迁至
+  `backend/supabase/.temp`，没有丢失连接状态。回执在 `NAVA-App/Build/TestRuns/platform-layout`。
+- 验证通过：Web/Sites/Pages/native-mode 构建、lint、后端检查与类型检查、60 个后端测试、
+  46 个 mjs 测试、11 个跨平台/真实工具解析合同、iOS portable/project/release 合同。
+  实际 `cap sync android` 成功；`cap copy ios` 后 328 个资源与 dist 逐字节一致。
+  320–430px Chromium/WebKit 导航与缩放/减弱动效检查通过；外部事件/记录页 5 尺寸通过。
+- 530 个既有 TypeScript 测试为 525 通过/5 失败，与未迁移基线完全相同：Journal 皮肤固定、
+  衣橱 GLB 纹理 URI 不匹配，以及 CSS cache tag/SuccessMark/图片数量限制的 3 个旧断言。
+  不可把这些写成全绿。完整 verify 曾在旧视觉脚本的 Vite root 处停止；已用
+  `tools/web-server.mjs` 统一 100 个浏览器工具并通过实际入口转换、5 尺寸目标复测，未宣称
+  37 步总门禁已从头跑至结束。本机无 Xcode/JDK/相应 SDK，没有编造原生编译结果。
+- canonical Web CI 已建立，同一 SHA 生成 Sites/Pages 双产物与 source.json。
+  本地候选包 `NAVA-App/Build/Sites/Packages/platform-layout-afcdb76/{sites,pages}` 的
+  index.html 字节一致。preview 仍为生成镜像；没有删远端、改线上 URL 或覆盖其历史。
+  GitHub Actions 计费阻塞和 Sites 写入凭据 404 仍未解除；新 CI 尚未在线执行，双站未发布。
+  因而尚不满足删除 preview 仓库的条件。
+- TestFlight 状态仍见下一节：62 没有上传，最近确认上传的是 61。恢复 GitHub Billing 后，
+  迁移版本须先做真实 macOS/Xcode 验证再上传；旧 62 候选的代码提交仍可单独追溯，不能把
+  本次 Windows 静态验证当成 Apple 已接收。参考 `docs/multi-platform-repository.md`。
+
 ## 当前追加：导航错位与周洞察提前生成（2026-11-27）
 
 - 最终正圆比例源码已推送：`2ee9e499cb69edd138c7699d5c1bc53b3cf9d968`。TestFlight
