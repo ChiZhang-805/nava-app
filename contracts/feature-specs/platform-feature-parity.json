@@ -1,0 +1,4765 @@
+{
+  "id": "nava-platform-feature-parity",
+  "schemaVersion": 1,
+  "auditedDate": "2026-11-27",
+  "baselineCommit": "f7c1b76",
+  "authoritativeVisualRuntime": "web-mobile and default iOS WKWebView; opt-in SwiftUI separately assessed",
+  "scope": "Code/contract inventory; no native compile, device acceptance, live provider or screenshot parity is implied.",
+  "platformKeys": [
+    "web",
+    "iosWeb",
+    "iosNative",
+    "androidHybrid",
+    "androidNative",
+    "xiaomi",
+    "huawei",
+    "watchos"
+  ],
+  "stateDefinitions": {
+    "implemented-source": "Production feature code exists; execution/release evidence is independent.",
+    "partial-source": "Some connected functionality exists with explicit gaps.",
+    "skeleton-only": "Navigation/visual shell without complete connected feature.",
+    "not-implemented": "No implementation at this boundary.",
+    "not-applicable": "Outside platform product boundary.",
+    "web-code-present-native-unverified": "Packaged Web code exists; native integration/build/device behavior is unverified."
+  },
+  "invariants": {
+    "canonicalSupabaseProject": "wxteapvwagvhhtrjrbim",
+    "journalCategories": [
+      "mood",
+      "food",
+      "focus",
+      "sport",
+      "sleep",
+      "face"
+    ],
+    "localCalendarDates": true,
+    "unknownNumbersRemainNull": true,
+    "serverOwnsIdentityAndVersion": true,
+    "saveRpcFallbackOnlyCode": "PGRST202",
+    "noProviderSecretInClient": true,
+    "accountSwitchCancelsInFlightWork": true,
+    "visualParityRequiresScreenshots": true
+  },
+  "apiContracts": [
+    {
+      "id": "auth-password",
+      "kind": "supabase-auth",
+      "operations": [
+        "/auth/v1/token?grant_type=password",
+        "/auth/v1/token?grant_type=refresh_token",
+        "/auth/v1/logout"
+      ],
+      "sourcePaths": [
+        "apps/web-mobile/src/services/auth.ts",
+        "apps/web-mobile/src/services/authStorage.ts"
+      ]
+    },
+    {
+      "id": "auth-account-status",
+      "kind": "edge",
+      "operations": [
+        "auth-account-status"
+      ],
+      "sourcePaths": [
+        "backend/supabase/functions/auth-account-status/index.ts"
+      ]
+    },
+    {
+      "id": "auth-otp",
+      "kind": "supabase-auth",
+      "operations": [
+        "/auth/v1/otp",
+        "/auth/v1/verify",
+        "/auth/v1/user"
+      ],
+      "sourcePaths": [
+        "apps/web-mobile/src/services/auth.ts"
+      ]
+    },
+    {
+      "id": "aliyun-sms-send",
+      "kind": "edge",
+      "operations": [
+        "aliyun-sms-send"
+      ],
+      "sourcePaths": [
+        "backend/supabase/functions/aliyun-sms-send/index.ts"
+      ]
+    },
+    {
+      "id": "aliyun-sms-verify",
+      "kind": "edge",
+      "operations": [
+        "aliyun-sms-verify"
+      ],
+      "sourcePaths": [
+        "backend/supabase/functions/aliyun-sms-verify/index.ts"
+      ]
+    },
+    {
+      "id": "social-oauth",
+      "kind": "edge",
+      "operations": [
+        "social-oauth"
+      ],
+      "sourcePaths": [
+        "backend/supabase/functions/social-oauth/index.ts"
+      ]
+    },
+    {
+      "id": "delete-account",
+      "kind": "edge",
+      "operations": [
+        "delete-account"
+      ],
+      "sourcePaths": [
+        "backend/supabase/functions/delete-account/index.ts"
+      ]
+    },
+    {
+      "id": "journal-assistant",
+      "kind": "edge",
+      "operations": [
+        "journal-assistant"
+      ],
+      "sourcePaths": [
+        "backend/supabase/functions/journal-assistant/index.ts"
+      ]
+    },
+    {
+      "id": "ai-extract-data",
+      "kind": "edge",
+      "operations": [
+        "ai-extract-data"
+      ],
+      "sourcePaths": [
+        "backend/supabase/functions/ai-extract-data/index.ts"
+      ]
+    },
+    {
+      "id": "ai-health-report",
+      "kind": "edge",
+      "operations": [
+        "ai-health-report"
+      ],
+      "sourcePaths": [
+        "backend/supabase/functions/ai-health-report/index.ts"
+      ]
+    },
+    {
+      "id": "ai-chat-reply",
+      "kind": "edge",
+      "operations": [
+        "ai-chat-reply"
+      ],
+      "sourcePaths": [
+        "backend/supabase/functions/ai-chat-reply/index.ts"
+      ]
+    },
+    {
+      "id": "health-sync-ingest",
+      "kind": "edge",
+      "operations": [
+        "health-sync-ingest"
+      ],
+      "sourcePaths": [
+        "backend/supabase/functions/health-sync-ingest/index.ts"
+      ]
+    },
+    {
+      "id": "watch-sync",
+      "kind": "edge",
+      "operations": [
+        "watch-sync"
+      ],
+      "sourcePaths": [
+        "backend/supabase/functions/watch-sync/index.ts"
+      ]
+    },
+    {
+      "id": "profile",
+      "kind": "postgrest",
+      "operations": [
+        "profiles"
+      ],
+      "sourcePaths": [
+        "apps/web-mobile/src/services/profile.ts"
+      ]
+    },
+    {
+      "id": "journal-query",
+      "kind": "postgrest",
+      "operations": [
+        "journal_entries",
+        "journal_preferences"
+      ],
+      "sourcePaths": [
+        "apps/web-mobile/src/services/journal.ts"
+      ]
+    },
+    {
+      "id": "journal-save",
+      "kind": "rpc",
+      "operations": [
+        "nava_save_journal_entry_v2",
+        "save_journal_entry"
+      ],
+      "sourcePaths": [
+        "apps/web-mobile/src/services/growthRewardRpc.ts",
+        "apps/web-mobile/src/services/journal.ts"
+      ]
+    },
+    {
+      "id": "journal-delete",
+      "kind": "postgrest",
+      "operations": [
+        "journal_entries"
+      ],
+      "sourcePaths": [
+        "apps/web-mobile/src/services/journal.ts"
+      ]
+    },
+    {
+      "id": "daily-records",
+      "kind": "postgrest",
+      "operations": [
+        "mood_records",
+        "sleep_records",
+        "exercise_records",
+        "nutrition_records",
+        "focus_records",
+        "face_records",
+        "daily_rhythm_scores",
+        "health_metric_snapshots"
+      ],
+      "sourcePaths": [
+        "apps/web-mobile/src/services/records.ts"
+      ]
+    },
+    {
+      "id": "conversation-store",
+      "kind": "postgrest",
+      "operations": [
+        "ai_conversations",
+        "ai_conversation_archives"
+      ],
+      "sourcePaths": [
+        "apps/web-mobile/src/services/ai.ts",
+        "apps/web-mobile/src/services/userCloudState.ts"
+      ]
+    },
+    {
+      "id": "private-media",
+      "kind": "storage",
+      "operations": [
+        "diet-photos",
+        "face-photos"
+      ],
+      "sourcePaths": [
+        "apps/web-mobile/src/services/media.ts",
+        "apps/web-mobile/src/services/chatAttachments.ts"
+      ]
+    },
+    {
+      "id": "focus-session",
+      "kind": "rpc",
+      "operations": [
+        "record_focus_session"
+      ],
+      "sourcePaths": [
+        "apps/web-mobile/src/services/records.ts"
+      ]
+    },
+    {
+      "id": "growth",
+      "kind": "rpc",
+      "operations": [
+        "nava_read_growth_progress",
+        "nava_reward_points_balance",
+        "nava_ack_growth_progress"
+      ],
+      "sourcePaths": [
+        "apps/web-mobile/src/services/productivity.ts"
+      ]
+    },
+    {
+      "id": "tasks",
+      "kind": "postgrest-and-rpc",
+      "operations": [
+        "tasks",
+        "nava_set_task_priority_order"
+      ],
+      "sourcePaths": [
+        "apps/web-mobile/src/services/productivity.ts"
+      ]
+    },
+    {
+      "id": "wardrobe",
+      "kind": "rpc",
+      "operations": [
+        "nava_mascot_wardrobe_state",
+        "nava_select_mascot_wardrobe_look",
+        "nava_unlock_mascot_wardrobe_item"
+      ],
+      "sourcePaths": [
+        "apps/web-mobile/src/services/mascotWardrobe.ts"
+      ]
+    },
+    {
+      "id": "shop",
+      "kind": "postgrest-and-rpc",
+      "operations": [
+        "reward_products",
+        "reward_cart_items",
+        "nava_set_reward_cart_item",
+        "nava_checkout_reward_cart"
+      ],
+      "sourcePaths": [
+        "apps/web-mobile/src/services/rewardShop.ts"
+      ]
+    },
+    {
+      "id": "notifications",
+      "kind": "postgrest",
+      "operations": [
+        "user_notifications",
+        "notification_preferences"
+      ],
+      "sourcePaths": [
+        "apps/web-mobile/src/services/notifications.ts"
+      ]
+    },
+    {
+      "id": "push-device",
+      "kind": "postgrest",
+      "operations": [
+        "push_device_tokens"
+      ],
+      "sourcePaths": [
+        "apps/web-mobile/src/services/remotePush.ts"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "navigation",
+      "title": "主导航与返回",
+      "referenceSources": [
+        "apps/web-mobile/src/App.tsx",
+        "apps/web-mobile/src/services/shellHistory.ts",
+        "apps/web-mobile/src/services/navigationGestures.ts"
+      ],
+      "apiContracts": [],
+      "dataFields": [
+        "tab",
+        "module",
+        "view",
+        "depth"
+      ],
+      "requiredStates": [
+        "root",
+        "detail",
+        "scrubbing",
+        "cancelled",
+        "edge-back",
+        "reduced-motion"
+      ],
+      "interactions": [
+        "Five stable entries; tapping/releasing deliberate horizontal drag changes route",
+        "Preserve per-tab state; reject vertical intent",
+        "Selection stays circular and cannot overlap central entry"
+      ],
+      "permissions": [],
+      "errorHandling": [
+        "Preserve entered data on failure; provide retry or back",
+        "Empty data is distinct from network, authentication or permission failure",
+        "Never fabricate records, scores, success or model availability"
+      ],
+      "visualContract": "navigation",
+      "platforms": {
+        "web": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosWeb": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosNative": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/ios/App/App/NativeUI/NavaNativeRootView.swift",
+            "apps/ios/App/App/NativeUI/NavaNativeAppModel.swift"
+          ],
+          "limitations": [
+            "Native tab order/labels differ from confirmed Web; no visual parity."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidHybrid": {
+          "state": "web-code-present-native-unverified",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidNative": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/android/native/app/src/main/java/health/nava/android/NavaApp.kt",
+            "apps/android/native/app/src/main/java/health/nava/android/NavaDesign.kt"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No confirmed tab drag-to-select, interactive edge-back or Liquid Glass animation",
+            "Native text-scale and safe-area rendering is not visually accepted"
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          },
+          "implementedCapabilities": [
+            "Five destinations with two-character ordinary labels and circular central assistant entry",
+            "Back navigation and separate detail/editor route",
+            "Selected tab and tab role are exposed to accessibility semantics"
+          ]
+        },
+        "xiaomi": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaApp.kt",
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaDesign.kt"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No confirmed tab drag-to-select, interactive edge-back or Liquid Glass animation",
+            "Native text-scale and safe-area rendering is not visually accepted",
+            "Independent Xiaomi package; HyperOS hardware, vendor sign-in/push/health integration and store/device acceptance are not implemented or certified."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          },
+          "implementedCapabilities": [
+            "Five destinations with two-character ordinary labels and circular central assistant entry",
+            "Back navigation and separate detail/editor route",
+            "Selected tab and tab role are exposed to accessibility semantics"
+          ]
+        },
+        "huawei": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/huawei/entry/src/main/ets/pages/Index.ets",
+            "apps/huawei/entry/src/main/ets/design/NavaTheme.ets"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No confirmed tab drag-to-select, interactive edge-back or Liquid Glass animation",
+            "Native text-scale and safe-area rendering is not visually accepted"
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          },
+          "implementedCapabilities": [
+            "Five destinations with two-character ordinary labels and circular central assistant entry",
+            "Back navigation and separate detail/editor route"
+          ]
+        },
+        "watchos": {
+          "state": "implemented-source",
+          "sourcePaths": [
+            "apps/watchos/WatchHomeView.swift"
+          ],
+          "limitations": [
+            "Watch uses compact independent navigation."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        }
+      }
+    },
+    {
+      "id": "home",
+      "title": "首页与六模块入口",
+      "referenceSources": [
+        "apps/web-mobile/src/features/OptionTwoHome.tsx",
+        "apps/web-mobile/src/features/HomeWidgetEditor.tsx",
+        "apps/web-mobile/src/services/homeExperience.ts",
+        "apps/web-mobile/src/services/homeWidgets.ts",
+        "apps/web-mobile/src/services/records.ts"
+      ],
+      "apiContracts": [
+        "daily-records",
+        "profile"
+      ],
+      "dataFields": [
+        "record_date",
+        "rhythm_score",
+        "moduleOrder"
+      ],
+      "requiredStates": [
+        "loading",
+        "empty",
+        "populated",
+        "refreshing",
+        "reordering",
+        "error"
+      ],
+      "interactions": [
+        "Read real user records; historical average divides by recorded days",
+        "Keep six modules and persisted reorder",
+        "Compact integral mascot bubble; balanced two-line text"
+      ],
+      "permissions": [],
+      "errorHandling": [
+        "Preserve entered data on failure; provide retry or back",
+        "Empty data is distinct from network, authentication or permission failure",
+        "Never fabricate records, scores, success or model availability"
+      ],
+      "visualContract": "home",
+      "platforms": {
+        "web": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosWeb": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosNative": {
+          "state": "skeleton-only",
+          "sourcePaths": [
+            "apps/ios/App/App/NativeUI/NavaNativeRootView.swift"
+          ],
+          "limitations": [
+            "NavaTodayView has fixed 200 points and no live dashboard repository; never port this as real data."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidHybrid": {
+          "state": "web-code-present-native-unverified",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidNative": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/android/native/app/src/main/java/health/nava/android/NavaApp.kt",
+            "apps/android/native/app/src/main/java/health/nava/android/NavaDesign.kt",
+            "apps/android/native/app/src/main/java/health/nava/android/NavaModel.kt"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "Approved home metric cards, reward/rhythm values, guidance bubble, movable modules and animated mascot are not fully implemented",
+            "Placeholder-free record entry surface is not feature or visual parity with the approved dashboard"
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          },
+          "implementedCapabilities": [
+            "Six category entry points using existing brand resources"
+          ]
+        },
+        "xiaomi": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaApp.kt",
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaDesign.kt",
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaModel.kt"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "Approved home metric cards, reward/rhythm values, guidance bubble, movable modules and animated mascot are not fully implemented",
+            "Placeholder-free record entry surface is not feature or visual parity with the approved dashboard",
+            "Independent Xiaomi package; HyperOS hardware, vendor sign-in/push/health integration and store/device acceptance are not implemented or certified."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          },
+          "implementedCapabilities": [
+            "Six category entry points using existing brand resources"
+          ]
+        },
+        "huawei": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/huawei/entry/src/main/ets/pages/Index.ets",
+            "apps/huawei/entry/src/main/ets/design/NavaTheme.ets",
+            "apps/huawei/entry/src/main/ets/domain/Models.ts"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "Approved home metric cards, reward/rhythm values, guidance bubble, movable modules and animated mascot are not fully implemented",
+            "Placeholder-free record entry surface is not feature or visual parity with the approved dashboard"
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          },
+          "implementedCapabilities": [
+            "Six category entry points using existing brand resources"
+          ]
+        },
+        "watchos": {
+          "state": "not-applicable",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        }
+      }
+    },
+    {
+      "id": "auth-password",
+      "title": "密码登录与会话",
+      "referenceSources": [
+        "apps/web-mobile/src/features/AuthScreen.tsx",
+        "apps/web-mobile/src/services/auth.ts",
+        "apps/web-mobile/src/services/authStorage.ts",
+        "apps/web-mobile/src/state/AuthProvider.tsx"
+      ],
+      "apiContracts": [
+        "auth-password",
+        "auth-account-status",
+        "profile"
+      ],
+      "dataFields": [
+        "email",
+        "password",
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "user.id"
+      ],
+      "requiredStates": [
+        "signed-out",
+        "submitting",
+        "authenticated",
+        "invalid-credentials",
+        "expired",
+        "offline"
+      ],
+      "interactions": [
+        "Existing phone alias stays internal where phone login is supported",
+        "Account switch clears caches and cancels old requests",
+        "Logout clears session; persistent native session requires secure storage"
+      ],
+      "permissions": [],
+      "errorHandling": [
+        "Preserve entered data on failure; provide retry or back",
+        "Empty data is distinct from network, authentication or permission failure",
+        "Never fabricate records, scores, success or model availability"
+      ],
+      "visualContract": "auth",
+      "platforms": {
+        "web": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosWeb": {
+          "state": "implemented-source",
+          "sourcePaths": [
+            "apps/web-mobile/src/services/authStorage.ts",
+            "apps/ios/bridges/NavaSecureStoragePlugin.swift"
+          ],
+          "limitations": [
+            "Keychain native session; public Web stays tab-scoped sessionStorage."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosNative": {
+          "state": "skeleton-only",
+          "sourcePaths": [
+            "apps/ios/App/App/NativeUI/NavaNativeAuthViews.swift"
+          ],
+          "limitations": [
+            "Submit closure is injected; recovery/register buttons are empty."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidHybrid": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/web-mobile/src/services/authStorage.ts"
+          ],
+          "limitations": [
+            "Android Keystore adapter absent; iOS persistence cannot be assumed."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidNative": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/android/native/app/src/main/java/health/nava/android/NavaApp.kt",
+            "apps/android/native/app/src/main/java/health/nava/android/NavaApi.kt",
+            "apps/android/native/app/src/main/java/health/nava/android/NavaModel.kt"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "Session is memory-only; process restart requires login",
+            "No registration, OTP/recovery, social providers or secure persistent session storage",
+            "Email/password only; phone-password login is not exposed."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          },
+          "implementedCapabilities": [
+            "Existing-account password login through auth-account-status and Supabase Auth",
+            "Ensure user profile; refresh token; local sign-out; account-epoch protection",
+            "Mainland phone-password login with legacy phone-alias fallback only for invalid_credentials"
+          ]
+        },
+        "xiaomi": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaApp.kt",
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaApi.kt",
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaModel.kt"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "Session is memory-only; process restart requires login",
+            "No registration, OTP/recovery, social providers or secure persistent session storage",
+            "Email/password only; phone-password login is not exposed.",
+            "Independent Xiaomi package; HyperOS hardware, vendor sign-in/push/health integration and store/device acceptance are not implemented or certified."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          },
+          "implementedCapabilities": [
+            "Existing-account password login through auth-account-status and Supabase Auth",
+            "Ensure user profile; refresh token; local sign-out; account-epoch protection",
+            "Mainland phone-password login with legacy phone-alias fallback only for invalid_credentials"
+          ]
+        },
+        "huawei": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/huawei/entry/src/main/ets/pages/Index.ets",
+            "apps/huawei/entry/src/main/ets/domain/NavaClient.ts",
+            "apps/huawei/entry/src/main/ets/domain/Models.ts"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "Session is memory-only; process restart requires login",
+            "No registration, OTP/recovery, social providers or secure persistent session storage"
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          },
+          "implementedCapabilities": [
+            "Existing-account password login through auth-account-status and Supabase Auth",
+            "Ensure user profile; refresh token; local sign-out; account-epoch protection",
+            "Mainland phone-password login with legacy phone-alias fallback only for invalid_credentials"
+          ]
+        },
+        "watchos": {
+          "state": "not-applicable",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        }
+      }
+    },
+    {
+      "id": "auth-otp",
+      "title": "验证码注册与找回密码",
+      "referenceSources": [
+        "apps/web-mobile/src/features/AuthScreen.tsx",
+        "apps/web-mobile/src/features/PasswordRecoveryScreen.tsx",
+        "apps/web-mobile/src/services/auth.ts"
+      ],
+      "apiContracts": [
+        "auth-otp",
+        "aliyun-sms-send",
+        "aliyun-sms-verify"
+      ],
+      "dataFields": [
+        "identity",
+        "code",
+        "password",
+        "confirmPassword",
+        "purpose"
+      ],
+      "requiredStates": [
+        "entry",
+        "sending",
+        "cooldown",
+        "verifying",
+        "password-entry",
+        "success",
+        "expired-code",
+        "rate-limited",
+        "error"
+      ],
+      "interactions": [
+        "8-digit email or 6-digit SMS OTP; same Supabase identity",
+        "Wordmark/first-field anchor stays fixed across modes; extra fields scroll internally"
+      ],
+      "permissions": [],
+      "errorHandling": [
+        "Preserve entered data on failure; provide retry or back",
+        "Empty data is distinct from network, authentication or permission failure",
+        "Never fabricate records, scores, success or model availability"
+      ],
+      "visualContract": "auth",
+      "platforms": {
+        "web": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosWeb": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosNative": {
+          "state": "skeleton-only",
+          "sourcePaths": [
+            "apps/ios/App/App/NativeUI/NavaNativeAuthViews.swift"
+          ],
+          "limitations": [
+            "No connected OTP/recovery implementation."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidHybrid": {
+          "state": "web-code-present-native-unverified",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidNative": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "xiaomi": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate.",
+            "Independent Xiaomi package; HyperOS hardware, vendor sign-in/push/health integration and store/device acceptance are not implemented or certified."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "huawei": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "watchos": {
+          "state": "not-applicable",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        }
+      }
+    },
+    {
+      "id": "social-auth",
+      "title": "Apple 微信 QQ 登录",
+      "referenceSources": [
+        "apps/web-mobile/src/services/auth.ts",
+        "apps/web-mobile/src/services/nativeSocialAuth.ts"
+      ],
+      "apiContracts": [
+        "social-oauth",
+        "auth-otp"
+      ],
+      "dataFields": [
+        "provider",
+        "identityToken",
+        "nonce",
+        "token_hash"
+      ],
+      "requiredStates": [
+        "available",
+        "redirecting",
+        "cancelled",
+        "unsupported",
+        "configuration-error"
+      ],
+      "interactions": [
+        "Validate callback/nonce; cancellation differs from error"
+      ],
+      "permissions": [
+        "System/provider authorization"
+      ],
+      "errorHandling": [
+        "Preserve entered data on failure; provide retry or back",
+        "Empty data is distinct from network, authentication or permission failure",
+        "Never fabricate records, scores, success or model availability"
+      ],
+      "visualContract": "auth",
+      "platforms": {
+        "web": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [
+            "Provider OAuth configuration and callbacks require deployment validation; browser cannot use native Apple/WeChat/QQ SDKs."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosWeb": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/ios/App/App/NavaBridgeViewController.swift",
+            "apps/web-mobile/src/services/nativeSocialAuth.ts"
+          ],
+          "limitations": [
+            "Apple native credentials exist; WeChat/QQ use external OAuth, not native app SDK."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosNative": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidHybrid": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/web-mobile/src/services/auth.ts",
+            "apps/web-mobile/src/services/nativeSocialAuth.ts",
+            "apps/android/app/src/main/java/health/nava/mobile/MainActivity.java"
+          ],
+          "limitations": [
+            "Native Apple/external OAuth paths invoke iOS-only NavaAppleSignIn/NavaExternalAuth bridges; Android bridge is not implemented."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidNative": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "xiaomi": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate.",
+            "Independent Xiaomi package; HyperOS hardware, vendor sign-in/push/health integration and store/device acceptance are not implemented or certified."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "huawei": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "watchos": {
+          "state": "not-applicable",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        }
+      }
+    },
+    {
+      "id": "privacy-settings",
+      "title": "个人资料 同意与账号管理",
+      "referenceSources": [
+        "apps/web-mobile/src/features/ProfileScreen.tsx",
+        "apps/web-mobile/src/features/AdvancedProfileScreen.tsx",
+        "apps/web-mobile/src/services/profile.ts",
+        "apps/web-mobile/src/services/onboarding.ts",
+        "apps/web-mobile/src/services/account.ts"
+      ],
+      "apiContracts": [
+        "profile",
+        "delete-account"
+      ],
+      "dataFields": [
+        "health_data_consent",
+        "ai_personalization_consent",
+        "privacy_consent_at",
+        "onboarding_answers",
+        "username"
+      ],
+      "requiredStates": [
+        "loading",
+        "editing",
+        "saving",
+        "consent-off",
+        "delete-confirmation",
+        "error"
+      ],
+      "interactions": [
+        "Health and AI consent are separate choices",
+        "Delete only after confirmation and real server success"
+      ],
+      "permissions": [
+        "Photo picker on avatar action",
+        "No AI/health authorization inferred from login"
+      ],
+      "errorHandling": [
+        "Preserve entered data on failure; provide retry or back",
+        "Empty data is distinct from network, authentication or permission failure",
+        "Never fabricate records, scores, success or model availability"
+      ],
+      "visualContract": "settings",
+      "platforms": {
+        "web": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosWeb": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosNative": {
+          "state": "skeleton-only",
+          "sourcePaths": [
+            "apps/ios/App/App/NativeUI/NavaNativeRootView.swift"
+          ],
+          "limitations": [
+            "Placeholder/no connected data route in opt-in SwiftUI; production implementation is WKWebView."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidHybrid": {
+          "state": "web-code-present-native-unverified",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidNative": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/android/native/app/src/main/java/health/nava/android/NavaApp.kt",
+            "apps/android/native/app/src/main/java/health/nava/android/NavaApi.kt",
+            "apps/android/native/app/src/main/java/health/nava/android/NavaModel.kt"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "Profile editing, separate AI/health consent, account deletion, language/skin and full settings hierarchy are not implemented"
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          },
+          "implementedCapabilities": [
+            "Signed-in identity and sign-out",
+            "Open Android application settings with local failure feedback",
+            "Read-only permission capability page; only INTERNET is declared"
+          ]
+        },
+        "xiaomi": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaApp.kt",
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaApi.kt",
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaModel.kt"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "Profile editing, separate AI/health consent, account deletion, language/skin and full settings hierarchy are not implemented",
+            "Independent Xiaomi package; HyperOS hardware, vendor sign-in/push/health integration and store/device acceptance are not implemented or certified."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          },
+          "implementedCapabilities": [
+            "Signed-in identity and sign-out",
+            "Open Android application settings with local failure feedback",
+            "Read-only permission capability page; only INTERNET is declared"
+          ]
+        },
+        "huawei": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/huawei/entry/src/main/ets/pages/Index.ets",
+            "apps/huawei/entry/src/main/ets/domain/NavaClient.ts",
+            "apps/huawei/entry/src/main/ets/domain/Models.ts"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "Profile editing, separate AI/health consent, account deletion, language/skin and full settings hierarchy are not implemented",
+            "Permission page describes capability boundaries; it is not a system settings deep link or runtime permission grant."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          },
+          "implementedCapabilities": [
+            "Signed-in identity and sign-out",
+            "Open Android application settings with local failure feedback",
+            "Read-only permission capability page; only INTERNET is declared"
+          ]
+        },
+        "watchos": {
+          "state": "not-applicable",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        }
+      }
+    },
+    {
+      "id": "journal-list-detail",
+      "title": "记录列表 详情与并发编辑",
+      "referenceSources": [
+        "apps/web-mobile/src/services/journal.ts",
+        "apps/web-mobile/src/services/calendarTimeline.ts",
+        "apps/web-mobile/src/features/HomeCalendarExperience.tsx"
+      ],
+      "apiContracts": [
+        "journal-query",
+        "journal-save",
+        "journal-delete"
+      ],
+      "dataFields": [
+        "id",
+        "category",
+        "record_date",
+        "fields",
+        "created_at",
+        "updated_at",
+        "version",
+        "source",
+        "estimated",
+        "focus",
+        "media_path"
+      ],
+      "requiredStates": [
+        "loading",
+        "empty",
+        "loaded",
+        "detail",
+        "saving",
+        "conflict",
+        "deleted",
+        "error"
+      ],
+      "interactions": [
+        "All pages ordered record_date DESC, created_at DESC, id ASC",
+        "Preserve timestamps and optimistic version; conflicted draft remains",
+        "Do not merge unrelated same-time records"
+      ],
+      "permissions": [],
+      "errorHandling": [
+        "Preserve entered data on failure; provide retry or back",
+        "Empty data is distinct from network, authentication or permission failure",
+        "Never fabricate records, scores, success or model availability"
+      ],
+      "visualContract": "record-detail",
+      "platforms": {
+        "web": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosWeb": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosNative": {
+          "state": "skeleton-only",
+          "sourcePaths": [
+            "apps/ios/App/App/NativeUI/NavaNativeRootView.swift"
+          ],
+          "limitations": [
+            "Placeholder/no connected data route in opt-in SwiftUI; production implementation is WKWebView."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidHybrid": {
+          "state": "web-code-present-native-unverified",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidNative": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/android/native/app/src/main/java/health/nava/android/NavaApp.kt",
+            "apps/android/native/app/src/main/java/health/nava/android/NavaApi.kt",
+            "apps/android/native/app/src/main/java/health/nava/android/NavaModel.kt",
+            "apps/android/native/app/src/main/java/health/nava/android/JournalContract.kt"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No existing-record edit, delete, concurrency reconciliation UI or media rendering",
+            "Detail renders only a subset of canonical fields; long content/image layout is not accepted"
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          },
+          "implementedCapabilities": [
+            "Owner-filtered records with stable date/time/id pagination",
+            "Read selected record details and save new records only after confirmed server receipt",
+            "Fetch all pages in batches of 500; list initially renders 30 with more button",
+            "Fetch and append pages of 50 through an explicit load-more control"
+          ]
+        },
+        "xiaomi": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaApp.kt",
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaApi.kt",
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaModel.kt",
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/JournalContract.kt"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No existing-record edit, delete, concurrency reconciliation UI or media rendering",
+            "Detail renders only a subset of canonical fields; long content/image layout is not accepted",
+            "Independent Xiaomi package; HyperOS hardware, vendor sign-in/push/health integration and store/device acceptance are not implemented or certified."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          },
+          "implementedCapabilities": [
+            "Owner-filtered records with stable date/time/id pagination",
+            "Read selected record details and save new records only after confirmed server receipt",
+            "Fetch all pages in batches of 500; list initially renders 30 with more button",
+            "Fetch and append pages of 50 through an explicit load-more control"
+          ]
+        },
+        "huawei": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/huawei/entry/src/main/ets/pages/Index.ets",
+            "apps/huawei/entry/src/main/ets/domain/NavaClient.ts",
+            "apps/huawei/entry/src/main/ets/domain/Models.ts",
+            "apps/huawei/entry/src/main/ets/domain/Journal.ts"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No existing-record edit, delete, concurrency reconciliation UI or media rendering",
+            "Detail renders only a subset of canonical fields; long content/image layout is not accepted"
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          },
+          "implementedCapabilities": [
+            "Owner-filtered records with stable date/time/id pagination",
+            "Read selected record details and save new records only after confirmed server receipt",
+            "Fetch all pages in batches of 500; list initially renders 30 with more button",
+            "Fetch and append pages of 50 through an explicit load-more control"
+          ]
+        },
+        "watchos": {
+          "state": "not-applicable",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        }
+      }
+    },
+    {
+      "id": "journal-mood",
+      "title": "情绪记录",
+      "referenceSources": [
+        "apps/web-mobile/src/features/JournalExperience.tsx",
+        "apps/web-mobile/public/journal/js/catalog.js",
+        "apps/web-mobile/public/journal/js/entry-action.js",
+        "apps/web-mobile/src/services/journal.ts"
+      ],
+      "apiContracts": [
+        "journal-save"
+      ],
+      "dataFields": [
+        "mood",
+        "reason",
+        "intensity",
+        "reasonTags",
+        "notes"
+      ],
+      "requiredStates": [
+        "draft",
+        "invalid",
+        "review",
+        "saving",
+        "saved",
+        "conflict",
+        "error"
+      ],
+      "interactions": [
+        "Validate required fields: mood",
+        "AI/photo output stays editable until explicit confirm",
+        "Device-local record date and actual completion/event time; unknown numbers remain null"
+      ],
+      "permissions": [
+        "Camera/microphone/AI only when selected and authorized"
+      ],
+      "errorHandling": [
+        "Preserve entered data on failure; provide retry or back",
+        "Empty data is distinct from network, authentication or permission failure",
+        "Never fabricate records, scores, success or model availability"
+      ],
+      "visualContract": "record-editor",
+      "platforms": {
+        "web": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosWeb": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosNative": {
+          "state": "skeleton-only",
+          "sourcePaths": [
+            "apps/ios/App/App/NativeUI/NavaNativeRootView.swift"
+          ],
+          "limitations": [
+            "Placeholder/no connected data route in opt-in SwiftUI; production implementation is WKWebView."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidHybrid": {
+          "state": "web-code-present-native-unverified",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidNative": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/android/native/app/src/main/java/health/nava/android/NavaApp.kt",
+            "apps/android/native/app/src/main/java/health/nava/android/NavaApi.kt",
+            "apps/android/native/app/src/main/java/health/nava/android/NavaModel.kt",
+            "apps/android/native/app/src/main/java/health/nava/android/JournalContract.kt"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No complete reason-tags/intensity editor or AI drafting",
+            "Generic native form does not yet reproduce the approved notebook editor"
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          },
+          "implementedCapabilities": [
+            "Manual mood and notes entry; stable draft ID and explicit save",
+            "Manual reason field"
+          ]
+        },
+        "xiaomi": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaApp.kt",
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaApi.kt",
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaModel.kt",
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/JournalContract.kt"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No complete reason-tags/intensity editor or AI drafting",
+            "Generic native form does not yet reproduce the approved notebook editor",
+            "Independent Xiaomi package; HyperOS hardware, vendor sign-in/push/health integration and store/device acceptance are not implemented or certified."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          },
+          "implementedCapabilities": [
+            "Manual mood and notes entry; stable draft ID and explicit save",
+            "Manual reason field"
+          ]
+        },
+        "huawei": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/huawei/entry/src/main/ets/pages/Index.ets",
+            "apps/huawei/entry/src/main/ets/domain/NavaClient.ts",
+            "apps/huawei/entry/src/main/ets/domain/Models.ts",
+            "apps/huawei/entry/src/main/ets/domain/Journal.ts"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No complete reason-tags/intensity editor or AI drafting",
+            "Generic native form does not yet reproduce the approved notebook editor"
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          },
+          "implementedCapabilities": [
+            "Manual mood and notes entry; stable draft ID and explicit save",
+            "Manual reason field"
+          ]
+        },
+        "watchos": {
+          "state": "not-applicable",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        }
+      },
+      "journalCategory": "mood",
+      "requiredFields": [
+        "mood"
+      ]
+    },
+    {
+      "id": "journal-food",
+      "title": "饮食记录",
+      "referenceSources": [
+        "apps/web-mobile/src/features/JournalExperience.tsx",
+        "apps/web-mobile/public/journal/js/catalog.js",
+        "apps/web-mobile/public/journal/js/entry-action.js",
+        "apps/web-mobile/src/services/journal.ts"
+      ],
+      "apiContracts": [
+        "journal-save"
+      ],
+      "dataFields": [
+        "meal",
+        "foods",
+        "portion",
+        "mealTime",
+        "selfAssessment",
+        "notes",
+        "calories",
+        "protein",
+        "carbs",
+        "fat"
+      ],
+      "requiredStates": [
+        "draft",
+        "invalid",
+        "review",
+        "saving",
+        "saved",
+        "conflict",
+        "error"
+      ],
+      "interactions": [
+        "Validate required fields: foods",
+        "AI/photo output stays editable until explicit confirm",
+        "Device-local record date and actual completion/event time; unknown numbers remain null"
+      ],
+      "permissions": [
+        "Camera/microphone/AI only when selected and authorized"
+      ],
+      "errorHandling": [
+        "Preserve entered data on failure; provide retry or back",
+        "Empty data is distinct from network, authentication or permission failure",
+        "Never fabricate records, scores, success or model availability"
+      ],
+      "visualContract": "record-editor",
+      "platforms": {
+        "web": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosWeb": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosNative": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/ios/App/App/NativeUI/FoodScan/NavaFoodScanView.swift",
+            "apps/ios/App/App/NativeUI/FoodScan/NavaSupabaseDietRecognizer.swift",
+            "apps/ios/App/App/NativeUI/FoodScan/NavaDietDashboardView.swift"
+          ],
+          "limitations": [
+            "Camera/recognizer/dashboard code exists; injected session and confirmed persistence are not a complete end-to-end native route."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidHybrid": {
+          "state": "web-code-present-native-unverified",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidNative": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/android/native/app/src/main/java/health/nava/android/NavaApp.kt",
+            "apps/android/native/app/src/main/java/health/nava/android/NavaApi.kt",
+            "apps/android/native/app/src/main/java/health/nava/android/NavaModel.kt",
+            "apps/android/native/app/src/main/java/health/nava/android/JournalContract.kt"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No photo selection, private upload, recognition, nutrition fields or full portion/self-assessment editor",
+            "Generic native form does not yet reproduce the approved notebook editor"
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          },
+          "implementedCapabilities": [
+            "Manual food name and meal entry with explicit save",
+            "Manual portion and explicit meal time"
+          ]
+        },
+        "xiaomi": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaApp.kt",
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaApi.kt",
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaModel.kt",
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/JournalContract.kt"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No photo selection, private upload, recognition, nutrition fields or full portion/self-assessment editor",
+            "Generic native form does not yet reproduce the approved notebook editor",
+            "Independent Xiaomi package; HyperOS hardware, vendor sign-in/push/health integration and store/device acceptance are not implemented or certified."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          },
+          "implementedCapabilities": [
+            "Manual food name and meal entry with explicit save",
+            "Manual portion and explicit meal time"
+          ]
+        },
+        "huawei": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/huawei/entry/src/main/ets/pages/Index.ets",
+            "apps/huawei/entry/src/main/ets/domain/NavaClient.ts",
+            "apps/huawei/entry/src/main/ets/domain/Models.ts",
+            "apps/huawei/entry/src/main/ets/domain/Journal.ts"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No photo selection, private upload, recognition, nutrition fields or full portion/self-assessment editor",
+            "Generic native form does not yet reproduce the approved notebook editor"
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          },
+          "implementedCapabilities": [
+            "Manual food name and meal entry with explicit save",
+            "Manual portion and explicit meal time"
+          ]
+        },
+        "watchos": {
+          "state": "not-applicable",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        }
+      },
+      "journalCategory": "food",
+      "requiredFields": [
+        "foods"
+      ]
+    },
+    {
+      "id": "journal-focus",
+      "title": "专注计划记录",
+      "referenceSources": [
+        "apps/web-mobile/src/features/JournalExperience.tsx",
+        "apps/web-mobile/public/journal/js/catalog.js",
+        "apps/web-mobile/public/journal/js/entry-action.js",
+        "apps/web-mobile/src/services/journal.ts"
+      ],
+      "apiContracts": [
+        "journal-save"
+      ],
+      "dataFields": [
+        "task",
+        "durationMinutes",
+        "notes"
+      ],
+      "requiredStates": [
+        "draft",
+        "invalid",
+        "review",
+        "saving",
+        "saved",
+        "conflict",
+        "error"
+      ],
+      "interactions": [
+        "Validate required fields: task, durationMinutes",
+        "AI/photo output stays editable until explicit confirm",
+        "Device-local record date and actual completion/event time; unknown numbers remain null"
+      ],
+      "permissions": [
+        "Camera/microphone/AI only when selected and authorized"
+      ],
+      "errorHandling": [
+        "Preserve entered data on failure; provide retry or back",
+        "Empty data is distinct from network, authentication or permission failure",
+        "Never fabricate records, scores, success or model availability"
+      ],
+      "visualContract": "record-editor",
+      "platforms": {
+        "web": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosWeb": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosNative": {
+          "state": "skeleton-only",
+          "sourcePaths": [
+            "apps/ios/App/App/NativeUI/NavaNativeRootView.swift"
+          ],
+          "limitations": [
+            "Placeholder/no connected data route in opt-in SwiftUI; production implementation is WKWebView."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidHybrid": {
+          "state": "web-code-present-native-unverified",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidNative": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/android/native/app/src/main/java/health/nava/android/NavaApp.kt",
+            "apps/android/native/app/src/main/java/health/nava/android/NavaApi.kt",
+            "apps/android/native/app/src/main/java/health/nava/android/NavaModel.kt",
+            "apps/android/native/app/src/main/java/health/nava/android/JournalContract.kt"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No timer, pause/resume/session history, task completion or AI plan flow",
+            "Planned duration must stay distinct from confirmed elapsed duration; generic form is not approved editor parity"
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          },
+          "implementedCapabilities": [
+            "Manual task and duration entry with explicit save",
+            "User-entered actual start plus duration produces startedAt/endedAt/elapsedMs; task completion is not inferred"
+          ]
+        },
+        "xiaomi": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaApp.kt",
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaApi.kt",
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaModel.kt",
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/JournalContract.kt"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No timer, pause/resume/session history, task completion or AI plan flow",
+            "Planned duration must stay distinct from confirmed elapsed duration; generic form is not approved editor parity",
+            "Independent Xiaomi package; HyperOS hardware, vendor sign-in/push/health integration and store/device acceptance are not implemented or certified."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          },
+          "implementedCapabilities": [
+            "Manual task and duration entry with explicit save",
+            "User-entered actual start plus duration produces startedAt/endedAt/elapsedMs; task completion is not inferred"
+          ]
+        },
+        "huawei": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/huawei/entry/src/main/ets/pages/Index.ets",
+            "apps/huawei/entry/src/main/ets/domain/NavaClient.ts",
+            "apps/huawei/entry/src/main/ets/domain/Models.ts",
+            "apps/huawei/entry/src/main/ets/domain/Journal.ts"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No timer, pause/resume/session history, task completion or AI plan flow",
+            "Planned duration must stay distinct from confirmed elapsed duration; generic form is not approved editor parity",
+            "Historical actual start time is not captured by the current basic form."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          },
+          "implementedCapabilities": [
+            "Manual task and duration entry with explicit save",
+            "Self-reported elapsedMs is preserved independently of planned duration and task completion; no inferred timer timestamps"
+          ]
+        },
+        "watchos": {
+          "state": "not-applicable",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        }
+      },
+      "journalCategory": "focus",
+      "requiredFields": [
+        "task",
+        "durationMinutes"
+      ]
+    },
+    {
+      "id": "journal-sport",
+      "title": "运动记录",
+      "referenceSources": [
+        "apps/web-mobile/src/features/JournalExperience.tsx",
+        "apps/web-mobile/public/journal/js/catalog.js",
+        "apps/web-mobile/public/journal/js/entry-action.js",
+        "apps/web-mobile/src/services/journal.ts"
+      ],
+      "apiContracts": [
+        "journal-save"
+      ],
+      "dataFields": [
+        "activity",
+        "durationMinutes",
+        "notes",
+        "intensity",
+        "recovery",
+        "startTime",
+        "endTime",
+        "steps"
+      ],
+      "requiredStates": [
+        "draft",
+        "invalid",
+        "review",
+        "saving",
+        "saved",
+        "conflict",
+        "error"
+      ],
+      "interactions": [
+        "Validate required fields: activity, durationMinutes",
+        "AI/photo output stays editable until explicit confirm",
+        "Device-local record date and actual completion/event time; unknown numbers remain null"
+      ],
+      "permissions": [
+        "Camera/microphone/AI only when selected and authorized"
+      ],
+      "errorHandling": [
+        "Preserve entered data on failure; provide retry or back",
+        "Empty data is distinct from network, authentication or permission failure",
+        "Never fabricate records, scores, success or model availability"
+      ],
+      "visualContract": "record-editor",
+      "platforms": {
+        "web": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosWeb": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosNative": {
+          "state": "skeleton-only",
+          "sourcePaths": [
+            "apps/ios/App/App/NativeUI/NavaNativeRootView.swift"
+          ],
+          "limitations": [
+            "Placeholder/no connected data route in opt-in SwiftUI; production implementation is WKWebView."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidHybrid": {
+          "state": "web-code-present-native-unverified",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidNative": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/android/native/app/src/main/java/health/nava/android/NavaApp.kt",
+            "apps/android/native/app/src/main/java/health/nava/android/NavaApi.kt",
+            "apps/android/native/app/src/main/java/health/nava/android/NavaModel.kt",
+            "apps/android/native/app/src/main/java/health/nava/android/JournalContract.kt"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No complete intensity/recovery/steps editor, photo or device integration",
+            "Generic native form does not yet reproduce the approved notebook editor"
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          },
+          "implementedCapabilities": [
+            "Manual activity and duration entry with explicit save",
+            "Explicit activity start time"
+          ]
+        },
+        "xiaomi": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaApp.kt",
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaApi.kt",
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaModel.kt",
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/JournalContract.kt"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No complete intensity/recovery/steps editor, photo or device integration",
+            "Generic native form does not yet reproduce the approved notebook editor",
+            "Independent Xiaomi package; HyperOS hardware, vendor sign-in/push/health integration and store/device acceptance are not implemented or certified."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          },
+          "implementedCapabilities": [
+            "Manual activity and duration entry with explicit save",
+            "Explicit activity start time"
+          ]
+        },
+        "huawei": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/huawei/entry/src/main/ets/pages/Index.ets",
+            "apps/huawei/entry/src/main/ets/domain/NavaClient.ts",
+            "apps/huawei/entry/src/main/ets/domain/Models.ts",
+            "apps/huawei/entry/src/main/ets/domain/Journal.ts"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No complete intensity/recovery/steps editor, photo or device integration",
+            "Generic native form does not yet reproduce the approved notebook editor"
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          },
+          "implementedCapabilities": [
+            "Manual activity and duration entry with explicit save",
+            "Explicit activity start time"
+          ]
+        },
+        "watchos": {
+          "state": "not-applicable",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        }
+      },
+      "journalCategory": "sport",
+      "requiredFields": [
+        "activity",
+        "durationMinutes"
+      ]
+    },
+    {
+      "id": "journal-sleep",
+      "title": "睡眠记录",
+      "referenceSources": [
+        "apps/web-mobile/src/features/JournalExperience.tsx",
+        "apps/web-mobile/public/journal/js/catalog.js",
+        "apps/web-mobile/public/journal/js/entry-action.js",
+        "apps/web-mobile/src/services/journal.ts"
+      ],
+      "apiContracts": [
+        "journal-save"
+      ],
+      "dataFields": [
+        "bedtime",
+        "wakeTime",
+        "quality",
+        "notes",
+        "bedDate",
+        "wakeDate",
+        "hours",
+        "startedAt",
+        "endedAt"
+      ],
+      "requiredStates": [
+        "draft",
+        "invalid",
+        "review",
+        "saving",
+        "saved",
+        "conflict",
+        "error"
+      ],
+      "interactions": [
+        "Validate required fields: bedtime, wakeTime",
+        "AI/photo output stays editable until explicit confirm",
+        "Device-local record date and actual completion/event time; unknown numbers remain null"
+      ],
+      "permissions": [
+        "Camera/microphone/AI only when selected and authorized"
+      ],
+      "errorHandling": [
+        "Preserve entered data on failure; provide retry or back",
+        "Empty data is distinct from network, authentication or permission failure",
+        "Never fabricate records, scores, success or model availability"
+      ],
+      "visualContract": "record-editor",
+      "platforms": {
+        "web": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosWeb": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosNative": {
+          "state": "skeleton-only",
+          "sourcePaths": [
+            "apps/ios/App/App/NativeUI/NavaNativeRootView.swift"
+          ],
+          "limitations": [
+            "Placeholder/no connected data route in opt-in SwiftUI; production implementation is WKWebView."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidHybrid": {
+          "state": "web-code-present-native-unverified",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidNative": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/android/native/app/src/main/java/health/nava/android/NavaApp.kt",
+            "apps/android/native/app/src/main/java/health/nava/android/NavaApi.kt",
+            "apps/android/native/app/src/main/java/health/nava/android/NavaModel.kt",
+            "apps/android/native/app/src/main/java/health/nava/android/JournalContract.kt"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No health import or approved notebook/review presentation"
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          },
+          "implementedCapabilities": [
+            "Manual bedtime and wake-time entry with date validation",
+            "Explicit bed date and derived actual start/end and hours; optional sleep quality"
+          ]
+        },
+        "xiaomi": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaApp.kt",
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaApi.kt",
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaModel.kt",
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/JournalContract.kt"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No health import or approved notebook/review presentation",
+            "Independent Xiaomi package still needs HyperOS device acceptance."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          },
+          "implementedCapabilities": [
+            "Manual bedtime and wake-time entry with date validation",
+            "Explicit bed date and derived actual start/end and hours; optional sleep quality"
+          ]
+        },
+        "huawei": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/huawei/entry/src/main/ets/pages/Index.ets",
+            "apps/huawei/entry/src/main/ets/domain/NavaClient.ts",
+            "apps/huawei/entry/src/main/ets/domain/Models.ts",
+            "apps/huawei/entry/src/main/ets/domain/Journal.ts"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No health import, full quality editor or approved notebook/review presentation"
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          },
+          "implementedCapabilities": [
+            "Manual bedtime and wake-time entry with date validation",
+            "Explicit bed date and derived actual start/end and hours; optional sleep quality",
+            "Cross-day bed/wake dates and derived startedAt/endedAt/hours are included for backend duration projection"
+          ]
+        },
+        "watchos": {
+          "state": "not-applicable",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        }
+      },
+      "journalCategory": "sleep",
+      "requiredFields": [
+        "bedtime",
+        "wakeTime"
+      ]
+    },
+    {
+      "id": "journal-face",
+      "title": "面部自述记录",
+      "referenceSources": [
+        "apps/web-mobile/src/features/JournalExperience.tsx",
+        "apps/web-mobile/public/journal/js/catalog.js",
+        "apps/web-mobile/public/journal/js/entry-action.js",
+        "apps/web-mobile/src/services/journal.ts"
+      ],
+      "apiContracts": [
+        "journal-save"
+      ],
+      "dataFields": [
+        "feeling",
+        "eyeArea",
+        "skinAppearance",
+        "captureMode",
+        "notes"
+      ],
+      "requiredStates": [
+        "draft",
+        "invalid",
+        "review",
+        "saving",
+        "saved",
+        "conflict",
+        "error"
+      ],
+      "interactions": [
+        "Validate required fields: feeling",
+        "AI/photo output stays editable until explicit confirm",
+        "Device-local record date and actual completion/event time; unknown numbers remain null"
+      ],
+      "permissions": [
+        "Camera/microphone/AI only when selected and authorized"
+      ],
+      "errorHandling": [
+        "Preserve entered data on failure; provide retry or back",
+        "Empty data is distinct from network, authentication or permission failure",
+        "Never fabricate records, scores, success or model availability"
+      ],
+      "visualContract": "record-editor",
+      "platforms": {
+        "web": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosWeb": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosNative": {
+          "state": "skeleton-only",
+          "sourcePaths": [
+            "apps/ios/App/App/NativeUI/NavaNativeRootView.swift"
+          ],
+          "limitations": [
+            "Placeholder/no connected data route in opt-in SwiftUI; production implementation is WKWebView."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidHybrid": {
+          "state": "web-code-present-native-unverified",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidNative": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/android/native/app/src/main/java/health/nava/android/NavaApp.kt",
+            "apps/android/native/app/src/main/java/health/nava/android/NavaApi.kt",
+            "apps/android/native/app/src/main/java/health/nava/android/NavaModel.kt",
+            "apps/android/native/app/src/main/java/health/nava/android/JournalContract.kt"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No camera/gallery, private photo upload, visual recognition or full capture workflow",
+            "Generic native form does not yet reproduce the approved notebook editor"
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          },
+          "implementedCapabilities": [
+            "Manual self-description with explicit save",
+            "Manual eye-area and skin-appearance fields"
+          ]
+        },
+        "xiaomi": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaApp.kt",
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaApi.kt",
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaModel.kt",
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/JournalContract.kt"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No camera/gallery, private photo upload, visual recognition or full capture workflow",
+            "Generic native form does not yet reproduce the approved notebook editor",
+            "Independent Xiaomi package; HyperOS hardware, vendor sign-in/push/health integration and store/device acceptance are not implemented or certified."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          },
+          "implementedCapabilities": [
+            "Manual self-description with explicit save",
+            "Manual eye-area and skin-appearance fields"
+          ]
+        },
+        "huawei": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/huawei/entry/src/main/ets/pages/Index.ets",
+            "apps/huawei/entry/src/main/ets/domain/NavaClient.ts",
+            "apps/huawei/entry/src/main/ets/domain/Models.ts",
+            "apps/huawei/entry/src/main/ets/domain/Journal.ts"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No camera/gallery, private photo upload, visual recognition or full capture workflow",
+            "Generic native form does not yet reproduce the approved notebook editor"
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          },
+          "implementedCapabilities": [
+            "Manual self-description with explicit save",
+            "Manual eye-area and skin-appearance fields"
+          ]
+        },
+        "watchos": {
+          "state": "not-applicable",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        }
+      },
+      "journalCategory": "face",
+      "requiredFields": [
+        "feeling"
+      ]
+    },
+    {
+      "id": "journal-ai",
+      "title": "AI 整理与多类别草稿",
+      "referenceSources": [
+        "apps/web-mobile/src/features/JournalExperience.tsx",
+        "apps/web-mobile/public/journal/js/ai-journal.js",
+        "apps/web-mobile/src/services/aiExtractionRouting.ts"
+      ],
+      "apiContracts": [
+        "journal-assistant",
+        "ai-extract-data"
+      ],
+      "dataFields": [
+        "category",
+        "recordDate",
+        "fields",
+        "warnings",
+        "confidence"
+      ],
+      "requiredStates": [
+        "collecting",
+        "processing",
+        "review",
+        "cancelled",
+        "invalid-response",
+        "provider-error"
+      ],
+      "interactions": [
+        "Images are not limited to food",
+        "Late model results cannot overwrite user-edited fields",
+        "No record/reward before confirm"
+      ],
+      "permissions": [
+        "AI consent and authorized user context"
+      ],
+      "errorHandling": [
+        "Preserve entered data on failure; provide retry or back",
+        "Empty data is distinct from network, authentication or permission failure",
+        "Never fabricate records, scores, success or model availability"
+      ],
+      "visualContract": "record-editor",
+      "platforms": {
+        "web": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosWeb": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosNative": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidHybrid": {
+          "state": "web-code-present-native-unverified",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidNative": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "xiaomi": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate.",
+            "Independent Xiaomi package; HyperOS hardware, vendor sign-in/push/health integration and store/device acceptance are not implemented or certified."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "huawei": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "watchos": {
+          "state": "not-applicable",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        }
+      }
+    },
+    {
+      "id": "completion",
+      "title": "记录完成反馈与每日完成页",
+      "referenceSources": [
+        "apps/web-mobile/src/services/journalDailyCompletion.ts",
+        "apps/web-mobile/public/journal/js/completion-scene.js",
+        "apps/web-mobile/public/journal/js/handwriting.js"
+      ],
+      "apiContracts": [
+        "journal-save"
+      ],
+      "dataFields": [
+        "record.id",
+        "category",
+        "recordDate",
+        "completionDay"
+      ],
+      "requiredStates": [
+        "writing",
+        "revealed",
+        "saved",
+        "eligible",
+        "already-shown"
+      ],
+      "interactions": [
+        "Tap during writing reveals full page quickly",
+        "Only confirmed entry-driven saves participate in daily completion",
+        "Daily scene selection and once-per-day gate remain stable"
+      ],
+      "permissions": [],
+      "errorHandling": [
+        "Preserve entered data on failure; provide retry or back",
+        "Empty data is distinct from network, authentication or permission failure",
+        "Never fabricate records, scores, success or model availability"
+      ],
+      "visualContract": "completion",
+      "platforms": {
+        "web": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosWeb": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosNative": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidHybrid": {
+          "state": "web-code-present-native-unverified",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidNative": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "xiaomi": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate.",
+            "Independent Xiaomi package; HyperOS hardware, vendor sign-in/push/health integration and store/device acceptance are not implemented or certified."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "huawei": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "watchos": {
+          "state": "not-applicable",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        }
+      }
+    },
+    {
+      "id": "calendar",
+      "title": "日历 周月切换与时间线",
+      "referenceSources": [
+        "apps/web-mobile/src/features/HomeCalendarExperience.tsx",
+        "apps/web-mobile/src/services/calendarTimeline.ts",
+        "apps/web-mobile/src/services/date.ts"
+      ],
+      "apiContracts": [
+        "journal-query",
+        "daily-records"
+      ],
+      "dataFields": [
+        "recordDate",
+        "createdAt",
+        "startedAt",
+        "endedAt",
+        "durationMinutes",
+        "mediaPath"
+      ],
+      "requiredStates": [
+        "month",
+        "week",
+        "selected-day",
+        "empty",
+        "loaded",
+        "error"
+      ],
+      "interactions": [
+        "Preserve selected date during week/month transition",
+        "Remove duplicate representations of the same sourced event only",
+        "Show hours/minutes and start/completion clock; bounded photos"
+      ],
+      "permissions": [],
+      "errorHandling": [
+        "Preserve entered data on failure; provide retry or back",
+        "Empty data is distinct from network, authentication or permission failure",
+        "Never fabricate records, scores, success or model availability"
+      ],
+      "visualContract": "calendar",
+      "platforms": {
+        "web": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosWeb": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosNative": {
+          "state": "skeleton-only",
+          "sourcePaths": [
+            "apps/ios/App/App/NativeUI/NavaNativeRootView.swift"
+          ],
+          "limitations": [
+            "Placeholder/no connected data route in opt-in SwiftUI; production implementation is WKWebView."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidHybrid": {
+          "state": "web-code-present-native-unverified",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidNative": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "xiaomi": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate.",
+            "Independent Xiaomi package; HyperOS hardware, vendor sign-in/push/health integration and store/device acceptance are not implemented or certified."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "huawei": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "watchos": {
+          "state": "not-applicable",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        }
+      }
+    },
+    {
+      "id": "weekly-report",
+      "title": "节律轨迹 周洞察与预生成",
+      "referenceSources": [
+        "apps/web-mobile/src/features/RecordsScreen.tsx",
+        "apps/web-mobile/src/services/healthReport.ts",
+        "apps/web-mobile/src/hooks/useWeeklyReportPrefetch.ts",
+        "apps/web-mobile/src/services/weeklyReportPrefetchPolicy.ts",
+        "apps/web-mobile/src/components/AdaptiveWeeklyInsights.tsx"
+      ],
+      "apiContracts": [
+        "daily-records",
+        "ai-health-report"
+      ],
+      "dataFields": [
+        "scope",
+        "endDate",
+        "lang",
+        "refresh",
+        "compactBullets",
+        "sections",
+        "sourceCount",
+        "generatedAt"
+      ],
+      "requiredStates": [
+        "insufficient-data",
+        "consent-off",
+        "loading",
+        "cached",
+        "generating",
+        "ready",
+        "provider-error"
+      ],
+      "interactions": [
+        "Pre-generate with at least five real dates plus consent",
+        "Reuse fingerprint cache; cancel stale-account requests",
+        "Five complete single-line Chinese summaries; never substring truncation",
+        "Spread dates symmetrically without overlap"
+      ],
+      "permissions": [
+        "AI personalization consent"
+      ],
+      "errorHandling": [
+        "Preserve entered data on failure; provide retry or back",
+        "Empty data is distinct from network, authentication or permission failure",
+        "Never fabricate records, scores, success or model availability"
+      ],
+      "visualContract": "report",
+      "platforms": {
+        "web": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosWeb": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosNative": {
+          "state": "skeleton-only",
+          "sourcePaths": [
+            "apps/ios/App/App/NativeUI/NavaNativeRootView.swift"
+          ],
+          "limitations": [
+            "Placeholder/no connected data route in opt-in SwiftUI; production implementation is WKWebView."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidHybrid": {
+          "state": "web-code-present-native-unverified",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidNative": {
+          "state": "skeleton-only",
+          "sourcePaths": [
+            "apps/android/native/app/src/main/java/health/nava/android/NavaApp.kt"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "Destination explicitly reports unavailable; no connected report/chat/growth workflow."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "xiaomi": {
+          "state": "skeleton-only",
+          "sourcePaths": [
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaApp.kt"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "Destination explicitly reports unavailable; no connected report/chat/growth workflow.",
+            "Independent Xiaomi package; HyperOS hardware, vendor sign-in/push/health integration and store/device acceptance are not implemented or certified."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "huawei": {
+          "state": "skeleton-only",
+          "sourcePaths": [
+            "apps/huawei/entry/src/main/ets/pages/Index.ets"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "Destination explicitly reports unavailable; no connected report/chat/growth workflow."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "watchos": {
+          "state": "not-applicable",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        }
+      }
+    },
+    {
+      "id": "ai-text",
+      "title": "文字对话与历史",
+      "referenceSources": [
+        "apps/web-mobile/src/features/AIScreen.tsx",
+        "apps/web-mobile/src/services/ai.ts",
+        "apps/web-mobile/src/services/aiStream.ts",
+        "apps/web-mobile/src/services/aiConversationPersistence.ts",
+        "apps/web-mobile/src/services/userCloudState.ts"
+      ],
+      "apiContracts": [
+        "ai-chat-reply",
+        "conversation-store"
+      ],
+      "dataFields": [
+        "conversationId",
+        "role",
+        "content",
+        "created_at",
+        "requestId"
+      ],
+      "requiredStates": [
+        "idle",
+        "sending",
+        "streaming",
+        "complete",
+        "reading-history",
+        "cancelled",
+        "error"
+      ],
+      "interactions": [
+        "Stable streaming with no delayed typewriter",
+        "History scrolling stops follow; resume near bottom",
+        "Abort prevents stale chunks contaminating new turns"
+      ],
+      "permissions": [
+        "Consent-authorized current-user context"
+      ],
+      "errorHandling": [
+        "Preserve entered data on failure; provide retry or back",
+        "Empty data is distinct from network, authentication or permission failure",
+        "Never fabricate records, scores, success or model availability"
+      ],
+      "visualContract": "chat",
+      "platforms": {
+        "web": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosWeb": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosNative": {
+          "state": "skeleton-only",
+          "sourcePaths": [
+            "apps/ios/App/App/NativeUI/NavaNativeRootView.swift"
+          ],
+          "limitations": [
+            "Assistant redirects to legacy experience."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidHybrid": {
+          "state": "web-code-present-native-unverified",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidNative": {
+          "state": "skeleton-only",
+          "sourcePaths": [
+            "apps/android/native/app/src/main/java/health/nava/android/NavaApp.kt"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "Destination explicitly reports unavailable; no connected report/chat/growth workflow."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "xiaomi": {
+          "state": "skeleton-only",
+          "sourcePaths": [
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaApp.kt"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "Destination explicitly reports unavailable; no connected report/chat/growth workflow.",
+            "Independent Xiaomi package; HyperOS hardware, vendor sign-in/push/health integration and store/device acceptance are not implemented or certified."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "huawei": {
+          "state": "skeleton-only",
+          "sourcePaths": [
+            "apps/huawei/entry/src/main/ets/pages/Index.ets"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "Destination explicitly reports unavailable; no connected report/chat/growth workflow."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "watchos": {
+          "state": "not-applicable",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        }
+      }
+    },
+    {
+      "id": "ai-images",
+      "title": "看图对话与照片附件",
+      "referenceSources": [
+        "apps/web-mobile/src/features/AIScreen.tsx",
+        "apps/web-mobile/src/services/chatImages.ts",
+        "apps/web-mobile/src/services/chatAttachments.ts",
+        "apps/web-mobile/src/services/ai.ts",
+        "apps/web-mobile/src/components/PhotoInput.tsx"
+      ],
+      "apiContracts": [
+        "ai-chat-reply"
+      ],
+      "dataFields": [
+        "images.id",
+        "images.dataUrl",
+        "imageAnalysis",
+        "message",
+        "category",
+        "confidence"
+      ],
+      "requiredStates": [
+        "picking",
+        "selected",
+        "uploading",
+        "analyzing",
+        "review",
+        "invalid-image",
+        "error"
+      ],
+      "interactions": [
+        "Keep user text and image context together across categories",
+        "Rasterize and strip metadata; transient image bytes are sent for this request only and are not saved to storage",
+        "Full X control remains above thumbnail",
+        "Removing image preserves text"
+      ],
+      "permissions": [
+        "Camera/photo only on user action"
+      ],
+      "errorHandling": [
+        "Preserve entered data on failure; provide retry or back",
+        "Empty data is distinct from network, authentication or permission failure",
+        "Never fabricate records, scores, success or model availability"
+      ],
+      "visualContract": "chat",
+      "platforms": {
+        "web": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosWeb": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosNative": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidHybrid": {
+          "state": "web-code-present-native-unverified",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidNative": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "xiaomi": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate.",
+            "Independent Xiaomi package; HyperOS hardware, vendor sign-in/push/health integration and store/device acceptance are not implemented or certified."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "huawei": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "watchos": {
+          "state": "not-applicable",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        }
+      }
+    },
+    {
+      "id": "ai-voice",
+      "title": "语音通话 中断与字幕",
+      "referenceSources": [
+        "apps/web-mobile/src/features/AiVoiceCallPage.tsx",
+        "apps/web-mobile/src/services/voice.ts",
+        "apps/web-mobile/src/services/voiceInterruption.ts",
+        "apps/web-mobile/src/services/voiceEndpoint.ts",
+        "apps/web-mobile/src/services/aiSpeech.ts"
+      ],
+      "apiContracts": [
+        "ai-chat-reply"
+      ],
+      "dataFields": [
+        "transcript",
+        "referenceDb",
+        "peakDb",
+        "turnId",
+        "locale"
+      ],
+      "requiredStates": [
+        "connecting",
+        "listening",
+        "recognizing",
+        "streaming",
+        "speaking",
+        "paused",
+        "interrupted",
+        "denied",
+        "ended",
+        "error"
+      ],
+      "interactions": [
+        "Recognized text plus sufficient volume before interrupt",
+        "Stop playback and stream promptly",
+        "Green mic/blue pause/red end; transparent caption area"
+      ],
+      "permissions": [
+        "Microphone",
+        "Speech recognition where required"
+      ],
+      "errorHandling": [
+        "Preserve entered data on failure; provide retry or back",
+        "Empty data is distinct from network, authentication or permission failure",
+        "Never fabricate records, scores, success or model availability"
+      ],
+      "visualContract": "voice",
+      "platforms": {
+        "web": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [
+            "SpeechRecognition availability and language/network behavior depend on browser; microphone permission and physical echo/latency require device checks."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosWeb": {
+          "state": "implemented-source",
+          "sourcePaths": [
+            "apps/ios/bridges/NavaSpeechPlugin.swift",
+            "apps/web-mobile/src/features/AiVoiceCallPage.tsx"
+          ],
+          "limitations": [
+            "Echo/latency needs device acceptance."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosNative": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidHybrid": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/web-mobile/src/services/voice.ts"
+          ],
+          "limitations": [
+            "startVoiceInput branches all native Capacitor platforms to NavaSpeech, but Android has no NavaSpeech plugin. Browser fallback is not taken in the Android shell."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidNative": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "xiaomi": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate.",
+            "Independent Xiaomi package; HyperOS hardware, vendor sign-in/push/health integration and store/device acceptance are not implemented or certified."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "huawei": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "watchos": {
+          "state": "not-applicable",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        }
+      }
+    },
+    {
+      "id": "focus-timer",
+      "title": "专注倒计时与屏幕常亮",
+      "referenceSources": [
+        "apps/web-mobile/src/features/RecordsScreen.tsx",
+        "apps/web-mobile/src/services/focusImmersion.ts",
+        "apps/web-mobile/public/journal/js/focus-timer.js"
+      ],
+      "apiContracts": [
+        "focus-session",
+        "journal-save"
+      ],
+      "dataFields": [
+        "startedAt",
+        "elapsedMs",
+        "durationMinutes",
+        "paused"
+      ],
+      "requiredStates": [
+        "running",
+        "paused",
+        "resting",
+        "finished",
+        "wake-lock-requested",
+        "wake-lock-released"
+      ],
+      "interactions": [
+        "Planned duration differs from elapsed; pause/reset/end remain distinct",
+        "Acquire only when enabled; release on exit",
+        "No low-power refusal banner; system may sleep normally"
+      ],
+      "permissions": [],
+      "errorHandling": [
+        "Preserve entered data on failure; provide retry or back",
+        "Empty data is distinct from network, authentication or permission failure",
+        "Never fabricate records, scores, success or model availability"
+      ],
+      "visualContract": "focus",
+      "platforms": {
+        "web": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosWeb": {
+          "state": "implemented-source",
+          "sourcePaths": [
+            "apps/ios/App/App/NavaBridgeViewController.swift",
+            "apps/web-mobile/src/services/focusImmersion.ts"
+          ],
+          "limitations": [
+            "System may revoke wake lock."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosNative": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidHybrid": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/web-mobile/src/services/focusImmersion.ts"
+          ],
+          "limitations": [
+            "Browser wake-lock availability; no Android native plugin."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidNative": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "xiaomi": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate.",
+            "Independent Xiaomi package; HyperOS hardware, vendor sign-in/push/health integration and store/device acceptance are not implemented or certified."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "huawei": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "watchos": {
+          "state": "not-applicable",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        }
+      }
+    },
+    {
+      "id": "growth-todos",
+      "title": "成长任务 待办与积分",
+      "referenceSources": [
+        "apps/web-mobile/src/features/GrowthTasksScreen.tsx",
+        "apps/web-mobile/src/features/TodayTodoPage.tsx",
+        "apps/web-mobile/src/services/productivity.ts",
+        "apps/web-mobile/src/services/growthRewardRpc.ts"
+      ],
+      "apiContracts": [
+        "growth",
+        "tasks"
+      ],
+      "dataFields": [
+        "task.id",
+        "completed",
+        "scheduled_date",
+        "priority",
+        "points",
+        "reward_ledger"
+      ],
+      "requiredStates": [
+        "loading",
+        "empty",
+        "loaded",
+        "saving",
+        "completed",
+        "conflict",
+        "error"
+      ],
+      "interactions": [
+        "Server-authoritative idempotent rewards",
+        "Completion time comes from confirmation, not inferred duration",
+        "Persist drag order and progress acknowledgement"
+      ],
+      "permissions": [],
+      "errorHandling": [
+        "Preserve entered data on failure; provide retry or back",
+        "Empty data is distinct from network, authentication or permission failure",
+        "Never fabricate records, scores, success or model availability"
+      ],
+      "visualContract": "growth",
+      "platforms": {
+        "web": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosWeb": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosNative": {
+          "state": "skeleton-only",
+          "sourcePaths": [
+            "apps/ios/App/App/NativeUI/NavaNativeRootView.swift"
+          ],
+          "limitations": [
+            "Placeholder/no connected data route in opt-in SwiftUI; production implementation is WKWebView."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidHybrid": {
+          "state": "web-code-present-native-unverified",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidNative": {
+          "state": "skeleton-only",
+          "sourcePaths": [
+            "apps/android/native/app/src/main/java/health/nava/android/NavaApp.kt"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "Destination explicitly reports unavailable; no connected report/chat/growth workflow."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "xiaomi": {
+          "state": "skeleton-only",
+          "sourcePaths": [
+            "apps/xiaomi/app/src/main/java/health/nava/xiaomi/NavaApp.kt"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "Destination explicitly reports unavailable; no connected report/chat/growth workflow.",
+            "Independent Xiaomi package; HyperOS hardware, vendor sign-in/push/health integration and store/device acceptance are not implemented or certified."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "huawei": {
+          "state": "skeleton-only",
+          "sourcePaths": [
+            "apps/huawei/entry/src/main/ets/pages/Index.ets"
+          ],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "Destination explicitly reports unavailable; no connected report/chat/growth workflow."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "watchos": {
+          "state": "not-applicable",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        }
+      }
+    },
+    {
+      "id": "wardrobe",
+      "title": "小猫衣橱",
+      "referenceSources": [
+        "apps/web-mobile/src/features/MascotWardrobe.tsx",
+        "apps/web-mobile/src/services/mascotWardrobe.ts",
+        "apps/web-mobile/src/components/WardrobeTurntable.tsx"
+      ],
+      "apiContracts": [
+        "wardrobe"
+      ],
+      "dataFields": [
+        "itemId",
+        "selectedLook",
+        "ownedItems",
+        "request_key"
+      ],
+      "requiredStates": [
+        "loading",
+        "owned",
+        "locked",
+        "preview",
+        "unlocking",
+        "selected",
+        "error"
+      ],
+      "interactions": [
+        "Server-confirmed ownership before equip/unlock",
+        "Preserve mascot identity and approved animation"
+      ],
+      "permissions": [],
+      "errorHandling": [
+        "Preserve entered data on failure; provide retry or back",
+        "Empty data is distinct from network, authentication or permission failure",
+        "Never fabricate records, scores, success or model availability"
+      ],
+      "visualContract": "wardrobe",
+      "platforms": {
+        "web": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosWeb": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosNative": {
+          "state": "skeleton-only",
+          "sourcePaths": [
+            "apps/ios/App/App/NativeUI/NavaNativeRootView.swift"
+          ],
+          "limitations": [
+            "Placeholder/no connected data route in opt-in SwiftUI; production implementation is WKWebView."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidHybrid": {
+          "state": "web-code-present-native-unverified",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidNative": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "xiaomi": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate.",
+            "Independent Xiaomi package; HyperOS hardware, vendor sign-in/push/health integration and store/device acceptance are not implemented or certified."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "huawei": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "watchos": {
+          "state": "not-applicable",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        }
+      }
+    },
+    {
+      "id": "shop",
+      "title": "积分商城 详情与结算",
+      "referenceSources": [
+        "apps/web-mobile/src/features/PointsShopExperience.tsx",
+        "apps/web-mobile/src/services/rewardShop.ts",
+        "apps/web-mobile/src/components/ShopCheckoutExperience.tsx"
+      ],
+      "apiContracts": [
+        "shop"
+      ],
+      "dataFields": [
+        "productId",
+        "cart",
+        "quantity",
+        "points",
+        "request_key"
+      ],
+      "requiredStates": [
+        "loading",
+        "catalog",
+        "detail",
+        "cart",
+        "checkout",
+        "success",
+        "insufficient-points",
+        "error"
+      ],
+      "interactions": [
+        "Server prices/balance and idempotent checkout",
+        "No ownership/success before server response"
+      ],
+      "permissions": [],
+      "errorHandling": [
+        "Preserve entered data on failure; provide retry or back",
+        "Empty data is distinct from network, authentication or permission failure",
+        "Never fabricate records, scores, success or model availability"
+      ],
+      "visualContract": "shop",
+      "platforms": {
+        "web": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosWeb": {
+          "state": "implemented-source",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosNative": {
+          "state": "skeleton-only",
+          "sourcePaths": [
+            "apps/ios/App/App/NativeUI/NavaNativeRootView.swift"
+          ],
+          "limitations": [
+            "Placeholder/no connected data route in opt-in SwiftUI; production implementation is WKWebView."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidHybrid": {
+          "state": "web-code-present-native-unverified",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidNative": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "xiaomi": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate.",
+            "Independent Xiaomi package; HyperOS hardware, vendor sign-in/push/health integration and store/device acceptance are not implemented or certified."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "huawei": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "watchos": {
+          "state": "not-applicable",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        }
+      }
+    },
+    {
+      "id": "notifications",
+      "title": "通知与提醒",
+      "referenceSources": [
+        "apps/web-mobile/src/features/NotificationCenter.tsx",
+        "apps/web-mobile/src/features/ReminderSettingsPage.tsx",
+        "apps/web-mobile/src/services/notifications.ts",
+        "apps/web-mobile/src/services/remotePush.ts",
+        "apps/web-mobile/src/services/independentReminders.ts"
+      ],
+      "apiContracts": [
+        "notifications",
+        "push-device"
+      ],
+      "dataFields": [
+        "type",
+        "read_at",
+        "enabled",
+        "preferred_time",
+        "device_token"
+      ],
+      "requiredStates": [
+        "loading",
+        "empty",
+        "unread",
+        "read",
+        "permission-not-requested",
+        "denied",
+        "error"
+      ],
+      "interactions": [
+        "Inbox and OS delivery are separate",
+        "Permission on user action; unregister current device on logout"
+      ],
+      "permissions": [
+        "Notification authorization"
+      ],
+      "errorHandling": [
+        "Preserve entered data on failure; provide retry or back",
+        "Empty data is distinct from network, authentication or permission failure",
+        "Never fabricate records, scores, success or model availability"
+      ],
+      "visualContract": "notifications",
+      "platforms": {
+        "web": {
+          "state": "partial-source",
+          "sourcePaths": [],
+          "limitations": [
+            "Inbox and reminders exist; remotePush.ts returns unsupported outside native Capacitor. Browser push delivery is not implemented."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosWeb": {
+          "state": "implemented-source",
+          "sourcePaths": [
+            "apps/ios/App/App/AppDelegate.swift",
+            "apps/web-mobile/src/services/remotePush.ts"
+          ],
+          "limitations": [
+            "Delivery requires credentials and device acceptance."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosNative": {
+          "state": "skeleton-only",
+          "sourcePaths": [
+            "apps/ios/App/App/NativeUI/NavaNativeRootView.swift"
+          ],
+          "limitations": [
+            "Placeholder/no connected data route in opt-in SwiftUI; production implementation is WKWebView."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidHybrid": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/web-mobile/src/services/notifications.ts"
+          ],
+          "limitations": [
+            "Inbox exists; Android push delivery not certified."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidNative": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "xiaomi": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate.",
+            "Independent Xiaomi package; HyperOS hardware, vendor sign-in/push/health integration and store/device acceptance are not implemented or certified."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "huawei": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "watchos": {
+          "state": "not-applicable",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        }
+      }
+    },
+    {
+      "id": "health-sync",
+      "title": "健康数据授权与同步",
+      "referenceSources": [
+        "apps/web-mobile/src/features/ProfileScreen.tsx",
+        "apps/web-mobile/src/services/health.ts",
+        "apps/web-mobile/src/hooks/useNativeHealthAutoSync.ts"
+      ],
+      "apiContracts": [
+        "health-sync-ingest"
+      ],
+      "dataFields": [
+        "source",
+        "summaries",
+        "uploaded",
+        "lastSyncDate",
+        "health_data_consent"
+      ],
+      "requiredStates": [
+        "unsupported",
+        "consent-off",
+        "requesting",
+        "syncing",
+        "synced-empty",
+        "synced-data",
+        "query-error"
+      ],
+      "interactions": [
+        "Empty successful query displays synced",
+        "Apple read denial cannot be distinguished from missing samples via public auth state",
+        "Settings icon opens native permission destination"
+      ],
+      "permissions": [
+        "Health data consent",
+        "HealthKit authorization"
+      ],
+      "errorHandling": [
+        "Preserve entered data on failure; provide retry or back",
+        "Empty data is distinct from network, authentication or permission failure",
+        "Never fabricate records, scores, success or model availability"
+      ],
+      "visualContract": "health",
+      "platforms": {
+        "web": {
+          "state": "partial-source",
+          "sourcePaths": [],
+          "limitations": [
+            "Browser exposes settings and account records but cannot access HealthKit; native iOS bridge is required for collection."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosWeb": {
+          "state": "implemented-source",
+          "sourcePaths": [
+            "apps/ios/bridges/NavaHealthPlugin.swift",
+            "apps/ios/bridges/NavaHealthBackgroundObserver.swift"
+          ],
+          "limitations": [
+            "Entitlement/authorization/background delivery require device evidence."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosNative": {
+          "state": "skeleton-only",
+          "sourcePaths": [
+            "apps/ios/App/App/NativeUI/NavaNativeRootView.swift"
+          ],
+          "limitations": [
+            "Placeholder/no connected data route in opt-in SwiftUI; production implementation is WKWebView."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidHybrid": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidNative": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "xiaomi": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate.",
+            "Independent Xiaomi package; HyperOS hardware, vendor sign-in/push/health integration and store/device acceptance are not implemented or certified."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "huawei": {
+          "state": "not-implemented",
+          "sourcePaths": [],
+          "limitations": [
+            "Native candidate is not a production replacement; SDK/device/visual acceptance remains outstanding.",
+            "No connected native implementation in this candidate."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "watchos": {
+          "state": "not-applicable",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        }
+      }
+    },
+    {
+      "id": "watch",
+      "title": "Apple Watch companion",
+      "referenceSources": [
+        "apps/web-mobile/src/services/watch.ts",
+        "apps/watchos/WatchHomeView.swift",
+        "apps/watchos/WatchSessionManager.swift",
+        "apps/ios/bridges/NavaWatchBridgePlugin.swift"
+      ],
+      "apiContracts": [
+        "watch-sync"
+      ],
+      "dataFields": [
+        "actionId",
+        "action",
+        "snapshot",
+        "queued",
+        "reachable"
+      ],
+      "requiredStates": [
+        "unpaired",
+        "unreachable",
+        "queued",
+        "delivered",
+        "failed",
+        "snapshot"
+      ],
+      "interactions": [
+        "Queued is not saved",
+        "Deduplicate action IDs; phone validates signed-in owner",
+        "Quick mood/focus only; not standalone full product"
+      ],
+      "permissions": [
+        "Pairing/reachability"
+      ],
+      "errorHandling": [
+        "Preserve entered data on failure; provide retry or back",
+        "Empty data is distinct from network, authentication or permission failure",
+        "Never fabricate records, scores, success or model availability"
+      ],
+      "visualContract": "watch",
+      "platforms": {
+        "web": {
+          "state": "partial-source",
+          "sourcePaths": [],
+          "limitations": [
+            "Browser can read/cache authenticated server snapshots but cannot use WatchConnectivity or deliver actions to a watch."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosWeb": {
+          "state": "implemented-source",
+          "sourcePaths": [
+            "apps/ios/bridges/NavaWatchBridgePlugin.swift",
+            "apps/web-mobile/src/services/watch.ts"
+          ],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "iosNative": {
+          "state": "skeleton-only",
+          "sourcePaths": [
+            "apps/ios/App/App/NativeUI/NavaNativeRootView.swift"
+          ],
+          "limitations": [
+            "Placeholder/no connected data route in opt-in SwiftUI; production implementation is WKWebView."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidHybrid": {
+          "state": "not-applicable",
+          "sourcePaths": [],
+          "limitations": [],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        },
+        "androidNative": {
+          "state": "not-applicable",
+          "sourcePaths": [],
+          "limitations": [
+            "Apple Watch companion requires iPhone/WatchConnectivity; another vendor watch integration would be a separate feature."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "xiaomi": {
+          "state": "not-applicable",
+          "sourcePaths": [],
+          "limitations": [
+            "Apple Watch companion requires iPhone/WatchConnectivity; another vendor watch integration would be a separate feature.",
+            "Independent Xiaomi package; HyperOS hardware, vendor sign-in/push/health integration and store/device acceptance are not implemented or certified."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "huawei": {
+          "state": "not-applicable",
+          "sourcePaths": [],
+          "limitations": [
+            "Apple Watch companion requires iPhone/WatchConnectivity; another vendor watch integration would be a separate feature."
+          ],
+          "verification": {
+            "static": "source-reviewed-only",
+            "build": "blocked-missing-platform-sdk",
+            "device": "not-run",
+            "visual": "not-captured-this-change"
+          }
+        },
+        "watchos": {
+          "state": "partial-source",
+          "sourcePaths": [
+            "apps/watchos/WatchHomeView.swift",
+            "apps/watchos/WatchSessionManager.swift"
+          ],
+          "limitations": [
+            "Companion depends on authenticated phone/backend."
+          ],
+          "verification": {
+            "static": "not-run-for-this-contract",
+            "build": "not-verified-this-change",
+            "device": "not-verified-this-change",
+            "visual": "not-verified-this-change"
+          }
+        }
+      }
+    }
+  ],
+  "knownBaselineGaps": [
+    {
+      "id": "swiftui-partial",
+      "paths": [
+        "apps/ios/App/App/NativeUI/NavaNativeRootView.swift",
+        "apps/ios/App/App/NativeUI/NavaNativeAuthViews.swift"
+      ],
+      "description": "Default NavaNativeUIEnabled is false; native routes/no-op actions/fixed points are not production parity reference."
+    },
+    {
+      "id": "journal-skin",
+      "paths": [
+        "apps/web-mobile/src/features/JournalExperience.tsx"
+      ],
+      "description": "Journal wrapper currently pins glacier-mist; this existing issue is not a portability requirement."
+    },
+    {
+      "id": "native-sdk-evidence",
+      "paths": [
+        "docs/CODEX_HANDOFF_CURRENT.md"
+      ],
+      "description": "Windows contracts do not prove Xcode/Gradle/Hvigor builds, signing, permissions or visual rendering."
+    },
+    {
+      "id": "android-hybrid-ios-only-bridges",
+      "paths": [
+        "apps/web-mobile/src/services/voice.ts",
+        "apps/web-mobile/src/services/auth.ts",
+        "apps/web-mobile/src/services/nativeSocialAuth.ts",
+        "apps/android/app/src/main/java/health/nava/mobile/MainActivity.java"
+      ],
+      "description": "Capacitor native guards route Android voice/social auth into bridges implemented only in iOS; Web source availability must not be reported as Android bridge support."
+    }
+  ]
+}

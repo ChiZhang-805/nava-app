@@ -1,0 +1,584 @@
+{
+  "id": "nava-platform-visual-baseline",
+  "schemaVersion": 1,
+  "baselineCommit": "f7c1b76",
+  "updatedDate": "2026-11-27",
+  "authority": "Confirmed default iOS WKWebView/Web presentation; opt-in SwiftUI is not a blanket replacement reference.",
+  "tokensSource": "brand/tokens/core.json",
+  "assetsSource": "brand/assets/manifest.json",
+  "geometry": {
+    "logicalUnitRule": "Compare CSS px, Android dp and Harmony vp only at matched logical viewport and scale; font rasterization and system UI are not pixel-identical.",
+    "screenSamples": [
+      {
+        "width": 320,
+        "height": 740
+      },
+      {
+        "width": 360,
+        "height": 740
+      },
+      {
+        "width": 375,
+        "height": 812
+      },
+      {
+        "width": 390,
+        "height": 844
+      },
+      {
+        "width": 430,
+        "height": 932
+      }
+    ],
+    "fontScales": [
+      1,
+      2
+    ],
+    "safeAreaFixtures": [
+      {
+        "top": 0,
+        "bottom": 0
+      },
+      {
+        "top": 59,
+        "bottom": 34
+      }
+    ],
+    "minimumTapSize": 44,
+    "backgroundLayers": 1,
+    "navigation": {
+      "ordinaryDiameter": {
+        "min": 50,
+        "max": 54
+      },
+      "glyphSize": 24,
+      "labelSize": 11,
+      "labelWeight": 650,
+      "labelLineHeight": 1.2,
+      "iconLabelGap": 5,
+      "centralDiameter": {
+        "min": 76,
+        "max": 88
+      },
+      "centralGlyphRatio": 0.42,
+      "centralClearance": 4,
+      "selectionCopies": 1,
+      "selectionAspectRatio": 1
+    },
+    "optInNativeMetricsAreNotWebDefaults": true
+  },
+  "colors": {
+    "ink": "#071827",
+    "muted": "#5e7e8d",
+    "accent": "#0b809f",
+    "accent2": "#2aa9a0",
+    "surface": "rgba(248,253,255,.76)",
+    "calendar": "#dceff7",
+    "paper": "#f8fbfd"
+  },
+  "typography": {
+    "sourcePaths": [
+      "apps/web-mobile/src/styles/global.css",
+      "apps/web-mobile/src/styles/app-skins.css"
+    ],
+    "familyPolicy": "Use approved system fallback stack per platform; preserve hierarchy/weight/relative size rather than redistribute Apple-only font files.",
+    "globalControlSize": 16,
+    "navigationLabelSize": 11,
+    "scaling": "Support enlarged text and verify keyboard/overflow at 200%; do not shrink type to hide layout problems."
+  },
+  "assets": {
+    "home": "apps/web-mobile/src/assets/figma/home-option2/home-scene.png",
+    "mascot": "apps/web-mobile/src/assets/figma/home-option2/home-mascot.png",
+    "background": "apps/web-mobile/src/assets/figma/auth-texture.jpg",
+    "icons": {
+      "today": "apps/web-mobile/src/assets/figma/option-two-icons/home-glyph.svg",
+      "record": "apps/web-mobile/src/assets/figma/option-two-icons/record.svg",
+      "ai": "apps/web-mobile/src/assets/figma/option-two-icons/chat.svg",
+      "trends": "apps/web-mobile/src/assets/figma/option-two-icons/tasks.svg",
+      "profile": "apps/web-mobile/src/assets/figma/option-two-icons/profile.svg"
+    },
+    "policy": "Use authoritative local artwork; document derivative conversions with hashes. Do not redraw unrelated mascot/icons or copy unlicensed third-party art."
+  },
+  "components": [
+    {
+      "id": "navigation",
+      "sourcePaths": [
+        "apps/web-mobile/src/App.tsx",
+        "apps/web-mobile/src/styles/app-skins.css"
+      ],
+      "requiredStates": [
+        "selected",
+        "unselected",
+        "scrubbing",
+        "cancelled",
+        "reduced-motion"
+      ],
+      "baselineCommand": "node tools/verify-navigation-gestures.mjs",
+      "acceptance": [
+        "Single floating glass base and one selection lens",
+        "Ordinary entries width equals height; keep at least 4 logical px from central orb",
+        "Only glyph responds to press; stable layout coordinates drive selection",
+        "Visible Chinese labels 首页 报告 成长 我的; central entry keeps approved chat glyph"
+      ],
+      "nativeScreenshotStatus": "not-captured-this-change"
+    },
+    {
+      "id": "home",
+      "sourcePaths": [
+        "apps/web-mobile/src/features/OptionTwoHome.tsx",
+        "apps/web-mobile/src/styles/product-ui.css",
+        "apps/web-mobile/src/features/home-scene-props.css"
+      ],
+      "requiredStates": [
+        "empty",
+        "populated",
+        "refreshing",
+        "widget-order",
+        "mascot-bubble"
+      ],
+      "baselineCommand": "node tools/verify-home-guidance-ui.mjs",
+      "acceptance": [
+        "Six cards and scene share approved composition",
+        "Integral short-tail speech bubble points to mascot; balanced two lines, content-dependent width",
+        "Mascot/art hit regions remain disjoint"
+      ],
+      "nativeScreenshotStatus": "not-captured-this-change"
+    },
+    {
+      "id": "auth",
+      "sourcePaths": [
+        "apps/web-mobile/src/features/AuthScreen.tsx",
+        "apps/web-mobile/src/features/PasswordRecoveryScreen.tsx",
+        "apps/web-mobile/src/components/ContinuousField.tsx"
+      ],
+      "requiredStates": [
+        "password",
+        "email-otp",
+        "register",
+        "reset-password",
+        "keyboard-open",
+        "invalid-credentials",
+        "rate-limited"
+      ],
+      "baselineCommand": "node tools/verify-auth-keyboard.mjs",
+      "acceptance": [
+        "One background texture across safe area",
+        "Wordmark and first field align across modes; extra fields scroll internally",
+        "Native editable controls preserve caret/selection/autofill; no inner grey square"
+      ],
+      "nativeScreenshotStatus": "not-captured-this-change"
+    },
+    {
+      "id": "record-editor",
+      "sourcePaths": [
+        "apps/web-mobile/src/features/JournalExperience.tsx",
+        "apps/web-mobile/public/journal/js/catalog.js",
+        "apps/web-mobile/public/journal/css/entry.css",
+        "apps/web-mobile/public/journal/css/notebook.css"
+      ],
+      "requiredStates": [
+        "mood",
+        "food",
+        "focus",
+        "sport",
+        "sleep",
+        "face",
+        "draft",
+        "review",
+        "saving",
+        "invalid",
+        "conflict"
+      ],
+      "baselineCommand": "node tools/verify-journal-responsive.mjs",
+      "acceptance": [
+        "Use the approved notebook/mascot language; generic form is an explicit unfinished adaptation",
+        "Every confirmed field remains available",
+        "Tap during writing completes reveal; record-success feedback only after save"
+      ],
+      "nativeScreenshotStatus": "not-captured-this-change"
+    },
+    {
+      "id": "record-detail",
+      "sourcePaths": [
+        "apps/web-mobile/src/features/HomeCalendarExperience.tsx",
+        "apps/web-mobile/src/services/calendarTimeline.ts",
+        "apps/web-mobile/public/journal/js/review-deck.js"
+      ],
+      "requiredStates": [
+        "populated",
+        "empty",
+        "long-note",
+        "portrait-photo",
+        "landscape-photo",
+        "square-photo",
+        "missing-time",
+        "conflict"
+      ],
+      "baselineCommand": "node tools/verify-journal-review-deck.mjs",
+      "acceptance": [
+        "Do not duplicate a sourced record",
+        "Use user clock or actual save time; never invent missing event time",
+        "Bound media without clipping close control or huge whitespace"
+      ],
+      "nativeScreenshotStatus": "not-captured-this-change"
+    },
+    {
+      "id": "settings",
+      "sourcePaths": [
+        "apps/web-mobile/src/features/ProfileScreen.tsx",
+        "apps/web-mobile/src/features/AdvancedProfileScreen.tsx"
+      ],
+      "requiredStates": [
+        "loaded",
+        "saving",
+        "consent-off",
+        "session-expired",
+        "delete-confirmation"
+      ],
+      "baselineCommand": "node tools/verify-profile-hub-ui.mjs",
+      "acceptance": [
+        "Same navy hierarchy and light-blue surfaces",
+        "Separate profile, account, privacy, health and watch destinations",
+        "No success state for unsupported native service"
+      ],
+      "nativeScreenshotStatus": "not-captured-this-change"
+    },
+    {
+      "id": "calendar",
+      "sourcePaths": [
+        "apps/web-mobile/src/features/HomeCalendarExperience.tsx"
+      ],
+      "requiredStates": [
+        "month",
+        "week",
+        "selected-day",
+        "empty",
+        "dense-timeline"
+      ],
+      "baselineCommand": "node tools/verify-calendar-year-ui.mjs",
+      "acceptance": [
+        "Selected date survives week/month transition",
+        "Calendar header and buttons remain below system inset",
+        "Disclosure arrow is centered in notch; avoid excessive date-grid gap"
+      ],
+      "nativeScreenshotStatus": "not-captured-this-change"
+    },
+    {
+      "id": "report",
+      "sourcePaths": [
+        "apps/web-mobile/src/features/RecordsScreen.tsx",
+        "apps/web-mobile/src/components/LineTrendChart.tsx",
+        "apps/web-mobile/src/components/AdaptiveWeeklyInsights.tsx"
+      ],
+      "requiredStates": [
+        "insufficient-data",
+        "loading",
+        "ready",
+        "cached",
+        "error",
+        "long-summary"
+      ],
+      "baselineCommand": "node tools/verify-weekly-readability-ui.mjs",
+      "acceptance": [
+        "Only rhythm chart and AI insight panels under dates; no removed three-metric strip",
+        "Date/value labels cannot overlap; first/last spacing symmetric",
+        "Five generated complete one-line bullets; never hide clipped suffix"
+      ],
+      "nativeScreenshotStatus": "not-captured-this-change"
+    },
+    {
+      "id": "chat",
+      "sourcePaths": [
+        "apps/web-mobile/src/features/AIScreen.tsx",
+        "apps/web-mobile/src/components/PhotoInput.tsx"
+      ],
+      "requiredStates": [
+        "empty",
+        "streaming",
+        "history",
+        "image-pending",
+        "image-error",
+        "provider-error"
+      ],
+      "baselineCommand": "node tools/capture-ai-layout.mjs",
+      "acceptance": [
+        "Preserve assistant/user bubble hierarchy and approved mascot",
+        "Attachment X remains complete and above thumbnail",
+        "Reading history does not jump on new chunks"
+      ],
+      "nativeScreenshotStatus": "not-captured-this-change"
+    },
+    {
+      "id": "voice",
+      "sourcePaths": [
+        "apps/web-mobile/src/features/AiVoiceCallPage.tsx"
+      ],
+      "requiredStates": [
+        "listening",
+        "speaking",
+        "paused",
+        "interrupted",
+        "history",
+        "permission-denied"
+      ],
+      "baselineCommand": "node tools/verify-voice-caption-scroll.mjs",
+      "acceptance": [
+        "One full-bleed background; no extra rectangular backdrop",
+        "Header more icon has no persistent square background",
+        "Large mascot above transparent caption region, no duplicate avatars",
+        "Green microphone blue pause red end"
+      ],
+      "nativeScreenshotStatus": "not-captured-this-change"
+    },
+    {
+      "id": "completion",
+      "sourcePaths": [
+        "apps/web-mobile/public/journal/js/completion-scene.js",
+        "apps/web-mobile/public/journal/css/celebration-garden.css"
+      ],
+      "requiredStates": [
+        "writing",
+        "revealed",
+        "daily-first",
+        "already-shown"
+      ],
+      "baselineCommand": "node tools/verify-journal-daily-completion.mjs",
+      "acceptance": [
+        "Daily stable scene and approved mascot",
+        "Skip by tapping page; no prominent skip button",
+        "Do not replay eligible daily completion more than once"
+      ],
+      "nativeScreenshotStatus": "not-captured-this-change"
+    },
+    {
+      "id": "focus",
+      "sourcePaths": [
+        "apps/web-mobile/src/services/focusImmersion.ts",
+        "apps/web-mobile/public/journal/js/focus-timer.js"
+      ],
+      "requiredStates": [
+        "running",
+        "paused",
+        "resting",
+        "finished",
+        "wake-lock-released"
+      ],
+      "baselineCommand": "node tools/verify-focus-preview-events.mjs",
+      "acceptance": [
+        "Thicker readable progress treatment; mascot ears uncropped",
+        "No reconnect bubble or redundant 正在专注 text",
+        "No low-power refusal warning"
+      ],
+      "nativeScreenshotStatus": "not-captured-this-change"
+    },
+    {
+      "id": "growth",
+      "sourcePaths": [
+        "apps/web-mobile/src/features/GrowthTasksScreen.tsx",
+        "apps/web-mobile/src/features/TodayTodoPage.tsx"
+      ],
+      "requiredStates": [
+        "loading",
+        "empty",
+        "populated",
+        "saving",
+        "error"
+      ],
+      "baselineCommand": "node tools/verify-todos-loading-ui.mjs",
+      "acceptance": [
+        "Skeleton replaces content at same geometry",
+        "Do not shift the bottom selection lens during load",
+        "Points appear only from persisted server state"
+      ],
+      "nativeScreenshotStatus": "not-captured-this-change"
+    },
+    {
+      "id": "wardrobe",
+      "sourcePaths": [
+        "apps/web-mobile/src/features/MascotWardrobe.tsx",
+        "apps/web-mobile/src/components/WardrobeTurntable.tsx"
+      ],
+      "requiredStates": [
+        "loading",
+        "owned",
+        "locked",
+        "preview",
+        "error"
+      ],
+      "baselineCommand": "node tools/verify-wardrobe-layout.mjs",
+      "acceptance": [
+        "Preserve approved mascot identity/materials/camera framing",
+        "Missing renderer is not replaced with unrelated art"
+      ],
+      "nativeScreenshotStatus": "not-captured-this-change"
+    },
+    {
+      "id": "shop",
+      "sourcePaths": [
+        "apps/web-mobile/src/features/PointsShopExperience.tsx",
+        "apps/web-mobile/src/components/ShopCheckoutExperience.tsx"
+      ],
+      "requiredStates": [
+        "catalog",
+        "detail",
+        "cart",
+        "checkout",
+        "insufficient-points",
+        "error"
+      ],
+      "baselineCommand": "node tools/verify-current-interactions.mjs",
+      "acceptance": [
+        "Shared image transition and stable card shape",
+        "Cart/price/button hierarchy follows existing implementation"
+      ],
+      "nativeScreenshotStatus": "not-captured-this-change"
+    },
+    {
+      "id": "notifications",
+      "sourcePaths": [
+        "apps/web-mobile/src/features/NotificationCenter.tsx",
+        "apps/web-mobile/src/features/ReminderSettingsPage.tsx"
+      ],
+      "requiredStates": [
+        "loading",
+        "empty",
+        "unread",
+        "read",
+        "denied",
+        "error"
+      ],
+      "baselineCommand": "node tools/verify-notifications-ui.mjs",
+      "acceptance": [
+        "In-app state distinct from system permission",
+        "Use current icon-plus-label row and grouped hierarchy"
+      ],
+      "nativeScreenshotStatus": "not-captured-this-change"
+    },
+    {
+      "id": "health",
+      "sourcePaths": [
+        "apps/web-mobile/src/features/ProfileScreen.tsx",
+        "apps/web-mobile/src/services/health.ts"
+      ],
+      "requiredStates": [
+        "unsupported",
+        "consent-off",
+        "synced-empty",
+        "synced-data",
+        "query-error"
+      ],
+      "baselineCommand": "node tools/verify-profile-hub-ui.mjs",
+      "acceptance": [
+        "Use header settings icon, no verbose management instructions",
+        "Large readable status labels; empty successful query not permission failure"
+      ],
+      "nativeScreenshotStatus": "not-captured-this-change"
+    },
+    {
+      "id": "watch",
+      "sourcePaths": [
+        "apps/watchos/WatchHomeView.swift",
+        "apps/watchos/WatchSessionManager.swift"
+      ],
+      "requiredStates": [
+        "unreachable",
+        "queued",
+        "delivered",
+        "error"
+      ],
+      "baselineCommand": "npm --workspace @nava/watchos run build",
+      "acceptance": [
+        "Phone visual assets identify companion; no phone dock squeezed into watch",
+        "Queued delivery must not resemble confirmed saved record"
+      ],
+      "nativeScreenshotStatus": "not-captured-this-change"
+    }
+  ],
+  "evidenceProtocol": {
+    "directory": "Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/platform-parity",
+    "requiredMetadata": [
+      "sourceCommit",
+      "platform",
+      "runtime",
+      "deviceOrEmulator",
+      "sdkVersion",
+      "viewport",
+      "pixelRatio",
+      "fontScale",
+      "safeInsets",
+      "locale",
+      "skin",
+      "state",
+      "fixtureId",
+      "capturePath",
+      "captureSha256",
+      "nativeOrBrowser",
+      "limitations"
+    ],
+    "steps": [
+      "Pin same clean source commit and explicit non-production synthetic fixture; no live private health-data screenshots",
+      "Capture matching logical viewport/locale/skin/state and annotate system UI separately",
+      "Wait until real idle mascot canvas is ready for normal-motion frames; record reduced-motion frames separately",
+      "Compare backgrounds, icon identity, glyph/label positions, card spacing, overflow, clipping, safe areas and touch geometry",
+      "Exercise keyboard, populated/empty/loading/error, scrolling and drag release/cancel states",
+      "Native screenshot evidence must come from actual emulator/device; browser or tsc output cannot satisfy it"
+    ],
+    "browserEvidenceProvesNativeParity": false,
+    "staticAssetMatchProvesRenderedParity": false,
+    "releaseRule": "A platform is not visual-parity-accepted until every implemented key page and its required states has native evidence and documented differences."
+  },
+  "necessaryAdaptations": [
+    "Platform system font fallback may rasterize differently; preserve hierarchy and legibility",
+    "Use native safe-area/system gesture insets rather than fixed iPhone values",
+    "Use platform permission/picker/keyboard surfaces while preserving product page layout",
+    "Watch companion has a separate compact layout and does not inherit phone dock"
+  ],
+  "designReferences": [
+    {
+      "url": "https://developer.apple.com/design/human-interface-guidelines/layout",
+      "scope": "Visual hierarchy, adaptive layout and full-bleed background",
+      "kind": "official-guidance"
+    },
+    {
+      "url": "https://developer.apple.com/design/human-interface-guidelines/accessibility",
+      "scope": "200% text, contrast and usable targets",
+      "kind": "official-guidance"
+    },
+    {
+      "url": "https://developer.apple.com/design/human-interface-guidelines/tab-bars",
+      "scope": "Stable navigation labels; same section state",
+      "kind": "official-guidance"
+    },
+    {
+      "url": "https://developer.apple.com/design/human-interface-guidelines/loading",
+      "scope": "Immediate understandable loading feedback, distinct from content",
+      "kind": "official-guidance"
+    },
+    {
+      "url": "https://developer.apple.com/design/human-interface-guidelines/privacy",
+      "scope": "Permission only when needed; no inferred authorization",
+      "kind": "official-guidance"
+    }
+  ],
+  "nativeCandidateGaps": {
+    "androidNative": [
+      "Generic Compose forms and detail field subset do not reproduce approved notebook/review/completion presentation",
+      "Home connects record counts and entry points, not full rhythm/reward/guidance dashboard",
+      "No validated native drag-to-select, edge transition, glass material or mascot animation",
+      "Native device screenshots and 200-percent font/safe-area evidence remain missing"
+    ],
+    "huawei": [
+      "Generic ArkUI forms and detail field subset do not reproduce approved notebook/review/completion presentation",
+      "Home provides category entry points, not full rhythm/reward/guidance dashboard",
+      "No validated native drag-to-select, edge transition, glass material or mascot animation",
+      "Native device screenshots and 200-percent font/safe-area evidence remain missing"
+    ],
+    "xiaomi": [
+      "Generic Compose forms and detail field subset do not reproduce approved notebook/review/completion presentation",
+      "Home connects record counts and entry points, not full rhythm/reward/guidance dashboard",
+      "No validated native drag-to-select, edge transition, glass material or mascot animation",
+      "Native device screenshots and 200-percent font/safe-area evidence remain missing",
+      "Independent Xiaomi namespace and source need their own device evidence; Android rendering does not prove Xiaomi HyperOS rendering."
+    ]
+  }
+}
