@@ -115,6 +115,35 @@ language sql immutable set search_path=public,pg_temp as $$
 $$;
 revoke all on function public.journal_has_daily_total(jsonb) from public,anon,authenticated;
 
+-- Timer intervals are recorded facts, unlike planned durationMinutes/plannedMs.
+-- Expand the form's occurrence envelope; never infer a timer end from a plan.
+create function public.normalize_journal_observation(p_observation jsonb,p_date date,p_fields jsonb,p_focus jsonb)
+returns jsonb language plpgsql stable set search_path=public,pg_temp as $$
+declare o jsonb; k text; started timestamptz; ended timestamptz;
+begin
+  o:=public.normalize_record_observation(p_observation,p_date,public.journal_has_daily_total(p_fields));
+  if p_focus is null or p_focus='null'::jsonb then return o; end if;
+  if jsonb_typeof(p_focus)<>'object' then raise exception 'Invalid focus metadata'; end if;
+  foreach k in array array['startedAt','endedAt'] loop
+    if p_focus->>k is not null and (jsonb_typeof(p_focus->k)<>'string' or p_focus->>k !~ '(Z|[+-][0-9]{2}:[0-9]{2})$') then
+      raise exception 'Focus requires timezone-aware timestamps'; end if;
+  end loop;
+  started:=(p_focus->>'startedAt')::timestamptz; ended:=(p_focus->>'endedAt')::timestamptz;
+  if (started is not null and not isfinite(started)) or (ended is not null and not isfinite(ended)) or started>ended then
+    raise exception 'Invalid focus interval'; end if;
+  if o='{}'::jsonb then return o; end if;
+  if started is not null then
+    o:=o||jsonb_build_object('periodStartAt',least((o->>'periodStartAt')::timestamptz,started));
+    if ended is null then return o||'{"periodEndAt":null}'::jsonb; end if;
+  end if;
+  if ended is not null then
+    o:=o||jsonb_build_object('periodEndAt',greatest((o->>'periodEndAt')::timestamptz,ended),
+      'coverage',case when o->>'coverage'='day' then 'day' else 'interval' end);
+  end if;
+  return o;
+end $$;
+revoke all on function public.normalize_journal_observation(jsonb,date,jsonb,jsonb) from public,anon,authenticated;
+
 alter table public.journal_entries add column observation jsonb not null default '{}'::jsonb,
   add column available_at timestamptz not null default clock_timestamp(),
   add column mutation_id uuid,
@@ -149,7 +178,7 @@ insert into public.journal_entry_revisions(entry_id,user_id,version,operation,en
 create function public.journal_observation_before_write() returns trigger
 language plpgsql security definer set search_path=public,pg_temp as $$
 begin
-  new.observation:=public.normalize_record_observation(new.observation,new.record_date,public.journal_has_daily_total(new.fields));
+  new.observation:=public.normalize_journal_observation(new.observation,new.record_date,new.fields,new.focus);
   new.available_at:=case when tg_op='UPDATE' then greatest(clock_timestamp(),old.available_at+interval '1 microsecond') else clock_timestamp() end;
   if tg_op='INSERT' then new.created_at:=new.available_at; else new.created_at:=old.created_at; end if;
   new.updated_at:=new.available_at;
@@ -203,7 +232,10 @@ begin
     select * into replay from public.journal_entry_revisions where user_id=auth.uid() and mutation_id=mutation;
     if found then
       if replay.entry_id<>record_id or replay.request_hash is distinct from request_hash then raise exception 'Mutation key reused with different content'; end if;
-      return jsonb_populate_record(null::public.journal_entries,replay.snapshot);
+      select * into existing from public.journal_entries where id=record_id and user_id=auth.uid() for update;
+      if not found then raise exception 'Record no longer exists'; end if;
+      if existing.version<>replay.version then raise exception 'Record changed; reopen before editing'; end if;
+      return existing;
     end if;
   end if;
   select * into existing from public.journal_entries where id=record_id and user_id=auth.uid() for update;
@@ -215,8 +247,8 @@ begin
         'dayActivityStartTime','screenMinutes','sedentaryMinutes','restingHrBpm','hrvSdnnMs','wearHours') and not (fields ? key);
     fields:=extra||fields;
   end if;
-  observation:=public.normalize_record_observation(case when p_record ? 'observation' then p_record->'observation'
-    else coalesce(existing.observation,'{}'::jsonb) end,record_day,public.journal_has_daily_total(fields));
+  observation:=public.normalize_journal_observation(case when p_record ? 'observation' then p_record->'observation'
+    else coalesce(existing.observation,'{}'::jsonb) end,record_day,fields,p_record->'focus');
   if existing.id is not null then
     if existing.fields=fields and existing.record_date=record_day and existing.category=p_record->>'category'
        and existing.focus is not distinct from nullif(p_record->'focus','null'::jsonb)
@@ -321,6 +353,9 @@ begin
   if new.observation='{}'::jsonb or new.observation->>'observedAt' is null or new.observation->>'periodStartAt' is null
      or new.observation->>'periodEndAt' is null or new.observation->>'provenance' not in ('manual','device','imported','clinical_record') then raise exception 'Clinical measurement provenance required'; end if;
   new.available_at:=case when tg_op='UPDATE' then greatest(clock_timestamp(),old.available_at+interval '1 microsecond') else clock_timestamp() end;
+  if (new.observation->>'observedAt')::timestamptz>new.available_at then raise exception 'Clinical observation cannot be in the future'; end if;
+  if ((new.observation->>'observedAt')::timestamptz at time zone (new.observation->>'timeZone'))::date<>new.record_date then
+    raise exception 'Clinical record date must match local measurement date'; end if;
   if tg_op='INSERT' then new.created_at:=new.available_at; else new.created_at:=old.created_at; end if;
   new.updated_at:=new.available_at;
   return new;
@@ -366,7 +401,10 @@ begin
     select * into replay from public.clinical_record_revisions where user_id=auth.uid() and mutation_id=mutation;
     if found then
       if replay.entry_id<>record_id or replay.request_hash is distinct from request_hash then raise exception 'Mutation key reused with different content'; end if;
-      return jsonb_populate_record(null::public.clinical_records,replay.snapshot);
+      select * into existing from public.clinical_records where id=record_id and user_id=auth.uid() for update;
+      if not found then raise exception 'Record no longer exists'; end if;
+      if existing.version<>replay.version then raise exception 'Record changed; reopen before editing'; end if;
+      return existing;
     end if;
   end if;
   select * into existing from public.clinical_records where id=record_id and user_id=auth.uid() for update;

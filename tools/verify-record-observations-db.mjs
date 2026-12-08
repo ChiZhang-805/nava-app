@@ -23,13 +23,14 @@ const observation=(date='2026-11-26',overrides={})=>({observedAt:`${date}T08:00:
 const record=(category,data,more={})=>({id:id(),recordDate:'2026-11-26',category,data,...more});
 try{
   await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;create schema auth;
-    create table auth.users(id uuid primary key);
+    create table auth.users(id uuid primary key,aud text,role text,email text,phone text,raw_app_meta_data jsonb,raw_user_meta_data jsonb,created_at timestamptz,updated_at timestamptz);
     create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
     grant usage on schema public,auth to authenticated,service_role;
     grant execute on function auth.uid() to authenticated,service_role;
     create function public.update_updated_at_column() returns trigger language plpgsql as $$begin new.updated_at:=clock_timestamp();return new;end$$;
     create table public.daily_rhythm_scores(id uuid,user_id uuid,record_date date);
-    create table public.profiles(id uuid primary key,username text,occupation text,age_group text,goal text);
+    create table public.profiles(id uuid primary key,username text,occupation text,age_group text,goal text,
+      health_data_consent boolean,ai_personalization_consent boolean,onboarding_answers jsonb);
     create table public.sleep_records(user_id uuid,record_date date);
     create table public.exercise_records(user_id uuid,record_date date,exercise_minutes numeric,steps numeric);
     create table public.mood_records(user_id uuid,record_date date);
@@ -48,7 +49,11 @@ try{
   await db.exec(read('202609230002_journal_mutation_grants.sql'));
   await db.exec(read('202609270001_journal_growth_rewards.sql'));
   await db.exec(read('202611201200_journal_optional_review_fields.sql'));
-  await db.query('insert into auth.users values($1),($2)',[a,b]);
+  const profileMigration=read('202609060001_cloud_data_completeness.sql');
+  const profileFn=profileMigration.slice(profileMigration.indexOf('CREATE OR REPLACE FUNCTION public.handle_new_user()'));
+  await db.exec(profileFn.slice(0,profileFn.indexOf('$$;')+3));
+  await db.exec('create trigger on_auth_user_created after insert on auth.users for each row execute function public.handle_new_user();');
+  await db.query('insert into auth.users(id) values($1),($2)',[a,b]);
   await actor(a);
   const old=record('mood',{mood:'Calm'});
   const legacy=await save(old);
@@ -99,7 +104,7 @@ try{
   check('edit response-loss retry returns same version',(await save(edit,1)).version,2);
   const futureEdit={...edit,mutationId:id(),data:{...edit.data,waterMl:750}};
   await save(futureEdit,2);
-  check('exact mutation retry survives later edit',(await save(edit,1)).fields.waterMl,500);
+  await rejects('older mutation retry cannot return stale journal success',()=>save(edit,1));
   await rejects('same mutation cannot change payload',()=>save({...edit,data:{...edit.data,waterMl:900}},1));
   await rejects('stale edit cannot overwrite',()=>save({...edit,mutationId:id(),data:{...edit.data,waterMl:800}},1));
   const earlier=(await snap(edited.available_at)).find(x=>x.entry_id===edit.id);
@@ -128,6 +133,17 @@ try{
   const overnightSaved=await save(overnight);
   check('cross-midnight start retained',new Date(overnightSaved.observation.periodStartAt).toISOString(),'2026-11-25T14:55:00.000Z');
   check('sleep onset and bed time remain distinct',overnightSaved.fields.bedtime!==overnightSaved.fields.inBedTime,true);
+  const focusActual={startedAt:'2026-11-26T08:15:00+08:00',endedAt:'2026-11-26T08:40:00+08:00',elapsedMs:1_500_000,plannedMs:5_400_000};
+  const focusInput=record('focus',{task:'Actual timer',durationMinutes:90},{observation:observation(),focus:focusActual});
+  const focusSaved=await save(focusInput);
+  check('focus period covers actual timer end',new Date(focusSaved.observation.periodEndAt).toISOString(),'2026-11-26T00:40:00.000Z');
+  check('focus guard does not replace elapsed with planned duration',focusSaved.focus.elapsedMs,1_500_000);
+  check('focus normalization also supports legacy no-mutation retry',(await save(focusInput)).version,1);
+  check('focus screen total still gates through local midnight',new Date((await save(record('focus',{task:'Timer with day total',durationMinutes:90,screenMinutes:0},{observation:observation(),focus:focusActual}))).observation.periodEndAt).toISOString(),'2026-11-26T16:00:00.000Z');
+  check('focus self-report without timer timestamps remains valid',(await save(record('focus',{task:'Self report',durationMinutes:25},{observation:observation(),focus:{elapsedMs:1_500_000,provenance:'self-reported'}}))).focus.elapsedMs,1_500_000);
+  check('incomplete timer does not invent an eligible end',(await save(record('focus',{task:'Incomplete',durationMinutes:25},{observation:observation(),focus:{startedAt:focusActual.startedAt}}))).observation.periodEndAt,null);
+  await rejects('persisted focus numeric timestamp rejected',()=>save(record('focus',{task:'Bad timer',durationMinutes:25},{observation:observation(),focus:{startedAt:100}})));
+  await rejects('persisted focus reversed interval rejected',()=>save(record('focus',{task:'Bad timer',durationMinutes:25},{observation:observation(),focus:{startedAt:focusActual.endedAt,endedAt:focusActual.startedAt}})));
   const bounds=[['mood','stressScore',101],['mood','intensity',0],['food','caffeineMg',5001],['food','fiber',1001],['sport','restingHrBpm',1.5],['sport','restingHrBpm',0],['sport','hrvSdnnMs',1001],['sport','wearHours',24.1],['focus','screenMinutes',-1],['sleep','inBedDate','2026-02-30']];
   for(const [category,key,value] of bounds)await rejects(`reject ${category}.${key} invalid value`,()=>save(record(category,{...samples[category],[key]:value},{observation:observation()})));
   await rejects('reject unknown metric rather than relabel RMSSD',()=>save(record('sport',{...samples.sport,hrvRmssdMs:44},{observation:observation()})));
@@ -160,6 +176,10 @@ try{
   check('tombstone does not inherit future coverage',(await snap(afterDelete)).some(x=>x.entry_id===gate.id),false);
   check('deletion does not rewrite historical snapshot',(await snap(gateSaved.available_at)).some(x=>x.entry_id===gate.id),true);
   await rejects('deleted identity cannot silently resurrect',()=>save(gate));
+  const replayDeleted=record('mood',{mood:'Deleted mutation'},{observation:observation(),mutationId:id()});
+  await save(replayDeleted);
+  await db.query('delete from journal_entries where id=$1',[replayDeleted.id]);
+  await rejects('deleted mutation cannot return false journal save success',()=>save(replayDeleted));
   assert.ok(new Date(receipt)<=new Date(afterDelete));
 
   const report={id:id(),recordDate:'2026-11-26',sourceLabel:'Test report',values:{systolic_mmhg:120,diastolic_mmhg:80,oral_temp_c:36.6,glucose_mmol_l:5.2,insulin_uiu_ml:7.5,triglycerides_mmol_l:1.2,hdl_mmol_l:1.4,hscrp_mg_l:0,creatinine_umol_l:null},observation:observation('2026-11-26',{provenance:'clinical_record',timeStepMin:null}),mutationId:id()};
@@ -171,6 +191,11 @@ try{
   check('partial clinical correction preserves other metrics',reportEdited.values.systolic_mmhg,120);
   check('clinical earlier issue remains original',(await snap(reportSaved.available_at,'clinical_snapshot')).find(x=>x.entry_id===report.id).snapshot.values.glucose_mmol_l,5.2);
   check('clinical lost response retry',(await clinical(reportEdit,1)).version,2);
+  await rejects('older mutation retry cannot return stale clinical success',()=>clinical(report));
+  await rejects('clinical future actual measurement rejected',()=>clinical({...report,id:id(),mutationId:id(),recordDate:'2200-01-01',observation:observation('2200-01-01',{provenance:'clinical_record',timeStepMin:null})}));
+  await rejects('clinical record date must match measurement local day',()=>clinical({...report,id:id(),mutationId:id(),recordDate:'2026-11-25'}));
+  const clinicalBoundary={...report,id:id(),mutationId:id(),observation:observation('2026-11-26',{observedAt:'2026-11-25T16:30:00Z',periodStartAt:'2026-11-25T16:30:00Z',periodEndAt:'2026-11-25T16:30:00Z',provenance:'clinical_record',timeStepMin:null})};
+  check('clinical date validates local day rather than UTC day',(await clinical(clinicalBoundary)).record_date,'2026-11-26');
   await rejects('clinical unknown units/keys refused',()=>clinical({...report,id:id(),mutationId:id(),values:{glucose_mg_dl:93}}));
   await rejects('clinical empty form not fabricated',()=>clinical({...report,id:id(),mutationId:id(),values:{glucose_mmol_l:null}}));
   await rejects('clinical direct write forbidden',()=>db.query('update clinical_records set values=$1 where id=$2',[{glucose_mmol_l:6},report.id]));
@@ -181,6 +206,7 @@ try{
   await db.query('delete from clinical_records where id=$1',[report.id]);
   check('clinical delete excludes current snapshot',(await snap('2200-01-01T00:00:00Z','clinical_snapshot')).some(x=>x.entry_id===report.id),false);
   check('clinical deletion retains audited versions',await scalar('select count(*)::int from clinical_record_revisions where entry_id=$1',[report.id]),3);
+  await rejects('deleted mutation cannot return false clinical save success',()=>clinical(reportEdit,1));
 
   const healthId=id();
   await db.query('insert into health_metric_snapshots(id,user_id,record_date,resting_heart_rate,heart_rate_variability_sdnn) values($1,$2,$3,55,42)',[healthId,a,'2026-11-26']);
@@ -218,6 +244,19 @@ try{
   check('account deletion still clears clinical history',await scalar('select count(*)::int from clinical_record_revisions where user_id=$1',[a]),0);
   check('account deletion still clears device history',await scalar('select count(*)::int from health_metric_snapshot_revisions where user_id=$1',[a]),0);
   check('account deletion still clears research assessment',await scalar('select count(*)::int from research_assessments where user_id=$1',[a]),0);
+
+  const smokeResults=await db.exec(readFileSync('tools/verify-record-observations-live.sql','utf8'));
+  const smoke=smokeResults.flatMap(result=>result.rows).find(row=>Object.hasOwn(row,'fixture_removed'));
+  check('rollback smoke completes actual SQL/RLS in local fixture',smoke.passed,true);
+  check('rollback smoke destroys its synthetic auth fixture before reporting',smoke.fixture_removed,true);
+  check('rollback smoke invokes existing growth wrapper',smoke.growth_wrapper,'actual wrapper executed');
+  check('outer rollback removes the temporary receipt',await scalar("select to_regclass('pg_temp.nava_record_smoke_receipt')"),null);
+  const failingSmoke=readFileSync('tools/verify-record-observations-live.sql','utf8').replace("stage:='journal edit, response-loss retry and immutable earlier snapshot';","raise exception 'Forced failure after synthetic writes';");
+  const failedSmokeResults=await db.exec(failingSmoke);
+  const failedSmoke=failedSmokeResults.flatMap(result=>result.rows).find(row=>Object.hasOwn(row,'fixture_removed'));
+  check('rollback smoke reports a controlled test failure',failedSmoke.passed,false);
+  check('rollback smoke cleans synthetic fixture on failure too',failedSmoke.fixture_removed,true);
+  check('rollback smoke returns role to original connection owner',await scalar('select current_user=session_user'),true);
 
   const output=process.env.NAVA_RECORD_DB_EVIDENCE||'Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/record-observations';
   mkdirSync(output,{recursive:true});
