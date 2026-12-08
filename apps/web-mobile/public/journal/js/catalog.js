@@ -14,6 +14,11 @@ __fluffyModules["catalog.js"] = (() => {
                 },
                 { key: "intensity", label: "情绪强度 · 自评", type: "rating", minValue: 1, maxValue: 10 },
                 { key: "reasonTags", label: "和什么有关", type: "multichoice", options: ["学习", "工作", "社交", "家庭", "身体", "其他"] },
+                { key: "moodScore", label: "心情评分 · 自评", type: "decimal", unit: "/ 100", maxValue: 100, step: 5, group: "wellbeing" },
+                { key: "stressScore", label: "压力程度 · 自评", type: "decimal", unit: "/ 100", maxValue: 100, step: 5, group: "wellbeing" },
+                { key: "fatigueScore", label: "疲劳程度 · 自评", type: "decimal", unit: "/ 100", maxValue: 100, step: 5, group: "wellbeing" },
+                { key: "firstContactTime", label: "当天首次社交时间", type: "time", group: "routine" },
+                { key: "socialMinutes", label: "当天社交总时长", type: "decimal", unit: "分钟", maxValue: 1440, step: 5, group: "routine", daily: true },
                 {
                     key: "notes", type: "textarea", label: "留给自己一句话", placeholder: "我想对自己说…", max: 32
                 }
@@ -46,7 +51,10 @@ __fluffyModules["catalog.js"] = (() => {
                 },
                 {
                     key: "fat", label: "脂肪", type: "decimal", unit: "g", maxValue: 2000, group: "nutrition"
-                }
+                },
+                { key: "fiber", label: "膳食纤维", type: "decimal", unit: "g", maxValue: 1000, step: 5, group: "additionalNutrition" },
+                { key: "waterMl", label: "本次饮水量", type: "decimal", unit: "ml", maxValue: 20000, step: 100, group: "additionalNutrition" },
+                { key: "caffeineMg", label: "本次咖啡因", type: "decimal", unit: "mg", maxValue: 5000, step: 25, group: "additionalNutrition" }
             ]
         },
         focus: {
@@ -59,7 +67,9 @@ __fluffyModules["catalog.js"] = (() => {
                 },
                 {
                     key: "notes", type: "textarea", label: "希望做到哪一步", placeholder: "把目标写得小一点、具体一点。", max: 60
-                }
+                },
+                { key: "dayActivityStartTime", label: "当天开始活动或工作", type: "time", group: "routine" },
+                { key: "screenMinutes", label: "当天屏幕总时长", type: "decimal", unit: "分钟", maxValue: 1440, step: 5, group: "routine", daily: true }
             ]
         },
         sport: {
@@ -77,7 +87,11 @@ __fluffyModules["catalog.js"] = (() => {
                 { key: "recovery", label: "运动后的感受", type: "choice", options: ["精神不错", "有点累", "需要休息"] },
                 { key: "startTime", label: "开始时间", type: "time" },
                 { key: "endTime", label: "结束时间", type: "time" },
-                { key: "steps", label: "手动步数", type: "decimal", unit: "步", maxValue: 200000, integer: true }
+                { key: "steps", label: "手动步数", type: "decimal", unit: "步", maxValue: 200000, integer: true, daily: true },
+                { key: "sedentaryMinutes", label: "当天久坐总时长", type: "decimal", unit: "分钟", maxValue: 1440, step: 5, group: "routine", daily: true },
+                { key: "restingHrBpm", label: "静息心率 · 设备读数", type: "decimal", unit: "bpm", minValue: 1, maxValue: 300, integer: true, group: "device" },
+                { key: "hrvSdnnMs", label: "HRV SDNN · 设备读数", type: "decimal", unit: "ms", maxValue: 1000, step: .1, group: "device" },
+                { key: "wearHours", label: "当天设备佩戴时长", type: "decimal", unit: "小时", maxValue: 24, step: .1, group: "device", daily: true }
             ]
         },
         sleep: {
@@ -93,7 +107,16 @@ __fluffyModules["catalog.js"] = (() => {
                 },
                 {
                     key: "notes", type: "textarea", label: "一句话备注", placeholder: "例如：中途醒过一次", max: 32
-                }
+                },
+                { key: "inBedTime", label: "上床时间", type: "time", group: "sleepDetail" },
+                { key: "inBedDate", label: "上床日期", type: "date", group: "sleepDetail" },
+                { key: "bedDate", label: "入睡日期", type: "date", group: "sleepDetail" },
+                { key: "wakeDate", label: "醒来日期", type: "date", group: "sleepDetail" },
+                { key: "outOfBedTime", label: "起床时间", type: "time", group: "sleepDetail" },
+                { key: "outOfBedDate", label: "起床日期", type: "date", group: "sleepDetail" },
+                { key: "sleepLatencyMinutes", label: "入睡前清醒时长", type: "decimal", unit: "分钟", maxValue: 1440, step: 5, group: "sleepDetail" },
+                { key: "wasoMinutes", label: "夜间醒来总时长", type: "decimal", unit: "分钟", maxValue: 1440, step: 5, group: "sleepDetail" },
+                { key: "napMinutes", label: "当天午睡总时长", type: "decimal", unit: "分钟", maxValue: 1440, step: 5, group: "sleepDetail", daily: true }
             ]
         },
         face: {
@@ -172,6 +195,8 @@ __fluffyModules["catalog.js"] = (() => {
                     if (text && !value[field.key])
                         errors[field.key] = "请填写有效的 24 小时制时分。";
                 }
+                if (field.type === "date" && text && !Sleep.validDate(text))
+                    errors[field.key] = "日期无效，请重新选择。";
             }
         }
         // 阶段二：只显示时分；日期取记录日，历史记录与语音显式日期单独保留。
@@ -180,6 +205,28 @@ __fluffyModules["catalog.js"] = (() => {
             Object.assign(errors, resolved.errors);
             if (resolved.ok)
                 Object.assign(value, resolved.value);
+            if (resolved.ok) {
+                for (const [timeKey, dateKey, anchor, direction] of [["inBedTime", "inBedDate", "startedAt", -1], ["outOfBedTime", "outOfBedDate", "endedAt", 1]]) {
+                    if (!value[timeKey]) {
+                        if (value[dateKey]) errors[timeKey] = "填写日期时也请填写对应时间。";
+                        continue;
+                    }
+                    let day = value[dateKey] || (direction < 0 ? value.bedDate : value.wakeDate);
+                    try {
+                        let moment = Sleep.localMoment(day, value[timeKey], context.timeZone);
+                        const reference = new Date(value[anchor]);
+                        if (!value[dateKey] && direction * (moment - reference) < 0) {
+                            day = Sleep.addDays(day, direction);
+                            moment = Sleep.localMoment(day, value[timeKey], context.timeZone);
+                        }
+                        if (direction * (moment - reference) < 0 || Math.abs(moment - reference) > 86400000)
+                            errors[timeKey] = "请确认上床入睡和醒来起床的先后顺序。";
+                        value[dateKey] = day;
+                    } catch { errors[timeKey] = "日期时间无效，请重新选择。"; }
+                }
+                if (value.wasoMinutes != null && value.wasoMinutes > (Date.parse(value.endedAt) - Date.parse(value.startedAt)) / 60000)
+                    errors.wasoMinutes = "夜醒时长不能超过入睡到醒来的区间。";
+            }
         }
         return { ok: !Object.keys(errors).length, value, errors };
     }
@@ -196,7 +243,7 @@ __fluffyModules["catalog.js"] = (() => {
      * 输出：完整笔记字段数组，数量不限于三项。
      * 功能：所有已确认信息进入书写及完成后的阅读；未知营养值保留空缺，不生成新数值。
      */
-    function rows(record) {
+    function coreRows(record) {
         const id = record.category, v = id === "sport" ? sportData(record.data) : record.data;
         const amount = (value, unit) => value == null || String(value).trim() === "" ? "" : `${value} ${unit}`;
         // 阶段一：保留原字段顺序；运动继续项目、时长、备注三项。
@@ -222,6 +269,20 @@ __fluffyModules["catalog.js"] = (() => {
                 { label: "Skin", value: v.skinAppearance }, { label: "Photo context", value: v.captureMode }, { label: "Notes", value: v.notes }]);
         const actual = typeof record.focus?.elapsedMs === "number" && Number.isFinite(record.focus.elapsedMs) && record.focus.elapsedMs >= 0 ? Math.round(record.focus.elapsedMs / 6000) / 10 : null;
         return populatedRows([{ label: "Focus", value: v.task }, { label: actual === null ? "Planned time" : "Time", value: amount(actual === null ? v.durationMinutes : actual, "min") }, { label: "Notes", value: v.notes }]);
+    }
+    function rows(record) {
+        const labels = {
+            moodScore: "Mood / 100", stressScore: "Stress / 100", fatigueScore: "Fatigue / 100", firstContactTime: "First social contact", socialMinutes: "Daily social time",
+            fiber: "Fiber", waterMl: "Water", caffeineMg: "Caffeine", dayActivityStartTime: "Day activity start", screenMinutes: "Daily screen time",
+            sedentaryMinutes: "Daily sedentary time", restingHrBpm: "Resting heart rate", hrvSdnnMs: "HRV SDNN", wearHours: "Daily wear time",
+            inBedTime: "In bed", inBedDate: "In-bed date", bedDate: "Sleep-onset date", wakeDate: "Waking date", outOfBedTime: "Out of bed", outOfBedDate: "Out-of-bed date", sleepLatencyMinutes: "Sleep latency", wasoMinutes: "Awake after sleep onset", napMinutes: "Daily naps"
+        };
+        const units = { "分钟": "min", "小时": "h" };
+        const extra = category(record.category).fields.filter(field => Object.hasOwn(labels, field.key)).map(field => {
+            const value = record.data[field.key];
+            return { label: labels[field.key], value: value == null || String(value).trim() === "" ? "" : `${value}${field.unit && field.unit !== "/ 100" ? ` ${units[field.unit] || field.unit}` : ""}` };
+        });
+        return [...coreRows(record), ...populatedRows(extra)];
     }
     /**
      * 输入：record 或空值。

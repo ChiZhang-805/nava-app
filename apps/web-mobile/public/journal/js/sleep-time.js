@@ -48,8 +48,20 @@ __fluffyModules["sleep-time.js"] = (() => {
      * 输出：本地 Date。
      * 功能：拒绝夏令时跳过的时间，而不是悄悄改到下一小时。
      */
-    function localMoment(day, time) {
+    function localMoment(day, time, timeZone = null) {
         const [y, m, d] = day.split("-").map(Number), [h, minute] = time.split(":").map(Number);
+        if (timeZone && timeZone !== Intl.DateTimeFormat().resolvedOptions().timeZone) {
+            const formatter = new Intl.DateTimeFormat("en-GB", { timeZone, year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit", second:"2-digit", hourCycle:"h23" });
+            const nominal = Date.UTC(y, m - 1, d, h, minute);
+            let instant = nominal;
+            for (let i = 0; i < 4; i++) {
+                const parts = Object.fromEntries(formatter.formatToParts(new Date(instant)).map(part => [part.type, part.value]));
+                const rendered = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute, +parts.second);
+                if (rendered === nominal) return new Date(instant);
+                instant += nominal - rendered;
+            }
+            throw Error("这个时间在本地时区不存在，请确认时分。");
+        }
         const result = new Date(y, m - 1, d, h, minute);
         if (dateKey(result) !== day || result.getHours() !== h || result.getMinutes() !== minute)
             throw Error("这个时间在本地时区不存在，请确认时分。");
@@ -82,8 +94,8 @@ __fluffyModules["sleep-time.js"] = (() => {
         // 阶段二：按本地时间计算真实时长，零时长和超过一天不猜成正常的一晚。
         let start, end, hours;
         try {
-            start = localMoment(bedDate, bedtime);
-            end = localMoment(wakeDate, wakeTime);
+            start = localMoment(bedDate, bedtime, context.timeZone);
+            end = localMoment(wakeDate, wakeTime, context.timeZone);
             hours = (end.getTime() - start.getTime()) / 3600000;
             if (hours <= 0 || hours > 24)
                 errors.wakeTime = "请确认起止时间；本次睡眠应大于 0 且不超过 24 小时。";

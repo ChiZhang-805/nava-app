@@ -652,7 +652,45 @@ __fluffyModules["review.js"] = (() => {
             this.h.showSheet(this.t("这条记录", "This entry"), body => {
                 body.append(node("p", "sheet-text", this.dateText(Store.dateOf(record))));
                 const labels={Activity:"运动项目",Time:"时长","Planned time":"原计划时长",Intensity:"强度 · 自评",Afterwards:"运动后的感受",Start:"开始时间",End:"结束时间",Steps:"手动步数",Notes:"备注",Meal:"食物",Portion:"大概份量","Meal time":"用餐时间","My assessment":"这一餐的自评",Energy:"热量",Calories:"热量",Protein:"蛋白质",Carbs:"碳水化合物",Fat:"脂肪",Feeling:"自己的感受","Related to":"和什么有关",Moment:"发生了什么",Sleep:"睡眠时间",Duration:"睡眠时长","My feeling":"自己的感受","Eye area":"眼周观察",Skin:"皮肤外观","Photo context":"拍摄情境",Focus:"专注事项"};
+                Object.assign(labels, { "Mood / 100":"心情评分 / 100", "Stress / 100":"压力 / 100", "Fatigue / 100":"疲劳 / 100", "First social contact":"首次社交时间", "Daily social time":"当天社交总时长", Fiber:"膳食纤维", Water:"饮水量", Caffeine:"咖啡因", "Day activity start":"当天开始活动", "Daily screen time":"当天屏幕总时长", "Daily sedentary time":"当天久坐总时长", "Resting heart rate":"静息心率", "HRV SDNN":"HRV SDNN", "Daily wear time":"当天设备佩戴时长", "In bed":"上床时间", "In-bed date":"上床日期", "Out of bed":"起床时间", "Out-of-bed date":"起床日期", "Sleep latency":"入睡前清醒时长", "Awake after sleep onset":"夜醒总时长", "Daily naps":"当天午睡总时长" });
+                Object.assign(labels, { "Sleep-onset date": "入睡日期", "Waking date": "醒来日期" });
                 for (const row of __fluffyModules["catalog.js"].rows(record)) body.append(node("h4", "", this.lang==="en"?row.label:(labels[row.label]||row.label)), node("p", "sheet-text", row.value));
+                const time = (value, zone = record.observation?.timeZone) => value && Number.isFinite(Date.parse(value)) ? new Intl.DateTimeFormat(this.lang === "en" ? "en-GB" : "zh-CN", { timeZone: zone || undefined, dateStyle:"medium", timeStyle:"short" }).format(new Date(value)) : this.t("未知", "Unknown");
+                const timing = (target, entry) => {
+                    for (const [zh, en, value] of [["实际观察时间", "Observation time", entry.observation?.observedAt], ["覆盖开始时间", "Period start", entry.observation?.periodStartAt], ["覆盖结束时间", "Period end", entry.observation?.periodEndAt], ["服务器收到时间", "Server receipt", entry.availableAt]]) if (value) target.append(node("h4", "", this.t(zh,en)), node("p", "sheet-text", time(value, entry.observation?.timeZone)));
+                    if (entry.observation) {
+                        const sources = { manual: this.t("自己填写", "Self-reported"), estimated: this.t("近似估计", "Estimated"), device: this.t("抄录设备读数", "Transcribed device reading"), imported: this.t("抄录已有记录", "Transcribed existing record"), clinical_record: this.t("临床记录", "Clinical record") };
+                        target.append(node("h4", "", this.t("数值来源", "Value source")), node("p", "sheet-text", `${sources[entry.observation.provenance] || this.t("未知", "Unknown")} · ${entry.observation.timeZone || ""}`));
+                    }
+                };
+                timing(body, record);
+                const history = node("details", "record-extra");
+                history.append(node("summary", "", this.t("修改历史", "Revision history")));
+                const historyBody = node("div", "record-extra-body"); history.append(historyBody); body.append(history);
+                let loaded = false, loading = false;
+                history.addEventListener("toggle", async () => {
+                    if (!history.open || loaded || loading) return;
+                    loading = true;
+                    historyBody.replaceChildren(node("p", "sheet-text", this.t("正在读取…", "Loading…")));
+                    try {
+                        const revisions = await window.NavaJournal.call("history", { id: record.id });
+                        if (!body.isConnected) return;
+                        historyBody.replaceChildren();
+                        for (const revision of revisions) {
+                            const snapshot = revision.snapshot || {};
+                            const entry = { ...record, category: snapshot.category || record.category, data: snapshot.fields || {}, observation: snapshot.observation, availableAt: revision.available_at };
+                            const section = node("details", "record-extra");
+                            const kind = revision.entry_type === "baseline" || revision.operation === "baseline" ? this.t("已有记录快照 · 更早历史未知", "Existing snapshot · earlier history unknown") : revision.operation === "delete" ? this.t("已删除", "Deleted") : this.t("版本", "Version");
+                            section.append(node("summary", "", `${kind} ${revision.version} · ${time(revision.available_at)}`));
+                            const contents = node("div", "record-extra-body"); section.append(contents);
+                            for (const row of __fluffyModules["catalog.js"].rows(entry)) contents.append(node("h4", "", this.lang === "en" ? row.label : labels[row.label] || row.label), node("p", "sheet-text", row.value));
+                            timing(contents, entry); historyBody.append(section);
+                        }
+                        if (!revisions.length) historyBody.append(node("p", "sheet-text", this.t("暂无可读取的修改历史", "No revision history is available")));
+                        loaded = true;
+                    } catch { historyBody.replaceChildren(node("p", "sheet-text", this.t("历史读取失败，收起后可重新打开。", "History could not load. Close and reopen to retry."))); }
+                    finally { loading = false; }
+                });
             });
         }
         recordListSheet(records) {

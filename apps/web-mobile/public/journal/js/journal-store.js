@@ -38,7 +38,7 @@ __fluffyModules["journal-store.js"] = (() => {
             if (!r || typeof r.id !== "string" || !Number.isFinite(Date.parse(r.createdAt)))
                 continue;
             try {
-                const recordDate = dateOf(r), checked = validate(r.category, r.data || {}, true, { recordDate });
+                const recordDate = dateOf(r), checked = validate(r.category, r.data || {}, true, { recordDate, timeZone: r.observation?.timeZone });
                 if (checked.ok)
                     normalized.push({ ...r, recordDate, data: checked.value });
             }
@@ -58,7 +58,7 @@ __fluffyModules["journal-store.js"] = (() => {
         const recordDate = dateOf(record);
         if (!Dates.validDate(recordDate) || recordDate > dayKey() || (record.recordDate && !Dates.validDate(record.recordDate)))
             return false;
-        const checked = validate(record.category, record.data, true, { recordDate });
+        const checked = validate(record.category, record.data, true, { recordDate, timeZone: record.observation?.timeZone });
         if (!checked.ok)
             return false;
         // 阶段二：乐观并发校验；另一标签页已改过原条目时不能静默覆盖。
@@ -68,7 +68,7 @@ __fluffyModules["journal-store.js"] = (() => {
         const changed = prior && (JSON.stringify(prior.data) !== JSON.stringify(checked.value) || dateOf(prior) !== recordDate);
         const revisions = changed ? [...(prior.revisions || []), { data: prior.data, recordDate: dateOf(prior), updatedAt: prior.updatedAt || prior.createdAt }].slice(-8) : prior?.revisions || [];
         const safe = {
-            id: record.id, category: record.category, data: checked.value, recordDate, createdAt: record.createdAt, updatedAt: new Date(Math.max(Date.now(), (Date.parse(prior?.updatedAt || prior?.createdAt) || 0) + 1)).toISOString(), source: record.source || "manual", revisions, estimated: Boolean(record.estimated), focus: record.focus || null
+            id: record.id, category: record.category, data: checked.value, recordDate, createdAt: record.createdAt, updatedAt: new Date(Math.max(Date.now(), (Date.parse(prior?.updatedAt || prior?.createdAt) || 0) + 1)).toISOString(), source: record.source || "manual", revisions, estimated: Boolean(record.estimated), focus: record.focus || null, observation: record.observation ?? prior?.observation ?? null
         };
         try {
             const saved=await window.NavaJournal.call('save',{record:{...safe,expectedUpdatedAt:record.expectedUpdatedAt},expectedVersion:record.expectedUpdatedAt!==undefined ? prior?.version : null,foodPhoto:record.category==='food'?options.foodPhoto:null});

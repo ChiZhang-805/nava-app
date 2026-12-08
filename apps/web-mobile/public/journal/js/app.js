@@ -13,6 +13,9 @@ __fluffyModules["app.js"] = (() => {
     const { EntryMenu } = __fluffyModules["entry-menu.js"];
     const { TimeRangePicker } = __fluffyModules["time-range-picker.js"];
     const { FormLayout } = __fluffyModules["form-layout.js"];
+    const Observation = __fluffyModules["record-observation.js"];
+    let observationForm = null;
+    const observationDrafts = {};
     const BubbleCopy = __fluffyModules["bubble-copy.js"];
     const { SpeechSession } = __fluffyModules["speech.js"];
     const { MicrophonePermission } = __fluffyModules["microphone-permission.js"];
@@ -430,6 +433,7 @@ __fluffyModules["app.js"] = (() => {
         state.estimated = Boolean(record?.estimated);
         state.source = "manual";
         const stored = values || state.drafts[id] || {};
+        state.observation = record?.observation || (values ? null : observationDrafts[id]) || null;
         const initial = id === "sport" ? Catalog.sportData(stored) : id === "focus" && state.editingFocus ? { ...stored, durationMinutes: Number((state.editingFocus.elapsedMs / 60000).toFixed(2)) } : stored;
         if (id === "sleep" && !record)
             state.sleepDates = { bedDate: initial.bedDate || "", wakeDate: initial.wakeDate || "" };
@@ -443,6 +447,8 @@ __fluffyModules["app.js"] = (() => {
      * 功能：在六类表单原节点上切换标签/占位/按钮，保留用户值、照片、滚动与校验状态。
      */
     function applyEntryLanguage() {
+        observationForm?.localize();
+        for (const item of $("entry-form").querySelectorAll("[data-record-zh]")) item.textContent = Locale.t(item.dataset.recordZh, item.dataset.recordEn);
         const id = state.category, past = state.recordDate !== Sleep.dateKey(), retrospective = id === "focus" && (past || Boolean(state.editingId));
         document.documentElement.lang = Locale.language() === "en" ? "en" : "zh-CN";
         $("screen").dataset.language = Locale.language();
@@ -599,6 +605,7 @@ __fluffyModules["app.js"] = (() => {
                 }
                 state.drafts.focus = {};
                 delete state.draftDates.focus;
+                delete observationDrafts.focus;
                 state.editingId = null;
                 closeSheet(false);
                 animation.setRecord(state.record);
@@ -615,7 +622,7 @@ __fluffyModules["app.js"] = (() => {
      */
     function rawForm() {
         const fields = Object.fromEntries(Catalog.category(state.category).fields.map(f => [f.key, $(`field-${f.key}`)?.value ?? ""]));
-        return state.category === "sleep" ? { ...fields, ...state.sleepDates } : fields;
+        return state.category === "sleep" ? { ...fields, bedDate: fields.bedDate || state.sleepDates.bedDate || "", wakeDate: fields.wakeDate || state.sleepDates.wakeDate || "" } : fields;
     }
     /**
      * 输入：无。
@@ -626,6 +633,8 @@ __fluffyModules["app.js"] = (() => {
         if ($("entry-form").dataset.category === state.category) {
             state.drafts[state.category] = rawForm();
             state.draftDates[state.category] = state.recordDate;
+            observationForm?.syncDaily(Observation.hasDaily(state.category, state.drafts[state.category]), state.recordDate);
+            try { observationDrafts[state.category] = observationForm?.value() || null; } catch { /* Invalid input remains visible for correction. */ }
             refreshEntryCompletion();
             synchronizeEntryAction(animation);
         }
@@ -638,7 +647,7 @@ __fluffyModules["app.js"] = (() => {
     function refreshEntryCompletion() {
         if ($("entry-form").dataset.category !== state.category)
             return;
-        const status = EntryAction.inspect(state.category, rawForm(), { recordDate: state.recordDate });
+        const status = EntryAction.inspect(state.category, rawForm(), { recordDate: state.recordDate, timeZone: observationForm?.timeZone });
         state.entryComplete = status.complete;
         state.entryCanSubmit = status.canSubmit;
     }
@@ -866,14 +875,15 @@ __fluffyModules["app.js"] = (() => {
         }
         else {
             if (field.type !== "textarea")
-                input.type = field.type === "time" ? "time" : "text";
+                input.type = field.type === "time" || field.type === "date" ? field.type : field.type === "decimal" && field.step ? "number" : "text";
             if (field.type === "time") {
                 input.step = "60";
                 input.setAttribute("aria-description", "24小时制，只需要时和分");
             }
             if (field.type === "decimal") {
-                input.inputMode = "decimal";
+                input.inputMode = field.integer ? "numeric" : "decimal";
                 input.maxLength = 16;
+                if (field.step) { input.step = String(field.step); input.min = String(field.minValue ?? 0); input.max = String(field.maxValue); }
             }
             if (field.unit) {
                 const wrap = el("span", "input-wrap");
@@ -895,6 +905,7 @@ __fluffyModules["app.js"] = (() => {
             // 手动修改任一睡眠时刻后重新推导跨天，不能沿用AI曾猜的另一天。
             if (state.category === "sleep" && ["bedtime", "wakeTime"].includes(field.key))
                 state.sleepDates = {};
+            if (state.category === "sleep" && ["bedDate", "wakeDate"].includes(field.key)) state.sleepDates[field.key] = input.value;
             updateFieldDisplay(field, input);
             preserveDraft();
         });
@@ -914,6 +925,7 @@ __fluffyModules["app.js"] = (() => {
         formLayout?.destroy();
         formLayout = null;
         form.replaceChildren();
+        observationForm = null;
         form.dataset.category = state.category;
         state.versions = {};
         $("entry-panel").scrollTop = 0;
@@ -974,9 +986,28 @@ __fluffyModules["app.js"] = (() => {
                 form.append(makeField(f, values[f.key]));
             }
         });
+        const extraGroups = new Map();
+        const extraLabels = {
+            wellbeing: ["感受补充 · 可选", "Wellbeing · optional"], routine: ["当天生活节奏 · 可选", "Daily routine · optional"],
+            additionalNutrition: ["饮水与营养补充 · 可选", "Water and nutrients · optional"], device: ["设备读数 · 可选", "Device readings · optional"], sleepDetail: ["睡眠细节 · 可选", "Sleep details · optional"]
+        };
         for (const f of def.fields.filter(f => f.group)) {
             state.versions[f.key] = 0;
-            form.append(makeField(f, values[f.key]));
+            if (f.group === "nutrition") { form.append(makeField(f, values[f.key])); continue; }
+            if (!extraGroups.has(f.group)) {
+                const details = el("details", "record-extra");
+                const summary = el("summary", "", Locale.t(...extraLabels[f.group])); summary.dataset.extraTitle = f.group;
+                [summary.dataset.recordZh, summary.dataset.recordEn] = extraLabels[f.group];
+                const body = el("div", "record-extra-body");
+                details.append(summary, body); form.append(details); extraGroups.set(f.group, body);
+                const hints = f.group === "device" ? ["只抄录真实设备读数，HRV 请确认是 SDNN，不能填写 RMSSD。", "Use actual device readings. HRV must be SDNN, not RMSSD."]
+                    : f.group === "wellbeing" ? ["心情越高表示越好，压力和疲劳越高表示越强；不填写则保持未知。", "Higher mood means better mood; higher stress or fatigue means more of it. Leave unknown values blank."]
+                    : f.group === "sleepDetail" ? ["上床不等于入睡，醒来不等于起床。跨夜时请核对日期。", "Bedtime is separate from sleep onset; waking is separate from getting up. Check dates across midnight."]
+                    : ["只填写你知道的值，明确没有时可以填 0。全天项填写当天总计。", "Enter known values only; use 0 for an explicit zero. Daily fields are full-day totals."];
+                const hint = el("p", "record-field-hint", Locale.t(...hints)); [hint.dataset.recordZh, hint.dataset.recordEn] = hints; body.append(hint);
+                details.addEventListener("toggle", () => formLayout?.schedule());
+            }
+            extraGroups.get(f.group).append(makeField(f, values[f.key]));
         }
         if (def.photo) {
             const last = def.fields.find(f => f.key === "notes");
@@ -985,6 +1016,12 @@ __fluffyModules["app.js"] = (() => {
                 form.append(makeField(last, values[last.key]));
             }
         }
+        observationForm = new Observation.ObservationForm(state.observation, preserveDraft, step => {
+            timeRange?.setMinuteStep(step);
+            form.querySelectorAll('input[type="time"]').forEach(input => { input.step = String(step * 60); });
+        });
+        form.append(observationForm.element);
+        observationForm.syncDaily(Observation.hasDaily(state.category, values), state.recordDate);
         formLayout = new FormLayout($("entry-panel"), form);
         $("speech-transcript").textContent = Locale.t(`说说这一天的${def.name}吧。`, "Tell me about this little moment.");
         applyEntryLanguage();
@@ -1005,12 +1042,13 @@ __fluffyModules["app.js"] = (() => {
      * 功能：确认前检查必需项；焦点定位错误而不显示一屏说明。
      */
     function checkedForm() {
-        const checked = Catalog.validate(state.category, rawForm(), true, { recordDate: state.recordDate });
+        const checked = Catalog.validate(state.category, rawForm(), true, { recordDate: state.recordDate, timeZone: observationForm?.timeZone });
         showErrors(checked.errors);
         if (!checked.ok) {
             const key = Object.keys(checked.errors)[0];
             bubble(checked.errors[key], true, { field: key, invalid: Boolean(String(rawForm()[key] ?? "").trim()) });
             const input = $(`field-${key}`);
+            if (input?.closest("details")) input.closest("details").open = true;
             if (state.category === "sleep" && ["bedtime", "wakeTime"].includes(key)) {
                 timeRange?.element.scrollIntoView({ block: "nearest" });
                 timeRange?.focus(key);
@@ -1021,6 +1059,8 @@ __fluffyModules["app.js"] = (() => {
             }
             return null;
         }
+        try { state.checkedObservation = Observation.prepare({ category: state.category, data: checked.value, recordDate: state.recordDate, observation: observationForm?.value(), existing: Boolean(state.editingId), estimated: state.estimated }); }
+        catch (error) { observationForm.element.open = true; toast(Locale.message(error.message)); observationForm.element.scrollIntoView({ block: "nearest" }); return null; }
         return checked.value;
     }
     /**
@@ -1030,7 +1070,7 @@ __fluffyModules["app.js"] = (() => {
      */
     function snapshot(data, source = "manual") {
         const r = {
-            id: state.editingId || (crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`), category: state.category, data: { ...data }, recordDate: state.recordDate, createdAt: state.record?.createdAt || new Date().toISOString(), source, expectedUpdatedAt: state.expectedUpdatedAt, estimated: state.estimated
+            id: state.editingId || (crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`), category: state.category, data: { ...data }, recordDate: state.recordDate, createdAt: state.record?.createdAt || new Date().toISOString(), source, expectedUpdatedAt: state.expectedUpdatedAt, estimated: state.estimated, observation: state.checkedObservation
         };
         r.displayRows = localizedRows(r);
         return Object.freeze(r);
@@ -1097,7 +1137,7 @@ __fluffyModules["app.js"] = (() => {
                     return;
                 }
                 if(state.record!==record || animation.scene!=='record')return;
-                state.drafts[state.category]={}; delete state.draftDates[state.category]; state.editingId=null;
+                state.drafts[state.category]={}; delete state.draftDates[state.category]; delete observationDrafts[state.category]; state.editingId=null;
                 photo.clear(); animation.saved=true; animation.actor.companionPet=0;
                 // 阶段三：当天六类记录全部完成时进入每日完成页；演出不重复保存。
                 finishSavedRecord(state.record);
@@ -1813,6 +1853,7 @@ __fluffyModules["app.js"] = (() => {
                 elapsedMs: s.elapsedMs, restMs: s.restMs, plannedMs: s.totalMs, reachedTarget: s.state === "completed", taskCompleted: false,
                 startedAt: s.startedAt == null ? null : new Date(s.startedAt).toISOString(), endedAt: new Date(s.state === "completed" ? s.deadline : Date.now()).toISOString()
             } };
+        state.record.observation = Observation.completeFocus(state.record);
         if (!await Store.save(state.record)) {
             state.timerNotified = false;
             toast("暂时无法保存专注记录，当前会话仍在。");
@@ -1821,6 +1862,7 @@ __fluffyModules["app.js"] = (() => {
         Store.write("fluffy-active-focus-v1", null);
         state.drafts.focus = {};
         delete state.draftDates.focus;
+        delete observationDrafts.focus;
         state.editingId = null;
         animation.setRecord(state.record);
         animation.saved = true;

@@ -9,7 +9,7 @@
     __fluffyModules['entry-i18n.js'].setLanguage(window.NavaJournal.initial.locale);
     const client=document.createElement('script');client.src='js/nava-clients.js';
     await new Promise((resolve,reject)=>{client.onload=resolve;client.onerror=reject;document.head.append(client);});
-    const app=document.createElement('script');app.src='js/app.js?v=20261121-keyboard';
+    const app=document.createElement('script');app.src='js/app.js?rev=20261208-observation';
     await new Promise((resolve,reject)=>{app.onload=resolve;app.onerror=reject;document.head.append(app);});
   }catch{
     document.getElementById('loading').textContent='记录加载失败，请返回后重试。';

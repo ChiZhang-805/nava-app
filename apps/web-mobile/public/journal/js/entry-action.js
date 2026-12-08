@@ -28,7 +28,8 @@ __fluffyModules["entry-action.js"] = (() => {
      */
     function inspect(category, raw = {}, context = {}) {
         // 阶段一：只遍历类别定义的记录字段，折叠营养项仍算字段，0 是有效已填值。
-        const fields = Catalog.category(category).fields;
+        // Supplemental disclosure groups never turn into completion requirements.
+        const fields = Catalog.category(category).fields.filter(field => !field.group || field.group === "nutrition");
         const missing = fields.filter(field => String(raw[field.key] ?? "").trim() === "").map(field => field.key);
         // 阶段二：仅计算状态，不展示错误、不改变字段，也不增加营养数据的必填约束。
         const checked = Catalog.validate(category, raw, true, context);

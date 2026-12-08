@@ -5,6 +5,15 @@ __fluffyModules["entry-i18n.js"] = (() => {
     let current = "zh";
     current=window.NavaJournal.initial.locale==='en'?'en':'zh';
     const TEXT = Object.freeze({
+        "心情评分 · 自评": "Mood score · self-rated", "压力程度 · 自评": "Stress · self-rated", "疲劳程度 · 自评": "Fatigue · self-rated",
+        "当天首次社交时间": "First social contact today", "当天社交总时长": "Daily social time", "膳食纤维": "Fiber", "本次饮水量": "Water this entry", "本次咖啡因": "Caffeine this entry",
+        "当天开始活动或工作": "First daily activity or work", "当天屏幕总时长": "Daily screen time", "当天久坐总时长": "Daily sedentary time",
+        "静息心率 · 设备读数": "Resting HR · device reading", "HRV SDNN · 设备读数": "HRV SDNN · device reading", "当天设备佩戴时长": "Daily device wear time",
+        "上床时间": "In-bed time", "上床日期": "In-bed date", "入睡日期": "Sleep-onset date", "醒来日期": "Waking date", "起床时间": "Out-of-bed time", "起床日期": "Out-of-bed date",
+        "入睡前清醒时长": "Sleep latency", "夜间醒来总时长": "Awake after sleep onset", "当天午睡总时长": "Daily naps",
+        "填写日期时也请填写对应时间。": "Include the time with this date.", "请确认上床入睡和醒来起床的先后顺序。": "Check the order of going to bed, sleep onset, waking and getting up.",
+        "夜醒时长不能超过入睡到醒来的区间。": "Awake time cannot exceed the sleep-onset to waking interval.", "日期时间无效，请重新选择。": "Choose a valid date and time.",
+        "覆盖结束时间不能早于开始时间。": "The period end cannot be before its start.",
         "情绪强度 · 自评": "Feeling intensity · self-rated", "运动强度 · 自评": "Effort · self-rated", "这一餐的自评": "Your view of this meal",
         "心情强度": "Feeling intensity", "和什么有关": "Related to", "尚未选择": "Not selected", "清空": "Clear", "学习": "Study", "工作": "Work", "社交": "Social", "家庭": "Family", "身体": "Body", "其他": "Other",
         "用餐时间": "Meal time", "这餐吃得如何": "Your view of this meal", "吃得健康": "Felt balanced", "一般": "Okay", "不太均衡": "Not very balanced",
@@ -12,7 +21,7 @@ __fluffyModules["entry-i18n.js"] = (() => {
         "调整日期": "Record date", "语言切换": "Language", "数据回顾": "View recap", "记录菜单": "Entry menu", "取消": "Cancel", "拍一张照片": "Take a photo", "正在等待摄像头…": "Waiting for camera…", "拍下这一张": "Take photo", "确定日期": "Set date", "回到今天": "Today", "记录日期": "Record date",
         "上一月": "Previous month", "下一月": "Next month", "关闭": "Close", "返回": "Back", "日期无效，请重新选择。": "Choose a valid date.", "不能补记未来的日期。": "Choose today or an earlier date.",
         "运动项目": "Activity", "时长": "Duration", "备注": "Notes", "一句话备注": "Notes", "分钟": "min", "预计时间": "Planned time", "专注时长": "Time focused", "想专注做什么": "What will you focus on?", "希望做到哪一步": "What would you like to finish?", "让小猫估时": "Plan with me",
-        "睡眠时间": "Sleep time", "入睡时间": "Bedtime", "醒来时间": "Wake-up time", "醒来的感受": "How did you feel?", "小时": "Hour", "分钟选择": "Minute",
+        "睡眠时间": "Sleep time", "入睡时间": "Sleep onset", "醒来时间": "Waking time", "醒来的感受": "How did you feel?", "小时": "Hour", "分钟选择": "Minute",
         "现在的心情": "How are you feeling?", "发生了什么": "What happened?", "留给自己一句话": "A note to yourself",
         "哪一餐": "Which meal?", "吃了什么": "What did you eat?", "大概份量": "Portion", "热量": "Energy", "蛋白质": "Protein", "碳水化合物": "Carbohydrates", "脂肪": "Fat", "营养信息 · 估算": "Nutrition · estimated",
         "早餐": "Breakfast", "午餐": "Lunch", "晚餐": "Dinner", "加餐": "Snack", "自己的感受": "How do you feel?", "眼周观察": "Eye area", "皮肤外观": "Skin appearance",

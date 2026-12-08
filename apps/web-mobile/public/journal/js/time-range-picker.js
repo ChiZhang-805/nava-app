@@ -27,6 +27,7 @@ __fluffyModules["time-range-picker.js"] = (() => {
             this.active = null;
             this.typeBuffer = "";
             this.typeAt = 0;
+            this.minuteStep = 5;
             this.element = node("div", "field time-range-field");
             this.element.setAttribute("role", "group");
             this.element.setAttribute("aria-labelledby", "sleep-range-label");
@@ -122,18 +123,21 @@ __fluffyModules["time-range-picker.js"] = (() => {
             this.active = trigger;
             this.typeBuffer = "";
             this.popup.replaceChildren();
-            const count = Number(trigger.dataset.part) === 0 ? 24 : 60;
+            const hours = Number(trigger.dataset.part) === 0;
             const text = trigger.textContent;
-            this.index = text === "--" ? 0 : Number(text);
+            this.optionValues = Array.from({ length: hours ? 24 : Math.ceil(60 / this.minuteStep) }, (_, i) => hours ? i : i * this.minuteStep);
+            if (text !== "--" && !this.optionValues.includes(Number(text))) this.optionValues.push(Number(text));
+            this.optionValues.sort((a,b) => a-b);
+            this.index = text === "--" ? 0 : this.optionValues.indexOf(Number(text));
             this.originalIndex = text === "--" ? -1 : this.index;
             this.popup.setAttribute("aria-label", trigger.getAttribute("aria-label"));
-            for (let i = 0; i < count; i++) {
-                const option = node("div", "time-option", String(i).padStart(2, "0"));
+            for (const [i, value] of this.optionValues.entries()) {
+                const option = node("div", "time-option", String(value).padStart(2, "0"));
                 option.id = `sleep-time-option-${i}`;
                 option.setAttribute("role", "option");
                 option.setAttribute("aria-selected", String(i === this.originalIndex));
                 option.addEventListener("pointerdown", event => { if (event.pointerType !== "touch") event.preventDefault(); });
-                option.addEventListener("click", () => this.commit(i));
+                option.addEventListener("click", () => this.commit(value));
                 this.popup.append(option);
             }
             trigger.setAttribute("aria-expanded", "true");
@@ -184,7 +188,7 @@ __fluffyModules["time-range-picker.js"] = (() => {
             const wasOpen = this.active === trigger;
             if (!wasOpen) this.open(trigger);
             const count = this.popup.children.length;
-            if (event.key === "Enter" || event.key === " ") { if (wasOpen) this.commit(this.index); return; }
+            if (event.key === "Enter" || event.key === " ") { if (wasOpen) this.commit(this.optionValues[this.index]); return; }
             if (event.key === "ArrowDown" && wasOpen) this.index = Math.min(count - 1, this.index + 1);
             if (event.key === "ArrowUp" && wasOpen) this.index = Math.max(0, this.index - 1);
             if (event.key === "Home") this.index = 0;
@@ -194,7 +198,8 @@ __fluffyModules["time-range-picker.js"] = (() => {
                 this.typeBuffer = (this.typeBuffer + event.key).slice(-2);
                 this.typeAt = performance.now();
                 const candidate = Number(this.typeBuffer);
-                this.index = candidate < count ? candidate : Number(event.key);
+                const selected = this.optionValues.findIndex(value => value >= candidate);
+                this.index = selected >= 0 ? selected : 0;
             }
             this.highlight();
         }
@@ -219,6 +224,7 @@ __fluffyModules["time-range-picker.js"] = (() => {
          * 功能：提交发现时间缺失时，定位可操作按钮而不是隐藏的兼容字段。
          */
         focus(key) { this.triggers.find(button => button.dataset.key === key)?.focus({ preventScroll: true }); }
+        setMinuteStep(value) { this.minuteStep = [1, 5, 10, 15, 30].includes(value) ? value : 5; this.close(false); }
         /**
          * 输入：restore（是否归还焦点）。
          * 输出：无。

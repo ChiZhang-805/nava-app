@@ -12,6 +12,21 @@
 .field textarea::placeholder { color:#afbfca; }
 .field input[type="time"] { min-height:44px; -webkit-appearance:none; appearance:none; font-variant-numeric:tabular-nums; }
 .field input[type="time"]::-webkit-date-and-time-value { text-align:left; }
+.field input[type="date"], .field input[type="datetime-local"], .field select { box-sizing:border-box; min-height:44px; width:100%; min-width:0; max-width:100%; padding:10px 12px; color:inherit; font:inherit; border:1px solid #c9dce4; border-radius:12px; background:#f8fcff; }
+.field input[type="date"]::-webkit-date-and-time-value, .field input[type="datetime-local"]::-webkit-date-and-time-value { text-align:left; }
+.record-extra { width:100%; border-top:1px solid #d5e5eb; }
+.record-extra > summary { min-height:44px; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 2px; list-style:none; color:#244858; font-size:14px; font-weight:650; cursor:pointer; }
+.record-extra > summary::-webkit-details-marker { display:none; }
+.record-extra > summary::after { content:'+'; flex:none; font-size:20px; font-weight:400; }
+.record-extra[open] > summary::after { content:'−'; }
+.record-extra > summary:focus-visible { outline:2px solid #1a7894; outline-offset:2px; border-radius:6px; }
+.record-extra-body { display:flex; flex-direction:column; gap:13px; padding:4px 0 12px; min-width:0; }
+.record-field-hint { margin:0; font-size:12px; line-height:1.6; color:#456775; overflow-wrap:anywhere; }
+.observation-fields .field-header { line-height:1.45; }
+.record-extra .input-wrap { width:100%; min-width:0; }
+.record-extra .field input[type="number"] { min-height:44px; font-size:16px; }
+.record-extra input[type="number"] { appearance:textfield; -moz-appearance:textfield; }
+.record-extra input[type="number"]::-webkit-inner-spin-button, .record-extra input[type="number"]::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
 #entry-form > .field-long { flex:1 0 auto; min-height:93px; }
 #entry-form > .field-long textarea { flex:1 0 70px; }
 #entry-form[data-category="focus"] > .field-long { min-height:112px; }
