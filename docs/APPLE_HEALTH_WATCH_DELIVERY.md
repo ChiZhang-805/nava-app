@@ -1,13 +1,37 @@
 # NAVA Apple Health / Apple Watch 当前交付方案
 
-首次制定：2026-09-02；当前状态同步：2026-11-26
+首次制定：2026-09-02；当前状态同步：2026-12-08
 状态：实施基线；所有勾选项必须有代码、自动化或真机证据，不能以界面占位代替。
 
-## 0AA. 当前上传候选（2026-11-26）
+## Current record integration build
+
+The six-entry record extensions, clinical measurements and HealthKit raw-source
+metadata are integrated. Xcode run `48102300870` at `70ba083` compiled iPhone and
+embedded Watch targets and passed two software-keyboard tests on each of iPhone
+SE 3 and iPhone 15 Pro Max. GitHub artifact storage is full; screenshot/result
+upload failed independently of compilation and tests. Physical HealthKit device
+acceptance has not been repeated for these additions.
+
+Signed run `48111681748` stopped before archiving because generated Capacitor
+Cordova pods were not ignored after the platform-directory migration. `972e208`
+repairs the platform-local ignore and excludes replaceable DerivedData from
+release artifacts, preserving the strict clean-source guard. The 21 release
+checks pass. Run `48113641198` built 1.0.0 (63) from
+`972e20885f83f95288eac21e7cad0f26c4ae9297`. Simulator build, signed archive and IPA
+export succeeded. Apple returned `UPLOAD SUCCEEDED with no errors, 1 warning`
+at `2026-12-08T17:18:52Z`, Delivery UUID
+`a4f53d86-0256-448b-8709-25f831cb765a`. GitHub artifact backup alone failed because
+storage was full; the overall workflow is red despite accepted Apple delivery.
+The archive/IPA was created on the runner but could not be preserved as a GitHub
+artifact. Logs and upload receipt are retained locally under
+`NAVA-App/Build/TestRuns/record-integration`. Apple processing and test-group
+install availability remain unverified; this is not an App Store submission.
+
+## Earlier upload candidate (2026-11-26)
 
 本轮候选包含语音聊天有效文字＋动态音量门限插话、iOS `voiceChat` 录音会话，以及周节律图日期防重叠和五条单行洞察布局。完整发布门禁与生产鉴权合同已通过。TestFlight 1.0.0（58）使用源码 `d5040f2e1f650a3011bcf117414a2abb791023c3`；原生 Actions `45704307258` 的 iPhone SE（第 3 代）和 iPhone 15 Pro Max 均通过。上传 Actions `45709550201` 成功，Apple 于北京时间 2026-11-26 06:14:39 返回 `UPLOAD SUCCEEDED with no errors, 1 warning`，Delivery UUID `3e07b874-0987-4f1c-9828-f2d825734fb6`；签名 artifact `15068255854` / `nava-ios-1.0.0-58`。服务端 `ai-health-report` 的十四汉字生成合同只有源码修改，未经单独授权尚未部署，不应把客户端上传等同于生产 Edge Function 已更新。
 
-## 0A. 当前 TestFlight 发布
+## Earlier TestFlight publication
 
 TestFlight 1.0.0（54）使用提交 `ffa6be05e2f41a5ff3e0a51ff035aa1fd651daea`。
 原生 Actions `44970929946` 的 iPhone SE（第 3 代）和 iPhone 15 Pro Max 测试通过，

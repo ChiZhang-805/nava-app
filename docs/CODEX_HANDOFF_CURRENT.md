@@ -65,6 +65,23 @@
 - Sites was checked again: existing project metadata is readable at version 278,
   but its source-write credential endpoint still returns `project_not_found` 404.
   No replacement project, audience change or one-sided Pages deployment was made.
+- Both public Web packages were built from pushed source `3bb2c34` and preserved
+  at `Build/Sites/Packages/record-observations-3bb2c34`. Their HTML entry is byte
+  identical; `build.json` contains all 786 file hashes. They are not published.
+- Signed run `48111681748` stopped before archive/upload because Capacitor's
+  generated Cordova compatibility pods were untracked after the platform move.
+  `972e208` restores the platform-local ignore and limits release artifacts to
+  the version/build directory, excluding replaceable DerivedData. The strict
+  clean-source guard remains; 21 release checks passed. Upload retry
+  `48113641198` uses source `972e20885f83f95288eac21e7cad0f26c4ae9297`, version
+  1.0.0, build 63. Simulator build, signed archive and IPA export passed. Apple
+  returned `UPLOAD SUCCEEDED with no errors, 1 warning` at
+  `2026-12-08T17:18:52Z`; Delivery UUID `a4f53d86-0256-448b-8709-25f831cb765a`.
+  Only GitHub artifact backup failed due to exhausted storage, so the overall
+  run is red despite successful Apple delivery. No old artifact was deleted.
+  Apple processing / test-group install availability is not yet verified.
+  `record-integration/testflight-upload-receipt.txt`, the full retry log, final
+  workflow JSON and `delivery.json` preserve this distinction locally.
 
 
 ## 当前追加：简化目录与独立原生候选（2026-11-27）
