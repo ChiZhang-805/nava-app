@@ -10,7 +10,11 @@ __fluffyModules["journal-guidance.js"] = (() => {
             recovery: ["用户在本次运动后的精神或疲劳感受。", "用户明确自述", "不是医学恢复评估，不从训练量推测疲劳。"],
             startTime: ["本次运动实际开始时分，24小时HH:mm。", "用户明确时间", "不按上传时间、当前时刻或结束时间倒推。"],
             endTime: ["同一次运动实际结束时分，24小时HH:mm。", "用户明确时间", "不把计划结束时间当成实际；缺失留空。"],
-            steps: ["用户明确提供的本次运动步数。", "用户数值或明确引用设备读数", "距离不自动换算步数，不伪造设备读取；未知留空，明确0保留。"],
+            steps: ["用户明确提供的当天总步数。", "用户数值或明确引用设备读数", "距离不自动换算步数，不伪造设备读取；未知留空，明确0保留。"],
+            sedentaryMinutes: ["当天久坐总分钟数。", "用户明确提供全天时长", "不由工作类型或专注时长推测；未知null，明确0保留。"],
+            restingHrBpm: ["真实设备的静息心率，整数bpm。", "用户明确抄录的静息心率读数", "运动心率不能充当静息心率；不能从脸部或生活描述推断。"],
+            hrvSdnnMs: ["真实设备的HRV SDNN读数，毫秒，保留原始小数。", "用户明确说明SDNN及其设备数值", "RMSSD或未明确类型的HRV不能充当SDNN；不能推断或填参考值。"],
+            wearHours: ["当天设备实际佩戴总小时数。", "用户明确提供时长，可准确换算分钟", "不能由步数/心率记录数量推算佩戴时间。"],
             notes: ["运动名称和时长以外的信息：距离、组数、次数、重量、训练细节、用户感受。", "本轮明确表达", "不把助手的鼓励或默认好心情写成用户自述。"]
         },
         food: {
@@ -23,6 +27,9 @@ __fluffyModules["journal-guidance.js"] = (() => {
             protein: ["本次食用部分的蛋白质总克数。", "标签/用户数值或配方份量推算", "JSON数字不含g，不与碳水或热量混淆。"],
             carbs: ["本次食用部分的碳水化合物总克数。", "标签/用户数值或配方份量推算", "不是食物总重量，也不是糖含量；未知留空。"],
             fat: ["本次食用部分的脂肪总克数。", "标签/用户数值或配方份量推算", "烹饪油可作配方假设但不能伪装成已观察事实。"],
+            fiber: ["本次明确记录的膳食纤维克数。", "用户明确提供数值", "本字段不从菜名或图片估算；未提供则null。"],
+            waterMl: ["本次明确喝下的水量，毫升。", "用户明确提供数量，可准确换算升", "杯子可见不代表喝下；不从图片猜饮水量。"],
+            caffeineMg: ["本次明确摄入的咖啡因毫克数。", "用户明确提供数值", "不能用咖啡杯数或品类猜毫克；未提供则null。"],
             notes: ["用户希望保留的口味、做法或用餐感受。", "用户明确表达", "不填免责声明、减重评价或助手的鼓励。"]
         },
         mood: {
@@ -30,11 +37,25 @@ __fluffyModules["journal-guidance.js"] = (() => {
             reason: ["用户说过的与心情相关的事情。", "本人的实际叙述", "不知道原因就留空，不从心情倒推虚构事件。"],
             intensity: ["用户自己给出的情绪强度，范围以字段配置为准；越高表示越强烈而非越健康。", "用户明确评级", "不能根据文字语气推断数值，也不是情绪好坏或心理健康评分。"],
             reasonTags: ["用户明确说过的相关情境，可选择多个分类。", "用户描述的事情或主动选择", "分类不是病因推断；没有相关事情就留空。"],
+            moodScore: ["0–100心情自评分，越高表示心情越好。", "用户明确自评数值", "与1–10情绪强度不同；不能从措辞、声音或图片转换评分。"],
+            stressScore: ["0–100压力自评分，越高表示压力越强。", "用户明确自评数值", "不从表情、语气或事件推断，不做临床判定。"],
+            fatigueScore: ["0–100疲劳自评分，越高表示疲劳越强。", "用户明确自评数值", "不从照片、睡眠长度或HRV推断。"],
+            firstContactTime: ["当天首次社交的实际时分HH:mm。", "用户明确提供首次社交时间", "不使用当前时间、上传时间或日程推测。"],
+            socialMinutes: ["当天实际社交总分钟数。", "用户明确提供全天时长", "专注或聊天请求时长不是全天社交时间；明确0保留。"],
             notes: ["用户自己想留给自己的话。", "用户原话", "助手安慰和励志建议不属于这个字段。"]
         },
         sleep: {
             bedtime: ["该段睡眠的入睡时分，24小时HH:mm。", "用户明确时间及上下文；记录日通常为醒来日", "日期由程序计算；多组/矛盾时核对，不猜睡眠分期。"],
             wakeTime: ["同一段睡眠的醒来时分，24小时HH:mm。", "用户明确时间及入睡语境", "23:00到07:00跨午夜，01:00到07:00同日；上午/午睡优先于夜间默认。"],
+            inBedTime: ["上床时分HH:mm，与入睡不同。", "用户明确提供上床时间", "不能用入睡时间或潜伏期倒推；未提供留空。"],
+            inBedDate: ["上床日期YYYY-MM-DD。", "用户明确提供日期", "不能用当前日期猜；跨夜日期由程序核对。"],
+            bedDate: ["入睡日期YYYY-MM-DD。", "用户明确提供日期", "与上床日期可不同，不自行补造。"],
+            wakeDate: ["醒来日期YYYY-MM-DD。", "用户明确提供日期", "与起床日期可不同，不自行补造。"],
+            outOfBedTime: ["实际起床时分HH:mm，与醒来不同。", "用户明确提供起床时间", "不能由醒来时间默认相同；未提供留空。"],
+            outOfBedDate: ["起床日期YYYY-MM-DD。", "用户明确提供日期", "不把记录上传日期当作起床日期。"],
+            sleepLatencyMinutes: ["入睡前清醒时长，分钟。", "用户明确提供时长", "不根据图片或其他时刻自动推断，未知null。"],
+            wasoMinutes: ["入睡后到醒来之间夜醒总分钟数。", "用户明确提供时长", "醒来次数不是分钟数；不能从睡眠照片或感受推断。"],
+            napMinutes: ["当天午睡总分钟数。", "用户明确提供全天时长", "不由疲劳感推断，明确没有午睡可保留0。"],
             quality: ["用户醒来的精神、困倦或身体感受，自由描述。", "用户自述", "不能由睡了多久推断睡得好，也不把‘累’改成精神好。"],
             notes: ["中途醒来、梦、午睡等用户补充。", "用户明确表达", "不补造睡眠问题、病因或健康结论。"]
         },
@@ -48,6 +69,8 @@ __fluffyModules["journal-guidance.js"] = (() => {
         focus: {
             task: ["这一次想专注做的具体任务。", "用户表达", "不将长周期目标当已完成任务，不添加用户没说的子任务。"],
             durationMinutes: ["普通新增为预计分钟；补记/编辑已完成记录为实际分钟；由operation区分。", "用户明确时长；估时只能通过用户主动点击的估时任务", "整理阶段不自动估时，不把计划当完成，不改计时器测得的已完成时长。"],
+            dayActivityStartTime: ["当天首次开始活动或工作的实际时分HH:mm。", "用户明确提供时间", "不是本次专注开始时间，不使用当前时刻或计划推断。"],
+            screenMinutes: ["当天屏幕使用总分钟数。", "用户明确提供全天时长", "本次专注时长不等于全天屏幕时长；明确0保留。"],
             notes: ["这一段专注希望达到的具体边界或用户补充。", "用户描述", "不是泛泛鼓励，不擅自把任务标为完成。"]
         }
     });
@@ -69,7 +92,7 @@ __fluffyModules["journal-guidance.js"] = (() => {
             if (!guide) throw Error(`Missing field guide: ${id}.${f.key}`);
             return { key:f.key, label:f.label, type:f.type || "text", unit:f.unit || "", options:f.options,
                 maxLength:f.max, minimum:f.minValue, maximum:f.maxValue, required:Boolean(f.required),
-                meaning:guide[0], source:guide[1], exclude:guide[2], missing:f.type === "decimal" ? null : "" };
+                meaning:guide[0], source:guide[1], exclude:guide[2], optionalSupplement:Boolean(f.group && f.group !== "nutrition"), missing:f.type === "decimal" ? null : "" };
         });
     }
     /** 输入：id、mode（new/edit/retrospective）。输出：结构化整理的附加系统规则。功能：限制为本轮补丁，保留用户原值并提供单项追问方向。 */
@@ -89,7 +112,7 @@ __fluffyModules["journal-guidance.js"] = (() => {
         }
         const q = options.lastQuestion;
         return { operation:options.operation || "new", current,
-            missing:definitions.filter(f => !String(current[f.key] || "").trim()).map(f => f.key),
+            missing:definitions.filter(f => !f.optionalSupplement && !String(current[f.key] ?? "").trim()).map(f => f.key),
             lastQuestion:q && definitions.some(f => f.key === q.field) ? {field:q.field, question:String(q.question || "").slice(0,80)} : null,
             candidates:(options.candidates || []).slice(0,12).map((r,index) => ({index, data:Object.fromEntries(definitions.filter(f => r.data?.[f.key] != null).map(f => [f.key,String(r.data[f.key]).slice(0,100)]))})) };
     }
@@ -98,8 +121,15 @@ __fluffyModules["journal-guidance.js"] = (() => {
         const value = String(text || "");
         if (!/清空|删掉|删除|去掉|\b(clear|remove|delete)\b/i.test(value) || /不要|别|不用|do not|don['’]t/i.test(value)) return [];
         const aliases = {notes:/备注|补充|留给自己|\bnotes?\b/i, reason:/原因|发生了什么|\breason\b/i,
-            quality:/醒来.{0,4}感受|\bquality\b/i, portion:/份量|分量|\bportion\b/i};
-        return fields(id).filter(f => value.includes(f.label) || value.includes(f.key) || aliases[f.key]?.test(value)).map(f => f.key);
+            quality:/醒来.{0,4}感受|\bquality\b/i, portion:/份量|分量|\bportion\b/i,
+            moodScore:/心情评分|心情分数|mood score/i,stressScore:/压力|stress/i,fatigueScore:/疲劳|fatigue/i,
+            fiber:/纤维|fiber/i,waterMl:/饮水|喝水|water/i,caffeineMg:/咖啡因|caffeine/i,
+            socialMinutes:/社交总时长|social time/i,screenMinutes:/屏幕时长|屏幕总时长|screen time/i,
+            sedentaryMinutes:/久坐|sedentary/i,restingHrBpm:/静息心率|resting heart rate|resting hr/i,
+            hrvSdnnMs:/SDNN/i,wearHours:/佩戴时长|wear time/i,sleepLatencyMinutes:/入睡前清醒|入睡潜伏期|sleep latency/i,
+            wasoMinutes:/夜醒|waso/i,napMinutes:/午睡|nap/i};
+        const commands=value.split(/[，,;；。\n]|然后|并且|\band\b|\bthen\b/i).filter(clause=>/清空|删掉|删除|去掉|\b(clear|remove|delete)\b/i.test(clause));
+        return fields(id).filter(f => commands.some(clause=>clause.includes(f.label.split(" · ")[0]) || clause.includes(f.key) || aliases[f.key]?.test(clause))).map(f => f.key);
     }
     /** 输入：口述数字。输出：有限数字或NaN。功能：只做明确单位换算，不从运动/任务类型猜时长。 */
     function spokenNumber(value) {
@@ -132,13 +162,35 @@ __fluffyModules["journal-guidance.js"] = (() => {
         const match = /(跑步|慢跑|散步|走路|健走|游泳|骑车|骑行|瑜伽|跳绳|深蹲|力量训练|健身|爬山|篮球|足球|羽毛球|网球|普拉提|舞蹈|太极|划船|椭圆机)/.exec(String(text || ""));
         return match?.[1] || "";
     }
+    function explicitSleepClock(text, key) {
+        try { const value=JSON.parse(text)?.[key]; if (typeof value==='string' && /^\d{2}:\d{2}$/.test(value)) return S.clock(value); } catch { /* Ordinary utterance. */ }
+        const role=key==='bedtime'?'入睡|睡着|fell asleep|sleep onset':'醒来|醒了|woke up|waking';
+        const time='(?:(上午|下午|晚上|凌晨)\\s*)?(\\d{1,2})[:点时](\\d{1,2})?(?:分)?';
+        const input=String(text||'').replace(/：/g,':');
+        const match=new RegExp(`(?:${role})\\s*(?:是|在|为|at)?\\s*${time}`,'i').exec(input)
+            || new RegExp(`${time}\\s*(?:才|就|时)?(?:${role})`,'i').exec(input);
+        if (!match) return '';
+        const hour=Number(match[2])+(/下午|晚上/.test(match[1]||'')&&Number(match[2])<12?12:0);
+        return S.clock(`${hour}:${String(Number(match[3]||0)).padStart(2,'0')}`);
+    }
+    // 上床/起床并非睡着/醒来；出现明确新角色时不再按任意两组时刻猜测睡眠区间。
+    function sleepSpeech(text, options = {}) {
+        if (!/上床|起床|inBed(?:Time|Date)|outOfBed(?:Time|Date)|(?:went to|in|out of) bed|got up/i.test(String(text||'')))
+            return S.fromSpeech(text, options);
+        const fields={};
+        for (const key of ['bedtime','wakeTime']) {
+            const exact=explicitSleepClock(text,key);
+            if (exact) fields[key]=exact;
+        }
+        return {fields, dates:{}, warnings:[], explicitRoles:true};
+    }
     /** 输入：id、原文、options。输出：可以先展示的高置信草稿及日期。功能：六类口述先即时回填明确事实，模型随后补全歧义。 */
     function early(id, text, options = {}) {
         const input = String(text || "").trim(), fields = {};
         if (!input) return {fields, dates:{}};
         if (id === "sleep") {
-            const p = S.fromSpeech(text, {recordDate:options.recordDate});
-            if (!p.warnings.length && p.fields.bedtime && p.fields.wakeTime && (!p.dates?.wakeDate || p.dates.wakeDate === options.recordDate))
+            const p = sleepSpeech(text, {recordDate:options.recordDate});
+            if (p.explicitRoles || (!p.warnings.length && p.fields.bedtime && p.fields.wakeTime && (!p.dates?.wakeDate || p.dates.wakeDate === options.recordDate)))
                 Object.assign(fields, p.fields);
             const quality = /醒来(?:后|以后)?[，,\s]*(?:我)?(?:觉得|感觉)\s*([^，。；]{1,60})/.exec(input)?.[1];
             if (quality) fields.quality = phrase(quality, 60);
@@ -147,14 +199,14 @@ __fluffyModules["journal-guidance.js"] = (() => {
             return {fields, dates:p.dates || {}};
         }
         if (id === "sport") {
-            const activity = sportActivity(input), minutes = durationMinutes(input);
+            const activity = sportActivity(input), minutes = durationMinutes(input.split(/[，,;；。]/).filter(clause=>!/久坐|佩戴|sedentary|wear(?: time| hours)/i.test(clause)).join('，'));
             if (activity) fields.activity = activity;
             if (minutes != null) fields.durationMinutes = minutes;
             const detail = /(\d+(?:\.\d+)?\s*(?:公里|千米|km|米|m|组|次|个)(?:[^。；]{0,28})?)/i.exec(input)?.[1];
             if (detail) fields.notes = phrase(detail, 60);
         }
         else if (id === "focus") {
-            const minutes = durationMinutes(input);
+            const minutes = durationMinutes(input.split(/[，,;；。]/).filter(clause=>!/屏幕|screen(?: time)/i.test(clause)).join('，'));
             if (minutes != null) fields.durationMinutes = minutes;
             const taskMatch = /(?:我)?(?:想|准备|打算|要)(?:专注|集中精力)?\s*([^，。；]{1,60}?)(?=\s*[零〇一二两三四五六七八九十百\d]+(?:\.\d+)?\s*(?:个?小时|钟头|h|分钟|分|mins?|minutes?)|[，。；]|$)/i.exec(input);
             if (taskMatch) fields.task = phrase(taskMatch[1].replace(/^(?:做|完成)/, ""), 60);
@@ -197,5 +249,5 @@ __fluffyModules["journal-guidance.js"] = (() => {
         const text = f && (id === "focus" && f.key === "durationMinutes" ? timeQuestion : QUESTIONS[f.key])?.[language === "en" ? 1 : 0];
         return text ? {field:f.key, question:text} : null;
     }
-    return {GUIDE, fields, instructions, context, explicitClears, early, question};
+    return {GUIDE, fields, instructions, context, explicitClears, explicitSleepClock, sleepSpeech, early, question};
 })();

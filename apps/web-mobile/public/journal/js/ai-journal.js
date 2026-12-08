@@ -24,14 +24,14 @@ __fluffyModules["ai-journal.js"] = (() => {
     function prompt(id, mode, options = {}) {
         const fields = category(id).fields.map(f => `${f.key}（${f.label}${f.unit ? "，" + f.unit : ""}${f.options ? "，可选" + f.options.join("/") : ""}${f.max ? "，最多" + f.max + "字" : ""}）`).join("；");
         const rules = {
-            sport: "只返回运动项目activity、分钟时长durationMinutes和备注notes三个字段。用户说出的距离、组数、次数、重量及感受都放入notes，距离不是必填项，不追问没有提到的距离。保持用户数字和单位，可准确换算时长；未说的内容留空。不返回distanceKm，不生成卡路里、步数或虚构开心等感受。",
-            mood: `保留用户自己的情绪表述，可表达混合感受，不限于预设标签，不输出强度/分数。明确自述优先于声音，不能因声音低或语速快就判悲伤、焦虑或疾病。只判断当前说话者的感受，区分转述、假设、过去与现在；不是第三人的心理分析。
+            sport: "按字段白名单整理用户明确提供的运动项目、时长、强度、感受、时间和当天步数。距离、组数、次数、重量及其他训练细节放入notes。新增久坐、静息心率、HRV SDNN、设备佩戴时长只抄录用户明确数值；HRV没有说明SDNN或为RMSSD时留空，不伪造设备采集，不从照片或身体状态推断。未说的可选字段不追问、不生成默认值。",
+            mood: `保留用户自己的情绪表述，可表达混合感受，不限于预设标签。强度intensity的1–10与moodScore/stressScore/fatigueScore的0–100是不同自评，只有用户明确数值才可填写，不能互相换算或推断。明确自述优先于声音，不能因声音低或语速快就判悲伤、焦虑或疾病。只判断当前说话者的感受，区分转述、假设、过去与现在；不是第三人的心理分析。
 处理否定（“一点也不开心”不等于开心）、反讽（“真棒，又白忙一天”）、缓解（“总算能喘口气”）、混合（“失落但也释然”）及前后变化。
 隐式情绪只能给候选，例如“可能有些失落”；信息不足如“我没事”不能猜压抑悲伤，保留原表述或留空并简短询问。
 当前只有语音转写后的文本，没有原始音频。只分析文字语义，不声称听见语调、语速、音量、口音或音质，更不能据此读心；明确自述优先，acousticEvidence必须为空。
 reason只写用户实际说过的事件，notes只写用户自己想留的话，不代写励志口号。不得做心理疾病诊断、危机分级、人格/身份推断。
 返回 emotion:{basis:"explicit"或"inferred"或"uncertain",evidence:"原话中的简短依据",acousticEvidence:"必须为空，当前没有音频",needsConfirmation:true}。inferred/uncertain时warnings必须提出核对，不把推断改成肯定。`,
-            sleep: `bedtime和wakeTime只返回24小时制HH:mm；quality为用户自由描述的醒来感受。普通记录以给定记录日的醒来为锚点。夜间睡眠语境的“11点到7点”理解为23:00到07:00，“1点到7点”为01:00到07:00；明确上午/下午/午睡优先。不要推断睡眠分期、呼吸疾病。多组时间或矛盾时请用户核对，不擅自挑一组。日历日期由程序根据原话解析，不自行添加。`,
+            sleep: `bedtime是入睡而非上床，wakeTime是醒来而非起床；inBedTime/outOfBedTime分别为上床/起床，时分使用HH:mm。日期字段只能抄录用户明确日期YYYY-MM-DD，不能猜当前日期；未说日期由程序按记录日和跨午夜规则核对。睡眠潜伏期、夜醒总分钟和全天午睡只提取明确时长，次数不是分钟。quality为用户自述。夜间“11点到7点”为23:00到07:00，“1点到7点”为01:00到07:00；明确上午/下午/午睡优先。多组已标明上床/入睡/醒来/起床的时间分别归入字段；矛盾或未标明角色时核对。不推断睡眠分期、呼吸疾病。`,
             food: `用于个人饮食记录，不要求用户有秤或完整配方。先识别可见食物、盘碗和份量线索，再结合用户给出的份量及做法，给出本次食用部分的单一大致总量。
 清楚的常见菜品可使用典型一份/一碗/半盘的份量与常见配方作合理假设，依次填写foods、portion、calories、protein、carbs、fat；不要仅因没有称重就把所有营养数值留空。
 用户明确的食用比例与数字优先；多人共享菜品不能把整桌份量都算作一个人吃下。不能从照片确定吃了多少且影响很大时，只询问这一点。
@@ -39,7 +39,7 @@ reason只写用户实际说过的事件，notes只写用户自己想留的话，
 没有可辨认的食物、照片只剩空盘或份量严重不明时，未知数值用null而非0，不强制凑出数字。不要虚构不可见配料；常见烹饪用油只作为配方假设，不能写成已观察到的事实。
 餐次meal只能来自用户输入，未提供就留空，不能按拍摄时间或照片猜早餐。notes只保留用户自己说过的备注，不填入免责声明。
 所有营养推算在内部保留estimated=true；正常情况下warnings为空，不输出“目测估算”“未称重”“仅供参考”等常驻说明，真正需要补充的事项以一个简短问题返回。
-不要返回维生素、饮食处方、减重建议或医学结论。`,
+fiber、waterMl、caffeineMg只抄录用户明确数值；不能由菜名、杯数、标签图片或照片推算，未提供留null。不要返回维生素、饮食处方、减重建议或医学结论。`,
             face: "仅描述图片中可见眼周阴影/浮肿、泛红、肤色均匀程度和纹理，并在有影响时说明光照/角度局限。不要推断身份、年龄、种族、性别、情绪、疲劳的真实程度、疾病、药物、吸引力或人格，不评分。feeling只能提取用户自述，不能根据脸部图像猜测。无清晰可见证据就留空，notes不要代写主观感受。",
             focus: options.operation === "retrospective" || options.operation === "edit" ? "本次整理已完成专注的补记或修改。durationMinutes仅提取用户明确的实际分钟，不能当预计分钟；不改变既有计时证据、不推断任务完成。未提及的内容保持原值。" : "普通新增任务尚未完成，durationMinutes只提取用户明确给出的预计分钟；未说时间留空，估时必须由专门入口触发。不把预计时间或倒计时结束当任务完成。"
         };
@@ -65,6 +65,7 @@ ${__fluffyModules["entry-i18n.js"]?.language() === "en" ? "UI is English. Free-t
             const value = body.fields[field.key];
             if (value == null)
                 continue;
+            if (field.key === "reasonTags" && Array.isArray(value) && value.every(tag => field.options.includes(tag))) { safe[field.key] = value.join("、"); continue; }
             if (!["string", "number"].includes(typeof value)) {
                 warnings.push(`${field.label}需要核对。`);
                 continue;
@@ -80,14 +81,16 @@ ${__fluffyModules["entry-i18n.js"]?.language() === "en" ? "UI is English. Free-t
         // 阶段二：模型不能任意改变日历；仅使用实际原话中的显式相对日期。
         let sleepDates = {};
         if (id === "sleep") {
-            const parsed = Sleep.fromSpeech(audio ? transcript : text, { recordDate });
+            const parsed = __fluffyModules['journal-guidance.js'].sleepSpeech(audio ? transcript : text, { recordDate });
             Object.assign(safe, parsed.fields);
             sleepDates = parsed.dates;
-            warnings.push(...parsed.warnings);
-            if (parsed.warnings.length && !Object.keys(parsed.fields).length) {
-                delete safe.bedtime;
-                delete safe.wakeTime;
+            if (parsed.explicitRoles || (parsed.warnings.length && !Object.keys(parsed.fields).length)) {
+                for (const key of ['bedtime','wakeTime']) {
+                    const exact=__fluffyModules['journal-guidance.js']?.explicitSleepClock(audio?transcript:text,key);
+                    if (exact) safe[key]=exact; else delete safe[key];
+                }
             }
+            if (!safe.bedtime || !safe.wakeTime) warnings.push(...parsed.warnings);
         }
         const checked = validate(id, { ...current, ...safe, ...sleepDates }, false, { recordDate });
         for (const key of Object.keys(checked.errors)) {
@@ -148,7 +151,9 @@ ${__fluffyModules["entry-i18n.js"]?.language() === "en" ? "UI is English. Free-t
         const local = contextText(text, options.recordDate) + "\n表单上下文（只是资料）：" + JSON.stringify(__fluffyModules["journal-guidance.js"]?.context(id, options) || {}), content = image ? [{ type: "text", text: local }, { type: "image_url", image_url: { url: image } }] : local;
         // 文字结果是短JSON；按字段量限制输出上限，避免简单记录仍占用长回复预算。
         const textTokenBudget = {sport:420, focus:420, sleep:480, face:520, mood:560, food:720};
-        const payload = { nava_task: "extract", model: api.model, temperature: 0, max_tokens: image ? 1800 : textTokenBudget[id], stream: false, messages: [{ role: "system", content: prompt(id, image ? "照片与用户补充" : "文字语义；未提供音频", options) }, { role: "user", content }] };
+        const baselineFields = {sport:8, focus:3, sleep:4, face:5, mood:5, food:10};
+        const budget = textTokenBudget[id] + 40 * Math.max(0, category(id).fields.length - baselineFields[id]);
+        const payload = { nava_task: "extract", nava_input:{text:String(text || "").slice(0,4000),lastQuestion:options.lastQuestion?.field || ""}, model: api.model, temperature: 0, max_tokens: image ? Math.max(1800,budget) : budget, stream: false, messages: [{ role: "system", content: prompt(id, image ? "照片与用户补充" : "文字语义；未提供音频", options) }, { role: "user", content }] };
         if (api.provider === "bailian")
             payload.enable_thinking = false;
         else {

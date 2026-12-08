@@ -78,7 +78,9 @@ test("text journal extraction uses bounded per-module output budgets", async () 
     };
     await extract(api, category, "只记录我明确说出的内容", null, new AbortController().signal, { recordDate: "2026-10-02", current: {} });
   }
-  assert.deepEqual(budgets, { sport: 420, food: 720, mood: 560, sleep: 480, face: 520, focus: 420 });
+  // 23 new short fields need JSON room; each adds 40 tokens without restoring
+  // the old blanket 1800-token text budget. Vision retains its existing budget.
+  assert.deepEqual(budgets, { sport: 580, food: 840, mood: 760, sleep: 840, face: 520, focus: 500 });
 });
 
 test("speech release with an existing transcript no longer waits the old 2.2 second tail", async () => {
