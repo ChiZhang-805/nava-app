@@ -156,3 +156,29 @@ test('explicit in-bed and out-of-bed roles never invent onset, waking or a sleep
   const legacy=early('sleep','睡了11点到7点',{recordDate});
   assert.equal(legacy.fields.bedtime,'23:00');assert.equal(legacy.fields.wakeTime,'07:00');
 });
+
+test('Chinese spoken clocks keep four sleep roles, half-hours, quarters and midnight',()=>{
+  const modules=clientModules(),guidance=modules['journal-guidance.js'];
+  const recordDate='2026-12-08';
+  const text='晚上十一点半上床，十一点四十五分睡着，早上七点醒来，七点十分起床';
+  const expected={inBedTime:'23:30',bedtime:'23:45',wakeTime:'07:00',outOfBedTime:'07:10'};
+  const output=journalOutput({fields:expected},'sleep','extract',false,{text});
+  assert.deepEqual(output.fields,expected);
+  const client=modules['ai-journal.js'].sanitize(output,'sleep',{text,recordDate});
+  assert.deepEqual({...client.fields},expected);
+  const draft=guidance.early('sleep',text,{recordDate});
+  assert.equal(draft.fields.bedtime,'23:45');assert.equal(draft.fields.wakeTime,'07:00');
+  for(const [clock,expectedClock] of [['凌晨十二点','00:00'],['凌晨十二点半','00:30'],['晚上十一点一刻','23:15'],['早上七点三刻','07:45'],['早上零七点二刻','07:30']] as const){
+    for(const key of ['bedtime','wakeTime']) {
+      const role=key==='bedtime'?'入睡':'醒来';
+      assert.equal(guidance.explicitSleepClock(`${role}${clock}`,key),expectedClock);
+      assert.equal(guidance.explicitSleepClock(`${clock}${role}`,key),expectedClock);
+    }
+    assert.equal(supportsMeasurement('inBedTime',expectedClock,{text:`上床${clock}`}),true);
+    assert.equal(supportsMeasurement('outOfBedTime',expectedClock,{text:`${clock}起床`}),true);
+  }
+  const onlyNew=guidance.early('sleep','晚上十一点半上床，早上七点一刻起床',{recordDate});
+  assert.equal(onlyNew.fields.bedtime,undefined);assert.equal(onlyNew.fields.wakeTime,undefined);
+  assert.equal(supportsMeasurement('inBedTime','07:15',{text:'晚上十一点半上床，早上七点一刻起床'}),false);
+  assert.equal(supportsMeasurement('outOfBedTime','23:30',{text:'晚上十一点半上床，早上七点一刻起床'}),false);
+});

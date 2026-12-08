@@ -165,13 +165,21 @@ __fluffyModules["journal-guidance.js"] = (() => {
     function explicitSleepClock(text, key) {
         try { const value=JSON.parse(text)?.[key]; if (typeof value==='string' && /^\d{2}:\d{2}$/.test(value)) return S.clock(value); } catch { /* Ordinary utterance. */ }
         const role=key==='bedtime'?'入睡|睡着|fell asleep|sleep onset':'醒来|醒了|woke up|waking';
-        const time='(?:(上午|下午|晚上|凌晨)\\s*)?(\\d{1,2})[:点时](\\d{1,2})?(?:分)?';
+        const periods='下午|傍晚|晚上|晚间|夜里|夜间|昨晚|昨夜|今晚|前晚|凌晨|清晨|早上|上午|今早|今晨|半夜|中午';
+        const time=`(?:(${periods})\\s*)?([零〇一二两三四五六七八九十\\d]{1,3})(?::([0-9]{1,2})|[点时](?!间|长)(?:(半|一刻|二刻|三刻)|([零〇一二两三四五六七八九十\\d]{1,3})分?)?)`;
         const input=String(text||'').replace(/：/g,':');
         const match=new RegExp(`(?:${role})\\s*(?:是|在|为|at)?\\s*${time}`,'i').exec(input)
             || new RegExp(`${time}\\s*(?:才|就|时)?(?:${role})`,'i').exec(input);
         if (!match) return '';
-        const hour=Number(match[2])+(/下午|晚上/.test(match[1]||'')&&Number(match[2])<12?12:0);
-        return S.clock(`${hour}:${String(Number(match[3]||0)).padStart(2,'0')}`);
+        const prefix=input.slice(0,match.index).split(/[。;；\n]/).at(-1)||'';
+        const period=match[1]||[...prefix.matchAll(new RegExp(periods,'g'))].at(-1)?.[0]||'';
+        let hour=S.spokenNumber(match[2]);
+        const minute=match[3]?Number(match[3]):match[5]?S.spokenNumber(match[5]):({半:30,一刻:15,二刻:30,三刻:45}[match[4]]||0);
+        if (/晚上|晚间|夜里|夜间|昨晚|昨夜|今晚|前晚/.test(period)) { if(hour===12)hour=0;else if(hour>=6&&hour<12)hour+=12; }
+        else if (/下午|傍晚/.test(period)&&hour<12)hour+=12;
+        else if (/凌晨|清晨|早上|上午|今早|今晨|半夜/.test(period)&&hour===12)hour=0;
+        else if (period==='中午'&&hour<4)hour+=12;
+        return S.clock(`${hour}:${String(minute).padStart(2,'0')}`);
     }
     // 上床/起床并非睡着/醒来；出现明确新角色时不再按任意两组时刻猜测睡眠区间。
     function sleepSpeech(text, options = {}) {
