@@ -268,6 +268,7 @@ function MobileShell({
     skin: { zh: "界面皮肤", en: "Interface skin" },
     wardrobe: { zh: "小猫衣橱", en: "Cat wardrobe" },
     health: { zh: "Apple 健康", en: "Apple Health" },
+    clinical: { zh: "测量与检验", en: "Measurements & labs" },
     watch: { zh: "Apple Watch", en: "Apple Watch" },
     privacy: { zh: "隐私与数据", en: "Privacy & data" },
   };

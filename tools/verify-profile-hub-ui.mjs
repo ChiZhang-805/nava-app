@@ -46,7 +46,7 @@ try {
     await expect(page.locator(".profile-entry-header h2")).toHaveText("快捷入口");
     const quarterCellCount = await page.locator(".profile-quarter-day").count();
     assert.ok(quarterCellCount >= 91 && quarterCellCount <= 98, `${width}x${height} unexpected quarter cell count ${quarterCellCount}`);
-    await expect(page.locator(".profile-nav-row")).toHaveCount(8);
+    await expect(page.locator(".profile-nav-row")).toHaveCount(9);
     await expect(page.locator(".bottom-nav")).toBeVisible();
 
     const overview = await page.locator(".phone-frame").evaluate((frame) => {
@@ -165,7 +165,7 @@ try {
     await expect(skeletonPage.locator(".page-skeleton--profile")).toBeVisible({ timeout: 20000 });
     if (await skeletonPage.locator(".completion-celebration-layer").count()) await skeletonPage.keyboard.press("Escape");
     await expect(skeletonPage.locator(".page-skeleton-profile-quarter-day")).toHaveCount(98);
-    await expect(skeletonPage.locator(".page-skeleton-profile-entry-row")).toHaveCount(8);
+    await expect(skeletonPage.locator(".page-skeleton-profile-entry-row")).toHaveCount(9);
     const skeletonGeometry = await skeletonPage.locator(".phone-frame").evaluate((frame) => {
       const content = frame.querySelector(".app-content");
       return {

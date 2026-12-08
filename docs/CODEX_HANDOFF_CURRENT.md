@@ -1,5 +1,47 @@
 # NAVA 当前完整交接（新任务唯一入口）
 
+## Current record integration (2026-12-09)
+
+- Preserved the six shipping journal entries and existing required fields. Added
+  optional sleep timing/WASO/nap, meal nutrients/water/caffeine, stress/fatigue/
+  social timing, activity start/screen duration, sedentary/HRV/wear measurements.
+  Clinical measurements live in Profile > Measurements & labs; face is unchanged.
+  Sources: HNE-BIO `benchmark/app.md` and `benchmark/sim/schema.md`. No research
+  framework, simulated reference truth, existing account or user record was edited.
+- `202612080001_record_observations` deployed to `wxteapvwagvhhtrjrbim` with
+  checksum `8164d33984461d4727dc1a847f6a1193`. Before/after counts: 1,210 journal
+  records and 5 health snapshots. Five new tables have RLS; ordinary clients
+  cannot update immutable histories or write research labels. Old mutable data
+  receives an unknown-coverage baseline, not fabricated historical evidence.
+- Real PostgreSQL smoke: 14 stages passed, all synthetic fixture writes rolled
+  back. Existing growth v2 wrapper was absent and was not falsely reported tested;
+  the shipping service retains its existing PGRST202-only legacy fallback.
+  Existing food trigger's non-food branch ran; no global food dispatcher or AI
+  processing was triggered. Local SQL/RLS suite: 134 checks passed.
+- Account export now includes raw revision histories and a separate safe research
+  snapshot. Labels remain separate. Snapshot cutoffs use the server export time;
+  the fallback raw archive declares a missing server cutoff instead of using a
+  potentially skewed client clock. Account identity is checked before and after.
+- Clinical import requires explicit units, measurement time, time zone and source;
+  review precedes saving. Null and zero differ; correction retains instrument
+  precision. HealthKit adds current raw sample provenance and query cutoffs, not
+  a new device integration. Native Android/Xiaomi/Huawei candidates have not yet
+  implemented the added forms. Shipping iOS uses the existing Web/Capacitor UI.
+- Browser evidence: six entries, Chromium/WebKit, 360/375/390/430 widths, both
+  languages; separate clinical form checks cover create/retry/edit/history/
+  reload/delete/import and real shell scrolling. These are not physical-device
+  or Xcode evidence. Evidence roots: `Build/TestRuns/record-fields`,
+  `record-observations`, and `record-integration` under NAVA-App.
+- Actual Web and native-mode Web builds, TypeScript, lint, production auth
+  contract and targeted tests passed. Full `npm run verify` reached the dependency
+  audit and failed on existing cross-spawn/glob/minimatch/tar advisories; later
+  gates were not executed. No claim of a fully green release gate is permitted.
+- Export Edge deployment initially returned Supabase management API HTTP 502;
+  the bounded retry succeeded. Native-mode Web resources were actually built
+  and copied into the existing iOS project with `cap copy ios`. Fresh Xcode CI
+  and TestFlight status must be read from the new run, not the November receipts.
+
+
 ## 当前追加：简化目录与独立原生候选（2026-11-27）
 
 - 三目录现统一为 `apps/android`、`apps/xiaomi`、`apps/huawei`；重命名提交

@@ -204,6 +204,7 @@ public class NavaHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         let sleepWindowEnd = min(Date(), nominalSleepEnd)
         let resultQueue = DispatchQueue(label: "app.nava.health.daily-result")
         let group = DispatchGroup()
+        var sampleMetadata: [String: Any] = [:]
         var result: [String: Any] = [
             "date": localDateString(dayStart),
             "source": "apple_health",
@@ -213,10 +214,10 @@ public class NavaHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         queryCumulativeField(.stepCount, unit: .count(), start: dayStart, end: activityEnd, group: group) { value in if let value = value { resultQueue.sync { result["steps"] = value } } }
         queryCumulativeField(.activeEnergyBurned, unit: .kilocalorie(), start: dayStart, end: activityEnd, group: group) { value in if let value = value { resultQueue.sync { result["activeEnergyKcal"] = value } } }
         queryCumulativeField(.appleExerciseTime, unit: .minute(), start: dayStart, end: activityEnd, group: group) { value in if let value = value { resultQueue.sync { result["exerciseMinutes"] = value } } }
-        queryLatestField(.heartRate, unit: HKUnit.count().unitDivided(by: .minute()), start: dayStart, end: activityEnd, group: group) { value in if let value = value { resultQueue.sync { result["latestHeartRate"] = value } } }
-        queryLatestField(.restingHeartRate, unit: HKUnit.count().unitDivided(by: .minute()), start: dayStart, end: activityEnd, group: group) { value in if let value = value { resultQueue.sync { result["restingHeartRate"] = value } } }
-        queryLatestField(.heartRateVariabilitySDNN, unit: HKUnit.secondUnit(with: .milli), start: dayStart, end: activityEnd, group: group) { value in if let value = value { resultQueue.sync { result["heartRateVariabilitySDNN"] = value } } }
-        queryLatestField(.oxygenSaturation, unit: .percent(), start: dayStart, end: activityEnd, group: group) { value in if let value = value { resultQueue.sync { result["latestBloodOxygen"] = value } } }
+        queryLatestField(.heartRate, unit: HKUnit.count().unitDivided(by: .minute()), start: dayStart, end: activityEnd, group: group) { value, evidence in if let value = value { resultQueue.sync { result["latestHeartRate"] = value; sampleMetadata["latestHeartRate"] = evidence } } }
+        queryLatestField(.restingHeartRate, unit: HKUnit.count().unitDivided(by: .minute()), start: dayStart, end: activityEnd, group: group) { value, evidence in if let value = value { resultQueue.sync { result["restingHeartRate"] = value; sampleMetadata["restingHeartRate"] = evidence } } }
+        queryLatestField(.heartRateVariabilitySDNN, unit: HKUnit.secondUnit(with: .milli), start: dayStart, end: activityEnd, group: group) { value, evidence in if let value = value { resultQueue.sync { result["heartRateVariabilitySDNN"] = value; sampleMetadata["heartRateVariabilitySDNN"] = evidence } } }
+        queryLatestField(.oxygenSaturation, unit: .percent(), start: dayStart, end: activityEnd, group: group) { value, evidence in if let value = value { resultQueue.sync { result["latestBloodOxygen"] = value; sampleMetadata["latestBloodOxygen"] = evidence } } }
 
         if let sleepType = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) {
             group.enter()
@@ -265,7 +266,23 @@ public class NavaHealthPlugin: CAPPlugin, CAPBridgedPlugin {
                 var metadata = result["sourceMetadata"] as? [String: Any] ?? [:]
                 metadata["availableMetrics"] = metricKeys.filter { result[$0] != nil }
                 metadata["collector"] = "nava-healthkit-ios"
-                metadata["schemaVersion"] = 2
+                metadata["schemaVersion"] = 3
+                metadata["samples"] = sampleMetadata
+                metadata["collectedAt"] = self.isoFormatter.string(from: Date())
+                metadata["activityWindowEndAt"] = self.isoFormatter.string(from: activityEnd)
+                metadata["sleepWindowEndAt"] = self.isoFormatter.string(from: sleepWindowEnd)
+                // A daily aggregate is not a morning measurement. Preserve the
+                // real query cutoff above, but hold full-day research inputs
+                // until this local calendar day has ended (including DST).
+                if let dayEnd = calendar.date(byAdding: .day, value: 1, to: dayStart) {
+                    metadata["observation"] = [
+                        "observedAt": NSNull(),
+                        "periodStartAt": self.isoFormatter.string(from: sleepWindowStart),
+                        "periodEndAt": self.isoFormatter.string(from: dayEnd),
+                        "timeZone": calendar.timeZone.identifier,
+                        "coverage": "day", "provenance": "device", "timeStepMin": NSNull()
+                    ] as [String: Any]
+                }
                 result["sourceMetadata"] = metadata
                 completion(result)
             }
@@ -294,12 +311,12 @@ public class NavaHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         start: Date,
         end: Date,
         group: DispatchGroup,
-        completion: @escaping (Double?) -> Void
+        completion: @escaping (Double?, [String: Any]?) -> Void
     ) {
         guard let type = HKObjectType.quantityType(forIdentifier: identifier) else { return }
         group.enter()
-        queryLatest(type: type, unit: unit, start: start, end: end) { value in
-            completion(value)
+        queryLatest(type: type, unit: unit, start: start, end: end) { value, evidence in
+            completion(value, evidence)
             group.leave()
         }
     }
@@ -312,15 +329,20 @@ public class NavaHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         healthStore.execute(query)
     }
 
-    private func queryLatest(type: HKQuantityType, unit: HKUnit, start: Date, end: Date, completion: @escaping (Double?) -> Void) {
+    private func queryLatest(type: HKQuantityType, unit: HKUnit, start: Date, end: Date, completion: @escaping (Double?, [String: Any]?) -> Void) {
         let sort = NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: false)
         let predicate = HKQuery.predicateForSamples(withStart: start, end: end, options: [.strictStartDate, .strictEndDate])
         let query = HKSampleQuery(sampleType: type, predicate: predicate, limit: 1, sortDescriptors: [sort]) { _, samples, _ in
             guard let sample = samples?.first as? HKQuantitySample else {
-                completion(nil)
+                completion(nil, nil)
                 return
             }
-            completion(sample.quantity.doubleValue(for: unit))
+            completion(sample.quantity.doubleValue(for: unit), [
+                "startAt": self.isoFormatter.string(from: sample.startDate),
+                "endAt": self.isoFormatter.string(from: sample.endDate),
+                "sourceBundle": sample.sourceRevision.source.bundleIdentifier,
+                "quantityType": type.identifier, "unit": unit.unitString
+            ])
         }
         healthStore.execute(query)
     }

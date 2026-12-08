@@ -4,11 +4,12 @@ import { emitReminderRecordSaved } from './independentReminders';
 import { growthRewardRpc } from './growthRewardRpc';
 import { isDemoMode } from './demo';
 import { emitWeeklyReportSourceChanged } from './weeklyReportSourceEvents';
+import type { RecordObservation, RecordRevision } from './recordObservation';
 
 export type JournalCategory = 'mood' | 'food' | 'focus' | 'sport' | 'sleep' | 'face';
-export type JournalRecord = { id: string; category: JournalCategory; recordDate: string; data: Record<string, unknown>; createdAt: string; updatedAt?: string; version?: number; expectedUpdatedAt?: string; source?: string; estimated?: boolean; focus?: Record<string, unknown> | null; mediaPath?: string | null };
-type Row = { id: string; category: JournalCategory; record_date: string; fields: Record<string, unknown>; created_at: string; updated_at: string; version: number; source: string; estimated: boolean; focus: Record<string, unknown> | null; media_path: string | null };
-const fromRow = (r: Row): JournalRecord => ({ id:r.id, category:r.category, recordDate:r.record_date, data:r.fields, createdAt:r.created_at, updatedAt:r.updated_at, version:r.version, source:r.source, estimated:r.estimated, focus:r.focus, mediaPath:r.media_path });
+export type JournalRecord = { id: string; category: JournalCategory; recordDate: string; data: Record<string, unknown>; createdAt: string; updatedAt?: string; version?: number; expectedUpdatedAt?: string; source?: string; estimated?: boolean; focus?: Record<string, unknown> | null; mediaPath?: string | null; observation?: RecordObservation | null; availableAt?: string | null; mutationId?: string | null };
+type Row = { id: string; category: JournalCategory; record_date: string; fields: Record<string, unknown>; created_at: string; updated_at: string; version: number; source: string; estimated: boolean; focus: Record<string, unknown> | null; media_path: string | null; observation?: RecordObservation | null; available_at?: string | null; mutation_id?: string | null };
+const fromRow = (r: Row): JournalRecord => ({ id:r.id, category:r.category, recordDate:r.record_date, data:r.fields, createdAt:r.created_at, updatedAt:r.updated_at, version:r.version, source:r.source, estimated:r.estimated, focus:r.focus, mediaPath:r.media_path, observation:r.observation??null, availableAt:r.available_at??null, mutationId:r.mutation_id??null });
 const DEMO_JOURNAL_KEY='nava.review.demo.journal.v1';
 const DEMO_JOURNAL_SETTINGS_KEY='nava.review.demo.journal-settings.v1';
 const DEMO_JOURNAL_DEFAULT_SETTINGS:Record<string,unknown>={
@@ -93,6 +94,19 @@ export async function deleteJournal(userId:string,id:string) {
   if(error) throw error;
   if(data.length!==1) throw Error('Record no longer exists');
   emitWeeklyReportSourceChanged({userId,recordDate:data[0].record_date,source:'journal'});
+}
+
+/** Complete, owner-scoped server history; no local eight-version cache is treated as an audit. */
+export async function getJournalHistory(userId: string, id: string) {
+  if (isDemoMode()) return [] as RecordRevision<Row>[];
+  const rows: RecordRevision<Row>[] = [];
+  for (let offset = 0; ; offset += 100) {
+    const { data, error } = await supabase.from('journal_entry_revisions').select('*').eq('user_id', userId).eq('entry_id', id)
+      .order('version', { ascending: false }).range(offset, offset + 99);
+    if (error) throw error;
+    rows.push(...data as RecordRevision<Row>[]);
+    if (data.length < 100) return rows;
+  }
 }
 export async function saveJournalSettings(userId:string,settings:Record<string,unknown>) {
   if(isDemoMode()){

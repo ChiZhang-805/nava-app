@@ -145,11 +145,12 @@ function daysSinceSignup(createdAt?: string) {
   return Math.max(1, Math.floor((Date.now() - created) / 86_400_000) + 1);
 }
 
-type ProfileView = "account" | "personal" | "skin" | "wardrobe" | "health" | "watch" | "privacy";
+type ProfileView = "account" | "personal" | "skin" | "wardrobe" | "health" | "watch" | "privacy" | "clinical";
 type DevicePhase = "idle" | "authorizing" | "checking" | "syncing" | "complete" | "error";
 type SecurityEditor = "password" | "email" | "phone";
 
-const profileViews = new Set<ProfileView>(["account", "personal", "skin", "wardrobe", "health", "watch", "privacy"]);
+const profileViews = new Set<ProfileView>(["account", "personal", "skin", "wardrobe", "health", "watch", "privacy", "clinical"]);
+const ClinicalRecords = lazy(() => import('./ClinicalRecords'));
 const MascotWardrobe = lazy(() => import("./MascotWardrobe"));
 
 function ProfileQuarterCard({ userId, deviceDate }: { userId: string; deviceDate: string }) {
@@ -674,6 +675,8 @@ export default function ProfileScreen({ user, refreshKey, onChanged, onOpenOnboa
     </div>
   );
 
+  if (activeView === "clinical") return <Suspense fallback={<PageSkeleton variant="profile" />}><ClinicalRecords key={user.id} userId={user.id} locale={locale} onChanged={onChanged} /></Suspense>;
+
   if (activeView === "health") return (
     <div className="stack profile-stack profile-subpage profile-device-experience" data-profile-view="health">
       <SectionCard className="profile-device-card profile-subpage-card profile-one-screen-card" title={<span className="profile-section-title profile-health-title"><Apple size={19} aria-hidden="true" /><span>{t("profile.appleHealth")}</span>{isNativeHealthAvailable() && <button type="button" className="profile-health-open" onClick={() => void openHealthApp().catch(() => setError(locale === "zh" ? "未能打开健康 App，请从主屏幕打开「健康」。" : "Could not open Health. Open it from your Home Screen."))} aria-label={locale === "zh" ? "打开 Apple 健康权限设置" : "Open Apple Health access settings"}><Settings2 size={21} aria-hidden="true" /></button>}</span>}>
@@ -787,6 +790,7 @@ export default function ProfileScreen({ user, refreshKey, onChanged, onOpenOnboa
     { id: "wardrobe", zh: "小猫衣橱", en: "Cat wardrobe" },
     { id: "onboarding", zh: "初见手记", en: "First notes" },
     { id: "health", zh: "Apple 健康", en: "Apple Health" },
+    { id: "clinical", zh: "测量与检验", en: "Measurements & labs" },
     { id: "watch", zh: "Apple Watch", en: "Apple Watch" },
     { id: "privacy", zh: "隐私与数据", en: "Privacy & data" },
     { id: "account", zh: "账号与安全", en: "Account & security" },

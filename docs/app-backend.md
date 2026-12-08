@@ -1,3 +1,47 @@
+# Record observations and revision history
+
+The six shipping journal entries remain unchanged as entry points. Optional
+fields are specified in `contracts/data/research-records.contract.json` and
+`docs/journal-review-fields.json`; the UI lives in `apps/web-mobile/public/journal`.
+Clinical values use the separate **Profile > Measurements & labs** entry,
+`clinical_records`, and `save_clinical_record`, never face-derived inference.
+The existing native Android/Xiaomi/Huawei candidates do not yet expose these
+new fields. The shipping iOS Capacitor application uses the Web implementation.
+
+Migration `202612080001_record_observations.sql` adds observation metadata and
+server receipt times without replacing existing columns or records. New clients
+use mutation IDs plus expected versions. Omitted new optional fields survive
+older-client edits; explicit JSON null clears a value. Zero remains a measured
+zero. Clinical units are encoded in fixed field names and are not auto-converted.
+
+`journal_entry_revisions`, `clinical_record_revisions`, and
+`health_metric_snapshot_revisions` retain owner-readable revisions and deletion
+tombstones. Old mutable rows receive an unknown-coverage baseline, not invented
+past availability. Snapshot functions filter receipt and covered-period cutoffs
+**before** choosing the latest eligible revision. Full-day totals cannot become
+morning inputs. Research labels are stored separately in `research_assessments`;
+ordinary clients cannot create labels or manually supply an N relationship score.
+
+The account archive includes all raw revisions and a separate `research_snapshot`
+computed from those histories. It never joins labels to predictor inputs. Native
+HealthKit summaries preserve real query cutoffs and per-sample times, units and
+source identifiers. Current raw payloads are required; retained scalar columns,
+activity sample coverage, and mixed sleep segments are not promoted into new
+measurements, wear duration, or main-night sleep. No new device integration is
+claimed. See Apple's [sample timing](https://developer.apple.com/documentation/healthkit/hksample)
+and [statistical query](https://developer.apple.com/documentation/healthkit/executing-statistical-queries)
+contracts.
+
+Verification commands:
+
+- `node tools/verify-record-observations-db.mjs`
+- `node --experimental-strip-types --test apps/web-mobile/tests/research-records.test.ts apps/web-mobile/tests/clinical-fields.test.ts`
+- `node tools/verify-clinical-records-ui.mjs`
+- `node tools/deploy-record-observations.mjs` checks deployment state only;
+  `--apply` applies this one reviewed migration when explicitly authorized.
+
+Current deployment and build receipts are recorded in `CODEX_HANDOFF_CURRENT.md`.
+
 # 保存后准备餐食俯视图（2026-11-20，后台已部署，透明底验收未通过）
 
 用户已明确授权发布并运行两条合成测试。202611202300迁移与food-visualize已选择性部署，

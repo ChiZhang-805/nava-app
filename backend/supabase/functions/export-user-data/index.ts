@@ -21,6 +21,12 @@ const tableContracts = [
   { name: "device_connections", column: "user_id" },
   { name: "health_sync_jobs", column: "user_id" },
   { name: "health_metric_snapshots", column: "user_id" },
+  { name: "health_metric_snapshot_revisions", column: "user_id" },
+  { name: "journal_entries", column: "user_id" },
+  { name: "journal_entry_revisions", column: "user_id" },
+  { name: "clinical_records", column: "user_id" },
+  { name: "clinical_record_revisions", column: "user_id" },
+  { name: "research_assessments", column: "user_id" },
   { name: "health_imports", column: "user_id" },
   { name: "watch_snapshots", column: "user_id" },
   { name: "daily_rhythm_scores", column: "user_id" },
@@ -63,7 +69,7 @@ Deno.serve(async (req) => {
     const { user, userClient } = await requireUser(req);
     await readJson(req);
     const result: Record<string, unknown> = {
-      schemaVersion: "1.5.0",
+      schemaVersion: "1.6.0",
       exportedAt: new Date().toISOString(),
       userId: user.id,
       account: {

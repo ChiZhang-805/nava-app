@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { App as NativeApp } from '@capacitor/app';
-import { loadJournal, saveJournal, deleteJournal, saveJournalSettings, journalAI, type JournalCategory, type JournalRecord } from '../services/journal';
+import { loadJournal, saveJournal, deleteJournal, saveJournalSettings, journalAI, getJournalHistory, type JournalCategory, type JournalRecord } from '../services/journal';
 import { FirstRecordFeedback } from './ColdStartExperience';
 import { usesNativePhotos, usesUnifiedNativePhotos, pickNativePhoto } from '../services/nativePhotos';
 import { registerPreviewActivity, updatePreviewActivity } from '../services/previewEnvironment';
@@ -106,6 +106,8 @@ export default function JournalExperience({user,module,locale,forceGuide=false,g
               const existing=initial.records.findIndex(r=>r.id===saved.id);
               if(existing<0)initial.records.push(saved);else initial.records[existing]=saved;
               callbacks.current.onSaved();
+            }else if(method==='history'){
+              result=await getJournalHistory(user.id,String(payload?.id??''));
             }else if(method==='delete'){
               if(guidePreview)throw Error(locale==='zh'?'新手引导预览不会删除真实记录。':'The guide preview does not delete real records.');
               await deleteJournal(user.id,payload.id);callbacks.current.onSaved();

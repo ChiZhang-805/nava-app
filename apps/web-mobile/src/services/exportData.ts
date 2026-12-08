@@ -14,6 +14,12 @@ function isMissingBackendResource(error: unknown) {
   return candidate.code === "PGRST205" || candidate.code === "42P01" || /could not find the table|relation .* does not exist/i.test(detail);
 }
 
+async function assertExportUser(userId: string) {
+  const current = await supabase.auth.getUser();
+  if (current.error) throw current.error;
+  if (current.data.user?.id !== userId) throw Error('Export account changed. Please start again.');
+}
+
 export async function exportUserData(userId: string) {
   if (isDemoMode()) {
     return {
@@ -25,6 +31,8 @@ export async function exportUserData(userId: string) {
       ai_conversations: demoMessages,
     };
   }
+
+  await assertExportUser(userId);
 
   // Flush durable client outboxes before taking the server-side snapshot. If
   // any write still cannot reach Supabase, fail rather than export stale data.
@@ -40,11 +48,13 @@ export async function exportUserData(userId: string) {
 
   const exported = await supabase.functions.invoke<Record<string, unknown>>("export-user-data", { body: {} });
   if (!exported.error && exported.data && exported.data.paginationVerified === true) {
+    if (exported.data.userId !== userId || (exported.data.account as { id?: string } | undefined)?.id !== userId) throw Error('Export account mismatch');
+    await assertExportUser(userId);
     const exportErrors = exported.data.errors;
     if (exportErrors && typeof exportErrors === "object" && Object.keys(exportErrors).length > 0) {
       throw new Error(`账号数据导出不完整：${Object.keys(exportErrors).join("、")}`);
     }
-    return appendFoodRenderExport(exported.data, userId);
+    return appendRecordHistoryExport(await appendFoodRenderExport(exported.data, userId), userId, typeof exported.data.exportedAt === 'string' ? exported.data.exportedAt : null);
   }
 
   const tables = [
@@ -135,7 +145,27 @@ export async function exportUserData(userId: string) {
     "profile-avatars": await listOwnedFiles("profile-avatars", userId),
   };
 
-  return appendFoodRenderExport(result, userId);
+  return appendRecordHistoryExport(await appendFoodRenderExport(result, userId), userId);
+}
+
+/** Retain raw history separately from research snapshots and independent labels. */
+async function appendRecordHistoryExport(result: Record<string, unknown>, userId: string, issueAt: string | null = null) {
+  await assertExportUser(userId);
+  for (const table of ['journal_entries', 'journal_entry_revisions', 'clinical_records', 'clinical_record_revisions', 'health_metric_snapshot_revisions', 'research_assessments']) {
+    result[table] = await collectExportRows((from, to) => supabase.from(table).select('*', { count: 'exact' })
+      .eq('user_id', userId).order('id').range(from, to));
+  }
+  const { buildResearchSnapshot } = await import('./researchRecords');
+  type Revision = import('./researchRecords').ObservationRevision;
+  result.research_snapshot = issueAt && Number.isFinite(Date.parse(issueAt)) ? buildResearchSnapshot({ userId, issueAt,
+    journalRevisions: result.journal_entry_revisions as Revision[],
+    clinicalRevisions: result.clinical_record_revisions as Revision[],
+    healthRevisions: result.health_metric_snapshot_revisions as Revision[],
+  }) : null;
+  if (!result.research_snapshot) result.research_snapshot_unavailable_reason = 'server_cutoff_unavailable';
+  await assertExportUser(userId);
+  result.schemaVersion = '1.6.0';
+  return result;
 }
 
 /** Supplement older export functions without ever exporting a worker capability. */
