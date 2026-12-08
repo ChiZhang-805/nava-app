@@ -215,7 +215,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: nava-ios-${{ inputs.marketing_version }}-${{ inputs.build_number || github.run_number }}
-          path: artifacts/ios/
+          # Retain the archive, IPA and release receipts without uploading the
+          # replaceable DerivedData tree from the simulator and device builds.
+          path: artifacts/ios/${{ inputs.marketing_version }}-${{ inputs.build_number || github.run_number }}/
           if-no-files-found: warn
           retention-days: 7
 

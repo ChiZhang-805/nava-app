@@ -6,3 +6,5 @@ App/App/config.xml
 App/App.xcworkspace/xcuserdata
 App/App.xcodeproj/xcuserdata
 DerivedData
+# Recreated by Capacitor sync; this contains generated Cordova compatibility pods.
+capacitor-cordova-ios-plugins/
