@@ -33,13 +33,38 @@
   or Xcode evidence. Evidence roots: `Build/TestRuns/record-fields`,
   `record-observations`, and `record-integration` under NAVA-App.
 - Actual Web and native-mode Web builds, TypeScript, lint, production auth
-  contract and targeted tests passed. Full `npm run verify` reached the dependency
-  audit and failed on existing cross-spawn/glob/minimatch/tar advisories; later
-  gates were not executed. No claim of a fully green release gate is permitted.
+  contract and targeted tests passed. The first full gate stopped on 14 dependency
+  advisories. `b0e7c0e` patches glob/minimatch/cross-spawn and scopes tar 8.0.2 to
+  Capacitor CLI 7.6.10. The CLI's five real templates produced the same 93 file
+  hashes before/after; Node 22.18 in CI satisfies tar's Node >=22 requirement.
+  Final npm ci and audit passed with zero advisories. Full release gates were
+  exercised in `verify-final.log`, `verify-resume.log` and the targeted completion
+  logs in `record-integration`. A new-field AI guide omission stopped step 15;
+  `1077274` repairs all 58 field contracts (23 additions), explicit measurement
+  evidence, null/zero/clear handling and sleep role separation; its tests passed.
+  Step 37 found a pre-migration module URL in the nearby test fixture; it now
+  reuses the fixture's actual Capacitor instance. Nearby tests and 38 Miyou layouts
+  passed, as did the other release gates. No real provider call was made by these
+  AI contract tests. The final spoken-clock compatibility patch `dfca70d` passed
+  17 combined voice/output tests, ESLint and cached Deno type checking; Chinese
+  half/quarter hours and midnight retain the four distinct sleep roles.
+- The verified AI field patch is deployed as `journal-assistant` v18, ACTIVE with
+  JWT verification. Final production-auth contract passed; public demo login
+  bypass remains disabled. No provider key, account or existing record changed.
 - Export Edge deployment initially returned Supabase management API HTTP 502;
-  the bounded retry succeeded. Native-mode Web resources were actually built
-  and copied into the existing iOS project with `cap copy ios`. Fresh Xcode CI
-  and TestFlight status must be read from the new run, not the November receipts.
+  the bounded retry succeeded: `export-user-data` v39 is ACTIVE with JWT verification.
+  Native-mode Web resources were built and copied with `cap copy ios`. A verified
+  332-file package is preserved at `Build/Sites/Packages/record-observations-70ba083`.
+- Actual Xcode run `48102300870` at `70ba083` compiled the iPhone and embedded Watch
+  targets and passed the two software-keyboard tests on both iPhone SE 3 and
+  iPhone 15 Pro Max. Only artifact upload steps failed: GitHub reports exhausted
+  artifact storage quota. Full logs and per-step receipts are in
+  `Build/TestRuns/record-integration/ios-{full.log,result.json,ci-final.json}`.
+  The signed-upload job was skipped in validation mode; this is not TestFlight
+  publication. No existing artifact was deleted to bypass the quota.
+- Sites was checked again: existing project metadata is readable at version 278,
+  but its source-write credential endpoint still returns `project_not_found` 404.
+  No replacement project, audience change or one-sided Pages deployment was made.
 
 
 ## 当前追加：简化目录与独立原生候选（2026-11-27）

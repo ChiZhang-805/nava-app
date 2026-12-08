@@ -21,6 +21,7 @@ const server = await createServer({ logLevel:'silent', server:{host:'127.0.0.1',
  import {LocaleProvider} from '/src/i18n.tsx';import {AppSkinContext} from '/src/services/appSkinContext.ts';
  let MiyouSpace;
  Capacitor.getPlatform=()=> 'ios';
+ window.enableNativeShare=()=>{Capacitor.isNativePlatform=()=>true;};
  function Space(){const [skin,changeSkin]=React.useState('violet-dusk');return React.createElement(LocaleProvider,null,React.createElement(AppSkinContext.Provider,{value:{skin,changeSkin}},React.createElement('div',{className:'phone-frame', 'data-app-skin':skin,style:{height:'100dvh',paddingTop:59,boxSizing:'border-box'}},React.createElement(MiyouSpace,{userId:'${a}',locale:localStorage.getItem('nava.locale')||'zh',onBack:()=>{}}))));}
  window.showSpace=()=>{window.root=createRoot(document.getElementById('root'));window.root.render(React.createElement(Space));};
  const listeners={};window.calls={watch:0,stop:0};
@@ -117,8 +118,7 @@ try {
  });
  await writeFile(`${out}/invite-card.png`,Buffer.from(png));
  const share=await page.evaluate(async()=>{
-  const {Capacitor}=await import('/node_modules/@capacitor/core/dist/index.js');
-  Capacitor.isNativePlatform=()=>true;
+  window.enableNativeShare();
   const {shareMiyouInvite}=await import('/src/services/miyouInvite.ts');
   await shareMiyouInvite('NAVA-TEST-CODE',true);
   return {options:window.shareOptions,written:window.shareWritten,cleaned:window.shareCleaned};

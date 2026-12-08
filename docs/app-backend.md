@@ -8,9 +8,17 @@ Clinical values use the separate **Profile > Measurements & labs** entry,
 The existing native Android/Xiaomi/Huawei candidates do not yet expose these
 new fields. The shipping iOS Capacitor application uses the Web implementation.
 
+The journal assistant's field guide and server whitelist include the optional
+fields. New measurements require explicit current user text; photos, model
+explanations and old draft values are not measurement evidence. Unknown stays
+null; only a field-specific clear instruction can remove an existing value.
+Sleep extraction separates in-bed/out-of-bed from sleep-onset/waking times.
+
 Migration `202612080001_record_observations.sql` adds observation metadata and
-server receipt times without replacing existing columns or records. New clients
-use mutation IDs plus expected versions. Omitted new optional fields survive
+server receipt times without replacing existing columns or records. The RPCs
+support mutation IDs and expected versions. Clinical saves retain a mutation ID
+across retries; journal saves retain the record ID and expected version, with
+exact-payload retries handled by the server. Omitted new optional fields survive
 older-client edits; explicit JSON null clears a value. Zero remains a measured
 zero. Clinical units are encoded in fixed field names and are not auto-converted.
 
