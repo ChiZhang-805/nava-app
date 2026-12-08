@@ -25,20 +25,30 @@ __fluffyModules["record-observation.js"] = (() => {
         const iso = (day, clock) => Sleep.localMoment(day, clock, result.timeZone).toISOString();
         // Unknown historical moments stay unknown. The current confirmation is
         // a valid observation moment, but is never backdated to a historical day.
-        if (!existing && !observation && recordDate === Sleep.dateKey(now)) result.observedAt = now.toISOString();
-        if (category === "sleep" && data.startedAt && data.endedAt && result.coverage !== "day") {
-            result.coverage = "interval";
+        if (category !== "sleep" && !existing && !observation && recordDate === Sleep.dateKey(now)) result.observedAt = now.toISOString();
+        let sleepStart = null, sleepEnd = null;
+        if (category === "sleep" && data.startedAt && data.endedAt) {
             const preservePrecision = (oldValue, nextValue) => oldValue && localInput(oldValue, result.timeZone) === localInput(nextValue, result.timeZone) ? oldValue : nextValue;
-            result.periodStartAt = preservePrecision(result.periodStartAt, data.startedAt);
-            result.periodEndAt = preservePrecision(result.periodEndAt, data.outOfBedTime && data.outOfBedDate ? iso(data.outOfBedDate, data.outOfBedTime) : data.endedAt);
+            sleepStart = preservePrecision(result.periodStartAt, data.inBedTime && data.inBedDate ? iso(data.inBedDate, data.inBedTime) : data.startedAt);
+            sleepEnd = preservePrecision(result.periodEndAt, data.outOfBedTime && data.outOfBedDate ? iso(data.outOfBedDate, data.outOfBedTime) : data.endedAt);
+            if (result.coverage !== "day") { result.coverage = "interval"; result.periodStartAt = sleepStart; result.periodEndAt = sleepEnd; }
+            if (!existing && !result.observedAt) result.observedAt = sleepEnd;
         }
         if (hasDaily(category, data) || result.coverage === "day") {
             result.coverage = "day";
             result.periodStartAt = iso(recordDate, "00:00");
             result.periodEndAt = iso(Sleep.addDays(recordDate, 1), "00:00");
+            if (sleepStart && Date.parse(sleepStart) < Date.parse(result.periodStartAt)) result.periodStartAt = sleepStart;
+            if (sleepEnd && Date.parse(sleepEnd) > Date.parse(result.periodEndAt)) result.periodEndAt = sleepEnd;
         }
         if (result.provenance === "device" || result.provenance === "imported" || result.provenance === "clinical_record") result.timeStepMin = null;
         if (result.periodStartAt && result.periodEndAt && Date.parse(result.periodStartAt) > Date.parse(result.periodEndAt)) throw Error("覆盖结束时间不能早于开始时间。");
+        // A known observation belongs inside its availability interval. Unknown
+        // historical events keep null bounds instead of receiving today's time.
+        if (result.observedAt) {
+            if (!result.periodStartAt || Date.parse(result.observedAt) < Date.parse(result.periodStartAt)) result.periodStartAt = result.observedAt;
+            if (!result.periodEndAt || Date.parse(result.observedAt) > Date.parse(result.periodEndAt)) result.periodEndAt = result.observedAt;
+        }
         return result;
     }
     function completeFocus({ data, recordDate, observation, focus }) {

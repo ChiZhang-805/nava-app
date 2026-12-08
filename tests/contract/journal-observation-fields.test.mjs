@@ -66,6 +66,22 @@ test('daily totals including explicit zero cannot become morning-only coverage',
   assert.equal(original.coverage,'event');
 });
 
+test('ordinary current events and known sleep intervals get usable bounds without forged backfill times',()=>{
+  const {observation}=fixture(),now=new Date('2026-12-08T12:00:00.000Z');
+  const mood=observation.prepare({category:'mood',data:{mood:'Calm'},recordDate:'2026-12-08'},now);
+  assert.equal(mood.observedAt,now.toISOString());assert.equal(mood.periodStartAt,mood.observedAt);assert.equal(mood.periodEndAt,mood.observedAt);
+  const data={startedAt:'2026-12-07T16:15:00.000Z',endedAt:'2026-12-07T23:00:00.000Z'};
+  const sleep=observation.prepare({category:'sleep',data,recordDate:'2026-12-08'},now);
+  assert.equal(sleep.observedAt,data.endedAt);assert.equal(sleep.periodStartAt,data.startedAt);assert.equal(sleep.periodEndAt,data.endedAt);
+  const older=observation.prepare({category:'sleep',data:{startedAt:'2026-12-01T16:15:00Z',endedAt:'2026-12-01T23:00:00Z'},recordDate:'2026-12-02'},now);
+  assert.equal(older.observedAt,'2026-12-01T23:00:00Z');assert.equal(older.periodEndAt,older.observedAt);
+  const explicit={...sleep,observedAt:'2026-12-08T02:00:00Z',timeZone:'Asia/Shanghai'};
+  const extended=observation.prepare({category:'sleep',data:{...data,inBedDate:'2026-12-07',inBedTime:'23:45',outOfBedDate:'2026-12-08',outOfBedTime:'07:20'},recordDate:'2026-12-08',observation:explicit},now);
+  assert.equal(extended.periodStartAt,'2026-12-07T15:45:00.000Z');assert.equal(extended.periodEndAt,explicit.observedAt);
+  const legacy=observation.prepare({category:'mood',data:{mood:'Calm'},recordDate:'2026-12-02',existing:true},now);
+  assert.equal(legacy.observedAt,null);assert.equal(legacy.periodStartAt,null);assert.equal(legacy.periodEndAt,null);
+});
+
 test('unknown backfill event time remains unknown and device precision is not rounded',()=>{
   const {observation}=fixture();
   const past=observation.prepare({category:'mood',data:{mood:'平静'},recordDate:'2026-12-01'},new Date('2026-12-08T12:00:00Z'));
@@ -73,7 +89,7 @@ test('unknown backfill event time remains unknown and device precision is not ro
   const actual={observedAt:'2026-12-01T09:37:22.475Z',periodStartAt:null,periodEndAt:null,timeZone:'Europe/London',timeStepMin:5,coverage:'event',provenance:'device'};
   const result=observation.prepare({category:'sport',data:{activity:'散步',durationMinutes:10,hrvSdnnMs:42.7},recordDate:'2026-12-01',observation:actual,existing:true});
   assert.equal(result.observedAt,actual.observedAt);assert.equal(result.timeStepMin,null);
-  const interval={...actual,coverage:'interval',periodStartAt:'2026-12-01T00:15:22.475Z',periodEndAt:'2026-12-01T07:00:41.250Z'};
+  const interval={...actual,observedAt:'2026-12-01T07:00:41.250Z',coverage:'interval',periodStartAt:'2026-12-01T00:15:22.475Z',periodEndAt:'2026-12-01T07:00:41.250Z'};
   const sleep=observation.prepare({category:'sleep',data:{startedAt:'2026-12-01T00:15:00Z',endedAt:'2026-12-01T07:00:00Z'},recordDate:'2026-12-01',observation:interval,existing:true});
   assert.equal(sleep.periodStartAt,interval.periodStartAt);assert.equal(sleep.periodEndAt,interval.periodEndAt);
 });

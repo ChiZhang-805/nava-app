@@ -678,11 +678,12 @@ __fluffyModules["review.js"] = (() => {
                         historyBody.replaceChildren();
                         for (const revision of revisions) {
                             const snapshot = revision.snapshot || {};
-                            const entry = { ...record, category: snapshot.category || record.category, data: snapshot.fields || {}, observation: snapshot.observation, availableAt: revision.available_at };
+                            const entry = { ...record, category: snapshot.category || record.category, recordDate: snapshot.record_date || null, data: snapshot.fields || {}, focus: snapshot.focus || null, observation: snapshot.observation, availableAt: revision.available_at };
                             const section = node("details", "record-extra");
                             const kind = revision.entry_type === "baseline" || revision.operation === "baseline" ? this.t("已有记录快照 · 更早历史未知", "Existing snapshot · earlier history unknown") : revision.operation === "delete" ? this.t("已删除", "Deleted") : this.t("版本", "Version");
                             section.append(node("summary", "", `${kind} ${revision.version} · ${time(revision.available_at)}`));
                             const contents = node("div", "record-extra-body"); section.append(contents);
+                            if (entry.recordDate) contents.append(node("h4", "", this.t("记录日期", "Record date")), node("p", "sheet-text", entry.recordDate));
                             for (const row of __fluffyModules["catalog.js"].rows(entry)) contents.append(node("h4", "", this.lang === "en" ? row.label : labels[row.label] || row.label), node("p", "sheet-text", row.value));
                             timing(contents, entry); historyBody.append(section);
                         }
