@@ -1,5 +1,21 @@
 # NAVA 当前完整交接（新任务唯一入口）
 
+## Repository visibility (2026-12-09)
+
+- The user explicitly limited publication to `ChiZhang-805/nava-app` and
+  `ChiZhang-805/nava-app-preview`. Both now report PUBLIC and anonymous GitHub
+  API requests return HTTP 200. No other repository setting was changed.
+- Gitleaks 8.30.1 scanned fetched remote Git history before publication. Reviewed
+  matches were Supabase publishable/anon client keys and an application record
+  storage identifier; no server credential was identified by this scan. This is
+  a Git-history secret check, not an audit of every old Actions log or artifact.
+- Existing branches, commit history, GitHub Secrets and user data were preserved.
+  The preview checkout's pre-existing local commit ahead of origin was not pushed.
+  Evidence: `NAVA-App/Build/TestRuns/repository-visibility`.
+- The earlier Actions artifact-quota failure occurred while the repositories
+  were private. Changing visibility does not itself verify storage recovery or
+  fix the separate Sites write-credential 404. No release was rerun in this step.
+
 ## Current record integration (2026-12-09)
 
 - Preserved the six shipping journal entries and existing required fields. Added
