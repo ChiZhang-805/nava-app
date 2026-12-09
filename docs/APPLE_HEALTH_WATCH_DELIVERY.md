@@ -1,9 +1,19 @@
 # NAVA Apple Health / Apple Watch 当前交付方案
 
-首次制定：2026-09-02；当前状态同步：2026-12-08
+首次制定：2026-09-02；当前状态同步：2026-12-09
 状态：实施基线；所有勾选项必须有代码、自动化或真机证据，不能以界面占位代替。
 
 ## Current record integration build
+
+TestFlight 1.0.0 (64) rebuilt the same app code from `cd54892` after repository
+publication. Actions `48220871270` succeeded with iPhone and embedded Watch
+build, signed archive, IPA export and Apple upload. Apple accepted the delivery
+at `2026-12-09T03:35:42Z` and returned `ea7bc88b-977b-4aea-93eb-d11789fb2fee`.
+The upload warning `90725` concerns the future SDK requirement. Public GitHub
+runs retain the build log and use TestFlight to distribute the signed package.
+Tester availability remains unverified.
+
+### Prior build 63
 
 The six-entry record extensions, clinical measurements and HealthKit raw-source
 metadata are integrated. Xcode run `48102300870` at `70ba083` compiled iPhone and

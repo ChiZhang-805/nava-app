@@ -12,9 +12,17 @@
 - Existing branches, commit history, GitHub Secrets and user data were preserved.
   The preview checkout's pre-existing local commit ahead of origin was not pushed.
   Evidence: `NAVA-App/Build/TestRuns/repository-visibility`.
-- The earlier Actions artifact-quota failure occurred while the repositories
-  were private. Changing visibility does not itself verify storage recovery or
-  fix the separate Sites write-credential 404. No release was rerun in this step.
+- After both repositories became public, Actions run `48220871270` rebuilt and
+  uploaded TestFlight 1.0.0 (64) from `cd548922feba808f0d56702912e7836676144fab`.
+  The product code matches build 63. Xcode built iPhone and the embedded Watch
+  target, verified the signed archive and exported the IPA. Apple accepted it
+  at `2026-12-09T03:35:42Z`, delivery `ea7bc88b-977b-4aea-93eb-d11789fb2fee`.
+  Actions completed successfully. Public runs distribute signed packages
+  through TestFlight and skip GitHub artifact backup. This run provides no new
+  artifact-storage quota measurement. Tester availability remains unverified.
+  Full `npm run verify`, `npm run auth:verify:production` and all 21 iOS release
+  checks passed. Evidence: `Build/TestRuns/record-integration/testflight-64-receipt.json`
+  and `release-64-local-verify.log` in the same directory.
 
 ## Current record integration (2026-12-09)
 
