@@ -211,7 +211,8 @@ jobs:
         run: npm run ios:prepare:release
 
       - name: Preserve signed build evidence
-        if: always()
+        # The signed IPA is distributed through TestFlight on public repositories.
+        if: ${{ always() && github.event.repository.private }}
         uses: actions/upload-artifact@v4
         with:
           name: nava-ios-${{ inputs.marketing_version }}-${{ inputs.build_number || github.run_number }}
