@@ -4,22 +4,18 @@ on:
   pull_request:
     paths:
       - ".github/workflows/web-canonical.yml"
-      - ".openai/hosting.json"
       - "apps/web-mobile/**"
       - "brand/**"
       - "contracts/**"
       - "tools/project-env.mjs"
       - "tools/run-vite-with-project-env.mjs"
-      - "tools/prepare-sites-build.mjs"
       - "tools/prepare-github-pages.mjs"
       - "tools/verify-production-auth.mjs"
-      - "tools/verify-sites-artifact.mjs"
       - "tools/web-server.mjs"
       - "tests/cross-platform/**"
       - "apps/ios/App/App/Assets.xcassets/**"
       - "package.json"
       - "package-lock.json"
-      - "wrangler.toml"
       - "vite.config.ts"
       - "tsconfig.json"
       - "backend/supabase/functions/_shared/**"
@@ -28,22 +24,18 @@ on:
       - main
     paths:
       - ".github/workflows/web-canonical.yml"
-      - ".openai/hosting.json"
       - "apps/web-mobile/**"
       - "brand/**"
       - "contracts/**"
       - "tools/project-env.mjs"
       - "tools/run-vite-with-project-env.mjs"
-      - "tools/prepare-sites-build.mjs"
       - "tools/prepare-github-pages.mjs"
       - "tools/verify-production-auth.mjs"
-      - "tools/verify-sites-artifact.mjs"
       - "tools/web-server.mjs"
       - "tests/cross-platform/**"
       - "apps/ios/App/App/Assets.xcassets/**"
       - "package.json"
       - "package-lock.json"
-      - "wrangler.toml"
       - "vite.config.ts"
       - "tsconfig.json"
       - "backend/supabase/functions/_shared/**"
@@ -52,7 +44,7 @@ on:
       publish_github_pages_preview:
         description: Publish the generated Pages artifact to the existing nava-app-preview repository
         required: true
-        default: false
+        default: true
         type: boolean
 
 permissions:
@@ -64,7 +56,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build canonical public artifacts
+    name: Build canonical GitHub Pages artifact
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -83,28 +75,7 @@ jobs:
       - name: Verify cross-platform contracts and real tool resolution
         run: npm run platforms:verify
 
-      - name: Build the ChatGPT Sites artifact through the root orchestrator
-        run: npm run build:hosting
-
-      - name: Attach immutable source provenance to the Sites artifact
-        env:
-          SOURCE_REPOSITORY: ${{ github.server_url }}/${{ github.repository }}
-          SOURCE_SHA: ${{ github.sha }}
-          SOURCE_REF: ${{ github.ref }}
-          SOURCE_RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          node -e 'const fs=require("node:fs"); const payload={sourceRepository:process.env.SOURCE_REPOSITORY,sourceCommit:process.env.SOURCE_SHA,sourceRef:process.env.SOURCE_REF,workflowRun:process.env.SOURCE_RUN,generatedAt:new Date().toISOString()}; fs.writeFileSync("dist/source.json", JSON.stringify(payload,null,2)+"\n");'
-          test -f dist/index.html
-          test -f dist/server/index.js
-          test -f dist/.openai/hosting.json
-          cp dist/source.json dist/assets/source.json
-          mkdir -p artifacts/web-ci/sites
-          cp -a dist/. artifacts/web-ci/sites/
-
-      - name: Verify the Sites worker and asset identity
-        run: npm run sites:artifact:test
-
-      - name: Build the GitHub Pages artifact from the same source SHA
+      - name: Build the GitHub Pages artifact from the exact source SHA
         run: npm run build:review
 
       - name: Attach immutable source provenance to the Pages artifact
@@ -124,15 +95,6 @@ jobs:
       - name: Verify the public authentication contract
         run: npm run auth:verify:production
 
-      - name: Preserve the deploy-ready Sites artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: nava-web-sites-${{ github.sha }}
-          path: artifacts/web-ci/sites/
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 14
-
       - name: Preserve the deploy-ready Pages artifact
         uses: actions/upload-artifact@v4
         with:
@@ -143,7 +105,7 @@ jobs:
           retention-days: 14
 
   publish-github-pages-preview:
-    name: Publish the existing GitHub Pages preview
+    name: Publish the GitHub Pages site
     needs: build
     if: github.event_name == 'workflow_dispatch' && inputs.publish_github_pages_preview
     runs-on: ubuntu-latest
@@ -158,7 +120,7 @@ jobs:
         run: |
           if [[ -z "${PREVIEW_TOKEN}" ]]; then
             echo "NAVA_PREVIEW_REPOSITORY_TOKEN is required to update ChiZhang-805/nava-app-preview." >&2
-            echo "The canonical artifacts remain available on the build job; no publication was claimed." >&2
+            echo "The canonical artifact remains available on the build job; no publication was claimed." >&2
             exit 1
           fi
 

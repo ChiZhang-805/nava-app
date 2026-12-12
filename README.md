@@ -54,34 +54,24 @@ authentication and the canonical Supabase project. Copy
 `apps/web-mobile/.env.example` to the appropriate untracked local environment
 file; never commit service-role or model-provider secrets.
 
-## Public Web releases
+## Public Web release
 
-Both public experiences are built from the same clean canonical source SHA:
+On 2026-12-12 the owner retired ChatGPT Sites. GitHub Pages is the sole
+canonical public Web release, built from a clean pushed source SHA:
 
-- ChatGPT Sites: <https://nava-app-preview-cz.chizhang1031.chatgpt.site>
 - GitHub Pages: <https://chizhang-805.github.io/nava-app-preview/>
 
-`.github/workflows/web-canonical.yml` builds deploy-ready Sites and Pages
-artifacts through the root commands and adds `source.json` provenance containing
+`.github/workflows/web-canonical.yml` builds the deploy-ready Pages artifact
+through `npm run build:review` and writes `source.json` provenance containing
 the source repository, exact commit, ref, workflow run, and generation time.
-Artifacts are preserved even when publication is unavailable.
 
 GitHub Pages continues to use the generated public repository
-`ChiZhang-805/nava-app-preview`; it is never a development source. Publishing to
-that repository is manual-dispatch only and requires the cross-repository secret
-`NAVA_PREVIEW_REPOSITORY_TOKEN`. If the secret is absent, the workflow fails
-clearly and does not claim that a release occurred.
-
-ChatGPT Sites must reuse the existing project ID in `.openai/hosting.json`.
-GitHub Actions currently produces the exact Sites artifact but does not pretend
-to deploy it: Sites publication remains an explicit release action through the
-supported Sites channel. Never create a replacement Sites project merely because
-the release credential or tool is unavailable.
-
-Current GitHub billing/usage limits may prevent Actions jobs from starting. A
-committed workflow or locally generated artifact is not evidence of a successful
-CI run or public deployment; verify both public URLs and their `source.json`
-after an authorized release.
+`ChiZhang-805/nava-app-preview`; it is never a development source. CI
+publication to that repository is manual-dispatch via `workflow_dispatch` and
+requires the cross-repository secret `NAVA_PREVIEW_REPOSITORY_TOKEN` (or an
+authorized local one-way overlay push from `nava-app` to `nava-app-preview`).
+Verify the public URL, real login gate, and `source.json` commit after every
+authorized release.
 
 ## Apple platforms
 

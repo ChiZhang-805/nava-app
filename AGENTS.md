@@ -58,8 +58,8 @@ They complement the workspace rules in the parent environment.
 ## Product invariants
 
 - Public builds require real Supabase authentication. `?demo=1` is local-only
-  and must never bypass login on ChatGPT Sites or GitHub Pages.
-- Both public sites use the canonical Supabase project
+  and must never bypass login on GitHub Pages.
+- The public Web site and native builds use the canonical Supabase project
   `wxteapvwagvhhtrjrbim`; accounts and persisted user data must remain shared.
 - Browser authentication is intentionally scoped to the current tab through
   `sessionStorage`. Do not silently change persistence without a product and
@@ -185,39 +185,39 @@ They complement the workspace rules in the parent environment.
 - A passing build is not proof of Supabase writes, OTP delivery, AI provider
   availability, or visual parity. Test those claims at their actual boundary.
 
-## Release and dual-site parity
+## Release and public Web publication
 
-- A product release is incomplete if only one public site is updated.
-- Standing user authorization from 2026-09-03: unless the user explicitly says
-  not to deploy, every user-requested APP code, page, or feature modification
-  includes authorization to publish both public sites after verification. Do
-  not make the user request implementation and deployment in separate turns.
-  Read-only audits, explanations, and test-evidence changes alone do not trigger
-  a release. This standing frontend authorization does not authorize backend
-  migrations, Edge Function deployment, production seeds, secret changes, or
-  access-policy changes.
-- Build both public artifacts from the same clean, pushed source commit.
+- User decision on 2026-12-12: **ChatGPT Sites is retired and no longer
+  maintained.** GitHub Pages
+  (`https://chizhang-805.github.io/nava-app-preview/` via
+  `ChiZhang-805/nava-app-preview`) is the sole canonical public Web deployment.
+- Standing user authorization (updated 2026-12-12): unless the user explicitly
+  says not to deploy, every user-requested APP code, page, or feature
+  modification includes authorization to publish the canonical GitHub Pages site
+  after verification. Do not make the user request implementation and deployment
+  in separate turns. Read-only audits, explanations, and test-evidence changes
+  alone do not trigger a release. This standing frontend authorization does not
+  authorize backend migrations, Edge Function deployment, production seeds,
+  secret changes, or access-policy changes.
+- Build the public GitHub Pages artifact from a clean, pushed source commit.
 - `.github/workflows/web-canonical.yml` is the canonical Web artifact builder.
-  Both deployable artifacts include `source.json` with the exact source SHA and
-  workflow provenance; a build without endpoint verification is not a release.
-- ChatGPT Sites must reuse the project ID in `.openai/hosting.json`; never create
-  a second NAVA Sites project.
-- GitHub Pages must be generated from the source repo and copied one-way into
-  `Q:\NAVA-Workspace\NAVA-App\nava-app-preview`, including an updated `source.json`.
-- Cross-repository Pages publication requires
+  The deployable Pages artifact includes `source.json` with the exact source SHA
+  and provenance; a build without endpoint verification is not a release.
+- GitHub Pages must be generated from the source repo (`npm run build:review`)
+  and copied one-way into `Q:\NAVA-Workspace\NAVA-App\nava-app-preview` (or
+  published through the CI job), including an updated `source.json`.
+- Cross-repository CI Pages publication requires
   `NAVA_PREVIEW_REPOSITORY_TOKEN`. Missing credentials must fail explicitly while
-  preserving build artifacts; never claim publication or silently publish only
-  one destination. ChatGPT Sites publication uses its supported external release
-  channel and the existing project, not a fabricated GitHub deployment step.
+  preserving build artifacts; never claim publication when push did not succeed.
 - GitHub billing or usage limits may prevent workflows from starting. Do not
   retry in a way that adds unapproved cost, and do not report a blocked run as
   passed.
-- Verify both unauthenticated URLs, real login routing, Supabase project identity,
-  and the release commit after deployment. Hosting internals may differ, but the
-  product behavior and visual source must match.
+- Verify the unauthenticated GitHub Pages URL, real login routing, `?demo=1`
+  non-bypass, Supabase project identity, and the release commit in `source.json`
+  after deployment.
 - Public deployment is an external action. Perform it when the current request
   explicitly authorizes publishing or is covered by the standing authorization
-  above; then update both sites, not one.
+  above.
 
 ## End-of-task handoff
 

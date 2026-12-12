@@ -1,4 +1,79 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NAVA 隐私政策</title><style>body{margin:0;background:#edfaff;color:#173b4b;font:16px/1.75 system-ui,-apple-system,"PingFang SC",sans-serif}main{max-width:760px;margin:auto;padding:40px 22px 80px}h1,h2{color:#0d6588}section{margin:20px 0;padding:18px;border-radius:16px;background:#fff}small{color:#69818b}a{color:#087eaf}</style></head>
-<body><main><h1>NAVA 隐私政策</h1><small>生效日期：2026-09-02</small><section><h2>我们处理的数据</h2><p>NAVA 可处理账号资料、情绪、睡眠、运动、饮食、专注、面部状态派生结果、设备同步数据和 AI 对话。健康与 AI 个性化授权可分别选择；日记正文、原始照片和对话正文不会进入 FDNB 特征。</p></section><section><h2>照片与设备数据</h2><p>饮食和面部照片经用户明确同意后，通过加密连接上传至 Supabase 中按账号路径隔离的私有存储。受控服务端只在用户发起分析时创建短时签名链接，并将分析限定于本次请求。头像为了在账号界面展示可采用公开读取。HealthKit、Health Connect 与手表数据只有在系统或厂商授权后读取。</p></section><section><h2>研究性算法</h2><p>NAVA-FDNB Health 与 ChronoState 提供健康状态与节律研究提示，不构成医疗诊断、疾病预测或因果结论。紧急或持续健康问题应联系合格专业人员。</p></section><section><h2>你的权利</h2><p>你可以在“我的—隐私”导出账号数据，也可以永久删除账号、数据库记录和私密媒体。撤回可选授权不会影响此前基于授权完成的合法处理。</p></section><section><h2>安全与保留</h2><p>数据访问由 Supabase Auth、行级安全策略、短时签名链接与服务端权限隔离控制。草稿在确认后清除；账号删除不可恢复。</p></section><section><h2>联系我们</h2><p>隐私问题与删除协助请通过项目仓库维护者渠道联系。政策更新会在此页面标注新的生效日期。</p></section><p><a href="./">返回 NAVA</a></p></main></body></html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>NAVA 隐私政策</title>
+  <style>
+    body{margin:0;background:#edfaff;color:#173b4b;font:16px/1.75 system-ui,-apple-system,"PingFang SC",sans-serif}
+    main{max-width:780px;margin:auto;padding:40px 22px 80px}
+    h1,h2{color:#0d6588}
+    section{margin:20px 0;padding:18px 20px;border-radius:16px;background:#fff}
+    ul{padding-left:20px;margin:8px 0}
+    li{margin:6px 0}
+    small{color:#69818b}
+    a{color:#087eaf}
+    .notice{border-left:4px solid #0b809f;background:#f4fbfd;padding:12px 14px;border-radius:10px;margin:14px 0}
+  </style>
+</head>
+<body>
+<main>
+  <h1>NAVA 隐私政策</h1>
+  <small>生效日期：2026-12-12 · 适用于 NAVA 移动网页版、iOS 及配套 Apple Watch 应用</small>
+
+  <section>
+    <h2>1. 运营主体与联系渠道</h2>
+    <div class="notice">
+      <strong>上架前待运营方填实：</strong>运营主体全称 <code>[待填写：公司/组织全称]</code>；隐私与客服邮箱 <code>[待填写：privacy@example.com]</code>；支持网址或联系电话 <code>[待填写：https://support.example.com / 联系电话]</code>。
+    </div>
+    <p>NAVA（App Store 显示名“NAVA健康节律助手”）由上述运营主体提供。如对本隐私政策、数据导出或账号删除有任何疑问，请通过上述隐私与客服邮箱联系我们。</p>
+  </section>
+
+  <section>
+    <h2>2. 我们收集与处理的数据类别</h2>
+    <p>我们仅在提供您主动启用的功能所必需的范围内处理以下账号关联数据，不接入第三方广告跟踪 SDK，不跨应用/网站追踪您，也不出售您的个人数据：</p>
+    <ul>
+      <li><strong>账号与身份信息</strong>：昵称、登录邮箱或中国大陆手机号、用户 ID、可选的备用邮箱/备用手机号，以及您在“初见手记”和个人资料中主动填写的画像信息（如年龄段、作息与目标）。</li>
+      <li><strong>健康、节律与健身数据</strong>：您在六大模块（情绪、睡眠、运动、饮食、专注、面部观察）及“测量与检验”中主动确认保存的记录与修订历史；以及在您通过系统权限弹窗明确授权后，从 Apple 健康（HealthKit）和 Apple Watch 读取的步数、活动能量、运动分钟、心率、静息心率、HRV SDNN、血氧及睡眠阶段摘要。</li>
+      <li><strong>照片与聊天附件</strong>：仅在您主动拍摄或选择并确认提交时上传的饮食照片、面部照片、个人头像，以及对话中临时发送的图片或纯文本/Markdown/CSV/JSON 附件。</li>
+      <li><strong>互动与运行数据</strong>：AI 对话及历史归档、今日待办、成长任务与积分兑换/小猫衣橱记录、咪友空间的好友关系与 21 天保留期消息、设备安装标识与远程推送 Token，以及用于保障服务稳定的必要产品交互事件。</li>
+    </ul>
+    <p><strong>独立授权边界</strong>：健康数据同步授权与 AI 个性化授权相互独立且默认关闭，您可随时在“我的 → 隐私与数据”分别开启或撤回。撤回后不会影响此前基于授权完成的合法处理。</p>
+  </section>
+
+  <section>
+    <h2>3. 第三方服务与数据处理说明</h2>
+    <p>为实现登录认证、云端存储、AI 辅助、图像理解、验证码与消息通知，NAVA 使用以下受控第三方处理方，各服务商密钥仅保存于服务端受管环境，绝不嵌入客户端：</p>
+    <ul>
+      <li><strong>Supabase</strong>：提供用户身份认证（Auth）、行级安全隔离（RLS）数据库、服务端 Edge Functions 与按账号前缀隔离的私有加密存储。</li>
+      <li><strong>DeepSeek（文本与报告模型）</strong>：当您主动发起 AI 对话、记录整理、待办估时或开启 AI 个性化健康/饮食/周度报告时，服务端向其传输该次请求所需的最小化文本与授权记录摘要，不传输无关账号表或原始照片。</li>
+      <li><strong>阿里云百炼（Qwen-VL / Wan）与阿里云 Aidge</strong>：当您主动提交饮食照片、面部照片或对话图片进行理解分析，或启用餐食展示图处理时，服务端通过短时签名链接或瞬时图像调用其视觉能力；原始照片仅作识别与核对依据，不用于广告画像。</li>
+      <li><strong>阿里云短信服务与托管 SMTP 邮件服务</strong>：仅用于发送注册、登录、重置密码及绑定备用联系方式的一次性验证码；服务端数据库仅保存脱敏摘要用于限流防刷。</li>
+      <li><strong>Apple Speech（语音识别）与 APNs（推送服务）</strong>：在 iOS 端使用语音输入或语音通话时，口述音频可能发送至 Apple 服务器进行实时转写，NAVA 服务端不保存您的原始录音；在您授权系统通知后，提醒通过 Apple APNs 投递。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>4. 照片、设备权限与非医疗声明</h2>
+    <p>饮食与面部照片经用户确认后上传至 Supabase 私有存储桶，按账号前缀严格隔离，仅在发起分析时生成短时签名链接。聊天图片仅作当次瞬时理解，不自动写入健康记录。Apple 健康、相机、相册、麦克风、本地网络（面对面加好友）与通知权限均仅在对应功能触发时申请，拒绝授权不影响基础手工记录使用。</p>
+    <p><strong>非医疗声明</strong>：NAVA 的 ChronoState 节律模型、NAVA-FDNB Health 研究性状态转变层、健康报告、面部观察及 AI 对话仅提供生活方式参考与自我记录观察，<strong>不构成医疗诊断、治疗建议、疾病预测或紧急救援服务</strong>。如出现持续或紧急身体/心理不适，请及时联系合格医疗或专业人员。</p>
+  </section>
+
+  <section>
+    <h2>5. 数据安全、保留期与您的权利</h2>
+    <ul>
+      <li><strong>安全控制</strong>：所有用户数据受 Supabase Auth JWT、数据库行级安全（RLS）及最小权限 RPC 保护；网页端登录态限于当前浏览器标签页，iOS 端使用设备隔离 Keychain 保存会话。</li>
+      <li><strong>保留期限</strong>：账号存续期间保留您的健康记录与修订历史以便回顾；未提交草稿在确认后清理；咪友空间聊天消息由服务端在 21 天后自动清理。</li>
+      <li><strong>导出与永久删除</strong>：您可随时在“我的 → 隐私与数据”一键导出完整账号档案（含 JSON 数据、修订历史与私密媒体文件的 <code>.tar.gz</code> 压缩包），或随时执行永久删除账号操作——删除将不可逆地级联清除云端所有账号表、私有存储文件及限流摘要，并清理本机缓存。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>6. 政策更新</h2>
+    <p>如业务功能、第三方处理方或法律要求发生变化，我们会在此页面更新隐私政策并标注新的生效日期；重大变更将在应用内向您提示。</p>
+  </section>
+
+  <p><a href="./">返回 NAVA</a> · <a href="./terms.html">查看用户协议</a></p>
+</main>
+</body>
+</html>

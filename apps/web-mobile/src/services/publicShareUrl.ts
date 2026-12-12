@@ -1,8 +1,10 @@
-/** Share only a public entry point, never account routes or native localhost. */
+/** Share only the canonical public GitHub Pages entry point, never account routes or native localhost. */
+const CANONICAL_PUBLIC_WEB_URL = "https://chizhang-805.github.io/nava-app-preview/";
+
 export function publicShareUrl(href: string) {
   const url = new URL(href);
-  if (!["https://nava-app-preview-cz.chizhang1031.chatgpt.site", "https://chizhang-805.github.io"].includes(url.origin)) return "https://nava-app-preview-cz.chizhang1031.chatgpt.site/";
+  if (url.origin !== "https://chizhang-805.github.io") return CANONICAL_PUBLIC_WEB_URL;
   url.username = ""; url.password = ""; url.search = ""; url.hash = "";
-  url.pathname = url.hostname === "chizhang-805.github.io" ? "/nava-app-preview/" : "/";
+  url.pathname = "/nava-app-preview/";
   return url.toString();
 }

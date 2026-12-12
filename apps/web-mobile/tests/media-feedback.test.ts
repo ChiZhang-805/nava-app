@@ -49,5 +49,5 @@ test("native interruption contract cancels pending authorization and never auto-
 });
 test("shared links contain only a real public entry, no private routing or native origin", () => {
   assert.equal(publicShareUrl("https://chizhang-805.github.io/nava-app-preview/?token=private#tab=ai"), "https://chizhang-805.github.io/nava-app-preview/");
-  for (const url of ["capacitor://localhost/#tab=profile", "http://localhost:5225/?demo=1", "https://untrusted.example/user/private"]) assert.equal(publicShareUrl(url), "https://nava-app-preview-cz.chizhang1031.chatgpt.site/");
+  for (const url of ["capacitor://localhost/#tab=profile", "http://localhost:5225/?demo=1", "https://untrusted.example/user/private"]) assert.equal(publicShareUrl(url), "https://chizhang-805.github.io/nava-app-preview/");
 });

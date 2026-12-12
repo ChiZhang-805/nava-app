@@ -94,16 +94,16 @@ project references, and documentation use `tools/...`; adding a second legacy
 
 ## Canonical Web build and publication
 
-`.github/workflows/web-canonical.yml` is the canonical GitHub build definition:
+On 2026-12-12 the owner retired ChatGPT Sites. GitHub Pages is now the sole
+canonical public Web release target. `.github/workflows/web-canonical.yml` is
+the canonical GitHub build definition:
 
 1. Check out one exact canonical source commit.
 2. Install the root lockfile with `npm ci`.
-3. Build the ChatGPT Sites artifact through `npm run build:hosting`.
-4. Verify the Sites worker/asset identity and stage the artifact.
-5. Build the GitHub Pages artifact through `npm run build:review` from the same
-   source commit.
-6. Verify production authentication boundaries.
-7. Write `source.json` into both artifacts and upload them with the source SHA in
+3. Verify cross-platform contracts (`npm run platforms:verify`).
+4. Build the GitHub Pages artifact through `npm run build:review`.
+5. Verify production authentication boundaries (`npm run auth:verify:production`).
+6. Write `source.json` into the artifact and upload it with the source SHA in
    the artifact name.
 
 The provenance file records `sourceRepository`, `sourceCommit`, `sourceRef`,
@@ -111,27 +111,18 @@ The provenance file records `sourceRepository`, `sourceCommit`, `sourceRef`,
 or workflow definition is not release evidence without this provenance and a
 verified public endpoint.
 
-### Existing public destinations
+### Public destination
 
-- ChatGPT Sites remains
-  `https://nava-app-preview-cz.chizhang1031.chatgpt.site` and must reuse the
-  project ID in `.openai/hosting.json`.
-- GitHub Pages remains
-  `https://chizhang-805.github.io/nava-app-preview/` and is generated into the
-  existing `ChiZhang-805/nava-app-preview` repository.
+- GitHub Pages: `https://chizhang-805.github.io/nava-app-preview/`, generated
+  into the existing `ChiZhang-805/nava-app-preview` repository.
+- ChatGPT Sites (`*.chatgpt.site`): retired on 2026-12-12 and no longer blocks
+  Web releases.
 
 The preview repository is a generated one-way mirror, never a source of code.
 The workflow overlays a manual-dispatch Pages artifact without deleting or
-recreating the remote repository. Cross-repository publication requires the
+recreating the remote repository. Cross-repository CI publication requires the
 `NAVA_PREVIEW_REPOSITORY_TOKEN` secret. If it is missing, the publish job fails
-with an explicit message while retaining the canonical build artifacts.
-
-GitHub Actions does not currently have a supported ChatGPT Sites deployment
-credential/tool in this repository. CI therefore creates and preserves the exact
-Sites artifact but does not claim publication. An authorized release operator
-must deploy that artifact to the existing Sites project through the supported
-Sites channel, then verify the public URL and source provenance. Never create a
-new project to work around missing access.
+with an explicit message while retaining the canonical build artifact.
 
 GitHub billing or usage limits can prevent any job from starting. Do not retry in
 a way that incurs unapproved cost, and do not describe an unstarted or blocked
