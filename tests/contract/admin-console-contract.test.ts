@@ -9,8 +9,8 @@ const roleGuardMigration = readFileSync(new URL("backend/supabase/migrations/202
 const roleLintMigration = readFileSync(new URL("backend/supabase/migrations/202609270004_admin_role_lint_cleanup.sql", root), "utf8");
 const edge = readFileSync(new URL("backend/supabase/functions/admin-notification-publish/index.ts", root), "utf8");
 const service = readFileSync(new URL("apps/web-mobile/src/services/adminConsole.ts", root), "utf8");
-const consoleUi = readFileSync(new URL("apps/web-mobile/src/features/AdminConsole.tsx", root), "utf8");
-const home = readFileSync(new URL("apps/web-mobile/src/features/OptionTwoHome.tsx", root), "utf8");
+const consoleUi = readFileSync(new URL("apps/web-mobile/src/features/admin/AdminConsole.tsx", root), "utf8");
+const home = readFileSync(new URL("apps/web-mobile/src/features/home/OptionTwoHome.tsx", root), "utf8");
 
 test("administrator identity is server-controlled and future accounts default to member", () => {
   assert.match(migration, /CREATE TABLE IF NOT EXISTS public\.nava_user_roles/);

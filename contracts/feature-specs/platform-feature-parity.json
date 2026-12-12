@@ -517,8 +517,8 @@
       "id": "home",
       "title": "首页与六模块入口",
       "referenceSources": [
-        "apps/web-mobile/src/features/OptionTwoHome.tsx",
-        "apps/web-mobile/src/features/HomeWidgetEditor.tsx",
+        "apps/web-mobile/src/features/home/OptionTwoHome.tsx",
+        "apps/web-mobile/src/features/home/HomeWidgetEditor.tsx",
         "apps/web-mobile/src/services/homeExperience.ts",
         "apps/web-mobile/src/services/homeWidgets.ts",
         "apps/web-mobile/src/services/records.ts"
@@ -685,7 +685,7 @@
       "id": "auth-password",
       "title": "密码登录与会话",
       "referenceSources": [
-        "apps/web-mobile/src/features/AuthScreen.tsx",
+        "apps/web-mobile/src/features/auth/AuthScreen.tsx",
         "apps/web-mobile/src/services/auth.ts",
         "apps/web-mobile/src/services/authStorage.ts",
         "apps/web-mobile/src/state/AuthProvider.tsx"
@@ -873,8 +873,8 @@
       "id": "auth-otp",
       "title": "验证码注册与找回密码",
       "referenceSources": [
-        "apps/web-mobile/src/features/AuthScreen.tsx",
-        "apps/web-mobile/src/features/PasswordRecoveryScreen.tsx",
+        "apps/web-mobile/src/features/auth/AuthScreen.tsx",
+        "apps/web-mobile/src/features/auth/PasswordRecoveryScreen.tsx",
         "apps/web-mobile/src/services/auth.ts"
       ],
       "apiContracts": [
@@ -1170,8 +1170,8 @@
       "id": "privacy-settings",
       "title": "个人资料 同意与账号管理",
       "referenceSources": [
-        "apps/web-mobile/src/features/ProfileScreen.tsx",
-        "apps/web-mobile/src/features/AdvancedProfileScreen.tsx",
+        "apps/web-mobile/src/features/profile/ProfileScreen.tsx",
+        "apps/web-mobile/src/features/profile/AdvancedProfileScreen.tsx",
         "apps/web-mobile/src/services/profile.ts",
         "apps/web-mobile/src/services/onboarding.ts",
         "apps/web-mobile/src/services/account.ts"
@@ -1348,7 +1348,7 @@
       "referenceSources": [
         "apps/web-mobile/src/services/journal.ts",
         "apps/web-mobile/src/services/calendarTimeline.ts",
-        "apps/web-mobile/src/features/HomeCalendarExperience.tsx"
+        "apps/web-mobile/src/features/calendar/HomeCalendarExperience.tsx"
       ],
       "apiContracts": [
         "journal-query",
@@ -1535,7 +1535,7 @@
       "id": "journal-mood",
       "title": "情绪记录",
       "referenceSources": [
-        "apps/web-mobile/src/features/JournalExperience.tsx",
+        "apps/web-mobile/src/features/journal/JournalExperience.tsx",
         "apps/web-mobile/public/journal/js/catalog.js",
         "apps/web-mobile/public/journal/js/entry-action.js",
         "apps/web-mobile/src/services/journal.ts"
@@ -1548,7 +1548,12 @@
         "reason",
         "intensity",
         "reasonTags",
-        "notes"
+        "notes",
+        "moodScore",
+        "stressScore",
+        "fatigueScore",
+        "firstContactTime",
+        "socialMinutes"
       ],
       "requiredStates": [
         "draft",
@@ -1716,7 +1721,7 @@
       "id": "journal-food",
       "title": "饮食记录",
       "referenceSources": [
-        "apps/web-mobile/src/features/JournalExperience.tsx",
+        "apps/web-mobile/src/features/journal/JournalExperience.tsx",
         "apps/web-mobile/public/journal/js/catalog.js",
         "apps/web-mobile/public/journal/js/entry-action.js",
         "apps/web-mobile/src/services/journal.ts"
@@ -1734,7 +1739,10 @@
         "calories",
         "protein",
         "carbs",
-        "fat"
+        "fat",
+        "fiber",
+        "waterMl",
+        "caffeineMg"
       ],
       "requiredStates": [
         "draft",
@@ -1904,7 +1912,7 @@
       "id": "journal-focus",
       "title": "专注计划记录",
       "referenceSources": [
-        "apps/web-mobile/src/features/JournalExperience.tsx",
+        "apps/web-mobile/src/features/journal/JournalExperience.tsx",
         "apps/web-mobile/public/journal/js/catalog.js",
         "apps/web-mobile/public/journal/js/entry-action.js",
         "apps/web-mobile/src/services/journal.ts"
@@ -1915,7 +1923,9 @@
       "dataFields": [
         "task",
         "durationMinutes",
-        "notes"
+        "notes",
+        "dayActivityStartTime",
+        "screenMinutes"
       ],
       "requiredStates": [
         "draft",
@@ -2085,7 +2095,7 @@
       "id": "journal-sport",
       "title": "运动记录",
       "referenceSources": [
-        "apps/web-mobile/src/features/JournalExperience.tsx",
+        "apps/web-mobile/src/features/journal/JournalExperience.tsx",
         "apps/web-mobile/public/journal/js/catalog.js",
         "apps/web-mobile/public/journal/js/entry-action.js",
         "apps/web-mobile/src/services/journal.ts"
@@ -2101,7 +2111,11 @@
         "recovery",
         "startTime",
         "endTime",
-        "steps"
+        "steps",
+        "sedentaryMinutes",
+        "restingHrBpm",
+        "hrvSdnnMs",
+        "wearHours"
       ],
       "requiredStates": [
         "draft",
@@ -2270,7 +2284,7 @@
       "id": "journal-sleep",
       "title": "睡眠记录",
       "referenceSources": [
-        "apps/web-mobile/src/features/JournalExperience.tsx",
+        "apps/web-mobile/src/features/journal/JournalExperience.tsx",
         "apps/web-mobile/public/journal/js/catalog.js",
         "apps/web-mobile/public/journal/js/entry-action.js",
         "apps/web-mobile/src/services/journal.ts"
@@ -2287,7 +2301,14 @@
         "wakeDate",
         "hours",
         "startedAt",
-        "endedAt"
+        "endedAt",
+        "inBedTime",
+        "inBedDate",
+        "outOfBedTime",
+        "outOfBedDate",
+        "sleepLatencyMinutes",
+        "wasoMinutes",
+        "napMinutes"
       ],
       "requiredStates": [
         "draft",
@@ -2454,7 +2475,7 @@
       "id": "journal-face",
       "title": "面部自述记录",
       "referenceSources": [
-        "apps/web-mobile/src/features/JournalExperience.tsx",
+        "apps/web-mobile/src/features/journal/JournalExperience.tsx",
         "apps/web-mobile/public/journal/js/catalog.js",
         "apps/web-mobile/public/journal/js/entry-action.js",
         "apps/web-mobile/src/services/journal.ts"
@@ -2635,7 +2656,7 @@
       "id": "journal-ai",
       "title": "AI 整理与多类别草稿",
       "referenceSources": [
-        "apps/web-mobile/src/features/JournalExperience.tsx",
+        "apps/web-mobile/src/features/journal/JournalExperience.tsx",
         "apps/web-mobile/public/journal/js/ai-journal.js",
         "apps/web-mobile/src/services/aiExtractionRouting.ts"
       ],
@@ -2914,7 +2935,7 @@
       "id": "calendar",
       "title": "日历 周月切换与时间线",
       "referenceSources": [
-        "apps/web-mobile/src/features/HomeCalendarExperience.tsx",
+        "apps/web-mobile/src/features/calendar/HomeCalendarExperience.tsx",
         "apps/web-mobile/src/services/calendarTimeline.ts",
         "apps/web-mobile/src/services/date.ts"
       ],
@@ -3059,7 +3080,7 @@
       "id": "weekly-report",
       "title": "节律轨迹 周洞察与预生成",
       "referenceSources": [
-        "apps/web-mobile/src/features/RecordsScreen.tsx",
+        "apps/web-mobile/src/features/records/RecordsScreen.tsx",
         "apps/web-mobile/src/services/healthReport.ts",
         "apps/web-mobile/src/hooks/useWeeklyReportPrefetch.ts",
         "apps/web-mobile/src/services/weeklyReportPrefetchPolicy.ts",
@@ -3218,7 +3239,7 @@
       "id": "ai-text",
       "title": "文字对话与历史",
       "referenceSources": [
-        "apps/web-mobile/src/features/AIScreen.tsx",
+        "apps/web-mobile/src/features/chat/AIScreen.tsx",
         "apps/web-mobile/src/services/ai.ts",
         "apps/web-mobile/src/services/aiStream.ts",
         "apps/web-mobile/src/services/aiConversationPersistence.ts",
@@ -3373,7 +3394,7 @@
       "id": "ai-images",
       "title": "看图对话与照片附件",
       "referenceSources": [
-        "apps/web-mobile/src/features/AIScreen.tsx",
+        "apps/web-mobile/src/features/chat/AIScreen.tsx",
         "apps/web-mobile/src/services/chatImages.ts",
         "apps/web-mobile/src/services/chatAttachments.ts",
         "apps/web-mobile/src/services/ai.ts",
@@ -3519,7 +3540,7 @@
       "id": "ai-voice",
       "title": "语音通话 中断与字幕",
       "referenceSources": [
-        "apps/web-mobile/src/features/AiVoiceCallPage.tsx",
+        "apps/web-mobile/src/features/chat/AiVoiceCallPage.tsx",
         "apps/web-mobile/src/services/voice.ts",
         "apps/web-mobile/src/services/voiceInterruption.ts",
         "apps/web-mobile/src/services/voiceEndpoint.ts",
@@ -3580,7 +3601,7 @@
           "state": "implemented-source",
           "sourcePaths": [
             "apps/ios/bridges/NavaSpeechPlugin.swift",
-            "apps/web-mobile/src/features/AiVoiceCallPage.tsx"
+            "apps/web-mobile/src/features/chat/AiVoiceCallPage.tsx"
           ],
           "limitations": [
             "Echo/latency needs device acceptance."
@@ -3678,7 +3699,7 @@
       "id": "focus-timer",
       "title": "专注倒计时与屏幕常亮",
       "referenceSources": [
-        "apps/web-mobile/src/features/RecordsScreen.tsx",
+        "apps/web-mobile/src/features/records/RecordsScreen.tsx",
         "apps/web-mobile/src/services/focusImmersion.ts",
         "apps/web-mobile/public/journal/js/focus-timer.js"
       ],
@@ -3826,8 +3847,8 @@
       "id": "growth-todos",
       "title": "成长任务 待办与积分",
       "referenceSources": [
-        "apps/web-mobile/src/features/GrowthTasksScreen.tsx",
-        "apps/web-mobile/src/features/TodayTodoPage.tsx",
+        "apps/web-mobile/src/features/tasks/GrowthTasksScreen.tsx",
+        "apps/web-mobile/src/features/tasks/TodayTodoPage.tsx",
         "apps/web-mobile/src/services/productivity.ts",
         "apps/web-mobile/src/services/growthRewardRpc.ts"
       ],
@@ -3979,7 +4000,7 @@
       "id": "wardrobe",
       "title": "小猫衣橱",
       "referenceSources": [
-        "apps/web-mobile/src/features/MascotWardrobe.tsx",
+        "apps/web-mobile/src/features/rewards/MascotWardrobe.tsx",
         "apps/web-mobile/src/services/mascotWardrobe.ts",
         "apps/web-mobile/src/components/WardrobeTurntable.tsx"
       ],
@@ -4121,7 +4142,7 @@
       "id": "shop",
       "title": "积分商城 详情与结算",
       "referenceSources": [
-        "apps/web-mobile/src/features/PointsShopExperience.tsx",
+        "apps/web-mobile/src/features/rewards/PointsShopExperience.tsx",
         "apps/web-mobile/src/services/rewardShop.ts",
         "apps/web-mobile/src/components/ShopCheckoutExperience.tsx"
       ],
@@ -4265,8 +4286,8 @@
       "id": "notifications",
       "title": "通知与提醒",
       "referenceSources": [
-        "apps/web-mobile/src/features/NotificationCenter.tsx",
-        "apps/web-mobile/src/features/ReminderSettingsPage.tsx",
+        "apps/web-mobile/src/features/notifications/NotificationCenter.tsx",
+        "apps/web-mobile/src/features/notifications/ReminderSettingsPage.tsx",
         "apps/web-mobile/src/services/notifications.ts",
         "apps/web-mobile/src/services/remotePush.ts",
         "apps/web-mobile/src/services/independentReminders.ts"
@@ -4424,7 +4445,7 @@
       "id": "health-sync",
       "title": "健康数据授权与同步",
       "referenceSources": [
-        "apps/web-mobile/src/features/ProfileScreen.tsx",
+        "apps/web-mobile/src/features/profile/ProfileScreen.tsx",
         "apps/web-mobile/src/services/health.ts",
         "apps/web-mobile/src/hooks/useNativeHealthAutoSync.ts"
       ],
@@ -4740,7 +4761,7 @@
     {
       "id": "journal-skin",
       "paths": [
-        "apps/web-mobile/src/features/JournalExperience.tsx"
+        "apps/web-mobile/src/features/journal/JournalExperience.tsx"
       ],
       "description": "Journal wrapper currently pins glacier-mist; this existing issue is not a portability requirement."
     },

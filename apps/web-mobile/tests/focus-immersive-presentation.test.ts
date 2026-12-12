@@ -6,7 +6,7 @@ const journalHtml = readFileSync(new URL("../public/journal/index.html", import.
 const journalCss = readFileSync(new URL("../public/journal/css/home.css", import.meta.url), "utf8");
 const journalHostCss = readFileSync(new URL("../public/journal/css/nava-host.css", import.meta.url), "utf8");
 const journalApp = readFileSync(new URL("../public/journal/js/app.js", import.meta.url), "utf8");
-const dashboard = readFileSync(new URL("../src/features/RecordModuleDashboard.tsx", import.meta.url), "utf8");
+const dashboard = readFileSync(new URL("../src/features/records/RecordModuleDashboard.tsx", import.meta.url), "utf8");
 const wakeLock = readFileSync(new URL("../src/services/focusImmersion.ts", import.meta.url), "utf8");
 
 test("immersive focus presents one readable timer with a flowing remaining-time treatment", () => {

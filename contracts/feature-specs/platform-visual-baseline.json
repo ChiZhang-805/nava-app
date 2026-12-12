@@ -125,9 +125,9 @@
     {
       "id": "home",
       "sourcePaths": [
-        "apps/web-mobile/src/features/OptionTwoHome.tsx",
+        "apps/web-mobile/src/features/home/OptionTwoHome.tsx",
         "apps/web-mobile/src/styles/product-ui.css",
-        "apps/web-mobile/src/features/home-scene-props.css"
+        "apps/web-mobile/src/features/home/home-scene-props.css"
       ],
       "requiredStates": [
         "empty",
@@ -147,8 +147,8 @@
     {
       "id": "auth",
       "sourcePaths": [
-        "apps/web-mobile/src/features/AuthScreen.tsx",
-        "apps/web-mobile/src/features/PasswordRecoveryScreen.tsx",
+        "apps/web-mobile/src/features/auth/AuthScreen.tsx",
+        "apps/web-mobile/src/features/auth/PasswordRecoveryScreen.tsx",
         "apps/web-mobile/src/components/ContinuousField.tsx"
       ],
       "requiredStates": [
@@ -171,7 +171,7 @@
     {
       "id": "record-editor",
       "sourcePaths": [
-        "apps/web-mobile/src/features/JournalExperience.tsx",
+        "apps/web-mobile/src/features/journal/JournalExperience.tsx",
         "apps/web-mobile/public/journal/js/catalog.js",
         "apps/web-mobile/public/journal/css/entry.css",
         "apps/web-mobile/public/journal/css/notebook.css"
@@ -200,7 +200,7 @@
     {
       "id": "record-detail",
       "sourcePaths": [
-        "apps/web-mobile/src/features/HomeCalendarExperience.tsx",
+        "apps/web-mobile/src/features/calendar/HomeCalendarExperience.tsx",
         "apps/web-mobile/src/services/calendarTimeline.ts",
         "apps/web-mobile/public/journal/js/review-deck.js"
       ],
@@ -225,8 +225,8 @@
     {
       "id": "settings",
       "sourcePaths": [
-        "apps/web-mobile/src/features/ProfileScreen.tsx",
-        "apps/web-mobile/src/features/AdvancedProfileScreen.tsx"
+        "apps/web-mobile/src/features/profile/ProfileScreen.tsx",
+        "apps/web-mobile/src/features/profile/AdvancedProfileScreen.tsx"
       ],
       "requiredStates": [
         "loaded",
@@ -246,7 +246,7 @@
     {
       "id": "calendar",
       "sourcePaths": [
-        "apps/web-mobile/src/features/HomeCalendarExperience.tsx"
+        "apps/web-mobile/src/features/calendar/HomeCalendarExperience.tsx"
       ],
       "requiredStates": [
         "month",
@@ -266,7 +266,7 @@
     {
       "id": "report",
       "sourcePaths": [
-        "apps/web-mobile/src/features/RecordsScreen.tsx",
+        "apps/web-mobile/src/features/records/RecordsScreen.tsx",
         "apps/web-mobile/src/components/LineTrendChart.tsx",
         "apps/web-mobile/src/components/AdaptiveWeeklyInsights.tsx"
       ],
@@ -289,7 +289,7 @@
     {
       "id": "chat",
       "sourcePaths": [
-        "apps/web-mobile/src/features/AIScreen.tsx",
+        "apps/web-mobile/src/features/chat/AIScreen.tsx",
         "apps/web-mobile/src/components/PhotoInput.tsx"
       ],
       "requiredStates": [
@@ -311,7 +311,7 @@
     {
       "id": "voice",
       "sourcePaths": [
-        "apps/web-mobile/src/features/AiVoiceCallPage.tsx"
+        "apps/web-mobile/src/features/chat/AiVoiceCallPage.tsx"
       ],
       "requiredStates": [
         "listening",
@@ -374,8 +374,8 @@
     {
       "id": "growth",
       "sourcePaths": [
-        "apps/web-mobile/src/features/GrowthTasksScreen.tsx",
-        "apps/web-mobile/src/features/TodayTodoPage.tsx"
+        "apps/web-mobile/src/features/tasks/GrowthTasksScreen.tsx",
+        "apps/web-mobile/src/features/tasks/TodayTodoPage.tsx"
       ],
       "requiredStates": [
         "loading",
@@ -395,7 +395,7 @@
     {
       "id": "wardrobe",
       "sourcePaths": [
-        "apps/web-mobile/src/features/MascotWardrobe.tsx",
+        "apps/web-mobile/src/features/rewards/MascotWardrobe.tsx",
         "apps/web-mobile/src/components/WardrobeTurntable.tsx"
       ],
       "requiredStates": [
@@ -415,7 +415,7 @@
     {
       "id": "shop",
       "sourcePaths": [
-        "apps/web-mobile/src/features/PointsShopExperience.tsx",
+        "apps/web-mobile/src/features/rewards/PointsShopExperience.tsx",
         "apps/web-mobile/src/components/ShopCheckoutExperience.tsx"
       ],
       "requiredStates": [
@@ -436,8 +436,8 @@
     {
       "id": "notifications",
       "sourcePaths": [
-        "apps/web-mobile/src/features/NotificationCenter.tsx",
-        "apps/web-mobile/src/features/ReminderSettingsPage.tsx"
+        "apps/web-mobile/src/features/notifications/NotificationCenter.tsx",
+        "apps/web-mobile/src/features/notifications/ReminderSettingsPage.tsx"
       ],
       "requiredStates": [
         "loading",
@@ -457,7 +457,7 @@
     {
       "id": "health",
       "sourcePaths": [
-        "apps/web-mobile/src/features/ProfileScreen.tsx",
+        "apps/web-mobile/src/features/profile/ProfileScreen.tsx",
         "apps/web-mobile/src/services/health.ts"
       ],
       "requiredStates": [

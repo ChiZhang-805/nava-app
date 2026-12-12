@@ -3,8 +3,9 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 
 test("nutrition recognition uses meal and per-food hierarchy instead of the generic flat field list", () => {
-  const screen = readFileSync("apps/web-mobile/src/features/AIScreen.tsx", "utf8");
+  const screen = readFileSync("apps/web-mobile/src/features/chat/AIScreen.tsx", "utf8");
   const component = readFileSync("apps/web-mobile/src/components/NutritionStructuredConfirmation.tsx", "utf8");
+  const imageContract = readFileSync("backend/supabase/functions/_shared/chat-image-contract.ts", "utf8");
 
   assert.match(screen, /record\.type === "nutrition"[\s\S]*<NutritionStructuredConfirmation/);
   assert.match(component, /className="nutrition-meal-heading"/);
@@ -16,7 +17,8 @@ test("nutrition recognition uses meal and per-food hierarchy instead of the gene
   for (const path of ["name", "calories", "protein_grams", "carbohydrate_grams", "fat_grams"]) {
     assert.ok(screen.includes(`path: \`items.\${index}.${path}\``));
   }
-  assert.match(screen, /setPendingPhotos\(\(current\).*current\.length >= 4/);
+  assert.match(imageContract, /export const CHAT_IMAGE_MAX_COUNT = 4;/);
+  assert.match(screen, /valid\.slice\(0, CHAT_IMAGE_MAX_COUNT - current\.length\)/);
   assert.match(screen, /if \(photos\.length > 0\)[\s\S]*sendComposerPhotos\(photos, typedMessage\)/);
   for (const label of ["早餐", "份量", "碳水", "蛋白质", "脂肪", "总计"]) assert.match(component, new RegExp(label));
   assert.doesNotMatch(component, /structured-field-list/);

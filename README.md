@@ -12,15 +12,17 @@ The repository layout and ownership contract are documented in
 
 | Path | Ownership |
 | --- | --- |
-| `apps/web-mobile` | React/Vite mobile Web application, browser assets, Web tests, and Web build configuration |
+| `apps/web-mobile` | React/Vite mobile Web application and the default iOS WebView UI. See the [Web feature map](apps/web-mobile/README.md#feature-ownership). |
 | `apps/ios` | iOS project with Capacitor-required `App/` workspace nesting and partial SwiftUI |
 | `apps/watchos` | watchOS companion source and resources |
 | `apps/android` | Existing Capacitor Android app, plus independent opt-in Compose candidate under `native/` |
 | `apps/huawei` | Independent HarmonyOS Stage/ArkUI candidate with Auth and manual journal flows |
 | `apps/xiaomi` | Independent Android/HyperOS Compose candidate with Auth and manual journal flows |
 | `backend/supabase` | Supabase migrations, Edge Functions, configuration, and backend tests |
+| `backend/algorithm`, `backend/deploy` | Algorithm data tooling and the Aliyun SMS relay source |
 | `contracts` | Cross-platform API, event, and data contracts |
 | `brand` | Approved cross-platform identity and mascot source assets |
+| `tests` | Cross-platform and integration contract tests |
 | `tools` | Build, verification, migration, release, and deployment tooling |
 | `docs` | Current product, platform, backend, release, and acceptance documentation |
 

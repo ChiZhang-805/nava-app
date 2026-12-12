@@ -399,11 +399,11 @@
 ## 十一、当前核对依据
 
 - `apps/web-mobile/src/App.tsx`
-- `apps/web-mobile/src/features/OptionTwoHome.tsx`
+- `apps/web-mobile/src/features/home/OptionTwoHome.tsx`
 - `apps/web-mobile/src/components/InteractiveMascot.tsx`
-- `apps/web-mobile/src/features/RecordsScreen.tsx`
-- `apps/web-mobile/src/features/RecordModuleDashboard.tsx`
-- `apps/web-mobile/src/features/AIScreen.tsx`
+- `apps/web-mobile/src/features/records/RecordsScreen.tsx`
+- `apps/web-mobile/src/features/records/RecordModuleDashboard.tsx`
+- `apps/web-mobile/src/features/chat/AIScreen.tsx`
 - `apps/web-mobile/src/services/records.ts`
 - `apps/web-mobile/src/services/notifications.ts`
 - `backend/supabase/functions/_shared/rhythm-core.ts`

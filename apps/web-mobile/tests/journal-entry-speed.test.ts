@@ -5,11 +5,11 @@ import vm from "node:vm";
 import { performance } from "node:perf_hooks";
 
 const journalRoot = new URL("../public/journal/js/", import.meta.url);
-const hostBridge = readFileSync(new URL("../src/features/JournalExperience.tsx", import.meta.url), "utf8");
+const hostBridge = readFileSync(new URL("../src/features/journal/JournalExperience.tsx", import.meta.url), "utf8");
 const journalApp = readFileSync(new URL("app.js", journalRoot), "utf8");
 const journalReview = readFileSync(new URL("review.js", journalRoot), "utf8");
-const todoPage = readFileSync(new URL("../src/features/TodayTodoPage.tsx", import.meta.url), "utf8");
-const aiScreen = readFileSync(new URL("../src/features/AIScreen.tsx", import.meta.url), "utf8");
+const todoPage = readFileSync(new URL("../src/features/tasks/TodayTodoPage.tsx", import.meta.url), "utf8");
+const aiScreen = readFileSync(new URL("../src/features/chat/AIScreen.tsx", import.meta.url), "utf8");
 
 test("every voice surface reaches its real AI boundary after speech recognition", () => {
   assert.match(hostBridge, /mood:'mood',diet:'food',exercise:'sport',focus:'focus',sleep:'sleep',face:'face'/);

@@ -176,8 +176,8 @@ tools/compare-fixed-benchmarks.ts
 APP 展示层已同步到 V4.27：
 
 ```text
-apps/web-mobile/src/features/TodayScreen.tsx
-apps/web-mobile/src/features/TrendsScreen.tsx
+apps/web-mobile/src/features/home/TodayScreen.tsx
+apps/web-mobile/src/features/records/TrendsScreen.tsx
 apps/web-mobile/src/services/demo.ts
 ```
 

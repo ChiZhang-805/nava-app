@@ -73,7 +73,7 @@ const fixture = `import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {supabase} from '/src/services/supabaseClient.ts';
 import {LocaleProvider} from '/src/i18n.tsx';
-import AIScreen from '/src/features/AIScreen.tsx';
+import AIScreen from '/src/features/chat/AIScreen.tsx';
 window.fixture=(${installTransport.toString()})(supabase);
 window.cloud=await import('/src/services/userCloudState.ts');
 window.ai=await import('/src/services/ai.ts');

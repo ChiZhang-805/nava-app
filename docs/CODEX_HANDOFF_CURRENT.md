@@ -1,5 +1,20 @@
 # NAVA 当前完整交接（新任务唯一入口）
 
+## Current feature layout (2026-12-12)
+
+- Web and default iOS WebView screens are grouped by feature under
+  `apps/web-mobile/src/features`. The [Web feature map](../apps/web-mobile/README.md#feature-ownership)
+  identifies the 12 directories and their entry points. Page components and
+  local styles moved together; imports, lazy routes, test fixtures, and the two
+  cross-platform feature contracts follow the new paths.
+- `App.tsx`, `AppBootstrap.tsx`, shared services and UI, and `public/journal/`
+  retain their roles. The platform packages, native projects and backend entry
+  points use the same paths. TestFlight 64 below is the latest uploaded build.
+- Standard Web and native-mode builds passed. All 332 native-mode output files
+  match their pre-move SHA-256 hashes. The feature parity catalogue now records
+  the 21 existing optional journal fields; candidate implementation states are
+  maintained separately. Evidence is in `Build/TestRuns/antigravity-handoff`.
+
 ## Repository visibility (2026-12-09)
 
 - The user explicitly limited publication to `ChiZhang-805/nava-app` and
@@ -4189,16 +4204,16 @@ GitHub Pages 镜像的 `source.json` 已记录 v247、上述功能源码commit�
 
 主要页面：
 
-- `apps/web-mobile/src/features/OptionTwoHome.tsx`：当前首页视觉与六模块入口。
-- `apps/web-mobile/src/features/HomeWidgetEditor.tsx`：0–6 个首页健康组件的选择、三列排序与退出保护。
-- `apps/web-mobile/src/features/HomeCalendarExperience.tsx`：日历及日状态。
-- `apps/web-mobile/src/features/RecordsScreen.tsx`：健康报告、六模块卡片和六类编辑器。
-- `apps/web-mobile/src/features/RecordModuleDashboard.tsx`：模块完成后的真实数据详情、历史/报告。
-- `apps/web-mobile/src/features/AIScreen.tsx`：文本、结构化确认、语音/图片相关 AI 交互。
-- `apps/web-mobile/src/features/GrowthTasksScreen.tsx`：成长任务、积分与奖励入口。
-- `apps/web-mobile/src/features/ProfileScreen.tsx`：账户、隐私、连接、导出/删除等。
-- `apps/web-mobile/src/features/AdvancedProfileScreen.tsx`：详细资料、头像、AI/数据偏好。
-- `apps/web-mobile/src/features/AuthScreen.tsx`、`PasswordRecoveryScreen.tsx`、
+- `apps/web-mobile/src/features/home/OptionTwoHome.tsx`：当前首页视觉与六模块入口。
+- `apps/web-mobile/src/features/home/HomeWidgetEditor.tsx`：0–6 个首页健康组件的选择、三列排序与退出保护。
+- `apps/web-mobile/src/features/calendar/HomeCalendarExperience.tsx`：日历及日状态。
+- `apps/web-mobile/src/features/records/RecordsScreen.tsx`：健康报告、六模块卡片和六类编辑器。
+- `apps/web-mobile/src/features/records/RecordModuleDashboard.tsx`：模块完成后的真实数据详情、历史/报告。
+- `apps/web-mobile/src/features/chat/AIScreen.tsx`：文本、结构化确认、语音/图片相关 AI 交互。
+- `apps/web-mobile/src/features/tasks/GrowthTasksScreen.tsx`：成长任务、积分与奖励入口。
+- `apps/web-mobile/src/features/profile/ProfileScreen.tsx`：账户、隐私、连接、导出/删除等。
+- `apps/web-mobile/src/features/profile/AdvancedProfileScreen.tsx`：详细资料、头像、AI/数据偏好。
+- `apps/web-mobile/src/features/auth/AuthScreen.tsx`、`PasswordRecoveryScreen.tsx`、
   `OnboardingScreen.tsx`：认证与首次进入流程。
 
 复用组件：

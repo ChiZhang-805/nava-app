@@ -1,4 +1,4 @@
-import type { RecordModule } from "../features/RecordsScreen";
+import type { RecordModule } from "../features/records/RecordsScreen";
 import type { TodaySnapshot, TrendBundle } from "../types";
 import type { UserProfile } from "./profile";
 import { onboardingAnswers, resolveConsentFlag } from "./consent.ts";

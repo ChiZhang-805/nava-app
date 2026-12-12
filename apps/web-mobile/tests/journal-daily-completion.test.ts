@@ -63,7 +63,7 @@ test('the daily scene is stable, account-scoped and uses all eight installed bac
 });
 
 test('parent claims after persistence, passes a transient scene, and Continue exits home', () => {
-  const bridge = readFileSync('apps/web-mobile/src/features/JournalExperience.tsx', 'utf8');
+  const bridge = readFileSync('apps/web-mobile/src/features/journal/JournalExperience.tsx', 'utf8');
   assert.match(bridge, /const saved=await saveJournal[\s\S]*?showDailyCompletion[\s\S]*?dailyCompletionScene/);
   const app = readFileSync('apps/web-mobile/public/journal/js/app.js', 'utf8');
   assert.equal((app.match(/finishSavedRecord\(state.record\)/g) ?? []).length, 3);

@@ -34,8 +34,8 @@ const server = await createServer({ logLevel:'silent', server:{host:'127.0.0.1',
    stop:async()=>{window.calls.stop++},
    addListener:async(event,fn)=>{(listeners[event]??=[]).push(fn);return{remove:async()=>{listeners[event]=listeners[event].filter(f=>f!==fn)}}}
  })});
- MiyouSpace=(await import('/src/features/MiyouSpace.tsx')).default;
- const {default:Nearby}=await import('/src/features/MiyouNearby.tsx');
+ MiyouSpace=(await import('/src/features/social/MiyouSpace.tsx')).default;
+ const {default:Nearby}=await import('/src/features/social/MiyouNearby.tsx');
  window.root=createRoot(document.getElementById('root'));
  window.root.render(React.createElement(React.StrictMode,null,React.createElement(Nearby,{zh:true,onInvited:()=>{window.invited=true;window.root.unmount()}})));
  `;},

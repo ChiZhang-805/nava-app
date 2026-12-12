@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 
-const authScreen = readFileSync(new URL("../src/features/AuthScreen.tsx", import.meta.url), "utf8");
+const authScreen = readFileSync(new URL("../src/features/auth/AuthScreen.tsx", import.meta.url), "utf8");
 const authService = readFileSync(new URL("../src/services/auth.ts", import.meta.url), "utf8");
 const warmupService = readFileSync(new URL("../src/services/smsRelayWarmup.ts", import.meta.url), "utf8");
 

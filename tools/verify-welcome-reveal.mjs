@@ -9,7 +9,7 @@ const output = 'Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/App-Checks/welcome-rev
 await mkdir(output, { recursive: true });
 const fixture = `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="root"></div><script type="module">
 import React from 'react';import {createRoot} from 'react-dom/client';
-import {LocaleProvider} from '/src/i18n.tsx';import Onboarding from '/src/features/OnboardingScreen.tsx';
+import {LocaleProvider} from '/src/i18n.tsx';import Onboarding from '/src/features/auth/OnboardingScreen.tsx';
 import '/src/styles/global.css';import '/src/styles/product-ui.css';
 createRoot(document.getElementById('root')).render(React.createElement(LocaleProvider,null,React.createElement(Onboarding,{user:{id:'welcome-preview-only'},mode:'first',previewOnly:true,onComplete:()=>{window.didComplete=true;}})));
 </script></body></html>`;

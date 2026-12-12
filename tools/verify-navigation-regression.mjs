@@ -46,7 +46,7 @@ try {
     expect(await page.evaluate(()=>history.state.depth)).toBe(initialDepth);
     await expect(visiblePlaceholders).toHaveCount(0);
   };
-  await holdPage('**/src/features/RecordsScreen.tsx*',()=>page.locator('.bottom-nav [data-tab="record"]').click(),assertHomeHeld);
+  await holdPage('**/src/features/records/RecordsScreen.tsx*',()=>page.locator('.bottom-nav [data-tab="record"]').click(),assertHomeHeld);
   await tab('record');
   await expect(page.locator('.record-hub--explorer')).toBeVisible();
   await page.goBack(); await tab('today');

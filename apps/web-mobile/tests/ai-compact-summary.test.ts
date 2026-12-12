@@ -11,14 +11,14 @@ import {
 
 const healthFunction = readFileSync(new URL("../../../backend/supabase/functions/ai-health-report/index.ts", import.meta.url), "utf8");
 const dietFunction = readFileSync(new URL("../../../backend/supabase/functions/ai-diet-report/index.ts", import.meta.url), "utf8");
-const recordsScreen = readFileSync(new URL("../src/features/RecordsScreen.tsx", import.meta.url), "utf8");
+const recordsScreen = readFileSync(new URL("../src/features/records/RecordsScreen.tsx", import.meta.url), "utf8");
 const reportExplorer = readFileSync(new URL("../src/components/HealthReportExplorer.tsx", import.meta.url), "utf8");
-const dashboard = readFileSync(new URL("../src/features/RecordModuleDashboard.tsx", import.meta.url), "utf8");
+const dashboard = readFileSync(new URL("../src/features/records/RecordModuleDashboard.tsx", import.meta.url), "utf8");
 const healthService = readFileSync(new URL("../src/services/healthReport.ts", import.meta.url), "utf8");
 const dietService = readFileSync(new URL("../src/services/dietReport.ts", import.meta.url), "utf8");
 const aiService = readFileSync(new URL("../src/services/ai.ts", import.meta.url), "utf8");
 const mediaService = readFileSync(new URL("../src/services/media.ts", import.meta.url), "utf8");
-const aiScreen = readFileSync(new URL("../src/features/AIScreen.tsx", import.meta.url), "utf8");
+const aiScreen = readFileSync(new URL("../src/features/chat/AIScreen.tsx", import.meta.url), "utf8");
 const userCloudState = readFileSync(new URL("../src/services/userCloudState.ts", import.meta.url), "utf8");
 
 test("Chinese compact AI summaries accept exactly seven Han characters only", () => {

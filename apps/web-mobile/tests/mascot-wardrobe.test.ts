@@ -3,13 +3,13 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { normalizeWardrobeAccessories, toggleWardrobeAccessory, wardrobeAccessorySlots } from "../src/services/wardrobeAccessorySlots.ts";
 
-const component = readFileSync(new URL("../src/features/MascotWardrobe.tsx", import.meta.url), "utf8");
+const component = readFileSync(new URL("../src/features/rewards/MascotWardrobe.tsx", import.meta.url), "utf8");
 const artwork = readFileSync(new URL("../src/components/WardrobeArtwork.tsx", import.meta.url), "utf8");
-const styles = readFileSync(new URL("../src/features/mascot-wardrobe.css", import.meta.url), "utf8");
+const styles = readFileSync(new URL("../src/features/rewards/mascot-wardrobe.css", import.meta.url), "utf8");
 const service = readFileSync(new URL("../src/services/mascotWardrobe.ts", import.meta.url), "utf8");
 const wornModels = readFileSync(new URL("../src/services/wardrobeWornModels.ts", import.meta.url), "utf8");
 const flatFronts = readFileSync(new URL("../src/services/wardrobe2d.ts", import.meta.url), "utf8");
-const profile = readFileSync(new URL("../src/features/ProfileScreen.tsx", import.meta.url), "utf8");
+const profile = readFileSync(new URL("../src/features/profile/ProfileScreen.tsx", import.meta.url), "utf8");
 const migration = readFileSync(new URL("../../../backend/supabase/migrations/202610130001_mascot_wardrobe.sql", import.meta.url), "utf8");
 const multiAccessoryMigration = readFileSync(new URL("../../../backend/supabase/migrations/202610130002_mascot_wardrobe_multi_accessories.sql", import.meta.url), "utf8");
 const expandedCatalogMigration = readFileSync(new URL("../../../backend/supabase/migrations/202610130003_expand_mascot_wardrobe_catalog.sql", import.meta.url), "utf8");
@@ -17,7 +17,7 @@ const expandedCatalogMigration = readFileSync(new URL("../../../backend/supabase
 test("profile quick access and the app shell expose the cat wardrobe", () => {
   assert.match(profile, /id: "wardrobe", zh: "小猫衣橱"/);
   assert.match(profile, /data-profile-view="wardrobe"/);
-  assert.match(profile, /lazy\(\(\) => import\("\.\/MascotWardrobe"\)\)/);
+  assert.match(profile, /lazy\(\(\) => import\("\.\.\/rewards\/MascotWardrobe"\)\)/);
 });
 
 test("wardrobe keeps the selected skin and accessory in a static 2D preview", () => {
@@ -117,7 +117,7 @@ test("all wardrobe transaction sheets share a non-dimming accessible presentatio
   assert.match(component, /<BottomSheet/);
   assert.match(component, /busy=\{busy !== null\}/);
   assert.doesNotMatch(component, /mascot-wardrobe-sheet-backdrop|mascot-wardrobe-sheet-close/);
-  assert.match(component, /nava-sheet-success-mark/);
+  assert.match(component, /<SuccessMark\s*\/>/);
 });
 
 test("wardrobe redemption is authenticated, idempotent and shares reward balance", () => {

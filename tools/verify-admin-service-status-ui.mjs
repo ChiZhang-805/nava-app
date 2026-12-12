@@ -16,7 +16,7 @@ const token = [Buffer.from('{"alg":"HS256","typ":"JWT"}').toString('base64url'),
 const fixtureEnv = { SUPABASE_URL: 'https://wxteapvwagvhhtrjrbim.supabase.co', DEEPSEEK_API_KEY_NAVA: 'never-visible-key', DASHSCOPE_API_KEY: 'never-visible-legacy' };
 const html = `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0"><div id="root"></div><script type="module">
 import React from 'react'; import ReactDOM from 'react-dom/client';
-import AdminConsole from '/src/features/AdminConsole.tsx';
+import AdminConsole from '/src/features/admin/AdminConsole.tsx';
 import {LocaleProvider} from '/src/i18n.tsx';
 import {supabase} from '/src/services/supabaseClient.ts';
 import '/src/styles/global.css'; import '/src/styles/product-ui.css';

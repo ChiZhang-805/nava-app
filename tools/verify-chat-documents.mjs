@@ -28,7 +28,7 @@ function setup(supabase) {
   return state;
 }
 
-const fixture = `import React from'react';import{createRoot}from'react-dom/client';import{LocaleProvider}from'/src/i18n.tsx';import AIScreen from'/src/features/AIScreen.tsx';import{supabase}from'/src/services/supabaseClient.ts';
+const fixture = `import React from'react';import{createRoot}from'react-dom/client';import{LocaleProvider}from'/src/i18n.tsx';import AIScreen from'/src/features/chat/AIScreen.tsx';import{supabase}from'/src/services/supabaseClient.ts';
 window.fixture=(${setup.toString()})(supabase);window.ai=await import('/src/services/ai.ts');createRoot(document.getElementById('root')).render(React.createElement(LocaleProvider,null,React.createElement(AIScreen,{user:{id:window.fixture.owner},speechEnabled:false,active:true})));`;
 const server = await createServer({ server: { host: '127.0.0.1', port: 5319, strictPort: true }, logLevel: 'silent', plugins: [{ name: 'document-fixture', resolveId: (id) => id === '/__documents.js' ? '\0document-fixture.js' : undefined, load: (id) => id === '\0document-fixture.js' ? fixture : undefined }] });
 await server.listen();

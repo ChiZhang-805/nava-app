@@ -3,7 +3,7 @@ import { Capacitor } from "@capacitor/core";
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { assertConfig } from "./config";
-import AuthScreen from "./features/AuthScreen";
+import AuthScreen from "./features/auth/AuthScreen";
 import { LocaleProvider, useT } from "./i18n";
 import { isDemoMode } from "./services/demo";
 import { SOCIAL_AUTH_RETURN_KEY } from "./services/auth";

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { buildConversationGreeting } from "../src/services/aiConversationSessions.ts";
 
-const aiScreen = readFileSync(new URL("../src/features/AIScreen.tsx", import.meta.url), "utf8");
+const aiScreen = readFileSync(new URL("../src/features/chat/AIScreen.tsx", import.meta.url), "utf8");
 
 test("fresh conversations start with varied, concise prompts", () => {
   const greetings = Array.from({ length: 5 }, (_, seed) => buildConversationGreeting("zh", seed));

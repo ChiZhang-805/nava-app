@@ -15,7 +15,7 @@ const server = await createServer({ server: { host: '127.0.0.1', port: 5261, str
     res.end(await server.transformIndexHtml('/clinical-fixture', `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1" /></head><body><main id="root"></main><script type="module">
       import React from 'react';
       import {createRoot} from 'react-dom/client';
-      import ClinicalRecords from '/src/features/ClinicalRecords.tsx';
+      import ClinicalRecords from '/src/features/profile/ClinicalRecords.tsx';
       import '/src/styles/global.css'; import '/src/styles/product-ui.css'; import '/src/styles/app-skins.css';
       const en=new URLSearchParams(location.search).get('locale')==='en';
       createRoot(document.getElementById('root')).render(React.createElement('div',{className:'nava-app-stage'},React.createElement('div',{className:'phone-frame','data-app-skin':'glacier-mist',style:{width:'100%',minHeight:'100dvh',padding:'54px 12px 34px',boxSizing:'border-box',overflow:'visible'}},React.createElement(ClinicalRecords,{userId:'${user}',locale:en?'en':'zh',onChanged:()=>{window.savedChanges=(window.savedChanges||0)+1}}))));
@@ -66,7 +66,11 @@ try {
     assert.equal(rows[0].values.hscrp_mg_l,0); assert.equal(rows[0].values.glucose_mmol_l,null);
     assert.equal(rows[0].observation.observedAt,'2026-11-25T16:05:00.000Z');
     await page.locator('.clinical-entry .clinical-actions button').first().click();
-    await page.locator('input[type=number]').first().fill('118');
+    // Correct schedules focus for the next frame. Wait for it before editing a different input.
+    await expect(page.locator('.clinical-editor input[type=datetime-local]')).toBeFocused();
+    const systolic = page.locator('.clinical-editor input[type=number]').first();
+    await systolic.fill('118');
+    await expect(systolic).toHaveValue('118');
     await page.screenshot({path:`${output}/editor-${locale}-${width}.png`,fullPage:true});
     const geometry = await page.locator('.clinical-records').evaluate(root=>({overflow:root.scrollWidth-root.clientWidth, controls:[...root.querySelectorAll('button,input:not([type=file])')].filter(n=>n.getBoundingClientRect().width>0).map(n=>({tag:n.tagName,w:n.getBoundingClientRect().width,h:n.getBoundingClientRect().height}))}));
     assert.ok(geometry.overflow<=1,`${locale}/${width} content overflows`);

@@ -34,7 +34,7 @@ function setup(supabase){
  };
  return s;
 }
-const fixture=`import React from'react';import{createRoot}from'react-dom/client';import{LocaleProvider}from'/src/i18n.tsx';import AIScreen from'/src/features/AIScreen.tsx';import{supabase}from'/src/services/supabaseClient.ts';
+const fixture=`import React from'react';import{createRoot}from'react-dom/client';import{LocaleProvider}from'/src/i18n.tsx';import AIScreen from'/src/features/chat/AIScreen.tsx';import{supabase}from'/src/services/supabaseClient.ts';
 window.fixture=(${setup.toString()})(supabase);window.images=await import('/src/services/chatImages.ts');const root=createRoot(document.getElementById('root'));window.renderChat=(active=true)=>root.render(React.createElement(LocaleProvider,null,React.createElement(AIScreen,{user:{id:window.fixture.owner},speechEnabled:false,active})));window.renderChat();`;
 const server=await createServer({server:{host:'127.0.0.1',port:5318,strictPort:true},logLevel:'silent',plugins:[{name:'image-fixture',resolveId:id=>id==='/__images.js'?'\0image-fixture.js':undefined,load:id=>id==='\0image-fixture.js'?fixture:undefined}]});await server.listen();
 const html=await server.transformIndexHtml('/image-check','<html><head><style>body{margin:0}.phone-frame{height:100vh;position:relative}.chat-list{height:70vh;overflow:auto}.chat-message-row{display:flex}.chat-photo-preview{max-width:100px}button{min-height:40px}input{font-size:16px}.chat-attachment-input{display:none}</style></head><body><div class="phone-frame"><div id="root"></div></div><script type="module" src="/__images.js"></script></body></html>');

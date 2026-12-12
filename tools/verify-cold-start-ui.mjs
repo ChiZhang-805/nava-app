@@ -7,7 +7,7 @@ applyProjectPublicEnv(process.cwd());
 const out='Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/workspace-runs/cold-start';await mkdir(out,{recursive:true});
 const html=`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="root"></div><script type="module">
 import React from 'react';import {createRoot} from 'react-dom/client';import {LocaleProvider,useLocale} from '/src/i18n.tsx';
-import {ColdStartHub} from '/src/features/ColdStartExperience.tsx';import Journal from '/src/features/JournalExperience.tsx';import Onboarding from '/src/features/OnboardingScreen.tsx';
+import {ColdStartHub} from '/src/features/auth/ColdStartExperience.tsx';import Journal from '/src/features/journal/JournalExperience.tsx';import Onboarding from '/src/features/auth/OnboardingScreen.tsx';
 import '/src/styles/global.css';import '/src/styles/product-ui.css';
 const user={id:'10000000-0000-4000-8000-000000000001'};
 const answers={gender:'male',ageGroup:'25_34',occupation:'employee',hobbies:['reading'],sleepDuration:'7_8h',exerciseDuration:'1_2h',dietPreferences:['none'],essentialConsent:true,healthDataConsent:false,aiPersonalizationConsent:false};

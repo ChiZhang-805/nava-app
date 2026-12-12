@@ -17,7 +17,7 @@ const account = readFileSync(new URL("../src/services/account.ts", import.meta.u
 const deleteAccount = readFileSync(new URL("../../../backend/supabase/functions/delete-account/index.ts", import.meta.url), "utf8");
 const secureFaceDraft = readFileSync(new URL("../src/services/secureFaceDraft.ts", import.meta.url), "utf8");
 const watch = readFileSync(new URL("../src/services/watch.ts", import.meta.url), "utf8");
-const recordsScreen = readFileSync(new URL("../src/features/RecordsScreen.tsx", import.meta.url), "utf8");
+const recordsScreen = readFileSync(new URL("../src/features/records/RecordsScreen.tsx", import.meta.url), "utf8");
 const drafts = readFileSync(new URL("../src/services/drafts.ts", import.meta.url), "utf8");
 const profile = readFileSync(new URL("../src/services/profile.ts", import.meta.url), "utf8");
 

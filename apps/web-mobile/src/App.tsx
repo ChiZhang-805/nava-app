@@ -6,14 +6,14 @@ import navProfileIcon from "./assets/figma/option-two-icons/profile.svg";
 import navRecordIcon from "./assets/figma/option-two-icons/record.svg";
 import navTasksIcon from "./assets/figma/option-two-icons/tasks.svg";
 import { assertConfig } from "./config";
-import AuthScreen from "./features/AuthScreen";
-import type { FocusTodoPrefill, RecordModule } from "./features/RecordsScreen";
-import OptionTwoHome from "./features/OptionTwoHome";
-import { ColdStartHub } from './features/ColdStartExperience';
-import type { AiCommand } from "./features/AIScreen";
-import PasswordRecoveryScreen from "./features/PasswordRecoveryScreen";
-import OnboardingScreen from "./features/OnboardingScreen";
-import ProfileScreen from "./features/ProfileScreen";
+import AuthScreen from "./features/auth/AuthScreen";
+import type { FocusTodoPrefill, RecordModule } from "./features/records/RecordsScreen";
+import OptionTwoHome from "./features/home/OptionTwoHome";
+import { ColdStartHub } from './features/auth/ColdStartExperience';
+import type { AiCommand } from "./features/chat/AIScreen";
+import PasswordRecoveryScreen from "./features/auth/PasswordRecoveryScreen";
+import OnboardingScreen from "./features/auth/OnboardingScreen";
+import ProfileScreen from "./features/profile/ProfileScreen";
 import { useAuth } from "./state/authContext";
 import { flushPendingWatchActions, subscribeWatchActions } from "./services/watch";
 import MoreMenu from "./components/MoreMenu";
@@ -74,12 +74,12 @@ import {
 const aiLongPressDelayMs = 450;
 
 
-const loadRecordsScreen = () => import("./features/RecordsScreen");
-const loadJournalExperience = () => import("./features/JournalExperience");
+const loadRecordsScreen = () => import("./features/records/RecordsScreen");
+const loadJournalExperience = () => import("./features/journal/JournalExperience");
 const RecordsScreen = lazy(loadRecordsScreen);
 const JournalExperience = lazy(loadJournalExperience);
-const AIScreen = lazy(() => import("./features/AIScreen"));
-const GrowthTasksScreen = lazy(() => import("./features/GrowthTasksScreen"));
+const AIScreen = lazy(() => import("./features/chat/AIScreen"));
+const GrowthTasksScreen = lazy(() => import("./features/tasks/GrowthTasksScreen"));
 
 const tabs: Array<{ id: AppTab; labelKey: TranslationKey; icon: string }> = [
   { id: "today", labelKey: "tabs.today", icon: navHomeIcon },

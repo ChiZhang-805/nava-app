@@ -48,16 +48,16 @@ test("skin storage is scoped to the authenticated user", () => {
   assert.notEqual(appSkinStorageKey("user-a"), appSkinStorageKey("user-b"));
 });
 
-test("journal iframe receives and applies the selected skin without receiving credentials", async () => {
+test("journal iframe keeps its dedicated skin without receiving credentials", async () => {
   const [host, bridge, html, journalApp] = await Promise.all([
-    readFile(new URL("../src/features/JournalExperience.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../src/features/journal/JournalExperience.tsx", import.meta.url), "utf8"),
     readFile(new URL("../public/journal/js/nava-bridge.js", import.meta.url), "utf8"),
     readFile(new URL("../public/journal/index.html", import.meta.url), "utf8"),
     readFile(new URL("../public/journal/js/app.js", import.meta.url), "utf8"),
   ]);
-  assert.match(host, /skin=\$\{encodeURIComponent\(skin\)\}/);
+  assert.match(host, /journal\/index\.html\?skin=glacier-mist&/);
   assert.match(host, /category=\$\{encodeURIComponent\(categoryMap\[module\]\)\}/);
-  assert.match(host, /locale,skin,forceGuide/);
+  assert.match(host, /locale,skin:'glacier-mist',forceGuide/);
   assert.match(bridge, /document\.documentElement\.dataset\.appSkin/);
   assert.match(bridge, /document\.documentElement\.dataset\.recordModule/);
   assert.match(html, /css\/app-skins\.css/);
@@ -95,7 +95,7 @@ test("alternate skin field labels retain WCAG AA contrast on their lightest and 
   assert.ok(contrastRatio("53617d", "e2f3fc") >= 4.5);
   assert.ok(contrastRatio("52657a", "dcedff") >= 4.5);
   assert.ok(contrastRatio("52657a", "f7f4ff") >= 4.5);
-  assert.match(journalHtml, /css\/app-skins\.css\?v=20261009-skins-figma-layers-v5/);
+  assert.match(journalHtml, /rel="stylesheet" href="css\/app-skins\.css\?rev=[^"]+"/);
 });
 
 test("alternate skins recolor the full chrome and module hierarchy with light navigation orbs", async () => {
@@ -142,8 +142,8 @@ test("each Figma skin keeps distinct record-module surfaces in the embedded jour
 test("admin routes inherit every skin layer and the centre navigation uses one circle", async () => {
   const [skinStyles, adminStyles, adminView] = await Promise.all([
     readFile(new URL("../src/styles/app-skins.css", import.meta.url), "utf8"),
-    readFile(new URL("../src/features/admin-console.css", import.meta.url), "utf8"),
-    readFile(new URL("../src/features/AdminConsole.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../src/features/admin/admin-console.css", import.meta.url), "utf8"),
+    readFile(new URL("../src/features/admin/AdminConsole.tsx", import.meta.url), "utf8"),
   ]);
   for (const token of [
     "--skin-page-background",

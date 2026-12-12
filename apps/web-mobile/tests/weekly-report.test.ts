@@ -7,16 +7,16 @@ import { validCompactReportBullet } from "../src/services/reportSummaryContract.
 import { summarizeWeeklySleepTiming } from "../../../backend/supabase/functions/_shared/weekly-rhythm-evidence.ts";
 import type { TrendBundle } from "../src/types.ts";
 
-const recordsScreen = readFileSync(new URL("../src/features/RecordsScreen.tsx", import.meta.url), "utf8");
+const recordsScreen = readFileSync(new URL("../src/features/records/RecordsScreen.tsx", import.meta.url), "utf8");
 const adaptiveWeeklyInsights = readFileSync(new URL("../src/components/AdaptiveWeeklyInsights.tsx", import.meta.url), "utf8");
 const appShell = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
 const reportFunction = readFileSync(new URL("../../../backend/supabase/functions/ai-health-report/index.ts", import.meta.url), "utf8");
 const reportValidation = readFileSync(new URL("../../../backend/supabase/functions/_shared/health-report-validation.ts", import.meta.url), "utf8");
 const faceFunction = readFileSync(new URL("../../../backend/supabase/functions/face-analyze/index.ts", import.meta.url), "utf8");
 const faceDraftService = readFileSync(new URL("../src/services/secureFaceDraft.ts", import.meta.url), "utf8");
-const dashboard = readFileSync(new URL("../src/features/RecordModuleDashboard.tsx", import.meta.url), "utf8");
+const dashboard = readFileSync(new URL("../src/features/records/RecordModuleDashboard.tsx", import.meta.url), "utf8");
 const productivity = readFileSync(new URL("../src/services/productivity.ts", import.meta.url), "utf8");
-const todayTodoPage = readFileSync(new URL("../src/features/TodayTodoPage.tsx", import.meta.url), "utf8");
+const todayTodoPage = readFileSync(new URL("../src/features/tasks/TodayTodoPage.tsx", import.meta.url), "utf8");
 const focusImmersion = readFileSync(new URL("../src/services/focusImmersion.ts", import.meta.url), "utf8");
 const focusAudio = readFileSync(new URL("../src/services/focusAudio.ts", import.meta.url), "utf8");
 const focusStyles = readFileSync(new URL("../src/styles/product-ui.css", import.meta.url), "utf8");

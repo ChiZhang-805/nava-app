@@ -7,7 +7,7 @@ const output = 'Q:/NAVA-Workspace/NAVA-App/Build/TestRuns/App-Checks/voice-capti
 await mkdir(output, { recursive: true });
 const html = `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>*{box-sizing:border-box}body{margin:0;background:#dcf0f6;font-family:system-ui}#root{height:100dvh;padding-top:54px;container-type:size}</style></head><body><div id="root"></div><script type="module">
 import React from 'react'; import {createRoot} from 'react-dom/client';
-import Voice from '/src/features/AiVoiceCallPage.tsx';
+import Voice from '/src/features/chat/AiVoiceCallPage.tsx';
 import {LocaleProvider} from '/src/i18n.tsx';
 import '/src/styles/global.css'; import '/src/styles/product-ui.css'; import '/src/styles/shared-overlays.css'; import '/src/styles/app-skins.css'; import '/src/styles/apple-motion.css'; import '/src/styles/mobile-viewport.css';
 const root=createRoot(document.getElementById('root'));

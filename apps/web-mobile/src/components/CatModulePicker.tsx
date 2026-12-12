@@ -1,6 +1,6 @@
 import { Brain, Dumbbell, MoonStar, ScanFace, SmilePlus, Utensils } from "lucide-react";
 import { useLocale } from "../i18n";
-import type { RecordModule } from "../features/RecordsScreen";
+import type { RecordModule } from "../features/records/RecordsScreen";
 
 const entries: Array<{ id: RecordModule; zh: string; en: string; icon: typeof Brain }> = [
   { id: "sleep", zh: "睡眠", en: "Sleep", icon: MoonStar },
